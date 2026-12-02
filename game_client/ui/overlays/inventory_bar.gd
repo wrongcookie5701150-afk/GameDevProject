@@ -142,25 +142,25 @@ func _create_styles() -> void:
 	# สไตล์ช่องปกติที่มีของ
 	style_normal = StyleBoxFlat.new()
 	style_normal.bg_color = Color(0.08, 0.12, 0.18, 0.85)
-	style_normal.set_border_width_all(1)
+	style_normal.set_border_width_all(0)
 	style_normal.border_color = Color(0.25, 0.55, 0.8, 0.8)
-	style_normal.set_corner_radius_all(3)
+	style_normal.set_corner_radius_all(0)
 
 	# สไตล์ช่องที่ถูกเลือกกำลังถือใช้งาน (Selected / Highlight)
 	style_selected = StyleBoxFlat.new()
 	style_selected.bg_color = Color(0.12, 0.25, 0.35, 0.95)
-	style_selected.set_border_width_all(2)
+	style_selected.set_border_width_all(0)
 	style_selected.border_color = Color(0.3, 0.95, 1.0, 1.0)
-	style_selected.set_corner_radius_all(3)
+	style_selected.set_corner_radius_all(0)
 	style_selected.shadow_color = Color(0.3, 0.95, 1.0, 0.4)
 	style_selected.shadow_size = 2
 
 	# สไตล์ช่องว่าง
 	style_empty = StyleBoxFlat.new()
 	style_empty.bg_color = Color(0.04, 0.06, 0.1, 0.6)
-	style_empty.set_border_width_all(1)
+	style_empty.set_border_width_all(0)
 	style_empty.border_color = Color(0.2, 0.25, 0.35, 0.5)
-	style_empty.set_corner_radius_all(3)
+	style_empty.set_corner_radius_all(0)
 
 func _connect_slots_mouse() -> void:
 	if not slots_container:

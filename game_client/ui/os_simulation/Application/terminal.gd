@@ -1,6 +1,7 @@
 class_name TerminalApp
 extends Control
 
+signal minimized()
 signal closed()
 signal hash_verified_via_cmd(file_name: String, md5_hash: String)
 
@@ -68,17 +69,17 @@ func _setup_ui() -> void:
 	if window_panel:
 		var win_sb := StyleBoxFlat.new()
 		win_sb.bg_color = Color(0.05, 0.05, 0.06, 0.98)
-		win_sb.corner_radius_top_left = 7
-		win_sb.corner_radius_top_right = 7
-		win_sb.corner_radius_bottom_left = 7
-		win_sb.corner_radius_bottom_right = 7
+		win_sb.corner_radius_top_left = 0
+		win_sb.corner_radius_top_right = 0
+		win_sb.corner_radius_bottom_left = 0
+		win_sb.corner_radius_bottom_right = 0
 		win_sb.shadow_size = 6
 		win_sb.shadow_color = Color(0.04, 0.06, 0.12, 0.28)
 		win_sb.shadow_offset = Vector2(0, 3)
-		win_sb.border_width_left = 1
-		win_sb.border_width_top = 1
-		win_sb.border_width_right = 1
-		win_sb.border_width_bottom = 1
+		win_sb.border_width_left = 0
+		win_sb.border_width_top = 0
+		win_sb.border_width_right = 0
+		win_sb.border_width_bottom = 0
 		win_sb.border_color = Color(0.24, 0.26, 0.32, 0.8)
 		window_panel.add_theme_stylebox_override("panel", win_sb)
 		window_panel.gui_input.connect(_on_window_gui_input)
@@ -86,11 +87,11 @@ func _setup_ui() -> void:
 	if title_bar:
 		var title_sb := StyleBoxFlat.new()
 		title_sb.bg_color = Color(0.12, 0.13, 0.16, 1.0)
-		title_sb.corner_radius_top_left = 7
-		title_sb.corner_radius_top_right = 7
+		title_sb.corner_radius_top_left = 0
+		title_sb.corner_radius_top_right = 0
 		title_sb.corner_radius_bottom_left = 0
 		title_sb.corner_radius_bottom_right = 0
-		title_sb.border_width_bottom = 1
+		title_sb.border_width_bottom = 0
 		title_sb.border_color = Color(0.18, 0.2, 0.25, 0.8)
 		title_bar.add_theme_stylebox_override("panel", title_sb)
 
@@ -98,7 +99,7 @@ func _setup_ui() -> void:
 		if not title_lbl:
 			title_lbl = title_bar.find_child("Label", true, false) as Label
 		if title_lbl:
-			title_lbl.add_theme_font_size_override("font_size", 9)
+			title_lbl.theme_type_variation = &"WindowTitleLabel"
 
 		var global_settings = get_node_or_null("/root/GlobalSettings")
 		if global_settings and global_settings.has_method("make_window_draggable") and window_panel:
@@ -111,24 +112,20 @@ func _setup_ui() -> void:
 		stat_sb.bg_color = Color(0.08, 0.09, 0.11, 1.0)
 		stat_sb.corner_radius_top_left = 0
 		stat_sb.corner_radius_top_right = 0
-		stat_sb.corner_radius_bottom_left = 7
-		stat_sb.corner_radius_bottom_right = 7
-		stat_sb.border_width_top = 1
+		stat_sb.corner_radius_bottom_left = 0
+		stat_sb.corner_radius_bottom_right = 0
+		stat_sb.border_width_top = 0
 		stat_sb.border_color = Color(0.18, 0.2, 0.25, 0.8)
 		status_bar.add_theme_stylebox_override("panel", stat_sb)
 
-	if output_label:
-		output_label.add_theme_font_size_override("normal_font_size", 7)
-
 	if command_input:
-		command_input.add_theme_font_size_override("font_size", 7)
 		command_input.text_submitted.connect(func(_t: String) -> void: _on_run_pressed())
 
 	if prompt_label:
-		prompt_label.add_theme_font_size_override("font_size", 7)
+		prompt_label.theme_type_variation = &"MonoLabel"
 
 	if minimize_button:
-		minimize_button.pressed.connect(_on_close_pressed)
+		minimize_button.pressed.connect(_on_minimize_pressed)
 
 	if maximize_button:
 		maximize_button.pressed.connect(_toggle_maximize)
@@ -154,22 +151,21 @@ func _setup_quick_commands() -> void:
 	for cmd in quick_cmds:
 		var btn := Button.new()
 		btn.text = cmd
-		btn.custom_minimum_size = Vector2(0, 13)
+		btn.custom_minimum_size = Vector2(0, 22)
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		btn.add_theme_font_override("font", FONT_MONO)
-		btn.add_theme_font_size_override("font_size", 5)
 
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.12, 0.13, 0.16, 0.95)
-		sb.border_width_left = 1
-		sb.border_width_top = 1
-		sb.border_width_right = 1
-		sb.border_width_bottom = 1
+		sb.border_width_left = 0
+		sb.border_width_top = 0
+		sb.border_width_right = 0
+		sb.border_width_bottom = 0
 		sb.border_color = Color(0.24, 0.28, 0.35, 0.8)
-		sb.corner_radius_top_left = 7
-		sb.corner_radius_top_right = 7
-		sb.corner_radius_bottom_right = 7
-		sb.corner_radius_bottom_left = 7
+		sb.corner_radius_top_left = 0
+		sb.corner_radius_top_right = 0
+		sb.corner_radius_bottom_right = 0
+		sb.corner_radius_bottom_left = 0
 		sb.shadow_size = 6
 		sb.shadow_color = Color(0.04, 0.06, 0.12, 0.28)
 		sb.shadow_offset = Vector2(0, 3)
@@ -204,6 +200,10 @@ func open_terminal() -> void:
 	move_to_front()
 	if command_input:
 		command_input.grab_focus()
+
+func _on_minimize_pressed() -> void:
+	hide()
+	minimized.emit()
 
 func _on_close_pressed() -> void:
 	hide()

@@ -3,6 +3,7 @@ class_name DecoderApp extends Control
 ## Controller for Decoder Application (Forensic OS Simulation)
 ## Provides decoding (HexCode, Base64, Binary, etc.) and hashing (MD5, SHA-256, etc.) tools.
 
+signal minimized()
 signal closed()
 signal mode_executed(mode_name: String, input_text: String, output_text: String)
 
@@ -100,17 +101,19 @@ func _style_window() -> void:
 	title_bar.offset_left = 0.0
 	title_bar.offset_right = 0.0
 	title_bar.offset_top = 0.0
-	title_bar.offset_bottom = 20.0
-	title_bar.custom_minimum_size = Vector2(0, 20)
+	title_bar.offset_bottom = 26.0
+	title_bar.custom_minimum_size = Vector2(0, 26)
 
 	# 2. ตั้งค่า AppTitle/HBoxContainer ให้ยืดเต็ม AppTitle
 	var title_hbox: HBoxContainer = title_bar.find_child("HBoxContainer", true, false) as HBoxContainer
 	if title_hbox:
 		title_hbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		title_hbox.offset_left = 4.0
-		title_hbox.offset_right = -4.0
-		title_hbox.custom_maximum_size = Vector2.ZERO
-		title_hbox.add_theme_constant_override("separation", 2)
+		title_hbox.offset_left = 6.0
+		title_hbox.offset_top = 2.0
+		title_hbox.offset_right = -6.0
+		title_hbox.offset_bottom = -2.0
+		title_hbox.custom_maximum_size = Vector2(-1, -1)
+		title_hbox.add_theme_constant_override("separation", 4)
 
 	var old_btn_container = title_bar.find_child("ControlButtonsHBox", true, false)
 	if old_btn_container:
@@ -145,39 +148,39 @@ func _style_window() -> void:
 	var btn_normal := StyleBoxEmpty.new()
 	var btn_hover := StyleBoxFlat.new()
 	btn_hover.bg_color = Color(1.0, 1.0, 1.0, 0.15)
-	btn_hover.corner_radius_top_left = 2
-	btn_hover.corner_radius_top_right = 2
-	btn_hover.corner_radius_bottom_right = 2
-	btn_hover.corner_radius_bottom_left = 2
+	btn_hover.corner_radius_top_left = 0
+	btn_hover.corner_radius_top_right = 0
+	btn_hover.corner_radius_bottom_right = 0
+	btn_hover.corner_radius_bottom_left = 0
 
 	var btn_pressed := StyleBoxFlat.new()
 	btn_pressed.bg_color = Color(1.0, 1.0, 1.0, 0.25)
-	btn_pressed.corner_radius_top_left = 2
-	btn_pressed.corner_radius_top_right = 2
-	btn_pressed.corner_radius_bottom_right = 2
-	btn_pressed.corner_radius_bottom_left = 2
+	btn_pressed.corner_radius_top_left = 0
+	btn_pressed.corner_radius_top_right = 0
+	btn_pressed.corner_radius_bottom_right = 0
+	btn_pressed.corner_radius_bottom_left = 0
 
 	# Exit button style (dark red #b83333, white text style terminal.tscn)
 	var exit_normal := StyleBoxFlat.new()
 	exit_normal.bg_color = Color("#b83333")
-	exit_normal.corner_radius_top_left = 2
-	exit_normal.corner_radius_top_right = 2
-	exit_normal.corner_radius_bottom_right = 2
-	exit_normal.corner_radius_bottom_left = 2
+	exit_normal.corner_radius_top_left = 0
+	exit_normal.corner_radius_top_right = 0
+	exit_normal.corner_radius_bottom_right = 0
+	exit_normal.corner_radius_bottom_left = 0
 
 	var exit_hover := StyleBoxFlat.new()
 	exit_hover.bg_color = Color(0.91, 0.08, 0.14, 1.0)
-	exit_hover.corner_radius_top_left = 2
-	exit_hover.corner_radius_top_right = 2
-	exit_hover.corner_radius_bottom_right = 2
-	exit_hover.corner_radius_bottom_left = 2
+	exit_hover.corner_radius_top_left = 0
+	exit_hover.corner_radius_top_right = 0
+	exit_hover.corner_radius_bottom_right = 0
+	exit_hover.corner_radius_bottom_left = 0
 
 	var exit_pressed := StyleBoxFlat.new()
 	exit_pressed.bg_color = Color(0.75, 0.05, 0.1, 1.0)
-	exit_pressed.corner_radius_top_left = 2
-	exit_pressed.corner_radius_top_right = 2
-	exit_pressed.corner_radius_bottom_right = 2
-	exit_pressed.corner_radius_bottom_left = 2
+	exit_pressed.corner_radius_top_left = 0
+	exit_pressed.corner_radius_top_right = 0
+	exit_pressed.corner_radius_bottom_right = 0
+	exit_pressed.corner_radius_bottom_left = 0
 
 	# 4. ตั้งค่าปุ่ม Minimize
 	if minimize_button:
@@ -187,14 +190,14 @@ func _style_window() -> void:
 		minimize_button.size = Vector2(18, 18)
 		minimize_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		minimize_button.add_theme_font_override("font", FONT_MONO)
-		minimize_button.add_theme_font_size_override("font_size", 8)
+		minimize_button.add_theme_font_size_override("font_size", 12)
 		minimize_button.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85, 1.0))
 		minimize_button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
 		minimize_button.add_theme_stylebox_override("normal", btn_normal)
 		minimize_button.add_theme_stylebox_override("hover", btn_hover)
 		minimize_button.add_theme_stylebox_override("pressed", btn_pressed)
-		if not minimize_button.pressed.is_connected(_on_close_pressed):
-			minimize_button.pressed.connect(_on_close_pressed)
+		if not minimize_button.pressed.is_connected(_on_minimize_pressed):
+			minimize_button.pressed.connect(_on_minimize_pressed)
 
 	# 5. ตั้งค่าปุ่ม Maximize
 	if maximize_button:
@@ -204,7 +207,7 @@ func _style_window() -> void:
 		maximize_button.size = Vector2(18, 18)
 		maximize_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		maximize_button.add_theme_font_override("font", FONT_MONO)
-		maximize_button.add_theme_font_size_override("font_size", 8)
+		maximize_button.add_theme_font_size_override("font_size", 12)
 		maximize_button.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85, 1.0))
 		maximize_button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
 		maximize_button.add_theme_stylebox_override("normal", btn_normal)
@@ -221,7 +224,7 @@ func _style_window() -> void:
 		exit_button.size = Vector2(18, 18)
 		exit_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		exit_button.add_theme_font_override("font", FONT_MONO)
-		exit_button.add_theme_font_size_override("font_size", 8)
+		exit_button.add_theme_font_size_override("font_size", 12)
 		exit_button.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
 		exit_button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
 		exit_button.add_theme_color_override("font_pressed_color", Color(1.0, 1.0, 1.0, 1.0))
@@ -236,6 +239,10 @@ func _style_window() -> void:
 
 func _setup_window_buttons() -> void:
 	_style_window()
+
+func _on_minimize_pressed() -> void:
+	hide()
+	minimized.emit()
 
 func _on_close_pressed() -> void:
 	hide()
@@ -254,19 +261,20 @@ func _toggle_maximize() -> void:
 		return
 	
 	_is_maximized = !_is_maximized
+	var vp: Vector2 = get_viewport_rect().size
+	if vp == Vector2.ZERO:
+		vp = Vector2(960, 540)
 	if _is_maximized:
 		_pre_maximize_pos = window_box.position
 		_pre_maximize_size = window_box.size
 		window_box.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		window_box.position = Vector2(2, 2)
-		window_box.size = Vector2(476, 246)
-		window_box.custom_minimum_size = Vector2(476, 246)
+		window_box.size = Vector2(vp.x - 4.0, vp.y - 28.0)
 		if maximize_button:
 			maximize_button.text = "❐"
 	else:
 		window_box.position = _pre_maximize_pos
 		window_box.size = _pre_maximize_size
-		window_box.custom_minimum_size = _pre_maximize_size
 		if maximize_button:
 			maximize_button.text = "□"
 
@@ -318,17 +326,17 @@ func _apply_modern_styling() -> void:
 		
 		var win_sb := StyleBoxFlat.new()
 		win_sb.bg_color = Color(0.11, 0.13, 0.18, 0.98)
-		win_sb.corner_radius_top_left = 7
-		win_sb.corner_radius_top_right = 7
-		win_sb.corner_radius_bottom_left = 7
-		win_sb.corner_radius_bottom_right = 7
+		win_sb.corner_radius_top_left = 0
+		win_sb.corner_radius_top_right = 0
+		win_sb.corner_radius_bottom_left = 0
+		win_sb.corner_radius_bottom_right = 0
 		win_sb.shadow_size = 6
 		win_sb.shadow_color = Color(0.04, 0.06, 0.12, 0.28)
 		win_sb.shadow_offset = Vector2(0, 3)
-		win_sb.border_width_left = 1
-		win_sb.border_width_top = 1
-		win_sb.border_width_right = 1
-		win_sb.border_width_bottom = 1
+		win_sb.border_width_left = 0
+		win_sb.border_width_top = 0
+		win_sb.border_width_right = 0
+		win_sb.border_width_bottom = 0
 		win_sb.border_color = Color(0.25, 0.38, 0.65, 0.7)
 		bg_panel.add_theme_stylebox_override("panel", win_sb)
 		
@@ -338,33 +346,33 @@ func _apply_modern_styling() -> void:
 		if title_bar:
 			var title_sb := StyleBoxFlat.new()
 			title_sb.bg_color = Color(0.16, 0.18, 0.26, 1.0)
-			title_sb.corner_radius_top_left = 7
-			title_sb.corner_radius_top_right = 7
+			title_sb.corner_radius_top_left = 0
+			title_sb.corner_radius_top_right = 0
 			title_sb.corner_radius_bottom_left = 0
 			title_sb.corner_radius_bottom_right = 0
-			title_sb.border_width_bottom = 1
+			title_sb.border_width_bottom = 0
 			title_sb.border_color = Color(0.22, 0.28, 0.42, 0.8)
 			title_bar.add_theme_stylebox_override("panel", title_sb)
 
 		var title_lbl := window_box.find_child("Label", true, false) as Label
 		if title_lbl:
-			title_lbl.add_theme_font_size_override("font_size", 9)
+			title_lbl.theme_type_variation = &"WindowTitleLabel"
 
 	var mode_panel := find_child("DecoderMode", true, false) as Control
 	if mode_panel:
 		var mode_sb := StyleBoxFlat.new()
 		mode_sb.bg_color = Color(0.13, 0.15, 0.22, 0.9)
-		mode_sb.corner_radius_top_left = 7
-		mode_sb.corner_radius_top_right = 7
-		mode_sb.corner_radius_bottom_left = 7
-		mode_sb.corner_radius_bottom_right = 7
+		mode_sb.corner_radius_top_left = 0
+		mode_sb.corner_radius_top_right = 0
+		mode_sb.corner_radius_bottom_left = 0
+		mode_sb.corner_radius_bottom_right = 0
 		mode_sb.shadow_size = 6
 		mode_sb.shadow_color = Color(0.04, 0.06, 0.12, 0.28)
 		mode_sb.shadow_offset = Vector2(0, 3)
-		mode_sb.border_width_left = 1
-		mode_sb.border_width_top = 1
-		mode_sb.border_width_right = 1
-		mode_sb.border_width_bottom = 1
+		mode_sb.border_width_left = 0
+		mode_sb.border_width_top = 0
+		mode_sb.border_width_right = 0
+		mode_sb.border_width_bottom = 0
 		mode_sb.border_color = Color(0.24, 0.32, 0.48, 0.6)
 		mode_panel.add_theme_stylebox_override("panel", mode_sb)
 
@@ -372,17 +380,17 @@ func _apply_modern_styling() -> void:
 	if raw_panel:
 		var raw_sb := StyleBoxFlat.new()
 		raw_sb.bg_color = Color(0.09, 0.11, 0.16, 0.95)
-		raw_sb.corner_radius_top_left = 7
-		raw_sb.corner_radius_top_right = 7
-		raw_sb.corner_radius_bottom_left = 7
-		raw_sb.corner_radius_bottom_right = 7
+		raw_sb.corner_radius_top_left = 0
+		raw_sb.corner_radius_top_right = 0
+		raw_sb.corner_radius_bottom_left = 0
+		raw_sb.corner_radius_bottom_right = 0
 		raw_sb.shadow_size = 6
 		raw_sb.shadow_color = Color(0.04, 0.06, 0.12, 0.28)
 		raw_sb.shadow_offset = Vector2(0, 3)
-		raw_sb.border_width_left = 1
-		raw_sb.border_width_top = 1
-		raw_sb.border_width_right = 1
-		raw_sb.border_width_bottom = 1
+		raw_sb.border_width_left = 0
+		raw_sb.border_width_top = 0
+		raw_sb.border_width_right = 0
+		raw_sb.border_width_bottom = 0
 		raw_sb.border_color = Color(0.22, 0.3, 0.45, 0.6)
 		raw_panel.add_theme_stylebox_override("panel", raw_sb)
 
@@ -390,41 +398,40 @@ func _apply_modern_styling() -> void:
 	if result_panel:
 		var res_sb := StyleBoxFlat.new()
 		res_sb.bg_color = Color(0.09, 0.11, 0.16, 0.95)
-		res_sb.corner_radius_top_left = 7
-		res_sb.corner_radius_top_right = 7
-		res_sb.corner_radius_bottom_left = 7
-		res_sb.corner_radius_bottom_right = 7
+		res_sb.corner_radius_top_left = 0
+		res_sb.corner_radius_top_right = 0
+		res_sb.corner_radius_bottom_left = 0
+		res_sb.corner_radius_bottom_right = 0
 		res_sb.shadow_size = 6
 		res_sb.shadow_color = Color(0.04, 0.06, 0.12, 0.28)
 		res_sb.shadow_offset = Vector2(0, 3)
-		res_sb.border_width_left = 1
-		res_sb.border_width_top = 1
-		res_sb.border_width_right = 1
-		res_sb.border_width_bottom = 1
+		res_sb.border_width_left = 0
+		res_sb.border_width_top = 0
+		res_sb.border_width_right = 0
+		res_sb.border_width_bottom = 0
 		res_sb.border_color = Color(0.22, 0.3, 0.45, 0.6)
 		result_panel.add_theme_stylebox_override("panel", res_sb)
 
 	if input_edit:
-		input_edit.add_theme_font_size_override("font_size", 7)
+		input_edit.theme_type_variation = &"MonoTextEdit"
 	if output_edit:
-		output_edit.add_theme_font_size_override("font_size", 7)
+		output_edit.theme_type_variation = &"MonoTextEdit"
 	if status_label:
-		status_label.add_theme_font_size_override("font_size", 6)
+		status_label.theme_type_variation = &"CaptionLabel"
 
 	var action_buttons: Array[Button] = [btn_decode, btn_clear, btn_copy]
 	for ab in action_buttons:
 		if ab:
-			ab.add_theme_font_size_override("font_size", 6)
 			var a_sb := StyleBoxFlat.new()
 			a_sb.bg_color = Color(0.16, 0.28, 0.46, 0.9)
-			a_sb.corner_radius_top_left = 7
-			a_sb.corner_radius_top_right = 7
-			a_sb.corner_radius_bottom_left = 7
-			a_sb.corner_radius_bottom_right = 7
-			a_sb.border_width_left = 1
-			a_sb.border_width_top = 1
-			a_sb.border_width_right = 1
-			a_sb.border_width_bottom = 1
+			a_sb.corner_radius_top_left = 0
+			a_sb.corner_radius_top_right = 0
+			a_sb.corner_radius_bottom_left = 0
+			a_sb.corner_radius_bottom_right = 0
+			a_sb.border_width_left = 0
+			a_sb.border_width_top = 0
+			a_sb.border_width_right = 0
+			a_sb.border_width_bottom = 0
 			a_sb.border_color = Color(0.35, 0.6, 0.9, 0.8)
 			a_sb.content_margin_left = 5.0
 			a_sb.content_margin_right = 5.0
@@ -543,45 +550,44 @@ func _ensure_scrollbar_styling(scrollbar: VScrollBar) -> void:
 	if not scrollbar.has_theme_stylebox_override("grabber"):
 		var grabber_box: StyleBoxFlat = StyleBoxFlat.new()
 		grabber_box.bg_color = Color(0.50, 0.75, 0.90, 0.85)
-		grabber_box.corner_radius_top_left = 1
-		grabber_box.corner_radius_top_right = 1
-		grabber_box.corner_radius_bottom_right = 1
-		grabber_box.corner_radius_bottom_left = 1
+		grabber_box.corner_radius_top_left = 0
+		grabber_box.corner_radius_top_right = 0
+		grabber_box.corner_radius_bottom_right = 0
+		grabber_box.corner_radius_bottom_left = 0
 		scrollbar.add_theme_stylebox_override("grabber", grabber_box)
 
 	if not scrollbar.has_theme_stylebox_override("grabber_highlight"):
 		var hl_box: StyleBoxFlat = StyleBoxFlat.new()
 		hl_box.bg_color = Color(0.70, 0.90, 1.0, 1.0)
-		hl_box.corner_radius_top_left = 1
-		hl_box.corner_radius_top_right = 1
-		hl_box.corner_radius_bottom_right = 1
-		hl_box.corner_radius_bottom_left = 1
+		hl_box.corner_radius_top_left = 0
+		hl_box.corner_radius_top_right = 0
+		hl_box.corner_radius_bottom_right = 0
+		hl_box.corner_radius_bottom_left = 0
 		scrollbar.add_theme_stylebox_override("grabber_highlight", hl_box)
 
 	if not scrollbar.has_theme_stylebox_override("grabber_pressed"):
 		var pr_box: StyleBoxFlat = StyleBoxFlat.new()
 		pr_box.bg_color = Color(1.0, 1.0, 1.0, 1.0)
-		pr_box.corner_radius_top_left = 1
-		pr_box.corner_radius_top_right = 1
-		pr_box.corner_radius_bottom_right = 1
-		pr_box.corner_radius_bottom_left = 1
+		pr_box.corner_radius_top_left = 0
+		pr_box.corner_radius_top_right = 0
+		pr_box.corner_radius_bottom_right = 0
+		pr_box.corner_radius_bottom_left = 0
 		scrollbar.add_theme_stylebox_override("grabber_pressed", pr_box)
 
 func _register_mode_button(btn: Button, mode_name: String, decode_func: Callable) -> void:
 	if not btn:
 		return
 	btn.toggle_mode = true
-	btn.add_theme_font_size_override("font_size", 6)
 	var m_sb := StyleBoxFlat.new()
 	m_sb.bg_color = Color(0.16, 0.20, 0.28, 0.85)
-	m_sb.corner_radius_top_left = 7
-	m_sb.corner_radius_top_right = 7
-	m_sb.corner_radius_bottom_left = 7
-	m_sb.corner_radius_bottom_right = 7
-	m_sb.border_width_left = 1
-	m_sb.border_width_top = 1
-	m_sb.border_width_right = 1
-	m_sb.border_width_bottom = 1
+	m_sb.corner_radius_top_left = 0
+	m_sb.corner_radius_top_right = 0
+	m_sb.corner_radius_bottom_left = 0
+	m_sb.corner_radius_bottom_right = 0
+	m_sb.border_width_left = 0
+	m_sb.border_width_top = 0
+	m_sb.border_width_right = 0
+	m_sb.border_width_bottom = 0
 	m_sb.border_color = Color(0.28, 0.38, 0.52, 0.7)
 	m_sb.content_margin_left = 4.0
 	m_sb.content_margin_right = 4.0

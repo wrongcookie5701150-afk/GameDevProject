@@ -77,6 +77,8 @@ func _ready() -> void:
 	
 	# Find and connect all interact objects reliably
 	_connect_all_interact_objects()
+	if has_node("/root/GlobalSettings"):
+		GlobalSettings.preload_scene_async(SCENE_03_PATH)
 
 func _connect_all_interact_objects() -> void:
 	var objects = find_children("*", "InteractObject", true, false)
@@ -260,7 +262,7 @@ func _mark_messages_read() -> void:
 	)
 
 func _enter_pc_scene() -> void:
-	var result: Error = get_tree().change_scene_to_file(SCENE_03_PATH)
+	var result: Error = GlobalSettings.change_scene_preloaded(get_tree(), SCENE_03_PATH) if has_node("/root/GlobalSettings") else get_tree().change_scene_to_file(SCENE_03_PATH)
 	if result != OK:
 		push_error("Unable to load Scene 3: %s (error %d)" % [SCENE_03_PATH, result])
 

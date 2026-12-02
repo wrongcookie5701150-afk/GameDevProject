@@ -22,10 +22,6 @@ content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
 bg_color = Color(0.2, 0.25, 0.3, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.4, 0.5, 0.6, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
@@ -34,15 +30,7 @@ content_margin_top = 2.0
 content_margin_right = 4.0
 content_margin_bottom = 2.0
 bg_color = Color(0.16, 0.2, 0.26, 0.85)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.3, 0.42, 0.52, 0.7)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
 content_margin_left = 4.0
@@ -50,15 +38,7 @@ content_margin_top = 2.0
 content_margin_right = 4.0
 content_margin_bottom = 2.0
 bg_color = Color(0.12, 0.25, 0.4, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.55, 0.82, 1, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
 content_margin_left = 4.0
@@ -66,50 +46,22 @@ content_margin_top = 2.0
 content_margin_right = 4.0
 content_margin_bottom = 2.0
 bg_color = Color(0.25, 0.35, 0.48, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.45, 0.7, 0.95, 0.9)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s2nvr"]
 bg_color = Color(0.36659512, 0.36659443, 0.36659434, 1)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mode_grabber"]
 bg_color = Color(0.501961, 0.74902, 0.901961, 0.85098)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mode_grabber_hl"]
 bg_color = Color(0.701961, 0.901961, 1, 1)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mode_grabber_pr"]
 bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_o37tj"]
 bg_color = Color(0.17269507, 0.2818127, 0.3491084, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.40832943, 0.4083295, 0.40832922, 1)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vbs1i"]
@@ -126,8 +78,6 @@ content_margin_top = 2.0
 content_margin_right = 4.0
 content_margin_bottom = 2.0
 bg_color = Color(0.14, 0.17, 0.22, 1)
-border_width_top = 1
-border_width_bottom = 1
 border_color = Color(0.28, 0.35, 0.45, 0.8)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_decode_normal"]
@@ -136,15 +86,7 @@ content_margin_top = 2.0
 content_margin_right = 6.0
 content_margin_bottom = 2.0
 bg_color = Color(0.12, 0.32, 0.28, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.3, 0.8, 0.55, 0.9)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_decode_pressed"]
 content_margin_left = 6.0
@@ -152,15 +94,7 @@ content_margin_top = 2.0
 content_margin_right = 6.0
 content_margin_bottom = 2.0
 bg_color = Color(0.08, 0.22, 0.2, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.6, 1, 0.85, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_decode_hover"]
 content_margin_left = 6.0
@@ -168,15 +102,7 @@ content_margin_top = 2.0
 content_margin_right = 6.0
 content_margin_bottom = 2.0
 bg_color = Color(0.16, 0.42, 0.36, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.45, 1, 0.75, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [node name="DecoderApp" type="Control" unique_id=934291513]
 layout_mode = 3
@@ -188,38 +114,40 @@ grow_vertical = 2
 script = ExtResource("1_decoder_script")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=2079680603]
-custom_minimum_size = Vector2(400, 200)
+clip_contents = true
+custom_minimum_size = Vector2(320, 200)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = -100.0
-offset_right = 200.0
-offset_bottom = 100.0
+offset_left = -320.0
+offset_top = -190.0
+offset_right = 320.0
+offset_bottom = 190.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.17770514, 0.13656059, 0.13141516, 1)
 
 [node name="AppTitle" type="Panel" parent="ColorRect" unique_id=910379152]
-custom_minimum_size = Vector2(0, 15)
-layout_mode = 0
-offset_right = 400.0
-offset_bottom = 15.0
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 26.0
+grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_lkvpo")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ColorRect/AppTitle" unique_id=2047097196]
-custom_maximum_size = Vector2(390, -1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 5.0
-offset_top = 1.5
-offset_right = -5.0
-offset_bottom = -1.5
+offset_left = 6.0
+offset_top = 2.0
+offset_right = -6.0
+offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -232,13 +160,13 @@ stretch_mode = 4
 [node name="Label" type="Label" parent="ColorRect/AppTitle/HBoxContainer" unique_id=1653848902]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 8
+theme_type_variation = &"WindowTitleLabel"
 text = "Decoder & Hash Tool"
 
 [node name="Minimize" type="Button" parent="ColorRect/AppTitle/HBoxContainer" unique_id=2045449340]
 layout_mode = 2
+theme_type_variation = &"WindowControlButton"
 theme_override_colors/icon_normal_color = Color(0.96862745, 1, 0, 1)
-theme_override_constants/icon_max_width = 10
 theme_override_styles/normal = SubResource("StyleBoxEmpty_s2nvr")
 icon = ExtResource("2_mkyks")
 
@@ -246,12 +174,11 @@ icon = ExtResource("2_mkyks")
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
+theme_type_variation = &"WindowControlButton"
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/icon_normal_color = Color(0.85490197, 0, 0, 1)
 theme_override_colors/icon_pressed_color = Color(0.85490197, 0, 0, 1)
 theme_override_colors/icon_hover_color = Color(0.85490197, 0, 0, 1)
-theme_override_constants/icon_max_width = 10
-theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxEmpty_lkvpo")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_endue")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_i3e8x")
@@ -259,15 +186,18 @@ icon = ExtResource("2_mkyks")
 icon_alignment = 1
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ColorRect" unique_id=957324351]
-layout_mode = 0
-offset_top = 15.0
-offset_right = 400.0
-offset_bottom = 200.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 26.0
+grow_horizontal = 2
+grow_vertical = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 0
 
 [node name="DecoderMode" type="Panel" parent="ColorRect/HBoxContainer" unique_id=1275943839]
-custom_minimum_size = Vector2(96, 0)
+custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_endue")
 
@@ -290,19 +220,17 @@ theme_override_constants/separation = 2
 
 [node name="Label" type="Label" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=753607868]
 layout_mode = 2
+theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.4, 0.85, 1, 1)
-theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 text = "── Decoders ──"
 horizontal_alignment = 1
 
 [node name="BtnHex" type="Button" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=1998191668]
-custom_minimum_size = Vector2(0, 15)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.95, 0.95, 1, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -310,12 +238,11 @@ text = "HexCode"
 alignment = 0
 
 [node name="BtnBase64" type="Button" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=206301329]
-custom_minimum_size = Vector2(0, 15)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.95, 0.95, 1, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -323,12 +250,11 @@ text = "Base64"
 alignment = 0
 
 [node name="BtnBinary" type="Button" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=379747395]
-custom_minimum_size = Vector2(0, 15)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.95, 0.95, 1, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -336,12 +262,11 @@ text = "Binary"
 alignment = 0
 
 [node name="BtnROT13" type="Button" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=1702835857]
-custom_minimum_size = Vector2(0, 15)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -349,12 +274,11 @@ text = "ROT13"
 alignment = 0
 
 [node name="BtnMorse" type="Button" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=1702835858]
-custom_minimum_size = Vector2(0, 15)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -362,12 +286,11 @@ text = "Morse Code"
 alignment = 0
 
 [node name="BtnURL" type="Button" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=1702835859]
-custom_minimum_size = Vector2(0, 15)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -375,12 +298,11 @@ text = "URL Decode"
 alignment = 0
 
 [node name="BtnReverse" type="Button" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=1702835860]
-custom_minimum_size = Vector2(0, 15)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -388,12 +310,11 @@ text = "Reverse Text"
 alignment = 0
 
 [node name="BtnAtbash" type="Button" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=1702835861]
-custom_minimum_size = Vector2(0, 15)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -405,19 +326,17 @@ layout_mode = 2
 
 [node name="Label2" type="Label" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=1853732660]
 layout_mode = 2
+theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
-theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 text = "── Hash / Check ──"
 horizontal_alignment = 1
 
 [node name="BtnMD5" type="Button" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=1702835856]
-custom_minimum_size = Vector2(0, 15)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.95, 0.95, 1, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -425,12 +344,11 @@ text = "MD5 Hash"
 alignment = 0
 
 [node name="BtnSHA256" type="Button" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=2066770561]
-custom_minimum_size = Vector2(0, 15)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.95, 0.95, 1, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -438,12 +356,11 @@ text = "SHA-256"
 alignment = 0
 
 [node name="BtnSHA1" type="Button" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=302357218]
-custom_minimum_size = Vector2(0, 15)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -451,12 +368,11 @@ text = "SHA-1"
 alignment = 0
 
 [node name="BtnCRC32" type="Button" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=302357219]
-custom_minimum_size = Vector2(0, 15)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -495,10 +411,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"MonoTextEdit"
 theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
 theme_override_colors/font_placeholder_color = Color(0.89411765, 0.89411765, 0.89411765, 0.65882355)
-theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxEmpty_vbs1i")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_jl27j")
 placeholder_text = "Input: 
@@ -508,7 +423,7 @@ placeholder_text = "Input:
 wrap_mode = 1
 
 [node name="ActionToolbar" type="PanelContainer" parent="ColorRect/HBoxContainer/VBoxContainer" unique_id=630209901]
-custom_minimum_size = Vector2(0, 18)
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_toolbar")
 
@@ -518,37 +433,34 @@ theme_override_constants/separation = 10
 alignment = 1
 
 [node name="BtnDecode" type="Button" parent="ColorRect/HBoxContainer/VBoxContainer/ActionToolbar/HBox" unique_id=630209904]
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.9, 1, 0.95, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_decode_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_decode_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_decode_hover")
 text = "▶ Decode"
 
 [node name="BtnCopy" type="Button" parent="ColorRect/HBoxContainer/VBoxContainer/ActionToolbar/HBox" unique_id=630209905]
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.85, 0.95, 1, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "Copy"
 
 [node name="BtnClear" type="Button" parent="ColorRect/HBoxContainer/VBoxContainer/ActionToolbar/HBox" unique_id=630209906]
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(1, 0.7, 0.7, 1)
 theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 7
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -566,9 +478,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"MonoTextEdit"
 theme_override_colors/font_color = Color(0.4, 1, 0.7, 1)
-theme_override_fonts/font = ExtResource("3_font_mono")
-theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxEmpty_vbs1i")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_jl27j")
 placeholder_text = "Output: Result will appear here after selecting a mode..."

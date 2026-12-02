@@ -6,15 +6,7 @@
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot"]
 bg_color = Color(0.0470588, 0.0784314, 0.12549, 0.75)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.247059, 0.443137, 0.654902, 0.6)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
 
 [node name="InventoryBar" type="Control" unique_id=712839101]
 layout_mode = 3
@@ -50,7 +42,7 @@ alignment = 2
 visible = false
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_thai_font")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 theme_override_colors/font_color = Color(0.4, 0.9, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
 theme_override_constants/shadow_offset_x = 1
@@ -74,7 +66,7 @@ size_flags_horizontal = 0
 size_flags_vertical = 0
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("2_pixel_font")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(0.7, 0.85, 1, 0.9)
 text = "1"
 
@@ -100,7 +92,7 @@ size_flags_horizontal = 0
 size_flags_vertical = 0
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("2_pixel_font")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(0.7, 0.85, 1, 0.9)
 text = "2"
 
@@ -126,7 +118,7 @@ size_flags_horizontal = 0
 size_flags_vertical = 0
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("2_pixel_font")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(0.7, 0.85, 1, 0.9)
 text = "3"
 

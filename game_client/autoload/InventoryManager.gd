@@ -321,6 +321,9 @@ func show_knowledge_toast(message: String, parent_context: Node = null) -> void:
 	target_parent.add_child(toast_layer)
 	if toast_layer.has_method("show_message"):
 		toast_layer.call("show_message", message, 3.0)
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_sfx"):
+		gs.call("play_sfx", "notify_info")
 
 ## แปะโน้ตที่กำลังเลือกอยู่ลงกระดาน NoteBoard
 func pin_active_note_to_board() -> String:

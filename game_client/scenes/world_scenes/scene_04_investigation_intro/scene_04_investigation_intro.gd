@@ -62,6 +62,8 @@ func _ready() -> void:
 			phone_panel.march_chat_completed.connect(_on_march_chat_completed)
 		if phone_panel.has_signal("closed"):
 			phone_panel.closed.connect(_on_phone_closed)
+	if has_node("/root/GlobalSettings"):
+		GlobalSettings.preload_scene_async(SCENE_05_PATH)
 	
 	if phone_toggle_button:
 		phone_toggle_button.focus_mode = Control.FOCUS_NONE
@@ -505,7 +507,7 @@ func _enter_taodam_isolation_scene() -> void:
 			inv.remove_item("ev_drive")
 		inv.investigation_phase = 1
 
-	var result: Error = get_tree().change_scene_to_file(SCENE_05_PATH)
+	var result: Error = GlobalSettings.change_scene_preloaded(get_tree(), SCENE_05_PATH) if has_node("/root/GlobalSettings") else get_tree().change_scene_to_file(SCENE_05_PATH)
 	if result != OK:
 		push_error("Unable to load Scene 5: %s (error %d)" % [SCENE_05_PATH, result])
 

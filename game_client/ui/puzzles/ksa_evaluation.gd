@@ -10,7 +10,7 @@ func _ready() -> void:
 	super._ready()
 	if results_label:
 		results_label.add_theme_font_override("font", FONT_THAI)
-		results_label.add_theme_font_size_override("font_size", 5)
+		results_label.add_theme_font_size_override("font_size", 8)
 		results_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	acknowledge_button.pressed.connect(_on_acknowledge_pressed)
 	_refresh_results()

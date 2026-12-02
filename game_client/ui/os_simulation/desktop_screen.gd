@@ -159,26 +159,62 @@ func _resolve_all_nodes() -> void:
 	toast_label = _find_node_safe("ToastLabel") as Label
 
 func _init_taskbar_styles() -> void:
+	# Windows 11 Fluent Light Acrylic taskbar tabs
 	_tab_style_active = StyleBoxFlat.new()
-	_tab_style_active.bg_color = Color(0.18, 0.28, 0.44, 0.95)
+	_tab_style_active.bg_color = Color(1.0, 1.0, 1.0, 0.92)
+	_tab_style_active.border_width_left = 1
+	_tab_style_active.border_width_top = 1
+	_tab_style_active.border_width_right = 1
 	_tab_style_active.border_width_bottom = 2
-	_tab_style_active.border_color = Color(0.35, 0.75, 1.0, 1.0)
-	_tab_style_active.content_margin_left = 5.0
-	_tab_style_active.content_margin_right = 5.0
-	_tab_style_active.content_margin_top = 1.0
-	_tab_style_active.content_margin_bottom = 1.0
-	_tab_style_active.corner_radius_top_left = 2
-	_tab_style_active.corner_radius_top_right = 2
-	
+	_tab_style_active.border_color = Color(0.0, 0.404, 0.753, 1.0)
+	_tab_style_active.content_margin_left = 8.0
+	_tab_style_active.content_margin_right = 8.0
+	_tab_style_active.content_margin_top = 2.0
+	_tab_style_active.content_margin_bottom = 2.0
+	_tab_style_active.corner_radius_top_left = 5
+	_tab_style_active.corner_radius_top_right = 5
+	_tab_style_active.corner_radius_bottom_left = 5
+	_tab_style_active.corner_radius_bottom_right = 5
+
 	_tab_style_inactive = StyleBoxFlat.new()
-	_tab_style_inactive.bg_color = Color(0.1, 0.14, 0.22, 0.75)
-	_tab_style_inactive.border_width_bottom = 0
-	_tab_style_inactive.content_margin_left = 5.0
-	_tab_style_inactive.content_margin_right = 5.0
-	_tab_style_inactive.content_margin_top = 1.0
-	_tab_style_inactive.content_margin_bottom = 1.0
-	_tab_style_inactive.corner_radius_top_left = 2
-	_tab_style_inactive.corner_radius_top_right = 2
+	_tab_style_inactive.bg_color = Color(1.0, 1.0, 1.0, 0.46)
+	_tab_style_inactive.border_width_left = 1
+	_tab_style_inactive.border_width_top = 1
+	_tab_style_inactive.border_width_right = 1
+	_tab_style_inactive.border_width_bottom = 1
+	_tab_style_inactive.border_color = Color(0.76, 0.81, 0.88, 0.85)
+	_tab_style_inactive.content_margin_left = 8.0
+	_tab_style_inactive.content_margin_right = 8.0
+	_tab_style_inactive.content_margin_top = 2.0
+	_tab_style_inactive.content_margin_bottom = 2.0
+	_tab_style_inactive.corner_radius_top_left = 5
+	_tab_style_inactive.corner_radius_top_right = 5
+	_tab_style_inactive.corner_radius_bottom_left = 5
+	_tab_style_inactive.corner_radius_bottom_right = 5
+
+	# Apply Windows 11 light Start Menu button styling
+	if start_menu_popup:
+		var menu_normal := StyleBoxFlat.new()
+		menu_normal.bg_color = Color(1, 1, 1, 0.0)
+		menu_normal.corner_radius_top_left = 5
+		menu_normal.corner_radius_top_right = 5
+		menu_normal.corner_radius_bottom_left = 5
+		menu_normal.corner_radius_bottom_right = 5
+		menu_normal.content_margin_left = 6.0
+		menu_normal.content_margin_right = 6.0
+		var menu_hover := menu_normal.duplicate() as StyleBoxFlat
+		menu_hover.bg_color = Color(0.0, 0.404, 0.753, 0.12)
+		for child in start_menu_popup.find_children("*", "Button", true, false):
+			var btn := child as Button
+			btn.add_theme_stylebox_override("normal", menu_normal)
+			btn.add_theme_stylebox_override("hover", menu_hover)
+			btn.add_theme_stylebox_override("pressed", menu_hover)
+			if btn != start_menu_leave_btn:
+				btn.add_theme_color_override("font_color", Color(0.11, 0.14, 0.19, 1.0))
+				btn.add_theme_color_override("font_hover_color", Color(0.0, 0.404, 0.753, 1.0))
+			else:
+				btn.add_theme_color_override("font_color", Color(0.77, 0.17, 0.11, 1.0))
+				btn.add_theme_color_override("font_hover_color", Color(0.9, 0.1, 0.08, 1.0))
 
 func _init_taskbar() -> void:
 	if clock_label:
@@ -313,7 +349,7 @@ func _on_folder_downloaded_from_disk() -> void:
 	if menu_files:
 		menu_files.visible = true
 	
-	_show_toast("🔔 GG Disk: ดาวน์โหลดโฟลเดอร์ 'งานกลุ่ม' ลง Desktop สำเร็จ!")
+	_show_toast("GG Disk: ดาวน์โหลดโฟลเดอร์ 'งานกลุ่ม' ลง Desktop สำเร็จ!")
 	
 	# Send T03 Telemetry event
 	TelemetryManager.track_event(
@@ -348,6 +384,9 @@ func _show_toast(message: String) -> void:
 	toast_label.text = message
 	notification_toast.show()
 	notification_toast.move_to_front()
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_notification_sfx_for_message"):
+		gs.call("play_notification_sfx_for_message", message)
 	
 	_toast_timer = get_tree().create_timer(3.0)
 	_toast_timer.timeout.connect(func() -> void:
@@ -400,6 +439,9 @@ func _open_app_window(win: Control, tab_title: String) -> void:
 	win.move_to_front()
 	_update_taskbar_tab(win, tab_title, true)
 	_highlight_active_tab(win)
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_sfx"):
+		gs.call("play_sfx", "window_click", 0.05, -4.0)
 
 # Minimize window (keeps taskbar tab but unhighlights it)
 func _minimize_app_window(win: Control) -> void:
@@ -425,12 +467,13 @@ func _update_taskbar_tab(win: Control, tab_title: String, is_active: bool) -> vo
 	if not existing_tab and is_active:
 		var new_tab: Button = Button.new()
 		new_tab.name = tab_name
+		new_tab.theme_type_variation = &"TaskbarButton"
 		new_tab.text = " " + tab_title.substr(0, 14)
-		new_tab.custom_minimum_size = Vector2(65, 16)
+		new_tab.custom_minimum_size = Vector2(114, 26)
 		new_tab.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		new_tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		new_tab.add_theme_font_override("font", FONT_MONO)
-		new_tab.add_theme_font_size_override("font_size", 7)
+		new_tab.add_theme_color_override("font_color", Color(0.08, 0.11, 0.16, 1.0))
+		new_tab.add_theme_color_override("font_hover_color", Color(0.0, 0.404, 0.753, 1.0))
 		new_tab.add_theme_stylebox_override("normal", _tab_style_active)
 		new_tab.add_theme_stylebox_override("hover", _tab_style_active)
 		new_tab.add_theme_stylebox_override("pressed", _tab_style_active)
@@ -469,11 +512,13 @@ func _highlight_active_tab(active_win: Control) -> void:
 			if is_current:
 				child.add_theme_stylebox_override("normal", _tab_style_active)
 				child.add_theme_stylebox_override("hover", _tab_style_active)
-				child.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+				child.add_theme_color_override("font_color", Color(0.06, 0.10, 0.16, 1.0))
+				child.add_theme_color_override("font_hover_color", Color(0.0, 0.404, 0.753, 1.0))
 			else:
 				child.add_theme_stylebox_override("normal", _tab_style_inactive)
 				child.add_theme_stylebox_override("hover", _tab_style_active)
-				child.add_theme_color_override("font_color", Color(0.75, 0.82, 0.9, 0.8))
+				child.add_theme_color_override("font_color", Color(0.25, 0.30, 0.38, 1.0))
+				child.add_theme_color_override("font_hover_color", Color(0.06, 0.10, 0.16, 1.0))
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

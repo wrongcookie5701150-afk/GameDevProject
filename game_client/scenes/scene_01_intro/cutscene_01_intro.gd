@@ -15,7 +15,9 @@ signal dialogue_line_completed(index: int)
 signal dialogue_finished
 signal cutscene_completed
 
-const SCENE_02_TUTORIAL_PATH: String = "res://scenes/world_scenes/scene_02_tutorial/Scene_02_Tutorial.tscn" 
+const SCENE_02_TUTORIAL_PATH: String = "res://scenes/world_scenes/scene_02_tutorial/Scene_02_Tutorial.tscn"
+const INCOMING_CALL_MODAL_SCENE: PackedScene = preload("res://ui/overlays/incoming_call_modal.tscn")
+const CUTSCENE_DIALOGUE_BOX_SCENE: PackedScene = preload("res://ui/overlays/cutscene_dialogue_box.tscn")
 
 const DIALOGUE_SEQUENCE: Array[Dictionary] = [
 	{
@@ -173,201 +175,55 @@ func _setup_ui() -> void:
 		canvas_layer.name = "CanvasLayer"
 		add_child(canvas_layer)
 
-	var font_thai: Font = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Medium.ttf") if ResourceLoader.exists("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Medium.ttf") else null
-	var font_thai_bold: Font = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Bold.ttf") if ResourceLoader.exists("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Bold.ttf") else font_thai
-	var font_mono: Font = load("res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf") if ResourceLoader.exists("res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf") else null
-
-	# Incoming call notification modal
-	incoming_call_modal = canvas_layer.get_node_or_null("Incoming_Call_UI") as PanelContainer
-	if not incoming_call_modal:
-		incoming_call_modal = PanelContainer.new()
+	# Incoming call notification modal (replace empty shell from Scene_01_Intro.tscn)
+	var existing_call: Node = canvas_layer.get_node_or_null("Incoming_Call_UI")
+	if existing_call and existing_call.get_child_count() == 0:
+		canvas_layer.remove_child(existing_call)
+		existing_call.queue_free()
+		existing_call = null
+	if existing_call is PanelContainer:
+		incoming_call_modal = existing_call as PanelContainer
+	else:
+		incoming_call_modal = INCOMING_CALL_MODAL_SCENE.instantiate() as PanelContainer
 		incoming_call_modal.name = "Incoming_Call_UI"
 		canvas_layer.add_child(incoming_call_modal)
-	incoming_call_modal.position = Vector2(145, 36)
-	incoming_call_modal.custom_minimum_size = Vector2(190, 50)
-	incoming_call_modal.size = Vector2(190, 50)
-	incoming_call_modal.mouse_filter = Control.MOUSE_FILTER_STOP
-	incoming_call_modal.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	incoming_call_modal.gui_input.connect(func(event: InputEvent):
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			_answer_call()
-	)
-	var call_style := StyleBoxFlat.new()
-	call_style.bg_color = Color(0.08, 0.12, 0.20, 0.95)
-	call_style.border_width_left = 2
-	call_style.border_width_top = 2
-	call_style.border_width_right = 2
-	call_style.border_width_bottom = 2
-	call_style.border_color = Color(0.3, 0.85, 0.45, 0.95) # Green call ring border
-	call_style.corner_radius_top_left = 4
-	call_style.corner_radius_top_right = 4
-	call_style.corner_radius_bottom_right = 4
-	call_style.corner_radius_bottom_left = 4
-	call_style.content_margin_left = 8.0
-	call_style.content_margin_right = 8.0
-	call_style.content_margin_top = 6.0
-	call_style.content_margin_bottom = 6.0
-	incoming_call_modal.add_theme_stylebox_override("panel", call_style)
 	incoming_call_modal.visible = false
-	var call_vbox := VBoxContainer.new()
-	call_vbox.add_theme_constant_override("separation", 2)
-	incoming_call_modal.add_child(call_vbox)
-
-	var call_header := Label.new()
-	call_header.text = "📞 สายเรียกเข้า (Incoming Call)..."
-	if font_thai_bold: call_header.add_theme_font_override("font", font_thai_bold)
-	call_header.add_theme_font_size_override("font_size", 7)
-	call_header.add_theme_color_override("font_color", Color(0.4, 0.9, 0.5, 1.0))
-	call_vbox.add_child(call_header)
-
-	var call_name := Label.new()
-	call_name.text = "เมษา (Mesasohot131415)"
-	if font_thai_bold: call_name.add_theme_font_override("font", font_thai_bold)
-	call_name.add_theme_font_size_override("font_size", 8)
-	call_name.add_theme_color_override("font_color", Color.WHITE)
-	call_vbox.add_child(call_name)
-
-	var call_prompt := Label.new()
-	call_prompt.text = "กด [Space] หรือคลิกเพื่อรับสาย"
-	if font_thai: call_prompt.add_theme_font_override("font", font_thai)
-	call_prompt.add_theme_font_size_override("font_size", 6)
-	call_prompt.add_theme_color_override("font_color", Color(0.7, 0.8, 0.9, 0.8))
-	call_vbox.add_child(call_prompt)
+	if incoming_call_modal.has_signal("answered"):
+		incoming_call_modal.connect("answered", _answer_call)
+	else:
+		incoming_call_modal.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+				_answer_call()
+		)
 
 	# Main Dialogue Box (fixed to bottom of viewport 480x270)
-	dialogue_box = canvas_layer.get_node_or_null("Dialogue_Box") as PanelContainer
-	if not dialogue_box:
-		dialogue_box = PanelContainer.new()
+	var existing_dialogue: Node = canvas_layer.get_node_or_null("Dialogue_Box")
+	if existing_dialogue and existing_dialogue.get_child_count() == 0:
+		canvas_layer.remove_child(existing_dialogue)
+		existing_dialogue.queue_free()
+		existing_dialogue = null
+	if existing_dialogue is PanelContainer:
+		dialogue_box = existing_dialogue as PanelContainer
+	else:
+		dialogue_box = CUTSCENE_DIALOGUE_BOX_SCENE.instantiate() as PanelContainer
 		dialogue_box.name = "Dialogue_Box"
 		canvas_layer.add_child(dialogue_box)
-	dialogue_box.position = Vector2(14, 190)
-	dialogue_box.custom_minimum_size = Vector2(452, 72)
-	dialogue_box.size = Vector2(452, 72)
-	dialogue_box.mouse_filter = Control.MOUSE_FILTER_STOP
-	dialogue_box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-
-	var box_style := StyleBoxFlat.new()
-	box_style.bg_color = Color(0.05, 0.08, 0.17, 0.96) # Dark Navy #0E152B
-	box_style.border_width_left = 2
-	box_style.border_width_top = 2
-	box_style.border_width_right = 2
-	box_style.border_width_bottom = 2
-	box_style.border_color = Color(0.88, 0.74, 0.58, 1.0) # Warm Cream/Beige #E0C097
-	box_style.corner_radius_top_left = 4
-	box_style.corner_radius_top_right = 4
-	box_style.corner_radius_bottom_right = 4
-	box_style.corner_radius_bottom_left = 4
-	box_style.content_margin_left = 8.0
-	box_style.content_margin_right = 8.0
-	box_style.content_margin_top = 6.0
-	box_style.content_margin_bottom = 6.0
-	dialogue_box.add_theme_stylebox_override("panel", box_style)
 	dialogue_box.visible = false
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 10)
-	dialogue_box.add_child(hbox)
 
-	# Left profile section: avatar frame + character name
-	var left_box := HBoxContainer.new()
-	left_box.name = "ProfileSection"
-	left_box.custom_minimum_size = Vector2(138, 56)
-	left_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left_box.add_theme_constant_override("separation", 8)
-	left_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	hbox.add_child(left_box)
+	speaker_avatar_rect = dialogue_box.find_child("AvatarRect", true, false) as TextureRect
+	speaker_name_label = dialogue_box.find_child("SpeakerNameLabel", true, false) as Label
+	dialogue_text_label = dialogue_box.find_child("DialogueTextLabel", true, false) as Label
+	prompt_arrow = dialogue_box.find_child("PromptArrow", true, false) as Label
 
-	var avatar_panel := PanelContainer.new()
-	avatar_panel.name = "AvatarPanel"
-	avatar_panel.custom_minimum_size = Vector2(48, 48)
-	avatar_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var av_style := StyleBoxFlat.new()
-	av_style.bg_color = Color(0.10, 0.14, 0.24, 0.95)
-	av_style.border_width_left = 1
-	av_style.border_width_top = 1
-	av_style.border_width_right = 1
-	av_style.border_width_bottom = 1
-	av_style.border_color = Color(0.88, 0.74, 0.58, 0.95)
-	av_style.corner_radius_top_left = 4
-	av_style.corner_radius_top_right = 4
-	av_style.corner_radius_bottom_right = 4
-	av_style.corner_radius_bottom_left = 4
-	av_style.content_margin_left = 2.0
-	av_style.content_margin_right = 2.0
-	av_style.content_margin_top = 2.0
-	av_style.content_margin_bottom = 2.0
-	avatar_panel.add_theme_stylebox_override("panel", av_style)
-	avatar_panel.clip_contents = true
-	left_box.add_child(avatar_panel)
-
-	# Speaker portrait frame (centered base emoji without skin tone modifiers)
-	speaker_avatar_rect = TextureRect.new()
-	speaker_avatar_rect.name = "AvatarRect"
-	speaker_avatar_rect.custom_minimum_size = Vector2(44, 44)
-	speaker_avatar_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	speaker_avatar_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	speaker_avatar_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	speaker_avatar_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	speaker_avatar_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	avatar_panel.add_child(speaker_avatar_rect)
-
-	speaker_name_label = Label.new()
-	speaker_name_label.name = "SpeakerNameLabel"
-	speaker_name_label.text = "เมษา (โทรศัพท์)"
-	if font_thai_bold: speaker_name_label.add_theme_font_override("font", font_thai_bold)
-	speaker_name_label.add_theme_font_size_override("font_size", 8)
-	speaker_name_label.add_theme_color_override("font_color", Color(1.0, 0.90, 0.78, 1.0))
-	speaker_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	speaker_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	speaker_name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	left_box.add_child(speaker_name_label)
-
-	# Vertical divider line
-	var divider := ColorRect.new()
-	divider.custom_minimum_size = Vector2(1, 50)
-	divider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	divider.color = Color(0.88, 0.74, 0.58, 0.45)
-	hbox.add_child(divider)
-
-	# Right dialogue text area + advance arrow
-	var right_box := MarginContainer.new()
-	right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right_box.add_theme_constant_override("margin_left", 8)
-	right_box.add_theme_constant_override("margin_right", 8)
-	right_box.add_theme_constant_override("margin_top", 4)
-	right_box.add_theme_constant_override("margin_bottom", 4)
-	hbox.add_child(right_box)
-
-	dialogue_text_label = Label.new()
-	dialogue_text_label.name = "DialogueTextLabel"
-	if font_thai: dialogue_text_label.add_theme_font_override("font", font_thai)
-	dialogue_text_label.add_theme_font_size_override("font_size", 8)
-	dialogue_text_label.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0, 1.0))
-	dialogue_text_label.add_theme_constant_override("line_spacing", 3)
-	dialogue_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue_text_label.text = ""
-	dialogue_text_label.visible_ratio = 0.0
-	right_box.add_child(dialogue_text_label)
-
-	# Blinking Downward Triangle Arrow Indicator (Matching '▼')
-	prompt_arrow = Label.new()
-	prompt_arrow.name = "PromptArrow"
-	prompt_arrow.text = "▼"
-	if font_mono: prompt_arrow.add_theme_font_override("font", font_mono)
-	prompt_arrow.add_theme_font_size_override("font_size", 8)
-	prompt_arrow.add_theme_color_override("font_color", Color.WHITE)
-	prompt_arrow.size_flags_horizontal = Control.SIZE_SHRINK_END
-	prompt_arrow.size_flags_vertical = Control.SIZE_SHRINK_END
-	prompt_arrow.visible = false
-	right_box.add_child(prompt_arrow)
-
-	dialogue_box.gui_input.connect(_on_dialogue_box_gui_input)
+	if dialogue_box.has_signal("advance_requested"):
+		dialogue_box.connect("advance_requested", _advance_dialogue)
+	else:
+		dialogue_box.gui_input.connect(_on_dialogue_box_gui_input)
 
 	# Fullscreen fade overlay for transitions
 	fade_overlay = ColorRect.new()
 	fade_overlay.name = "FadeOverlay"
-	fade_overlay.position = Vector2.ZERO
-	fade_overlay.size = Vector2(480, 270)
+	fade_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fade_overlay.color = Color(0, 0, 0, 1.0)
 	fade_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas_layer.add_child(fade_overlay)
@@ -440,7 +296,7 @@ func _spawn_music_note() -> void:
 	var note_lbl := Label.new()
 	var symbols: Array[String] = ["♪", "♫", "♬"]
 	note_lbl.text = symbols[randi() % symbols.size()]
-	note_lbl.add_theme_font_size_override("font_size", 9)
+	note_lbl.add_theme_font_size_override("font_size", 13)
 	note_lbl.add_theme_color_override("font_color", Color(0.65, 0.85, 1.0, 0.9))
 	var start_x: float = randf_range(-8.0, 12.0)
 	note_lbl.position = Vector2(start_x, 0.0)

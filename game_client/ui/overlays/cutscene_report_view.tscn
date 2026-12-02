@@ -1,0 +1,195 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/overlays/cutscene_report_view.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="2_font_reg"]
+[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Bold.ttf" id="3_font_bold"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status_panel"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.094, 0.353, 0.741, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pb_bg"]
+bg_color = Color(0.06, 0.22, 0.5, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pb_fg"]
+bg_color = Color(0.45, 0.85, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_desk_bg"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 14.0
+bg_color = Color(0.898, 0.914, 0.941, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78, 0.82, 0.88, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+shadow_color = Color(0, 0, 0, 0.12)
+shadow_size = 8
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_title_box"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.97, 0.985, 1, 1)
+border_width_bottom = 2
+border_color = Color(0.094, 0.353, 0.741, 1)
+
+[node name="CutsceneReportRoot" type="VBoxContainer"]
+custom_minimum_size = Vector2(0, 175)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+script = ExtResource("1_script")
+
+[node name="StatusPanel" type="PanelContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_status_panel")
+
+[node name="HBox" type="HBoxContainer" parent="StatusPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LiveStatusLabel" type="Label" parent="StatusPanel/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "กำลังพิมพ์เรียบเรียงรายงานส่งอาจารย์ (19:30 น. -> 21:20 น.)"
+vertical_alignment = 1
+
+[node name="CutsceneProgressBar" type="ProgressBar" parent="StatusPanel/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 14)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_fonts/font = ExtResource("2_font_reg")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/background = SubResource("StyleBoxFlat_pb_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_pb_fg")
+
+[node name="CutscenePaperScroll" type="ScrollContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+horizontal_scroll_mode = 0
+
+[node name="DeskBackground" type="PanelContainer" parent="CutscenePaperScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_desk_bg")
+
+[node name="PaperPanel" type="PanelContainer" parent="CutscenePaperScroll/DeskBackground"]
+custom_minimum_size = Vector2(640, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_paper")
+
+[node name="DocVBox" type="VBoxContainer" parent="CutscenePaperScroll/DeskBackground/PaperPanel"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="HeaderVBox" type="VBoxContainer" parent="CutscenePaperScroll/DeskBackground/PaperPanel/DocVBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="RunningHeader" type="HBoxContainer" parent="CutscenePaperScroll/DeskBackground/PaperPanel/DocVBox/HeaderVBox"]
+layout_mode = 2
+
+[node name="CourseLabel" type="Label" parent="CutscenePaperScroll/DeskBackground/PaperPanel/DocVBox/HeaderVBox/RunningHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.42, 0.47, 0.55, 1)
+theme_override_fonts/font = ExtResource("2_font_reg")
+theme_override_font_sizes/font_size = 8
+text = "รายวิชา 2110xxx ความมั่นคงปลอดภัยไซเบอร์เบื้องต้น (ภาคการศึกษาต้น)"
+
+[node name="GroupLabel" type="Label" parent="CutscenePaperScroll/DeskBackground/PaperPanel/DocVBox/HeaderVBox/RunningHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.47, 0.55, 1)
+theme_override_fonts/font = ExtResource("2_font_reg")
+theme_override_font_sizes/font_size = 8
+text = "กลุ่มที่ 8 • รายงานฉบับสมบูรณ์"
+
+[node name="TopRule" type="ColorRect" parent="CutscenePaperScroll/DeskBackground/PaperPanel/DocVBox/HeaderVBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.78, 0.82, 0.88, 1)
+
+[node name="TitleBox" type="PanelContainer" parent="CutscenePaperScroll/DeskBackground/PaperPanel/DocVBox/HeaderVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_title_box")
+
+[node name="TitleVBox" type="VBoxContainer" parent="CutscenePaperScroll/DeskBackground/PaperPanel/DocVBox/HeaderVBox/TitleBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TypeLabel" type="Label" parent="CutscenePaperScroll/DeskBackground/PaperPanel/DocVBox/HeaderVBox/TitleBox/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.42, 0.52, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 8
+text = "รายงานการศึกษาค้นคว้าส่วนบุคคลและกลุ่ม (ACADEMIC TERM REPORT)"
+horizontal_alignment = 1
+
+[node name="MainTitleLabel" type="Label" parent="CutscenePaperScroll/DeskBackground/PaperPanel/DocVBox/HeaderVBox/TitleBox/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.06, 0.1, 0.18, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "การวิเคราะห์กลไกการแพร่กระจายของมัลแวร์ผ่านเอกสารอิเล็กทรอนิกส์
+และแนวปฏิบัติมาตรฐานในการตรวจพิสูจน์หลักฐานเพื่อกู้คืนระบบ"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="AuthorLabel" type="Label" parent="CutscenePaperScroll/DeskBackground/PaperPanel/DocVBox/HeaderVBox/TitleBox/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.28, 0.34, 0.42, 1)
+theme_override_fonts/font = ExtResource("2_font_reg")
+theme_override_font_sizes/font_size = 8
+text = "คณะผู้จัดทำ: นางสาวเมย์ และสมาชิกกลุ่มที่ 8  |  เสนอ: อาจารย์ประจำวิชา"
+horizontal_alignment = 1
+
+[node name="SectionsContainer" type="VBoxContainer" parent="CutscenePaperScroll/DeskBackground/PaperPanel/DocVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 7

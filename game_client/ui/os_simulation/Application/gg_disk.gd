@@ -60,19 +60,19 @@ func _apply_modern_styling() -> void:
 			win.move_child(bg_panel, 0)
 		
 		var win_sb := StyleBoxFlat.new()
-		win_sb.bg_color = Color(0.95, 0.96, 0.98, 1.0)
-		win_sb.corner_radius_top_left = 7
-		win_sb.corner_radius_top_right = 7
-		win_sb.corner_radius_bottom_left = 7
-		win_sb.corner_radius_bottom_right = 7
-		win_sb.shadow_size = 6
-		win_sb.shadow_color = Color(0.04, 0.06, 0.12, 0.28)
-		win_sb.shadow_offset = Vector2(0, 3)
+		win_sb.bg_color = Color(0.98, 0.985, 0.995, 1.0)
+		win_sb.corner_radius_top_left = 8
+		win_sb.corner_radius_top_right = 8
+		win_sb.corner_radius_bottom_left = 8
+		win_sb.corner_radius_bottom_right = 8
+		win_sb.shadow_size = 12
+		win_sb.shadow_color = Color(0.0, 0.0, 0.0, 0.24)
+		win_sb.shadow_offset = Vector2(0, 4)
 		win_sb.border_width_left = 1
 		win_sb.border_width_top = 1
 		win_sb.border_width_right = 1
 		win_sb.border_width_bottom = 1
-		win_sb.border_color = Color(0.2, 0.45, 0.75, 0.5)
+		win_sb.border_color = Color(0.72, 0.77, 0.85, 0.9)
 		bg_panel.add_theme_stylebox_override("panel", win_sb)
 
 	var head := get_node_or_null("ColorRect/VBoxContainer/ColorRect") as Control
@@ -89,45 +89,39 @@ func _apply_modern_styling() -> void:
 			(head as ColorRect).color = Color(0, 0, 0, 0)
 		
 		var head_sb := StyleBoxFlat.new()
-		head_sb.bg_color = Color(0.06, 0.44, 0.77, 1.0)
-		head_sb.corner_radius_top_left = 7
-		head_sb.corner_radius_top_right = 7
+		head_sb.bg_color = Color(0.0, 0.404, 0.753, 1.0)
+		head_sb.corner_radius_top_left = 8
+		head_sb.corner_radius_top_right = 8
 		head_sb.corner_radius_bottom_left = 0
 		head_sb.corner_radius_bottom_right = 0
 		head_panel.add_theme_stylebox_override("panel", head_sb)
 
 	if title_label:
-		title_label.add_theme_font_size_override("font_size", 8)
+		title_label.theme_type_variation = &"WindowTitleLabel"
 
-	if report_item:
+	var grid := find_child("GridContainer", true, false) as GridContainer
+	if grid:
 		var card_sb := StyleBoxFlat.new()
-		card_sb.bg_color = Color(0.88, 0.91, 0.95, 1.0)
-		card_sb.corner_radius_top_left = 7
-		card_sb.corner_radius_top_right = 7
-		card_sb.corner_radius_bottom_left = 7
-		card_sb.corner_radius_bottom_right = 7
-		card_sb.shadow_size = 6
-		card_sb.shadow_color = Color(0.04, 0.06, 0.12, 0.28)
-		card_sb.shadow_offset = Vector2(0, 3)
+		card_sb.bg_color = Color(0.94, 0.96, 0.99, 1.0)
+		card_sb.corner_radius_top_left = 6
+		card_sb.corner_radius_top_right = 6
+		card_sb.corner_radius_bottom_left = 6
+		card_sb.corner_radius_bottom_right = 6
+		card_sb.shadow_size = 4
+		card_sb.shadow_color = Color(0.0, 0.0, 0.0, 0.08)
+		card_sb.shadow_offset = Vector2(0, 2)
 		card_sb.border_width_left = 1
 		card_sb.border_width_top = 1
 		card_sb.border_width_right = 1
 		card_sb.border_width_bottom = 1
-		card_sb.border_color = Color(0.45, 0.65, 0.9, 0.7)
+		card_sb.border_color = Color(0.80, 0.85, 0.92, 1.0)
 		card_sb.content_margin_left = 6.0
 		card_sb.content_margin_right = 6.0
-		card_sb.content_margin_top = 4.0
-		card_sb.content_margin_bottom = 4.0
-		report_item.add_theme_stylebox_override("panel", card_sb)
-
-		for child in report_item.find_children("*", "Label", true, false):
-			(child as Label).add_theme_font_size_override("font_size", 6)
-		for tex in report_item.find_children("*", "TextureRect", true, false):
-			(tex as TextureRect).custom_minimum_size = Vector2(11, 11)
-
-	if download_button:
-		download_button.add_theme_font_size_override("font_size", 6)
-		download_button.add_theme_constant_override("icon_max_width", 11)
+		card_sb.content_margin_top = 6.0
+		card_sb.content_margin_bottom = 6.0
+		for child in grid.get_children():
+			if child is PanelContainer:
+				(child as PanelContainer).add_theme_stylebox_override("panel", card_sb)
 
 func _set_mouse_filter_recursive(node: Node, filter_mode: Control.MouseFilter) -> void:
 	for child in node.get_children():
@@ -199,13 +193,12 @@ func _setup_window_buttons() -> void:
 	close_pressed.bg_color = Color(0.75, 0.05, 0.1, 1.0)
 
 	if hide_button:
+		hide_button.theme_type_variation = &"WindowControlButton"
 		hide_button.icon = null
 		hide_button.text = "─"
-		hide_button.custom_minimum_size = Vector2(20, 16)
-		hide_button.size = Vector2(20, 16)
+		hide_button.custom_minimum_size = Vector2(24, 22)
+		hide_button.size = Vector2(24, 22)
 		hide_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		hide_button.add_theme_font_override("font", FONT_MONO)
-		hide_button.add_theme_font_size_override("font_size", 7)
 		hide_button.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85, 1.0))
 		hide_button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
 		hide_button.add_theme_stylebox_override("normal", btn_normal)
@@ -215,13 +208,12 @@ func _setup_window_buttons() -> void:
 			hide_button.pressed.connect(_on_hide_pressed)
 
 	if maximize_button:
+		maximize_button.theme_type_variation = &"WindowControlButton"
 		maximize_button.icon = null
 		maximize_button.text = "❐" if _is_maximized else "□"
-		maximize_button.custom_minimum_size = Vector2(20, 16)
-		maximize_button.size = Vector2(20, 16)
+		maximize_button.custom_minimum_size = Vector2(24, 22)
+		maximize_button.size = Vector2(24, 22)
 		maximize_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		maximize_button.add_theme_font_override("font", FONT_MONO)
-		maximize_button.add_theme_font_size_override("font_size", 7)
 		maximize_button.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85, 1.0))
 		maximize_button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
 		maximize_button.add_theme_stylebox_override("normal", btn_normal)
@@ -231,13 +223,12 @@ func _setup_window_buttons() -> void:
 			maximize_button.pressed.connect(_toggle_maximize)
 
 	if exit_button:
+		exit_button.theme_type_variation = &"WindowControlButton"
 		exit_button.icon = null
 		exit_button.text = "✕"
-		exit_button.custom_minimum_size = Vector2(22, 16)
-		exit_button.size = Vector2(22, 16)
+		exit_button.custom_minimum_size = Vector2(26, 22)
+		exit_button.size = Vector2(26, 22)
 		exit_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		exit_button.add_theme_font_override("font", FONT_MONO)
-		exit_button.add_theme_font_size_override("font_size", 7)
 		exit_button.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85, 1.0))
 		exit_button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
 		exit_button.add_theme_stylebox_override("normal", btn_normal)
@@ -260,13 +251,15 @@ func _toggle_maximize() -> void:
 		return
 	
 	_is_maximized = !_is_maximized
+	var vp: Vector2 = get_viewport_rect().size
+	if vp == Vector2.ZERO:
+		vp = Vector2(960, 540)
 	if _is_maximized:
 		_pre_maximize_pos = win.position
 		_pre_maximize_size = win.size
 		win.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		win.position = Vector2(2, 2)
-		win.size = Vector2(476, 246)
-		win.custom_minimum_size = Vector2(476, 246)
+		win.size = Vector2(vp.x - 4.0, vp.y - 28.0)
 		if maximize_button:
 			maximize_button.text = "❐"
 	else:

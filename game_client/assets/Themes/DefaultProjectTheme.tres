@@ -1,0 +1,175 @@
+[gd_resource type="Theme" format=3 uid="uid://b6m0kier37xjr"]
+
+[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="1_font_semibold"]
+[ext_resource type="FontFile" uid="uid://b86qt7up4is2h" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="2_font_regular"]
+[ext_resource type="FontFile" uid="uid://d4beklbo4lpf5" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Bold.ttf" id="3_font_bold"]
+[ext_resource type="FontFile" uid="uid://clkm7j1liksi4" path="res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf" id="4_font_mono"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_danger_hover"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.88, 0.22, 0.24, 1)
+border_color = Color(1, 0.65, 0.65, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_danger_normal"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.75, 0.16, 0.18, 1)
+border_color = Color(1, 0.45, 0.45, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_window"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.07, 0.1, 0.16, 0.98)
+border_color = Color(0.28, 0.68, 0.96, 0.95)
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_light_window"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.95, 0.96, 0.98, 1)
+border_color = Color(0.22, 0.48, 0.82, 0.9)
+shadow_color = Color(0.04, 0.06, 0.12, 0.28)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_popup_hover"]
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+bg_color = Color(0.2, 0.4, 0.72, 0.95)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_popup_panel"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.13, 0.19, 0.98)
+border_color = Color(0.35, 0.58, 0.88, 0.9)
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 5
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_popup_sep"]
+color = Color(0.3, 0.38, 0.5, 0.6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary_hover"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.18, 0.54, 0.94, 1)
+border_color = Color(0.6, 0.85, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary_normal"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.12, 0.44, 0.84, 1)
+border_color = Color(0.38, 0.72, 1, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary_pressed"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.08, 0.32, 0.66, 1)
+
+[resource]
+default_font = ExtResource("1_font_semibold")
+default_font_size = 12
+Button/constants/h_separation = 5
+Button/constants/icon_max_width = 16
+Button/font_sizes/font_size = 12
+Button/fonts/font = ExtResource("1_font_semibold")
+CaptionLabel/base_type = &"Label"
+CaptionLabel/font_sizes/font_size = 10
+CaptionLabel/fonts/font = ExtResource("2_font_regular")
+CheckBox/font_sizes/font_size = 12
+CheckBox/fonts/font = ExtResource("1_font_semibold")
+DangerButton/base_type = &"Button"
+DangerButton/colors/font_color = Color(1, 1, 1, 1)
+DangerButton/colors/font_hover_color = Color(1, 1, 1, 1)
+DangerButton/font_sizes/font_size = 13
+DangerButton/fonts/font = ExtResource("3_font_bold")
+DangerButton/styles/hover = SubResource("StyleBoxFlat_danger_hover")
+DangerButton/styles/normal = SubResource("StyleBoxFlat_danger_normal")
+DarkWindowPanel/base_type = &"PanelContainer"
+DarkWindowPanel/styles/panel = SubResource("StyleBoxFlat_dark_window")
+DesktopIconButton/base_type = &"Button"
+DesktopIconButton/constants/icon_max_width = 30
+DesktopIconButton/font_sizes/font_size = 12
+DesktopIconButton/fonts/font = ExtResource("1_font_semibold")
+DisplayTitle/base_type = &"Label"
+DisplayTitle/font_sizes/font_size = 24
+DisplayTitle/fonts/font = ExtResource("3_font_bold")
+HeadingLabel/base_type = &"Label"
+HeadingLabel/font_sizes/font_size = 14
+HeadingLabel/fonts/font = ExtResource("3_font_bold")
+Label/font_sizes/font_size = 12
+Label/fonts/font = ExtResource("1_font_semibold")
+LightWindowPanel/base_type = &"PanelContainer"
+LightWindowPanel/styles/panel = SubResource("StyleBoxFlat_light_window")
+LineEdit/font_sizes/font_size = 12
+LineEdit/fonts/font = ExtResource("2_font_regular")
+MonoLabel/base_type = &"Label"
+MonoLabel/font_sizes/font_size = 12
+MonoLabel/fonts/font = ExtResource("4_font_mono")
+MonoTextEdit/base_type = &"TextEdit"
+MonoTextEdit/font_sizes/font_size = 12
+MonoTextEdit/fonts/font = ExtResource("4_font_mono")
+OptionButton/font_sizes/font_size = 12
+OptionButton/fonts/font = ExtResource("2_font_regular")
+PopupMenu/colors/font_color = Color(0.92, 0.95, 1, 1)
+PopupMenu/colors/font_disabled_color = Color(0.5, 0.54, 0.62, 0.8)
+PopupMenu/colors/font_hover_color = Color(1, 1, 1, 1)
+PopupMenu/constants/h_separation = 6
+PopupMenu/constants/item_end_padding = 6
+PopupMenu/constants/item_start_padding = 6
+PopupMenu/constants/v_separation = 4
+PopupMenu/font_sizes/font_size = 12
+PopupMenu/font_sizes/title_font_size = 13
+PopupMenu/fonts/font = ExtResource("1_font_semibold")
+PopupMenu/styles/hover = SubResource("StyleBoxFlat_popup_hover")
+PopupMenu/styles/panel = SubResource("StyleBoxFlat_popup_panel")
+PopupMenu/styles/separator = SubResource("StyleBoxLine_popup_sep")
+PrimaryActionButton/base_type = &"Button"
+PrimaryActionButton/colors/font_color = Color(1, 1, 1, 1)
+PrimaryActionButton/colors/font_hover_color = Color(1, 1, 1, 1)
+PrimaryActionButton/font_sizes/font_size = 13
+PrimaryActionButton/fonts/font = ExtResource("3_font_bold")
+PrimaryActionButton/styles/hover = SubResource("StyleBoxFlat_primary_hover")
+PrimaryActionButton/styles/normal = SubResource("StyleBoxFlat_primary_normal")
+PrimaryActionButton/styles/pressed = SubResource("StyleBoxFlat_primary_pressed")
+RichTextLabel/font_sizes/bold_font_size = 12
+RichTextLabel/font_sizes/normal_font_size = 12
+RichTextLabel/fonts/bold_font = ExtResource("3_font_bold")
+RichTextLabel/fonts/normal_font = ExtResource("2_font_regular")
+StartMenuButton/base_type = &"Button"
+StartMenuButton/constants/h_separation = 6
+StartMenuButton/constants/icon_max_width = 18
+StartMenuButton/font_sizes/font_size = 12
+StartMenuButton/fonts/font = ExtResource("1_font_semibold")
+TaskbarButton/base_type = &"Button"
+TaskbarButton/constants/h_separation = 5
+TaskbarButton/constants/icon_max_width = 18
+TaskbarButton/font_sizes/font_size = 12
+TaskbarButton/fonts/font = ExtResource("1_font_semibold")
+TextEdit/font_sizes/font_size = 12
+TextEdit/fonts/font = ExtResource("2_font_regular")
+WindowControlButton/base_type = &"Button"
+WindowControlButton/constants/icon_max_width = 14
+WindowControlButton/font_sizes/font_size = 12
+WindowControlButton/fonts/font = ExtResource("4_font_mono")
+WindowTitleLabel/base_type = &"Label"
+WindowTitleLabel/font_sizes/font_size = 13
+WindowTitleLabel/fonts/font = ExtResource("3_font_bold")

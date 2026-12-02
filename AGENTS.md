@@ -8,8 +8,8 @@ All AI coding agents (and human contributors) working on this repository must st
 
 ## 1. Strict Project Guardrails (CRITICAL)
 
-1. **LOCKED FILES**:
-   - `game_client/ui/os_simulation/notebook_screen.tscn` is **STRICTLY LOCKED**. Do NOT modify this file under any circumstances.
+1. **SENSITIVE SCENES (`notebook_screen.tscn`)**:
+   - `game_client/ui/os_simulation/notebook_screen.tscn` may only receive **surgical styling, sizing, and `theme_type_variation` edits** to keep it aligned with `DefaultProjectTheme.tres`. Do NOT restructure its node hierarchy, rename nodes, change `unique_id`s, or break existing signals.
 2. **NO DESTRUCTIVE UI OVERHAULS**:
    - Avoid massive `.tscn` rewrites or layout restructurings that can corrupt scene hierarchies or discard existing node signals.
    - Prefer fixing issues via GDScript code or surgical property edits.

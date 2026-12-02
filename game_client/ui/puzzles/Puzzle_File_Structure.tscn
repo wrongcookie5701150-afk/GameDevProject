@@ -10,15 +10,7 @@ content_margin_top = 6.0
 content_margin_right = 8.0
 content_margin_bottom = 6.0
 bg_color = Color(0.08, 0.11, 0.17, 0.97)
-border_width_left = 1
-border_width_top = 2
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.3, 0.7, 0.95, 0.95)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
 shadow_size = 6
 
 [node name="Puzzle_File_Structure" type="Control" unique_id=1953494715]
@@ -65,7 +57,7 @@ theme_override_constants/separation = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.85, 1, 1)
 theme_override_fonts/font = ExtResource("2_font_mono")
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 12
 text = "[4/6] olevba - Inspect Report_Final.docx Structure (T09)"
 horizontal_alignment = 1
 
@@ -73,7 +65,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85, 0.9, 0.95, 1)
 theme_override_fonts/font = ExtResource("2_font_mono")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "Archive structure of Report_Final.docx:"
 horizontal_alignment = 1
 
@@ -81,14 +73,14 @@ horizontal_alignment = 1
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_fonts/font = ExtResource("2_font_mono")
-theme_override_font_sizes/font_size = 7
+theme_override_font_sizes/font_size = 10
 allow_reselect = true
 
 [node name="HintButton" type="Button" parent="Panel/Content" unique_id=1209560670]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font_thai")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "คำใบ้ (Hint)"
 
 [node name="FeedbackLabel" type="Label" parent="Panel/Content" unique_id=114225917]
@@ -96,7 +88,7 @@ custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.9, 1, 1)
 theme_override_fonts/font = ExtResource("3_font_thai")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "คลิกเลือกส่วนประกอบที่เป็นโค้ด Macro (VBA Binary) ที่ฝังอยู่ในเอกสาร"
 horizontal_alignment = 1
 autowrap_mode = 3

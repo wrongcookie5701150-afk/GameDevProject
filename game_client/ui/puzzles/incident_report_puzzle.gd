@@ -5,6 +5,11 @@ const FONT_THAI_REG: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/stati
 const FONT_THAI_BOLD: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Bold.ttf")
 const FONT_MONO: FontFile = preload("res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf")
 
+const WORD_ASSESSMENT_WINDOW_SCENE: PackedScene = preload("res://ui/puzzles/components/word_assessment_window.tscn")
+const WORD_DOC_HEADER_SCENE: PackedScene = preload("res://ui/puzzles/components/word_doc_header.tscn")
+const WORD_SUBMIT_FOOTER_SCENE: PackedScene = preload("res://ui/puzzles/components/word_submit_footer.tscn")
+const WORD_DROPDOWN_ROW_SCENE: PackedScene = preload("res://ui/puzzles/components/word_dropdown_row.tscn")
+
 const ICON_INFO: Texture2D = preload("res://assets/Icon32x32/information.png")
 const ICON_WARN: Texture2D = preload("res://assets/Icon32x32/warning.png")
 const ICON_DISK: Texture2D = preload("res://assets/Icon32x32/disk.png")
@@ -139,112 +144,12 @@ const FIG2_STEP_ITEMS: Array[Dictionary] = [
 ]
 
 # ---------------------------------------------------------------------------
-# Inner Classes สำหรับรองรับ Drag & Drop บนแผนผัง Figure 2
-# ---------------------------------------------------------------------------
-class PosttestDragPoolBtn extends Button:
-	var step_id: String = ""
-	var step_text: String = ""
-	var font_ref: FontFile
-	var puzzle_ref: Node
-
-	func _get_drag_data(_at_position: Vector2) -> Variant:
-		if disabled or step_id.is_empty():
-			return null
-		var preview := PanelContainer.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.12, 0.35, 0.65, 0.95)
-		sb.border_width_left = 1
-		sb.border_width_top = 1
-		sb.border_width_right = 1
-		sb.border_width_bottom = 1
-		sb.border_color = Color(0.6, 0.85, 1.0, 1.0)
-		sb.corner_radius_top_left = 3
-		sb.corner_radius_top_right = 3
-		sb.corner_radius_bottom_left = 3
-		sb.corner_radius_bottom_right = 3
-		sb.content_margin_left = 6.0
-		sb.content_margin_right = 6.0
-		sb.content_margin_top = 3.0
-		sb.content_margin_bottom = 3.0
-		preview.add_theme_stylebox_override("panel", sb)
-		var lbl := Label.new()
-		lbl.text = "📌 " + step_text
-		if font_ref:
-			lbl.add_theme_font_override("font", font_ref)
-		lbl.add_theme_font_size_override("font_size", 5)
-		lbl.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-		preview.add_child(lbl)
-		set_drag_preview(preview)
-		return {
-			"type": "posttest_flowchart_step",
-			"step_id": step_id,
-			"from_slot": -1
-		}
-
-	func _pressed() -> void:
-		if puzzle_ref and puzzle_ref.has_method("_on_flowchart_pool_btn_clicked"):
-			puzzle_ref.call("_on_flowchart_pool_btn_clicked", step_id)
-
-
-class PosttestDropSlotBtn extends Button:
-	var slot_index: int = 0
-	var current_step_id: String = ""
-	var current_step_text: String = ""
-	var font_ref: FontFile
-	var puzzle_ref: Node
-
-	func _get_drag_data(_at_position: Vector2) -> Variant:
-		if current_step_id.is_empty():
-			return null
-		var preview := PanelContainer.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.12, 0.35, 0.65, 0.95)
-		sb.corner_radius_top_left = 3
-		sb.corner_radius_top_right = 3
-		sb.corner_radius_bottom_left = 3
-		sb.corner_radius_bottom_right = 3
-		sb.content_margin_left = 6.0
-		sb.content_margin_right = 6.0
-		sb.content_margin_top = 3.0
-		sb.content_margin_bottom = 3.0
-		preview.add_theme_stylebox_override("panel", sb)
-		var lbl := Label.new()
-		lbl.text = "📌 " + current_step_text
-		if font_ref:
-			lbl.add_theme_font_override("font", font_ref)
-		lbl.add_theme_font_size_override("font_size", 5)
-		lbl.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-		preview.add_child(lbl)
-		set_drag_preview(preview)
-		return {
-			"type": "posttest_flowchart_step",
-			"step_id": current_step_id,
-			"from_slot": slot_index
-		}
-
-	func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
-		if not data is Dictionary:
-			return false
-		var dict: Dictionary = data
-		return str(dict.get("type", "")) == "posttest_flowchart_step"
-
-	func _drop_data(_at_position: Vector2, data: Variant) -> void:
-		if not data is Dictionary:
-			return
-		var dict: Dictionary = data
-		var incoming_id: String = str(dict.get("step_id", ""))
-		var from_slot: int = int(dict.get("from_slot", -1))
-		if puzzle_ref and puzzle_ref.has_method("_handle_flowchart_drop"):
-			puzzle_ref.call("_handle_flowchart_drop", incoming_id, from_slot, slot_index)
-
-
-# ---------------------------------------------------------------------------
-# State Variables
+# State Variables (Drag/Drop buttons use standalone FlowchartDragPoolButton & FlowchartDropSlotButton)
 # ---------------------------------------------------------------------------
 var _dropdown_controls: Dictionary = {}
 var _fig1_part_a_checks: Array[CheckBox] = []
 var _fig1_part_b_checks: Array[CheckBox] = []
-var _fig2_slots: Array[PosttestDropSlotBtn] = []
+var _fig2_slots: Array[FlowchartDropSlotButton] = []
 var _fig2_pool_btns: Dictionary = {}
 var _selected_pool_step_id: String = ""
 var _fig2_pool_title: Label = null
@@ -296,129 +201,22 @@ func _build_word_posttest_ui() -> void:
 	if _word_scroll and is_instance_valid(_word_scroll):
 		return
 
-	# กรอบหน้าต่างหลักโปรแกรม MS Word จัดกึ่งกลางจอ (384x220)
-	var window_panel := PanelContainer.new()
-	window_panel.name = "PaperPanel"
-	window_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	window_panel.position = Vector2(48, 24)
-	window_panel.size = Vector2(384, 220)
-	window_panel.custom_minimum_size = Vector2(384, 220)
-	var win_style := StyleBoxFlat.new()
-	win_style.bg_color = Color(0.95, 0.96, 0.98, 1.0)
-	win_style.border_width_left = 1
-	win_style.border_width_top = 1
-	win_style.border_width_right = 1
-	win_style.border_width_bottom = 1
-	win_style.border_color = Color(0.2, 0.45, 0.8, 0.95)
-	win_style.corner_radius_top_left = 7
-	win_style.corner_radius_top_right = 7
-	win_style.corner_radius_bottom_left = 7
-	win_style.corner_radius_bottom_right = 7
-	win_style.shadow_size = 6
-	win_style.shadow_color = Color(0.04, 0.06, 0.12, 0.28)
-	window_panel.add_theme_stylebox_override("panel", win_style)
+	var window_panel: PanelContainer = WORD_ASSESSMENT_WINDOW_SCENE.instantiate() as PanelContainer
+	if not window_panel:
+		return
 	add_child(window_panel)
 
-	var win_vbox := VBoxContainer.new()
-	win_vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	win_vbox.add_theme_constant_override("separation", 0)
-	window_panel.add_child(win_vbox)
+	if window_panel.has_method("configure"):
+		window_panel.call(
+			"configure",
+			"Report_Final.docx - Microsoft Word (Post-test: แบบทดสอบประเมินผลการเรียนรู้ 10 คะแนน)",
+			"หน้า 1 จาก 1  |  10 ข้อประเมิน (Post-test)  |  ภาษาไทย (ไทย)  |  ความพร้อมส่ง: 100%"
+		)
 
-	# 1. แถบชื่อหัวหน้าต่าง (Title Bar สไตล์ MS Word สีน้ำเงินเข้ม)
-	var title_bar := PanelContainer.new()
-	title_bar.custom_minimum_size = Vector2(0, 18)
-	var tb_style := StyleBoxFlat.new()
-	tb_style.bg_color = Color(0.09, 0.32, 0.65, 1.0)
-	tb_style.corner_radius_top_left = 7
-	tb_style.corner_radius_top_right = 7
-	tb_style.content_margin_left = 8.0
-	tb_style.content_margin_right = 8.0
-	title_bar.add_theme_stylebox_override("panel", tb_style)
-	win_vbox.add_child(title_bar)
-
-	var tb_hbox := HBoxContainer.new()
-	tb_hbox.add_theme_constant_override("separation", 6)
-	title_bar.add_child(tb_hbox)
-
-	var tb_title := Label.new()
-	tb_title.text = "📘 Report_Final.docx - Microsoft Word (Post-test: แบบทดสอบประเมินผลการเรียนรู้ 10 คะแนน)"
-	tb_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	tb_title.add_theme_font_size_override("font_size", 6)
-	tb_title.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-	tb_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tb_hbox.add_child(tb_title)
-
-	var tb_controls := Label.new()
-	tb_controls.text = "—  🗖  ✕"
-	tb_controls.add_theme_font_override("font", FONT_MONO)
-	tb_controls.add_theme_font_size_override("font_size", 6)
-	tb_controls.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0, 0.8))
-	tb_hbox.add_child(tb_controls)
-
-	# 2. พื้นที่ ScrollContainer สำหรับแสดงกระดาษเอกสาร A4
-	_word_scroll = ScrollContainer.new()
-	_word_scroll.name = "PosttestWordScroll"
-	_word_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_word_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_word_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_word_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	_word_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
-	win_vbox.add_child(_word_scroll)
-
-	# พื้นหลังโต๊ะทำงาน MS Word สีเทาอมฟ้าอ่อน (ขนาบข้างละ ~35px)
-	var desk_panel := PanelContainer.new()
-	desk_panel.name = "DeskBackground"
-	desk_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	desk_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var desk_style := StyleBoxFlat.new()
-	desk_style.bg_color = Color(0.86, 0.89, 0.93, 1.0)
-	desk_style.content_margin_left = 6.0
-	desk_style.content_margin_right = 6.0
-	desk_style.content_margin_top = 6.0
-	desk_style.content_margin_bottom = 10.0
-	desk_panel.add_theme_stylebox_override("panel", desk_style)
-	_word_scroll.add_child(desk_panel)
-
-	# แผ่นกระดาษรายงานสีขาวสไตล์ MS Word กว้าง 348px กึ่งกลางโต๊ะทำงาน พร้อมเงาตกกระทบ
-	var paper_panel := PanelContainer.new()
-	paper_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	paper_panel.custom_minimum_size = Vector2(348, 0)
-	var paper_style := StyleBoxFlat.new()
-	paper_style.bg_color = Color(1.0, 1.0, 1.0, 1.0)
-	paper_style.border_width_left = 1
-	paper_style.border_width_top = 1
-	paper_style.border_width_right = 1
-	paper_style.border_width_bottom = 2
-	paper_style.border_color = Color(0.75, 0.78, 0.84, 1.0)
-	paper_style.corner_radius_top_left = 5
-	paper_style.corner_radius_top_right = 5
-	paper_style.corner_radius_bottom_left = 5
-	paper_style.corner_radius_bottom_right = 5
-	paper_style.shadow_size = 6
-	paper_style.shadow_color = Color(0.04, 0.06, 0.12, 0.28)
-	paper_style.content_margin_left = 8.0
-	paper_style.content_margin_right = 8.0
-	paper_style.content_margin_top = 6.0
-	paper_style.content_margin_bottom = 6.0
-	paper_panel.add_theme_stylebox_override("panel", paper_style)
-	desk_panel.add_child(paper_panel)
-	paper_style.corner_radius_top_left = 7
-	paper_style.corner_radius_top_right = 7
-	paper_style.corner_radius_bottom_left = 7
-	paper_style.corner_radius_bottom_right = 7
-	paper_style.shadow_size = 6
-	paper_style.shadow_color = Color(0.04, 0.06, 0.12, 0.28)
-	paper_style.content_margin_left = 8.0
-	paper_style.content_margin_right = 8.0
-	paper_style.content_margin_top = 6.0
-	paper_style.content_margin_bottom = 6.0
-	paper_panel.add_theme_stylebox_override("panel", paper_style)
-	page_margin.add_child(paper_panel)
-
-	var doc_vbox := VBoxContainer.new()
-	doc_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	doc_vbox.add_theme_constant_override("separation", 4)
-	paper_panel.add_child(doc_vbox)
+	_word_scroll = window_panel.get_node_or_null("%WordScroll") as ScrollContainer
+	var doc_vbox: VBoxContainer = window_panel.get_node_or_null("%DocVBox") as VBoxContainer
+	if not doc_vbox:
+		return
 
 	# 1. ส่วนหัวกระดาษรายงาน (Document Header)
 	_build_doc_header(doc_vbox)
@@ -441,104 +239,24 @@ func _build_word_posttest_ui() -> void:
 	# 7. แถบตรวจสอบสถานะและปุ่มยืนยันท้ายกระดาษ
 	_build_submit_footer(doc_vbox)
 
-	# 4. Word Status Bar ด้านล่างสุด
-	var status_bar := PanelContainer.new()
-	status_bar.custom_minimum_size = Vector2(0, 12)
-	var sb_style := StyleBoxFlat.new()
-	sb_style.bg_color = Color(0.09, 0.32, 0.65, 1.0)
-	sb_style.corner_radius_bottom_left = 7
-	sb_style.corner_radius_bottom_right = 7
-	sb_style.content_margin_left = 8.0
-	sb_style.content_margin_right = 8.0
-	status_bar.add_theme_stylebox_override("panel", sb_style)
-	win_vbox.add_child(status_bar)
-
-	var sb_hbox := HBoxContainer.new()
-	sb_hbox.add_theme_constant_override("separation", 8)
-	status_bar.add_child(sb_hbox)
-
-	var status_lbl := Label.new()
-	status_lbl.text = "หน้า 1 จาก 1  |  10 ข้อประเมิน (Post-test)  |  ภาษาไทย (ไทย)  |  ความพร้อมส่ง: 100%"
-	status_lbl.add_theme_font_override("font", FONT_THAI_REG)
-	status_lbl.add_theme_font_size_override("font_size", 5)
-	status_lbl.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0, 1.0))
-	status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sb_hbox.add_child(status_lbl)
-
 	_refresh_paragraph_texts()
 	_refresh_fig2_ui()
 	_update_progress_status()
 
 func _build_doc_header(parent: VBoxContainer) -> void:
-	var header_vbox := VBoxContainer.new()
-	header_vbox.add_theme_constant_override("separation", 3)
-	parent.add_child(header_vbox)
-
-	# Running Head (หัวกระดาษรายงานมหาวิทยาลัย)
-	var run_hbox := HBoxContainer.new()
-	header_vbox.add_child(run_hbox)
-
-	var run_left := Label.new()
-	run_left.text = "รายงานสรุปผลการตรวจพิสูจน์หลักฐานดิจิทัลและการกู้คืนระบบ (Post-test 10 คะแนน)"
-	run_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	run_left.add_theme_font_override("font", FONT_THAI_REG)
-	run_left.add_theme_font_size_override("font_size", 5)
-	run_left.add_theme_color_override("font_color", Color(0.42, 0.47, 0.55, 1.0))
-	run_hbox.add_child(run_left)
-
-	var run_right := Label.new()
-	run_right.text = "กลุ่มที่ 8 • ฉบับสมบูรณ์"
-	run_right.add_theme_font_override("font", FONT_THAI_REG)
-	run_right.add_theme_font_size_override("font_size", 5)
-	run_right.add_theme_color_override("font_color", Color(0.42, 0.47, 0.55, 1.0))
-	run_hbox.add_child(run_right)
-
-	var top_rule := ColorRect.new()
-	top_rule.custom_minimum_size = Vector2(0, 1)
-	top_rule.color = Color(0.78, 0.82, 0.88, 1.0)
-	header_vbox.add_child(top_rule)
-
-	var title_box := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.98, 0.99, 1.0, 1.0)
-	sb.border_width_bottom = 2
-	sb.border_color = Color(0.12, 0.16, 0.23, 1.0)
-	sb.content_margin_left = 6.0
-	sb.content_margin_right = 6.0
-	sb.content_margin_top = 4.0
-	sb.content_margin_bottom = 6.0
-	title_box.add_theme_stylebox_override("panel", sb)
-	header_vbox.add_child(title_box)
-
-	var t_vbox := VBoxContainer.new()
-	t_vbox.add_theme_constant_override("separation", 2)
-	title_box.add_child(t_vbox)
-
-	var type_lbl := Label.new()
-	type_lbl.text = "รายงานสรุปผลการปฏิบัติการทางนิติวิทยาศาสตร์ดิจิทัล (INCIDENT & FORENSIC REPORT)"
-	type_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	type_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
-	type_lbl.add_theme_font_size_override("font_size", 6)
-	type_lbl.add_theme_color_override("font_color", Color(0.35, 0.42, 0.52, 1.0))
-	t_vbox.add_child(type_lbl)
-
-	var title_lbl := Label.new()
-	title_lbl.text = "รายงานสรุปผลการสืบสวนเหตุการณ์ภัยคุกคามทางไซเบอร์และแนวทางการกู้คืนระบบ"
-	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
-	title_lbl.add_theme_font_size_override("font_size", 9)
-	title_lbl.add_theme_color_override("font_color", Color(0.06, 0.1, 0.18, 1.0))
-	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t_vbox.add_child(title_lbl)
-
-	var sub_lbl := Label.new()
-	sub_lbl.text = "คณะผู้จัดทำ: นางสาวเมย์ และสมาชิกกลุ่มที่ 8  |  อ้างอิงผลตรวจจากเครื่องวิเคราะห์แยกส่วน (TaoDam Lab) และการกู้คืนระบบตามมาตรฐาน 3-2-1"
-	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub_lbl.add_theme_font_override("font", FONT_THAI_REG)
-	sub_lbl.add_theme_font_size_override("font_size", 5)
-	sub_lbl.add_theme_color_override("font_color", Color(0.28, 0.34, 0.42, 1.0))
-	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t_vbox.add_child(sub_lbl)
+	var header: VBoxContainer = WORD_DOC_HEADER_SCENE.instantiate() as VBoxContainer
+	if not header:
+		return
+	parent.add_child(header)
+	if header.has_method("configure"):
+		header.call(
+			"configure",
+			"รายงานสรุปผลการตรวจพิสูจน์หลักฐานดิจิทัลและการกู้คืนระบบ (Post-test 10 คะแนน)",
+			"กลุ่มที่ 8 • ฉบับสมบูรณ์",
+			"รายงานสรุปผลการปฏิบัติการทางนิติวิทยาศาสตร์ดิจิทัล (INCIDENT & FORENSIC REPORT)",
+			"รายงานสรุปผลการสืบสวนเหตุการณ์ภัยคุกคามทางไซเบอร์และแนวทางการกู้คืนระบบ",
+			"คณะผู้จัดทำ: นางสาวเมย์ และสมาชิกกลุ่มที่ 8  |  อ้างอิงผลตรวจจากเครื่องวิเคราะห์แยกส่วน (TaoDam Lab) และการกู้คืนระบบตามมาตรฐาน 3-2-1"
+		)
 
 func _build_paragraph_1(parent: VBoxContainer) -> void:
 	var sec_vbox := VBoxContainer.new()
@@ -548,7 +266,7 @@ func _build_paragraph_1(parent: VBoxContainer) -> void:
 	var sec_title := Label.new()
 	sec_title.text = "1. การวิเคราะห์ต้นตอการโจมตีและกลไกของเพย์โหลดในเอกสาร (Threat Delivery & Payload Analysis)"
 	sec_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	sec_title.add_theme_font_size_override("font_size", 7)
+	sec_title.add_theme_font_size_override("font_size", 14)
 	sec_title.add_theme_color_override("font_color", Color(0.08, 0.14, 0.24, 1.0))
 	sec_vbox.add_child(sec_title)
 
@@ -614,7 +332,7 @@ func _build_figure_1_checkbox_visual(parent: VBoxContainer) -> void:
 	var prompt_a := Label.new()
 	prompt_a.text = "[คำถามประกอบภาพที่ 1.1] ข้อใดคือ \"หลักฐานทางนิติวิทยาศาสตร์ 2 ประการ\" ที่พิสูจน์ว่าไฟล์นี้มีเพย์โหลดอันตรายแฝงอยู่? (ติ๊กเลือก 2 ข้อ)"
 	prompt_a.add_theme_font_override("font", FONT_THAI_BOLD)
-	prompt_a.add_theme_font_size_override("font_size", 6)
+	prompt_a.add_theme_font_size_override("font_size", 12)
 	prompt_a.add_theme_color_override("font_color", Color(0.12, 0.16, 0.24, 1.0))
 	prompt_a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card_a_vbox.add_child(prompt_a)
@@ -681,7 +399,7 @@ func _build_figure_1_checkbox_visual(parent: VBoxContainer) -> void:
 	var prompt_b := Label.new()
 	prompt_b.text = "[คำถามประกอบภาพที่ 1.2] ในการตั้งค่าเครื่องคอมพิวเตอร์แยกส่วน (TaoDam) เพื่อวิเคราะห์มัลแวร์โดยไม่ให้เกิดการรั่วไหล ต้องปฏิบัติตามข้อใด? (ติ๊กเลือก 2 ข้อ)"
 	prompt_b.add_theme_font_override("font", FONT_THAI_BOLD)
-	prompt_b.add_theme_font_size_override("font_size", 6)
+	prompt_b.add_theme_font_size_override("font_size", 12)
 	prompt_b.add_theme_color_override("font_color", Color(0.12, 0.16, 0.24, 1.0))
 	prompt_b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card_b_vbox.add_child(prompt_b)
@@ -705,7 +423,7 @@ func _build_paragraph_2(parent: VBoxContainer) -> void:
 	var sec_title := Label.new()
 	sec_title.text = "2. การจำกัดความเสียหายและการตรวจพิสูจน์พยานหลักฐานดิจิทัล (Containment & Digital Forensics)"
 	sec_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	sec_title.add_theme_font_size_override("font_size", 7)
+	sec_title.add_theme_font_size_override("font_size", 14)
 	sec_title.add_theme_color_override("font_color", Color(0.08, 0.14, 0.24, 1.0))
 	sec_vbox.add_child(sec_title)
 
@@ -759,17 +477,17 @@ func _build_figure_2_dragdrop_visual(parent: VBoxContainer) -> void:
 	fig_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fig_header.text = "[กิจกรรมประกอบภาพที่ 2.1] ลากบล็อกขั้นตอนด้านล่างมาวางเรียงลำดับ ขั้นที่ 1 ➔ 4 (หรือคลิกที่บล็อกเพื่อเติม):"
 	fig_header.add_theme_font_override("font", FONT_THAI_BOLD)
-	fig_header.add_theme_font_size_override("font_size", 6)
+	fig_header.add_theme_font_size_override("font_size", 12)
 	fig_header.add_theme_color_override("font_color", Color(0.12, 0.16, 0.24, 1.0))
 	fig_header.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	header_hbox.add_child(fig_header)
 
 	var reset_flow_btn := Button.new()
 	reset_flow_btn.text = "ล้างลำดับ"
-	reset_flow_btn.custom_minimum_size = Vector2(44, 14)
+	reset_flow_btn.custom_minimum_size = Vector2(64, 24)
 	reset_flow_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	reset_flow_btn.add_theme_font_override("font", FONT_THAI_REG)
-	reset_flow_btn.add_theme_font_size_override("font_size", 6)
+	reset_flow_btn.add_theme_font_size_override("font_size", 12)
 	reset_flow_btn.pressed.connect(_on_fig2_reset_pressed)
 	header_hbox.add_child(reset_flow_btn)
 
@@ -784,25 +502,27 @@ func _build_figure_2_dragdrop_visual(parent: VBoxContainer) -> void:
 		flow_vbox.add_child(slot_row)
 
 		var badge := Label.new()
-		badge.custom_minimum_size = Vector2(42, 16)
+		badge.custom_minimum_size = Vector2(64, 28)
 		badge.text = "ขั้นที่ %d ➔" % (i + 1)
 		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		badge.add_theme_font_override("font", FONT_THAI_BOLD)
-		badge.add_theme_font_size_override("font_size", 6)
+		badge.add_theme_font_size_override("font_size", 12)
 		badge.add_theme_color_override("font_color", Color(0.22, 0.15, 0.48, 1.0))
 		slot_row.add_child(badge)
 
-		var slot_btn := PosttestDropSlotBtn.new()
+		var slot_btn := FlowchartDropSlotButton.new()
 		slot_btn.slot_index = i
+		slot_btn.drag_type = "posttest_flowchart_step"
+		slot_btn.preview_bg_color = Color(0.12, 0.35, 0.65, 0.95)
 		slot_btn.font_ref = FONT_THAI_REG
 		slot_btn.puzzle_ref = self
 		slot_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		slot_btn.custom_minimum_size = Vector2(0, 16)
+		slot_btn.custom_minimum_size = Vector2(0, 28)
 		slot_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		slot_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		slot_btn.clip_text = true
 		slot_btn.add_theme_font_override("font", FONT_THAI_REG)
-		slot_btn.add_theme_font_size_override("font_size", 6)
+		slot_btn.add_theme_font_size_override("font_size", 12)
 		slot_btn.add_theme_color_override("font_color", Color(0.06, 0.09, 0.15, 1.0))
 		slot_btn.add_theme_color_override("font_focus_color", Color(0.06, 0.09, 0.15, 1.0))
 		slot_btn.add_theme_color_override("font_hover_color", Color(0.02, 0.25, 0.55, 1.0))
@@ -816,7 +536,7 @@ func _build_figure_2_dragdrop_visual(parent: VBoxContainer) -> void:
 	var pool_title := Label.new()
 	pool_title.text = "📦 คลังบล็อกขั้นตอน (ลากไปวางในช่อง ขั้นที่ 1-4 ด้านบน หรือคลิกที่บล็อกเพื่อเติมลงช่องว่าง):"
 	pool_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	pool_title.add_theme_font_size_override("font_size", 6)
+	pool_title.add_theme_font_size_override("font_size", 12)
 	pool_title.add_theme_color_override("font_color", Color(0.25, 0.28, 0.38, 1.0))
 	fig_vbox.add_child(pool_title)
 
@@ -848,31 +568,34 @@ func _build_figure_2_dragdrop_visual(parent: VBoxContainer) -> void:
 	for item: Dictionary in shuffled_steps:
 		var sid := str(item["id"])
 		var stext := str(item["short"])
-		var pbtn := PosttestDragPoolBtn.new()
+		var pbtn := FlowchartDragPoolButton.new()
 		pbtn.step_id = sid
 		pbtn.step_text = stext
+		pbtn.drag_type = "posttest_flowchart_step"
+		pbtn.preview_bg_color = Color(0.12, 0.35, 0.65, 0.95)
+		pbtn.click_callback_method = "_on_flowchart_pool_btn_clicked"
 		pbtn.font_ref = FONT_THAI_REG
 		pbtn.puzzle_ref = self
 		pbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pbtn.custom_minimum_size = Vector2(0, 16)
+		pbtn.custom_minimum_size = Vector2(0, 28)
 		pbtn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		pbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		pbtn.clip_text = true
 		pbtn.text = "⠿  " + stext
 		pbtn.add_theme_font_override("font", FONT_THAI_REG)
-		pbtn.add_theme_font_size_override("font_size", 6)
+		pbtn.add_theme_font_size_override("font_size", 12)
 
 		var pool_sb := StyleBoxFlat.new()
 		pool_sb.bg_color = Color(0.97, 0.98, 1.0, 1.0)
-		pool_sb.border_width_left = 2
+		pool_sb.border_width_left = 1
 		pool_sb.border_width_top = 1
 		pool_sb.border_width_right = 1
 		pool_sb.border_width_bottom = 1
 		pool_sb.border_color = Color(0.55, 0.65, 0.8, 1.0)
-		pool_sb.corner_radius_top_left = 3
-		pool_sb.corner_radius_top_right = 3
-		pool_sb.corner_radius_bottom_left = 3
-		pool_sb.corner_radius_bottom_right = 3
+		pool_sb.corner_radius_top_left = 4
+		pool_sb.corner_radius_top_right = 4
+		pool_sb.corner_radius_bottom_left = 4
+		pool_sb.corner_radius_bottom_right = 4
 		pool_sb.content_margin_left = 6.0
 		pool_sb.content_margin_right = 6.0
 		pool_sb.content_margin_top = 2.0
@@ -897,12 +620,12 @@ func _build_figure_2_dragdrop_visual(parent: VBoxContainer) -> void:
 		pbtn.add_theme_color_override("font_disabled_color", Color(0.5, 0.55, 0.65, 1.0))
 		pbtn.puzzle_ref = self
 		pbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pbtn.custom_minimum_size = Vector2(0, 16)
+		pbtn.custom_minimum_size = Vector2(0, 28)
 		pbtn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		pbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		pbtn.text = "⠿  " + stext
 		pbtn.add_theme_font_override("font", FONT_THAI_REG)
-		pbtn.add_theme_font_size_override("font_size", 6)
+		pbtn.add_theme_font_size_override("font_size", 12)
 		pool_vbox.add_child(pbtn)
 		_fig2_pool_btns[sid] = pbtn
 
@@ -914,7 +637,7 @@ func _build_paragraph_3(parent: VBoxContainer) -> void:
 	var sec_title := Label.new()
 	sec_title.text = "3. มาตรการกู้คืนระบบและความต่อเนื่องทางธุรกิจ (Business Continuity & Recovery)"
 	sec_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	sec_title.add_theme_font_size_override("font_size", 7)
+	sec_title.add_theme_font_size_override("font_size", 14)
 	sec_title.add_theme_color_override("font_color", Color(0.1, 0.28, 0.55, 1.0))
 	sec_vbox.add_child(sec_title)
 
@@ -930,56 +653,24 @@ func _build_paragraph_3(parent: VBoxContainer) -> void:
 	dd_vbox.add_child(_create_dropdown_row(DROPDOWN_QUESTIONS[5]))
 
 func _build_submit_footer(parent: VBoxContainer) -> void:
-	var f_panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.97, 0.98, 1.0, 1.0)
-	sb.border_width_top = 2
-	sb.border_color = Color(0.15, 0.45, 0.8, 1.0)
-	sb.content_margin_left = 8.0
-	sb.content_margin_right = 8.0
-	sb.content_margin_top = 6.0
-	sb.content_margin_bottom = 6.0
-	f_panel.add_theme_stylebox_override("panel", sb)
+	var f_panel: PanelContainer = WORD_SUBMIT_FOOTER_SCENE.instantiate() as PanelContainer
+	if not f_panel:
+		return
 	parent.add_child(f_panel)
-
-	var f_vbox := VBoxContainer.new()
-	f_vbox.add_theme_constant_override("separation", 4)
-	f_panel.add_child(f_vbox)
-
-	_progress_label = Label.new()
-	_progress_label.text = "สถานะการทำรายงาน: เติมคำ (0/6) | Figure 1 (0/2 ส่วน) | Figure 2 (0/4 ขั้นตอน)"
-	_progress_label.add_theme_font_override("font", FONT_THAI_BOLD)
-	_progress_label.add_theme_font_size_override("font_size", 6)
-	_progress_label.add_theme_color_override("font_color", Color(0.1, 0.35, 0.7, 1.0))
-	f_vbox.add_child(_progress_label)
-
-	_status_msg_label = Label.new()
-	_status_msg_label.text = ""
-	_status_msg_label.add_theme_font_override("font", FONT_THAI_REG)
-	_status_msg_label.add_theme_font_size_override("font_size", 6)
-	_status_msg_label.add_theme_color_override("font_color", Color(0.85, 0.2, 0.1, 1.0))
-	_status_msg_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	f_vbox.add_child(_status_msg_label)
-
-	_submit_btn = Button.new()
-	_submit_btn.text = "💾 บันทึกและส่งรายงานฉบับสมบูรณ์ (Submit Final Report - Post-test 10 คะแนน)"
-	_submit_btn.custom_minimum_size = Vector2(0, 22)
-	_submit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_submit_btn.add_theme_font_override("font", FONT_THAI_BOLD)
-	_submit_btn.add_theme_font_size_override("font_size", 7)
-	var btn_sb := StyleBoxFlat.new()
-	btn_sb.bg_color = Color(0.12, 0.45, 0.85, 1.0)
-	btn_sb.corner_radius_top_left = 3
-	btn_sb.corner_radius_top_right = 3
-	btn_sb.corner_radius_bottom_left = 3
-	btn_sb.corner_radius_bottom_right = 3
-	_submit_btn.add_theme_stylebox_override("normal", btn_sb)
-	var btn_hover := btn_sb.duplicate() as StyleBoxFlat
-	btn_hover.bg_color = Color(0.16, 0.55, 0.95, 1.0)
-	_submit_btn.add_theme_stylebox_override("hover", btn_hover)
-	_submit_btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-	_submit_btn.pressed.connect(_on_submit_posttest_pressed)
-	f_vbox.add_child(_submit_btn)
+	if f_panel.has_method("configure_theme"):
+		f_panel.call(
+			"configure_theme",
+			"posttest",
+			"บันทึกและส่งรายงานฉบับสมบูรณ์ (Submit Final Report - Post-test 10 คะแนน)",
+			"สถานะการทำรายงาน: เติมคำ (0/6) | Figure 1 (0/2 ส่วน) | Figure 2 (0/4 ขั้นตอน)"
+		)
+	_progress_label = f_panel.get_node_or_null("%ProgressLabel") as Label
+	_status_msg_label = f_panel.get_node_or_null("%StatusMsgLabel") as Label
+	_submit_btn = f_panel.get_node_or_null("%SubmitButton") as Button
+	if f_panel.has_signal("submit_pressed"):
+		f_panel.connect("submit_pressed", _on_submit_posttest_pressed)
+	elif _submit_btn:
+		_submit_btn.pressed.connect(_on_submit_posttest_pressed)
 
 # ---------------------------------------------------------------------------
 # UI Helpers
@@ -993,8 +684,8 @@ func _create_paragraph_rtl() -> RichTextLabel:
 	rtl.mouse_filter = Control.MOUSE_FILTER_PASS
 	rtl.add_theme_font_override("normal_font", FONT_THAI_REG)
 	rtl.add_theme_font_override("bold_font", FONT_THAI_BOLD)
-	rtl.add_theme_font_size_override("normal_font_size", 6)
-	rtl.add_theme_font_size_override("bold_font_size", 6)
+	rtl.add_theme_font_size_override("normal_font_size", 12)
+	rtl.add_theme_font_size_override("bold_font_size", 12)
 	rtl.add_theme_color_override("default_color", Color(0.05, 0.08, 0.14, 1.0))
 	rtl.add_theme_constant_override("line_separation", 2)
 	return rtl
@@ -1002,11 +693,15 @@ func _create_paragraph_rtl() -> RichTextLabel:
 func _create_dropdown_group_panel() -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.96, 0.97, 0.99, 1.0)
-	sb.border_width_left = 2
-	sb.border_color = Color(0.25, 0.52, 0.85, 1.0)
-	sb.content_margin_left = 8.0
-	sb.content_margin_right = 8.0
+	sb.bg_color = Color(0.955, 0.975, 0.995, 1.0)
+	sb.border_width_left = 3
+	sb.border_color = Color(0.094, 0.353, 0.741, 1.0)
+	sb.corner_radius_top_right = 4
+	sb.corner_radius_bottom_right = 4
+	sb.content_margin_left = 10.0
+	sb.content_margin_right = 10.0
+	sb.content_margin_top = 8.0
+	sb.content_margin_bottom = 8.0
 	sb.content_margin_top = 6.0
 	sb.content_margin_bottom = 6.0
 	p.add_theme_stylebox_override("panel", sb)
@@ -1014,115 +709,17 @@ func _create_dropdown_group_panel() -> PanelContainer:
 
 func _create_dropdown_row(q: Dictionary) -> HBoxContainer:
 	var blank_id: int = int(q["blank_id"])
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-
-	var lbl := Label.new()
-	lbl.custom_minimum_size = Vector2(56, 0)
-	lbl.text = str(q["label"])
-	lbl.add_theme_font_override("font", FONT_THAI_BOLD)
-	lbl.add_theme_font_size_override("font_size", 6)
-	lbl.add_theme_color_override("font_color", Color(0.06, 0.22, 0.52, 1.0))
-	row.add_child(lbl)
-
-	var opt_btn := OptionButton.new()
-	opt_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	opt_btn.custom_minimum_size = Vector2(0, 16)
-	opt_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	opt_btn.clip_text = true
-	opt_btn.add_theme_font_override("font", FONT_THAI_REG)
-	opt_btn.add_theme_font_size_override("font_size", 6)
-
-	# บังคับสีฟอนต์ทุกสถานะให้มี Contrast สูง คมชัด
-	opt_btn.add_theme_color_override("font_color", Color(0.05, 0.12, 0.25, 1.0))
-	opt_btn.add_theme_color_override("font_hover_color", Color(0.02, 0.25, 0.55, 1.0))
-	opt_btn.add_theme_color_override("font_focus_color", Color(0.05, 0.12, 0.25, 1.0))
-	opt_btn.add_theme_color_override("font_pressed_color", Color(0.02, 0.25, 0.55, 1.0))
-	opt_btn.add_theme_color_override("font_disabled_color", Color(0.45, 0.5, 0.6, 1.0))
-
-	var dd_sb := StyleBoxFlat.new()
-	dd_sb.bg_color = Color(1.0, 1.0, 1.0, 1.0)
-	dd_sb.border_width_left = 1
-	dd_sb.border_width_top = 1
-	dd_sb.border_width_right = 1
-	dd_sb.border_width_bottom = 1
-	dd_sb.border_color = Color(0.65, 0.72, 0.82, 1.0)
-	dd_sb.corner_radius_top_left = 2
-	dd_sb.corner_radius_top_right = 2
-	dd_sb.corner_radius_bottom_left = 2
-	dd_sb.corner_radius_bottom_right = 2
-	dd_sb.content_margin_left = 5.0
-	dd_sb.content_margin_right = 5.0
-	dd_sb.content_margin_top = 2.0
-	dd_sb.content_margin_bottom = 2.0
-	opt_btn.add_theme_stylebox_override("normal", dd_sb)
-	var dd_hover := dd_sb.duplicate() as StyleBoxFlat
-	dd_hover.border_color = Color(0.2, 0.48, 0.85, 1.0)
-	dd_hover.bg_color = Color(0.96, 0.98, 1.0, 1.0)
-	opt_btn.add_theme_stylebox_override("hover", dd_hover)
-	var dd_pressed := dd_sb.duplicate() as StyleBoxFlat
-	dd_pressed.bg_color = Color(0.92, 0.96, 1.0, 1.0)
-	opt_btn.add_theme_stylebox_override("pressed", dd_pressed)
-
-	var popup: PopupMenu = opt_btn.get_popup()
-	if popup:
-		popup.add_theme_font_override("font", FONT_THAI_REG)
-		popup.add_theme_font_size_override("font_size", 6)
-		popup.add_theme_color_override("font_color", Color(0.06, 0.09, 0.16, 1.0))
-		popup.add_theme_color_override("font_hover_color", Color(0.02, 0.25, 0.55, 1.0))
-		popup.add_theme_color_override("font_accelerator_color", Color(0.06, 0.09, 0.16, 1.0))
-		popup.add_theme_color_override("font_disabled_color", Color(0.55, 0.6, 0.68, 1.0))
-
-		var pop_sb := StyleBoxFlat.new()
-		pop_sb.bg_color = Color(0.99, 0.99, 1.0, 1.0)
-		pop_sb.border_width_left = 1
-		pop_sb.border_width_top = 1
-		pop_sb.border_width_right = 1
-		pop_sb.border_width_bottom = 1
-		pop_sb.border_color = Color(0.45, 0.62, 0.85, 1.0)
-		pop_sb.shadow_size = 4
-		pop_sb.shadow_color = Color(0.05, 0.08, 0.15, 0.22)
-		pop_sb.content_margin_left = 4.0
-		pop_sb.content_margin_right = 4.0
-		pop_sb.content_margin_top = 2.0
-		pop_sb.content_margin_bottom = 2.0
-		popup.add_theme_stylebox_override("panel", pop_sb)
-
-		var hover_item_sb := StyleBoxFlat.new()
-		hover_item_sb.bg_color = Color(0.85, 0.92, 1.0, 1.0)
-		hover_item_sb.border_width_left = 1
-		hover_item_sb.border_color = Color(0.25, 0.55, 0.9, 1.0)
-		hover_item_sb.corner_radius_top_left = 2
-		hover_item_sb.corner_radius_top_right = 2
-		hover_item_sb.corner_radius_bottom_right = 2
-		hover_item_sb.corner_radius_bottom_left = 2
-		hover_item_sb.content_margin_left = 4.0
-		hover_item_sb.content_margin_right = 4.0
-		hover_item_sb.content_margin_top = 2.0
-		hover_item_sb.content_margin_bottom = 2.0
-		popup.add_theme_stylebox_override("hover", hover_item_sb)
-
-	var options: Array = q["options"]
-	if options.size() > 0:
-		opt_btn.add_item(str(options[0][0]))
-		opt_btn.set_item_metadata(0, str(options[0][1]))
-
-	var choices: Array = options.slice(1).duplicate()
-	choices.shuffle()
-	for i: int in range(choices.size()):
-		var pair: Array = choices[i]
-		opt_btn.add_item(str(pair[0]))
-		opt_btn.set_item_metadata(i + 1, str(pair[1]))
-
-	opt_btn.select(0)
-	opt_btn.item_selected.connect(func(_idx: int) -> void:
-		_mark_first_interaction()
-		_refresh_paragraph_texts()
-		_update_progress_status()
-	)
-
-	row.add_child(opt_btn)
-	_dropdown_controls[blank_id] = opt_btn
+	var row: HBoxContainer = WORD_DROPDOWN_ROW_SCENE.instantiate() as HBoxContainer
+	if not row:
+		return HBoxContainer.new()
+	var opt_btn: OptionButton = row.call("setup_question", q) as OptionButton
+	if opt_btn:
+		opt_btn.item_selected.connect(func(_idx: int) -> void:
+			_mark_first_interaction()
+			_refresh_paragraph_texts()
+			_update_progress_status()
+		)
+		_dropdown_controls[blank_id] = opt_btn
 	return row
 
 func _create_visual_subcard() -> PanelContainer:
@@ -1134,10 +731,10 @@ func _create_visual_subcard() -> PanelContainer:
 	sb.border_width_right = 1
 	sb.border_width_bottom = 1
 	sb.border_color = Color(0.8, 0.84, 0.9, 1.0)
-	sb.corner_radius_top_left = 3
-	sb.corner_radius_top_right = 3
-	sb.corner_radius_bottom_left = 3
-	sb.corner_radius_bottom_right = 3
+	sb.corner_radius_top_left = 4
+	sb.corner_radius_top_right = 4
+	sb.corner_radius_bottom_left = 4
+	sb.corner_radius_bottom_right = 4
 	sb.content_margin_left = 8.0
 	sb.content_margin_right = 8.0
 	sb.content_margin_top = 6.0
@@ -1154,10 +751,10 @@ func _create_academic_figure_frame() -> PanelContainer:
 	sb.border_width_right = 1
 	sb.border_width_bottom = 1
 	sb.border_color = Color(0.62, 0.68, 0.76, 1.0)
-	sb.corner_radius_top_left = 3
-	sb.corner_radius_top_right = 3
-	sb.corner_radius_bottom_left = 3
-	sb.corner_radius_bottom_right = 3
+	sb.corner_radius_top_left = 4
+	sb.corner_radius_top_right = 4
+	sb.corner_radius_bottom_left = 4
+	sb.corner_radius_bottom_right = 4
 	sb.content_margin_left = 8.0
 	sb.content_margin_right = 8.0
 	sb.content_margin_top = 6.0
@@ -1170,14 +767,14 @@ func _create_pastel_diagram_box(title_txt: String, body_txt: String, bg_col: Col
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg_col
 	sb.border_width_left = 1
-	sb.border_width_top = 2
+	sb.border_width_top = 1
 	sb.border_width_right = 1
 	sb.border_width_bottom = 1
 	sb.border_color = border_col
-	sb.corner_radius_top_left = 3
-	sb.corner_radius_top_right = 3
-	sb.corner_radius_bottom_left = 3
-	sb.corner_radius_bottom_right = 3
+	sb.corner_radius_top_left = 4
+	sb.corner_radius_top_right = 4
+	sb.corner_radius_bottom_left = 4
+	sb.corner_radius_bottom_right = 4
 	sb.content_margin_left = 4.0
 	sb.content_margin_right = 4.0
 	sb.content_margin_top = 4.0
@@ -1197,14 +794,14 @@ func _create_pastel_diagram_box(title_txt: String, body_txt: String, bg_col: Col
 		icon_rect.texture = icon_tex
 		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon_rect.custom_minimum_size = Vector2(12, 12)
+		icon_rect.custom_minimum_size = Vector2(16, 16)
 		title_hbox.add_child(icon_rect)
 
 	var bullet_lbl := Label.new()
 	bullet_lbl.text = "•"
 	bullet_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bullet_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
-	bullet_lbl.add_theme_font_size_override("font_size", 6)
+	bullet_lbl.add_theme_font_size_override("font_size", 12)
 	bullet_lbl.add_theme_color_override("font_color", title_col)
 	title_hbox.add_child(bullet_lbl)
 
@@ -1212,7 +809,7 @@ func _create_pastel_diagram_box(title_txt: String, body_txt: String, bg_col: Col
 	t_lbl.text = title_txt
 	t_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	t_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
-	t_lbl.add_theme_font_size_override("font_size", 6)
+	t_lbl.add_theme_font_size_override("font_size", 12)
 	t_lbl.add_theme_color_override("font_color", title_col)
 	t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_hbox.add_child(t_lbl)
@@ -1220,7 +817,7 @@ func _create_pastel_diagram_box(title_txt: String, body_txt: String, bg_col: Col
 	var b_lbl := Label.new()
 	b_lbl.text = body_txt
 	b_lbl.add_theme_font_override("font", FONT_THAI_REG)
-	b_lbl.add_theme_font_size_override("font_size", 5)
+	b_lbl.add_theme_font_size_override("font_size", 11)
 	b_lbl.add_theme_color_override("font_color", Color(0.05, 0.08, 0.14, 1.0))
 	b_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(b_lbl)
@@ -1232,7 +829,7 @@ func _create_diagram_arrow_label() -> Label:
 	arr.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	arr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	arr.add_theme_font_override("font", FONT_THAI_BOLD)
-	arr.add_theme_font_size_override("font_size", 6)
+	arr.add_theme_font_size_override("font_size", 12)
 	arr.add_theme_color_override("font_color", Color(0.35, 0.42, 0.52, 1.0))
 	return arr
 
@@ -1242,17 +839,17 @@ func _create_academic_caption_label(caption_text: String) -> Label:
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cap.add_theme_font_override("font", FONT_THAI_BOLD)
-	cap.add_theme_font_size_override("font_size", 5)
+	cap.add_theme_font_size_override("font_size", 11)
 	cap.add_theme_color_override("font_color", Color(0.28, 0.34, 0.44, 1.0))
 	return cap
 
 func _create_diagram_banner_style(bg: Color) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
-	sb.corner_radius_top_left = 3
-	sb.corner_radius_top_right = 3
-	sb.corner_radius_bottom_left = 3
-	sb.corner_radius_bottom_right = 3
+	sb.corner_radius_top_left = 4
+	sb.corner_radius_top_right = 4
+	sb.corner_radius_bottom_left = 4
+	sb.corner_radius_bottom_right = 4
 	sb.content_margin_left = 6.0
 	sb.content_margin_right = 6.0
 	sb.content_margin_top = 4.0
@@ -1265,8 +862,9 @@ func _create_word_checkbox(text_label: String, meta_id: String, is_correct: bool
 	cb.set_meta("option_id", meta_id)
 	cb.set_meta("is_correct", is_correct)
 	cb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cb.add_theme_font_override("font", FONT_THAI_REG)
-	cb.add_theme_font_size_override("font_size", 6)
+	cb.add_theme_font_size_override("font_size", 12)
 	# บังคับสีฟอนต์เข้ม คมชัด ทุกสถานะป้องกันกลืนกับพื้นหลังขาว
 	cb.add_theme_color_override("font_color", Color(0.06, 0.09, 0.15, 1.0))
 	cb.add_theme_color_override("font_focus_color", Color(0.06, 0.09, 0.15, 1.0))
@@ -1375,7 +973,7 @@ func _on_flowchart_slot_clicked(slot_index: int) -> void:
 	_mark_first_interaction()
 	if slot_index < 0 or slot_index >= _fig2_slots.size():
 		return
-	var slot: PosttestDropSlotBtn = _fig2_slots[slot_index]
+	var slot: FlowchartDropSlotButton = _fig2_slots[slot_index]
 	if not slot.current_step_id.is_empty():
 		slot.current_step_id = ""
 		slot.current_step_text = ""
@@ -1384,7 +982,7 @@ func _on_flowchart_slot_clicked(slot_index: int) -> void:
 
 func _on_fig2_reset_pressed() -> void:
 	_mark_first_interaction()
-	for slot: PosttestDropSlotBtn in _fig2_slots:
+	for slot: FlowchartDropSlotButton in _fig2_slots:
 		slot.current_step_id = ""
 		slot.current_step_text = ""
 	_selected_pool_step_id = ""
@@ -1394,7 +992,7 @@ func _on_fig2_reset_pressed() -> void:
 func _refresh_fig2_ui() -> void:
 	var used_ids: Dictionary = {}
 	var filled_count: int = 0
-	for slot: PosttestDropSlotBtn in _fig2_slots:
+	for slot: FlowchartDropSlotButton in _fig2_slots:
 		var sid: String = slot.current_step_id
 		if sid.is_empty():
 			slot.text = "[ ลากบล็อกจากด้านล่างมาวาง หรือคลิกบล็อกเพื่อเติม ]"
@@ -1405,10 +1003,10 @@ func _refresh_fig2_ui() -> void:
 			empty_sb.border_width_right = 1
 			empty_sb.border_width_bottom = 1
 			empty_sb.border_color = Color(0.55, 0.65, 0.8, 1.0)
-			empty_sb.corner_radius_top_left = 3
-			empty_sb.corner_radius_top_right = 3
-			empty_sb.corner_radius_bottom_left = 3
-			empty_sb.corner_radius_bottom_right = 3
+			empty_sb.corner_radius_top_left = 4
+			empty_sb.corner_radius_top_right = 4
+			empty_sb.corner_radius_bottom_left = 4
+			empty_sb.corner_radius_bottom_right = 4
 			empty_sb.content_margin_left = 6.0
 			empty_sb.content_margin_right = 6.0
 			slot.add_theme_stylebox_override("normal", empty_sb)
@@ -1424,18 +1022,18 @@ func _refresh_fig2_ui() -> void:
 		else:
 			used_ids[sid] = true
 			filled_count += 1
-			slot.text = "✅ " + slot.current_step_text + "  (คลิกเพื่อนำออก)"
+			slot.text = "" + slot.current_step_text + "  (คลิกเพื่อนำออก)"
 			var filled_sb := StyleBoxFlat.new()
 			filled_sb.bg_color = Color(0.9, 0.95, 1.0, 1.0)
-			filled_sb.border_width_left = 2
+			filled_sb.border_width_left = 1
 			filled_sb.border_width_top = 1
 			filled_sb.border_width_right = 1
 			filled_sb.border_width_bottom = 1
 			filled_sb.border_color = Color(0.18, 0.48, 0.85, 1.0)
-			filled_sb.corner_radius_top_left = 3
-			filled_sb.corner_radius_top_right = 3
-			filled_sb.corner_radius_bottom_left = 3
-			filled_sb.corner_radius_bottom_right = 3
+			filled_sb.corner_radius_top_left = 4
+			filled_sb.corner_radius_top_right = 4
+			filled_sb.corner_radius_bottom_left = 4
+			filled_sb.corner_radius_bottom_right = 4
 			filled_sb.content_margin_left = 6.0
 			filled_sb.content_margin_right = 6.0
 			slot.add_theme_stylebox_override("normal", filled_sb)
@@ -1449,7 +1047,7 @@ func _refresh_fig2_ui() -> void:
 			slot.add_theme_color_override("font_pressed_color", Color(0.02, 0.25, 0.55, 1.0))
 
 	for sid: String in _fig2_pool_btns.keys():
-		var pbtn: PosttestDragPoolBtn = _fig2_pool_btns[sid]
+		var pbtn: FlowchartDragPoolButton = _fig2_pool_btns[sid]
 		var is_used: bool = used_ids.has(sid)
 		pbtn.visible = not is_used
 		pbtn.disabled = is_used
@@ -1485,7 +1083,7 @@ func _is_all_answered() -> bool:
 		return false
 	if _count_checked(_fig1_part_b_checks) != 2:
 		return false
-	for slot: PosttestDropSlotBtn in _fig2_slots:
+	for slot: FlowchartDropSlotButton in _fig2_slots:
 		if slot.current_step_id.is_empty():
 			return false
 	return true
@@ -1501,7 +1099,7 @@ func _update_progress_status() -> void:
 	var fig1_a_ok: int = 1 if _count_checked(_fig1_part_a_checks) == 2 else 0
 	var fig1_b_ok: int = 1 if _count_checked(_fig1_part_b_checks) == 2 else 0
 	var filled_slots: int = 0
-	for slot: PosttestDropSlotBtn in _fig2_slots:
+	for slot: FlowchartDropSlotButton in _fig2_slots:
 		if not slot.current_step_id.is_empty():
 			filled_slots += 1
 

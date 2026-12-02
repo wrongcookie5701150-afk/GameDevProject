@@ -1,6 +1,9 @@
 extends DesktopScreenController
 
 const SCENE_04_PATH: String = "res://scenes/world_scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn"
+const CUTSCENE_REPORT_VIEW_SCENE: PackedScene = preload("res://ui/overlays/cutscene_report_view.tscn")
+const PASTEL_INFO_CARD_SCENE: PackedScene = preload("res://ui/overlays/pastel_info_card.tscn")
+const REPORT_FIGURE_FRAME_SCENE: PackedScene = preload("res://ui/overlays/report_figure_frame.tscn")
 
 # Thai and Mono fonts for academic document & cutscene
 const FONT_THAI_REG: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf")
@@ -36,8 +39,12 @@ const ICON_DISK_SAVE: Texture2D = preload("res://assets/Icon32x32/disk_save.png"
 var _is_skipped: bool = false
 var _is_cutscene_running: bool = false
 var _is_waiting_for_save: bool = false
+var _is_waiting_for_word_close: bool = false
+var _is_post_word_alert_active: bool = false
+var _is_progressive_locking: bool = false
 var _is_ransomware_triggered: bool = false
 var _can_exit_pc: bool = false
+var _alert_pulse_tween: Tween = null
 
 var _passage_label: RichTextLabel
 
@@ -331,15 +338,15 @@ func _show_transition_loading_card() -> void:
 	var card := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.08, 0.12, 0.18, 0.96)
-	sb.border_width_left = 1
-	sb.border_width_top = 1
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
+	sb.border_width_left = 0
+	sb.border_width_top = 0
+	sb.border_width_right = 0
+	sb.border_width_bottom = 0
 	sb.border_color = Color(0.24, 0.52, 0.88, 0.95)
-	sb.corner_radius_top_left = 4
-	sb.corner_radius_top_right = 4
-	sb.corner_radius_bottom_right = 4
-	sb.corner_radius_bottom_left = 4
+	sb.corner_radius_top_left = 0
+	sb.corner_radius_top_right = 0
+	sb.corner_radius_bottom_right = 0
+	sb.corner_radius_bottom_left = 0
 	sb.content_margin_left = 14.0
 	sb.content_margin_right = 14.0
 	sb.content_margin_top = 10.0
@@ -357,7 +364,7 @@ func _show_transition_loading_card() -> void:
 	title_lbl.text = "⏳ กำลังบันทึกผลแบบประเมิน และเปิดไฟล์ร่างรายงานวิชาการ..."
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
-	title_lbl.add_theme_font_size_override("font_size", 7)
+	title_lbl.add_theme_font_size_override("font_size", 10)
 	title_lbl.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0, 1.0))
 	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(title_lbl)
@@ -366,7 +373,7 @@ func _show_transition_loading_card() -> void:
 	sub_lbl.text = "(Sec101_Report_Final.docx)"
 	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub_lbl.add_theme_font_override("font", FONT_THAI_REG)
-	sub_lbl.add_theme_font_size_override("font_size", 6)
+	sub_lbl.add_theme_font_size_override("font_size", 9)
 	sub_lbl.add_theme_color_override("font_color", Color(0.55, 0.78, 1.0, 0.95))
 	vb.add_child(sub_lbl)
 
@@ -377,20 +384,20 @@ func _show_transition_loading_card() -> void:
 	pb.value = 0.0
 	pb.show_percentage = true
 	pb.add_theme_font_override("font", FONT_THAI_REG)
-	pb.add_theme_font_size_override("font_size", 5)
+	pb.add_theme_font_size_override("font_size", 8)
 
 	var pb_bg := StyleBoxFlat.new()
 	pb_bg.bg_color = Color(0.12, 0.16, 0.22, 1.0)
-	pb_bg.corner_radius_top_left = 2
-	pb_bg.corner_radius_top_right = 2
-	pb_bg.corner_radius_bottom_right = 2
-	pb_bg.corner_radius_bottom_left = 2
+	pb_bg.corner_radius_top_left = 0
+	pb_bg.corner_radius_top_right = 0
+	pb_bg.corner_radius_bottom_right = 0
+	pb_bg.corner_radius_bottom_left = 0
 	var pb_fg := StyleBoxFlat.new()
 	pb_fg.bg_color = Color(0.18, 0.58, 0.92, 1.0)
-	pb_fg.corner_radius_top_left = 2
-	pb_fg.corner_radius_top_right = 2
-	pb_fg.corner_radius_bottom_right = 2
-	pb_fg.corner_radius_bottom_left = 2
+	pb_fg.corner_radius_top_left = 0
+	pb_fg.corner_radius_top_right = 0
+	pb_fg.corner_radius_bottom_right = 0
+	pb_fg.corner_radius_bottom_left = 0
 	pb.add_theme_stylebox_override("background", pb_bg)
 	pb.add_theme_stylebox_override("fill", pb_fg)
 	vb.add_child(pb)
@@ -399,7 +406,7 @@ func _show_transition_loading_card() -> void:
 	detail_lbl.text = "กำลังเตรียมโครงสร้างเอกสารและแทรกข้อมูลวิเคราะห์ภัยคุกคาม..."
 	detail_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	detail_lbl.add_theme_font_override("font", FONT_THAI_REG)
-	detail_lbl.add_theme_font_size_override("font_size", 5)
+	detail_lbl.add_theme_font_size_override("font_size", 8)
 	detail_lbl.add_theme_color_override("font_color", Color(0.65, 0.72, 0.82, 0.85))
 	vb.add_child(detail_lbl)
 
@@ -456,202 +463,25 @@ func _build_live_cutscene_ui() -> void:
 	if toolbar:
 		toolbar.hide()
 
-	_cutscene_root = VBoxContainer.new()
-	_cutscene_root.name = "CutsceneReportRoot"
-	_cutscene_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_cutscene_root.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_cutscene_root.custom_minimum_size = Vector2(0, 175)
-	_cutscene_root.add_theme_constant_override("separation", 2)
+	if _cutscene_blink_tween and _cutscene_blink_tween.is_valid():
+		_cutscene_blink_tween.kill()
+		_cutscene_blink_tween = null
+
+	_cutscene_root = CUTSCENE_REPORT_VIEW_SCENE.instantiate() as VBoxContainer
+	if not _cutscene_root:
+		return
 	workspace_margin.add_child(_cutscene_root)
 
-	# --- Live Status Bar ---
-	var status_panel := PanelContainer.new()
-	status_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var sp_style := StyleBoxFlat.new()
-	sp_style.bg_color = Color(0.1, 0.15, 0.24, 0.96)
-	sp_style.border_width_bottom = 1
-	sp_style.border_color = Color(0.24, 0.48, 0.78, 0.85)
-	sp_style.corner_radius_top_left = 2
-	sp_style.corner_radius_top_right = 2
-	sp_style.content_margin_left = 6.0
-	sp_style.content_margin_right = 6.0
-	sp_style.content_margin_top = 2.0
-	sp_style.content_margin_bottom = 2.0
-	status_panel.add_theme_stylebox_override("panel", sp_style)
-	_cutscene_root.add_child(status_panel)
+	_cutscene_live_status_lbl = _cutscene_root.get_node_or_null("%LiveStatusLabel") as Label
+	_cutscene_progress_bar = _cutscene_root.get_node_or_null("%CutsceneProgressBar") as ProgressBar
+	_cutscene_scroll = _cutscene_root.get_node_or_null("%CutscenePaperScroll") as ScrollContainer
+	_cutscene_sections_container = _cutscene_root.get_node_or_null("%SectionsContainer") as VBoxContainer
 
-	var sb_hb := HBoxContainer.new()
-	sb_hb.add_theme_constant_override("separation", 6)
-	status_panel.add_child(sb_hb)
+	if _cutscene_live_status_lbl:
+		_cutscene_blink_tween = create_tween().set_loops()
+		_cutscene_blink_tween.tween_property(_cutscene_live_status_lbl, "modulate:a", 0.45, 0.55).set_trans(Tween.TRANS_SINE)
+		_cutscene_blink_tween.tween_property(_cutscene_live_status_lbl, "modulate:a", 1.0, 0.55).set_trans(Tween.TRANS_SINE)
 
-	_cutscene_live_status_lbl = Label.new()
-	_cutscene_live_status_lbl.text = "🟢 กำลังพิมพ์เรียบเรียงรายงานส่งอาจารย์ (19:30 น. -> 21:20 น.)"
-	_cutscene_live_status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_cutscene_live_status_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
-	_cutscene_live_status_lbl.add_theme_font_size_override("font_size", 6)
-	_cutscene_live_status_lbl.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0, 1.0))
-	_cutscene_live_status_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	sb_hb.add_child(_cutscene_live_status_lbl)
-
-	# Blinking glow tween for live typing indicator
-	_cutscene_blink_tween = create_tween().set_loops()
-	_cutscene_blink_tween.tween_property(_cutscene_live_status_lbl, "modulate:a", 0.45, 0.55).set_trans(Tween.TRANS_SINE)
-	_cutscene_blink_tween.tween_property(_cutscene_live_status_lbl, "modulate:a", 1.0, 0.55).set_trans(Tween.TRANS_SINE)
-
-	_cutscene_progress_bar = ProgressBar.new()
-	_cutscene_progress_bar.custom_minimum_size = Vector2(90, 9)
-	_cutscene_progress_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_cutscene_progress_bar.min_value = 0.0
-	_cutscene_progress_bar.max_value = 100.0
-	_cutscene_progress_bar.value = 0.0
-	_cutscene_progress_bar.show_percentage = true
-	_cutscene_progress_bar.add_theme_font_override("font", FONT_THAI_REG)
-	_cutscene_progress_bar.add_theme_font_size_override("font_size", 5)
-
-	var cpb_bg := StyleBoxFlat.new()
-	cpb_bg.bg_color = Color(0.14, 0.18, 0.25, 1.0)
-	cpb_bg.corner_radius_top_left = 1
-	cpb_bg.corner_radius_top_right = 1
-	cpb_bg.corner_radius_bottom_right = 1
-	cpb_bg.corner_radius_bottom_left = 1
-	var cpb_fg := StyleBoxFlat.new()
-	cpb_fg.bg_color = Color(0.12, 0.62, 0.85, 1.0)
-	cpb_fg.corner_radius_top_left = 1
-	cpb_fg.corner_radius_top_right = 1
-	cpb_fg.corner_radius_bottom_right = 1
-	cpb_fg.corner_radius_bottom_left = 1
-	_cutscene_progress_bar.add_theme_stylebox_override("background", cpb_bg)
-	_cutscene_progress_bar.add_theme_stylebox_override("fill", cpb_fg)
-	sb_hb.add_child(_cutscene_progress_bar)
-
-	# --- Scroll Container for Document Paper ---
-	_cutscene_scroll = ScrollContainer.new()
-	_cutscene_scroll.name = "CutscenePaperScroll"
-	_cutscene_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_cutscene_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_cutscene_scroll.custom_minimum_size = Vector2(0, 150)
-	_cutscene_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_cutscene_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	_cutscene_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
-	_cutscene_root.add_child(_cutscene_scroll)
-
-	# พื้นหลังโต๊ะทำงาน MS Word สีเทาอมฟ้าอ่อน (ขนาบข้างละ ~35px)
-	var desk_panel := PanelContainer.new()
-	desk_panel.name = "DeskBackground"
-	desk_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	desk_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var desk_style := StyleBoxFlat.new()
-	desk_style.bg_color = Color(0.86, 0.89, 0.93, 1.0)
-	desk_style.content_margin_left = 6.0
-	desk_style.content_margin_right = 6.0
-	desk_style.content_margin_top = 6.0
-	desk_style.content_margin_bottom = 10.0
-	desk_panel.add_theme_stylebox_override("panel", desk_style)
-	_cutscene_scroll.add_child(desk_panel)
-
-	# แผ่นกระดาษรายงานวิชาการ A4 สีขาว กว้าง 348px กึ่งกลางโต๊ะทำงาน พร้อมเงาตกกระทบ
-	var paper_panel := PanelContainer.new()
-	paper_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	paper_panel.custom_minimum_size = Vector2(348, 0)
-	var paper_style := StyleBoxFlat.new()
-	paper_style.bg_color = Color(1.0, 1.0, 1.0, 1.0)
-	paper_style.border_width_left = 1
-	paper_style.border_width_top = 1
-	paper_style.border_width_right = 1
-	paper_style.border_width_bottom = 2
-	paper_style.border_color = Color(0.72, 0.76, 0.82, 1.0)
-	paper_style.corner_radius_top_left = 5
-	paper_style.corner_radius_top_right = 5
-	paper_style.corner_radius_bottom_left = 5
-	paper_style.corner_radius_bottom_right = 5
-	paper_style.shadow_size = 6
-	paper_style.shadow_color = Color(0.04, 0.06, 0.12, 0.28)
-	paper_style.content_margin_left = 8.0
-	paper_style.content_margin_right = 8.0
-	paper_style.content_margin_top = 6.0
-	paper_style.content_margin_bottom = 8.0
-	paper_panel.add_theme_stylebox_override("panel", paper_style)
-	desk_panel.add_child(paper_panel)
-
-	var doc_vbox := VBoxContainer.new()
-	doc_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	doc_vbox.add_theme_constant_override("separation", 6)
-	paper_panel.add_child(doc_vbox)
-
-	# Document Header
-	var header_vbox := VBoxContainer.new()
-	header_vbox.add_theme_constant_override("separation", 2)
-	doc_vbox.add_child(header_vbox)
-
-	var run_hbox := HBoxContainer.new()
-	header_vbox.add_child(run_hbox)
-
-	var run_l := Label.new()
-	run_l.text = "รายวิชา 2110xxx ความมั่นคงปลอดภัยไซเบอร์เบื้องต้น (ภาคการศึกษาต้น)"
-	run_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	run_l.add_theme_font_override("font", FONT_THAI_REG)
-	run_l.add_theme_font_size_override("font_size", 5)
-	run_l.add_theme_color_override("font_color", Color(0.42, 0.47, 0.55, 1.0))
-	run_hbox.add_child(run_l)
-
-	var run_r := Label.new()
-	run_r.text = "กลุ่มที่ 8 • รายงานฉบับสมบูรณ์"
-	run_r.add_theme_font_override("font", FONT_THAI_REG)
-	run_r.add_theme_font_size_override("font_size", 5)
-	run_r.add_theme_color_override("font_color", Color(0.42, 0.47, 0.55, 1.0))
-	run_hbox.add_child(run_r)
-
-	var top_rule := ColorRect.new()
-	top_rule.custom_minimum_size = Vector2(0, 1)
-	top_rule.color = Color(0.78, 0.82, 0.88, 1.0)
-	header_vbox.add_child(top_rule)
-
-	var title_box := PanelContainer.new()
-	var t_sb := StyleBoxFlat.new()
-	t_sb.bg_color = Color(0.98, 0.99, 1.0, 1.0)
-	t_sb.border_width_bottom = 2
-	t_sb.border_color = Color(0.12, 0.16, 0.23, 1.0)
-	t_sb.content_margin_left = 6.0
-	t_sb.content_margin_right = 6.0
-	t_sb.content_margin_top = 3.0
-	t_sb.content_margin_bottom = 5.0
-	title_box.add_theme_stylebox_override("panel", t_sb)
-	header_vbox.add_child(title_box)
-
-	var t_vbox := VBoxContainer.new()
-	t_vbox.add_theme_constant_override("separation", 2)
-	title_box.add_child(t_vbox)
-
-	var type_lbl := Label.new()
-	type_lbl.text = "รายงานการศึกษาค้นคว้าส่วนบุคคลและกลุ่ม (ACADEMIC TERM REPORT)"
-	type_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	type_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
-	type_lbl.add_theme_font_size_override("font_size", 5)
-	type_lbl.add_theme_color_override("font_color", Color(0.35, 0.42, 0.52, 1.0))
-	t_vbox.add_child(type_lbl)
-
-	# Main report title (8px - within the 8-9px specification)
-	var main_t := Label.new()
-	main_t.text = "การวิเคราะห์กลไกการแพร่กระจายของมัลแวร์ผ่านเอกสารอิเล็กทรอนิกส์\nและแนวปฏิบัติมาตรฐานในการตรวจพิสูจน์หลักฐานเพื่อกู้คืนระบบ"
-	main_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	main_t.add_theme_font_override("font", FONT_THAI_BOLD)
-	main_t.add_theme_font_size_override("font_size", 8)
-	main_t.add_theme_color_override("font_color", Color(0.06, 0.1, 0.18, 1.0))
-	main_t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t_vbox.add_child(main_t)
-
-	var auth_lbl := Label.new()
-	auth_lbl.text = "คณะผู้จัดทำ: นางสาวเมย์ และสมาชิกกลุ่มที่ 8  |  เสนอ: อาจารย์ประจำวิชา"
-	auth_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	auth_lbl.add_theme_font_override("font", FONT_THAI_REG)
-	auth_lbl.add_theme_font_size_override("font_size", 5)
-	auth_lbl.add_theme_color_override("font_color", Color(0.28, 0.34, 0.42, 1.0))
-	t_vbox.add_child(auth_lbl)
-
-	_cutscene_sections_container = VBoxContainer.new()
-	_cutscene_sections_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_cutscene_sections_container.add_theme_constant_override("separation", 7)
-	doc_vbox.add_child(_cutscene_sections_container)
 	_section_nodes.clear()
 
 # ---------------------------------------------------------------------------
@@ -678,7 +508,7 @@ func _run_live_cutscene_sequence() -> void:
 		var s_title := Label.new()
 		s_title.text = s_data["title"]
 		s_title.add_theme_font_override("font", FONT_THAI_BOLD)
-		s_title.add_theme_font_size_override("font_size", 7)
+		s_title.add_theme_font_size_override("font_size", 10)
 		s_title.add_theme_color_override("font_color", Color(0.08, 0.18, 0.36, 1.0))
 		s_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		sec_vbox.add_child(s_title)
@@ -692,8 +522,8 @@ func _run_live_cutscene_sequence() -> void:
 		s_rtl.mouse_filter = Control.MOUSE_FILTER_PASS
 		s_rtl.add_theme_font_override("normal_font", FONT_THAI_REG)
 		s_rtl.add_theme_font_override("bold_font", FONT_THAI_BOLD)
-		s_rtl.add_theme_font_size_override("normal_font_size", 6)
-		s_rtl.add_theme_font_size_override("bold_font_size", 6)
+		s_rtl.add_theme_font_size_override("normal_font_size", 9)
+		s_rtl.add_theme_font_size_override("bold_font_size", 9)
 		s_rtl.add_theme_color_override("default_color", Color(0.05, 0.08, 0.14, 1.0))
 		s_rtl.add_theme_constant_override("line_separation", 2)
 		s_rtl.text = s_data["text"]
@@ -706,7 +536,7 @@ func _run_live_cutscene_sequence() -> void:
 		var cursor_lbl := Label.new()
 		cursor_lbl.text = "▌ กำลังพิมพ์เรียบเรียงเนื้อหา..."
 		cursor_lbl.add_theme_font_override("font", FONT_THAI_REG)
-		cursor_lbl.add_theme_font_size_override("font_size", 5)
+		cursor_lbl.add_theme_font_size_override("font_size", 8)
 		cursor_lbl.add_theme_color_override("font_color", Color(0.15, 0.48, 0.88, 1.0))
 		cursor_row.add_child(cursor_lbl)
 		sec_vbox.add_child(cursor_row)
@@ -731,7 +561,7 @@ func _run_live_cutscene_sequence() -> void:
 		var gen_notice := Label.new()
 		gen_notice.text = "   ⚙️ " + str(s_data["fig_badge"])
 		gen_notice.add_theme_font_override("font", FONT_THAI_REG)
-		gen_notice.add_theme_font_size_override("font_size", 5)
+		gen_notice.add_theme_font_size_override("font_size", 8)
 		gen_notice.add_theme_color_override("font_color", Color(0.2, 0.5, 0.8, 1.0))
 		sec_vbox.add_child(gen_notice)
 		_scroll_to_bottom_cutscene()
@@ -807,59 +637,9 @@ func _scroll_to_bottom_cutscene() -> void:
 # Figure Construction Helpers (Strict Font Size <= 12, Icon 10x10, Pastel Style)
 # ---------------------------------------------------------------------------
 func _create_pastel_card(title_txt: String, body_txt: String, bg_col: Color, border_col: Color, title_col: Color, icon_tex: Texture2D = null) -> PanelContainer:
-	var box := PanelContainer.new()
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg_col
-	sb.border_width_left = 1
-	sb.border_width_top = 2
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
-	sb.border_color = border_col
-	sb.corner_radius_top_left = 2
-	sb.corner_radius_top_right = 2
-	sb.corner_radius_bottom_left = 2
-	sb.corner_radius_bottom_right = 2
-	sb.content_margin_left = 4.0
-	sb.content_margin_right = 4.0
-	sb.content_margin_top = 3.0
-	sb.content_margin_bottom = 3.0
-	box.add_theme_stylebox_override("panel", sb)
-
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 2)
-	box.add_child(vb)
-
-	var t_row := HBoxContainer.new()
-	t_row.add_theme_constant_override("separation", 3)
-	vb.add_child(t_row)
-
-	if icon_tex:
-		var ico := TextureRect.new()
-		ico.custom_minimum_size = Vector2(10, 10)
-		ico.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		ico.texture = icon_tex
-		ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		t_row.add_child(ico)
-
-	var t_lbl := Label.new()
-	t_lbl.text = title_txt
-	t_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
-	t_lbl.add_theme_font_size_override("font_size", 5)
-	t_lbl.add_theme_color_override("font_color", title_col)
-	t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t_row.add_child(t_lbl)
-
-	var b_lbl := Label.new()
-	b_lbl.text = body_txt
-	b_lbl.add_theme_font_override("font", FONT_THAI_REG)
-	b_lbl.add_theme_font_size_override("font_size", 5)
-	b_lbl.add_theme_color_override("font_color", Color(0.05, 0.08, 0.14, 1.0))
-	b_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	vb.add_child(b_lbl)
-
+	var box: PanelContainer = PASTEL_INFO_CARD_SCENE.instantiate() as PanelContainer
+	if box and box.has_method("setup"):
+		box.call("setup", title_txt, body_txt, bg_col, border_col, title_col, icon_tex)
 	return box
 
 func _create_flow_arrow() -> Label:
@@ -868,30 +648,12 @@ func _create_flow_arrow() -> Label:
 	arr.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	arr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	arr.add_theme_font_override("font", FONT_THAI_BOLD)
-	arr.add_theme_font_size_override("font_size", 6)
+	arr.add_theme_font_size_override("font_size", 9)
 	arr.add_theme_color_override("font_color", Color(0.4, 0.48, 0.6, 1.0))
 	return arr
 
 func _create_figure_frame() -> PanelContainer:
-	var fig_panel := PanelContainer.new()
-	fig_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.975, 0.985, 0.995, 1.0)
-	sb.border_width_left = 1
-	sb.border_width_top = 1
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
-	sb.border_color = Color(0.68, 0.74, 0.82, 1.0)
-	sb.corner_radius_top_left = 2
-	sb.corner_radius_top_right = 2
-	sb.corner_radius_bottom_left = 2
-	sb.corner_radius_bottom_right = 2
-	sb.content_margin_left = 6.0
-	sb.content_margin_right = 6.0
-	sb.content_margin_top = 4.0
-	sb.content_margin_bottom = 4.0
-	fig_panel.add_theme_stylebox_override("panel", sb)
-	return fig_panel
+	return REPORT_FIGURE_FRAME_SCENE.instantiate() as PanelContainer
 
 func _create_caption_label(caption_str: String) -> Label:
 	var cap := Label.new()
@@ -899,7 +661,7 @@ func _create_caption_label(caption_str: String) -> Label:
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cap.add_theme_font_override("font", FONT_THAI_BOLD)
-	cap.add_theme_font_size_override("font_size", 5)
+	cap.add_theme_font_size_override("font_size", 8)
 	cap.add_theme_color_override("font_color", Color(0.3, 0.36, 0.46, 1.0))
 	return cap
 
@@ -976,7 +738,7 @@ func _reveal_all_cutscene_content() -> void:
 			var s_title := Label.new()
 			s_title.text = s_data["title"]
 			s_title.add_theme_font_override("font", FONT_THAI_BOLD)
-			s_title.add_theme_font_size_override("font_size", 7)
+			s_title.add_theme_font_size_override("font_size", 10)
 			s_title.add_theme_color_override("font_color", Color(0.08, 0.18, 0.36, 1.0))
 			s_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			sec_vbox.add_child(s_title)
@@ -988,8 +750,8 @@ func _reveal_all_cutscene_content() -> void:
 			s_rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			s_rtl.add_theme_font_override("normal_font", FONT_THAI_REG)
 			s_rtl.add_theme_font_override("bold_font", FONT_THAI_BOLD)
-			s_rtl.add_theme_font_size_override("normal_font_size", 6)
-			s_rtl.add_theme_font_size_override("bold_font_size", 6)
+			s_rtl.add_theme_font_size_override("normal_font_size", 9)
+			s_rtl.add_theme_font_size_override("bold_font_size", 9)
 			s_rtl.add_theme_color_override("default_color", Color(0.05, 0.08, 0.14, 1.0))
 			s_rtl.add_theme_constant_override("line_separation", 2)
 			s_rtl.text = s_data["text"]
@@ -1038,6 +800,9 @@ func _show_cutscene_toast(message: String, duration: float = 3.0) -> void:
 	toast_label.text = message
 	notification_toast.show()
 	notification_toast.move_to_front()
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_notification_sfx_for_message"):
+		gs.call("play_notification_sfx_for_message", message)
 	if duration > 0.0:
 		_toast_timer = get_tree().create_timer(duration)
 		_toast_timer.timeout.connect(func() -> void:
@@ -1129,26 +894,118 @@ func _on_save_clicked() -> void:
 			_show_toast("💡 เมย์: ต้องพิมพ์ข้อความในรายงานให้ครบก่อนถึงจะกด Save ได้!")
 		return
 	_is_waiting_for_save = false
-	_is_ransomware_triggered = true
-	is_ransomware_triggered = true
+	_is_waiting_for_word_close = true
 
 	_hide_toast()
 	_show_cutscene_toast("☁️ CloudSync: กำลังบันทึกและซิงค์ Report_Final.docx ขึ้น Cloud อัตโนมัติ...")
-	# รอพักหนึ่ง 2.5 วินาที ตามข้อกำหนดก่อนเริ่มการติดเชื้อ
-	await get_tree().create_timer(2.5).timeout
+	await get_tree().create_timer(2.0).timeout
 	if not is_instance_valid(self) or not is_inside_tree():
 		return
-	_hide_toast()
+	if not _is_waiting_for_word_close:
+		return
+	_show_cutscene_toast("✅ บันทึกงานเสร็จแล้ว! กดปิดหน้าต่าง Microsoft Word (✕) เพื่อกลับไปดูโฟลเดอร์งานกลุ่ม", 5.0)
 
-	# ปิดหน้าต่าง MS Word (หลังจากนี้จะไม่สามารถเปิด Word ได้อีก)
+
+func _on_word_close() -> void:
 	if ms_word_window:
+		ms_word_window.z_as_relative = true
+		ms_word_window.z_index = 0
+	super._on_word_close()
+	if _is_waiting_for_word_close and not _is_post_word_alert_active and not _is_ransomware_triggered:
+		_is_waiting_for_word_close = false
+		_begin_post_word_folder_alert()
+
+
+func _begin_post_word_folder_alert() -> void:
+	if _is_post_word_alert_active or _is_ransomware_triggered:
+		return
+	_is_post_word_alert_active = true
+
+	if downloaded_folder_window:
+		downloaded_folder_window.show()
+		downloaded_folder_window.move_to_front()
+		_update_taskbar_tab(downloaded_folder_window, "งานกลุ่ม", true)
+		_highlight_active_tab(downloaded_folder_window)
+
+		# แสดงไฟล์แปลกปลอม ReadMe_to_recovery.txt ในหน้าโฟลเดอร์หลังปิด Word
+		var alert_panel: Control = downloaded_folder_window.find_child("AlertFile", true, false) as Control
+		if alert_panel:
+			alert_panel.visible = true
+			if _alert_pulse_tween and _alert_pulse_tween.is_valid():
+				_alert_pulse_tween.kill()
+			_alert_pulse_tween = create_tween().set_loops()
+			_alert_pulse_tween.tween_property(alert_panel, "modulate", Color(1.3, 0.7, 0.7, 1.0), 0.4)
+			_alert_pulse_tween.tween_property(alert_panel, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.4)
+
+	_show_cutscene_toast("⚠️ [FILE ALERT]: พบไฟล์แปลกปลอม 'ReadMe_to_recovery.txt' ในโฟลเดอร์งานกลุ่ม! กดเข้าไปอ่านดู...", 5.5)
+
+	# หากผู้เล่นไม่กดอ่านไฟล์แปลกภายใน 6 วินาที จะเริ่มเข้ารหัสเพิ่ม .locked ทีละไฟล์ทุก 1 วินาที
+	await get_tree().create_timer(6.0).timeout
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	if _is_post_word_alert_active and not _is_ransomware_triggered and not _is_progressive_locking:
+		_start_progressive_file_locking()
+
+
+func _start_progressive_file_locking() -> void:
+	if _is_progressive_locking or _is_ransomware_triggered:
+		return
+	_is_progressive_locking = true
+	_is_ransomware_triggered = true
+	is_ransomware_triggered = true
+
+	if _alert_pulse_tween and _alert_pulse_tween.is_valid():
+		_alert_pulse_tween.kill()
+		_alert_pulse_tween = null
+
+	if ms_word_window and ms_word_window.visible:
 		ms_word_window.z_as_relative = true
 		ms_word_window.z_index = 0
 		_close_app_window(ms_word_window)
 
+	if downloaded_folder_window:
+		downloaded_folder_window.show()
+		downloaded_folder_window.move_to_front()
+		_update_taskbar_tab(downloaded_folder_window, "งานกลุ่ม", true)
+		_highlight_active_tab(downloaded_folder_window)
+
+	var gs = get_node_or_null("/root/GlobalSettings")
+	var lock_steps: Array[Dictionary] = [
+		{"node": "MSWordReport", "fallback": "PanelContainer", "locked_name": "Report_Final.docx.locked", "hide_after": true},
+		{"node": "PPPresentation", "fallback": "", "locked_name": "Presentation.pptx.locked", "hide_after": false},
+		{"node": "PNGNetworkDiagram", "fallback": "", "locked_name": "Network_Diagram.png.locked", "hide_after": false},
+	]
+
+	_show_cutscene_toast("🚨 [RANSOMWARE]: ตรวจพบโปรเซสผิดปกติกำลังเข้ารหัสไฟล์ในโฟลเดอร์ทีละไฟล์!", 3.5)
+
+	for step: Dictionary in lock_steps:
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
+		var target_panel: Control = null
+		if downloaded_folder_window:
+			target_panel = downloaded_folder_window.find_child(str(step["node"]), true, false) as Control
+			if not target_panel and not str(step["fallback"]).is_empty():
+				target_panel = downloaded_folder_window.find_child(str(step["fallback"]), true, false) as Control
+
+		if target_panel:
+			var file_lbl: Label = target_panel.find_child("FileName", true, false) as Label
+			if file_lbl:
+				file_lbl.text = str(step["locked_name"])
+				file_lbl.add_theme_color_override("font_color", Color(0.95, 0.2, 0.2, 1.0))
+			if bool(step.get("hide_after", false)):
+				target_panel.visible = false
+
+		if gs and gs.has_method("play_sfx"):
+			gs.call("play_sfx", "file_lock")
+
+		await get_tree().create_timer(1.0).timeout
+
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+
 	if glitch_overlay:
 		glitch_overlay.show()
-		await get_tree().create_timer(0.18).timeout
+		await get_tree().create_timer(0.16).timeout
 		if not is_instance_valid(self) or not is_inside_tree():
 			return
 		glitch_overlay.hide()
@@ -1156,19 +1013,21 @@ func _on_save_clicked() -> void:
 		if not is_instance_valid(self) or not is_inside_tree():
 			return
 		glitch_overlay.show()
-		await get_tree().create_timer(0.18).timeout
+		await get_tree().create_timer(0.16).timeout
 		if not is_instance_valid(self) or not is_inside_tree():
 			return
 		glitch_overlay.hide()
 
 	_show_locked_files()
 
-	await get_tree().create_timer(0.4).timeout
+	await get_tree().create_timer(0.35).timeout
 	if not is_instance_valid(self) or not is_inside_tree():
 		return
 	if ransom_note:
 		ransom_note.show()
 		ransom_note.move_to_front()
+		if gs and gs.has_method("play_sfx"):
+			gs.call("play_sfx", "notify_alert")
 
 func _show_locked_files() -> void:
 	if not downloaded_folder_window:
@@ -1227,6 +1086,16 @@ func _open_app_window(win: Control, tab_title: String) -> void:
 	super._open_app_window(win, tab_title)
 
 func _on_file_opened_from_folder(file_name: String) -> void:
+	if _is_post_word_alert_active and not _is_ransomware_triggered:
+		if file_name.to_lower().contains("readme") or file_name.to_lower().contains("alert"):
+			if _alert_pulse_tween and _alert_pulse_tween.is_valid():
+				_alert_pulse_tween.kill()
+				_alert_pulse_tween = null
+			if ransom_note:
+				ransom_note.show()
+				ransom_note.move_to_front()
+			_start_progressive_file_locking()
+			return
 	if _is_ransomware_triggered:
 		if file_name.to_lower().contains("readme"):
 			if ransom_note:

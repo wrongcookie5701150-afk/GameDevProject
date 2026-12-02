@@ -160,10 +160,101 @@ func _update_bus(bus_name: String, vol_pct: float, mute: bool) -> void:
 			AudioServer.set_bus_mute(idx, false)
 			AudioServer.set_bus_volume_db(idx, linear_to_db(vol_pct / 100.0))
 
-## ทำให้หน้าต่างเป้าหมายสามารถคลิกลากย้ายตำแหน่งผ่านส่วนหัวหน้าต่างได้
-func make_window_draggable(target_window: Control, header_node: Control) -> void:
+const SFX_PATHS: Dictionary = {
+	"notify_info": "res://assets/audio/os_notify_info.wav",
+	"notify_chat": "res://assets/audio/os_notify_chat.wav",
+	"notify_alert": "res://assets/audio/os_notify_alert.wav",
+	"file_lock": "res://assets/audio/os_file_lock.wav",
+	"window_click": "res://assets/audio/os_window_click.wav",
+	"footstep_1": "res://assets/audio/footstep_wood_01.wav",
+	"footstep_2": "res://assets/audio/footstep_wood_02.wav",
+}
+
+var _sfx_cache: Dictionary = {}
+var _sfx_pool: Array[AudioStreamPlayer] = []
+var _sfx_pool_idx: int = 0
+var _preloaded_scene_requests: Dictionary = {}
+
+
+func play_sfx(sfx_key: String, pitch_variance: float = 0.0, volume_db_offset: float = 0.0) -> void:
+	if is_mute_all or sfx_volume <= 0.0:
+		return
+	var path: String = str(SFX_PATHS.get(sfx_key, ""))
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return
+	var stream: AudioStream = _sfx_cache.get(sfx_key, null) as AudioStream
+	if not stream:
+		stream = load(path) as AudioStream
+		if not stream:
+			return
+		_sfx_cache[sfx_key] = stream
+
+	if _sfx_pool.is_empty():
+		var bus_name: String = "SFX" if AudioServer.get_bus_index("SFX") != -1 else "Master"
+		for _i in range(6):
+			var p := AudioStreamPlayer.new()
+			p.bus = bus_name
+			p.process_mode = Node.PROCESS_MODE_ALWAYS
+			add_child(p)
+			_sfx_pool.append(p)
+
+	var player: AudioStreamPlayer = _sfx_pool[_sfx_pool_idx]
+	_sfx_pool_idx = (_sfx_pool_idx + 1) % _sfx_pool.size()
+	player.stream = stream
+	player.volume_db = volume_db_offset
+	player.pitch_scale = 1.0 + randf_range(-pitch_variance, pitch_variance) if pitch_variance > 0.0 else 1.0
+	player.play()
+
+
+func play_notification_sfx_for_message(message: String) -> void:
+	var low := message.to_lower()
+	if "⚠️" in message or "💥" in message or "🚨" in message or ".locked" in low or "ransomware" in low or "breach" in low or "alert" in low or "ไม่สามารถ" in message:
+		play_sfx("notify_alert")
+	elif "💬" in message or "discord" in low or "แชท" in message or "roblox" in low:
+		play_sfx("notify_chat")
+	else:
+		play_sfx("notify_info")
+
+
+func preload_scene_async(scene_path: String) -> void:
+	if scene_path.is_empty():
+		return
+	if _preloaded_scene_requests.has(scene_path):
+		return
+	if ResourceLoader.exists(scene_path):
+		var err: Error = ResourceLoader.load_threaded_request(scene_path, "", true)
+		if err == OK:
+			_preloaded_scene_requests[scene_path] = true
+
+
+func change_scene_preloaded(tree: SceneTree, scene_path: String) -> Error:
+	if not tree:
+		return ERR_INVALID_PARAMETER
+	if _preloaded_scene_requests.has(scene_path):
+		var status := ResourceLoader.load_threaded_get_status(scene_path)
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			var packed := ResourceLoader.load_threaded_get(scene_path) as PackedScene
+			_preloaded_scene_requests.erase(scene_path)
+			if packed:
+				return tree.change_scene_to_packed(packed)
+		elif status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			var packed := ResourceLoader.load_threaded_get(scene_path) as PackedScene
+			_preloaded_scene_requests.erase(scene_path)
+			if packed:
+				return tree.change_scene_to_packed(packed)
+		else:
+			_preloaded_scene_requests.erase(scene_path)
+	return tree.change_scene_to_file(scene_path)
+
+
+## ทำให้หน้าต่างเป้าหมายสามารถคลิกลากย้ายตำแหน่ง, (และถ้า resizable=true) ดับเบิลคลิกขยาย/ย่อ และลากขอบปรับขนาดได้เหมือน Windows
+func make_window_draggable(target_window: Control, header_node: Control, resizable: bool = true) -> void:
 	if not target_window or not header_node:
 		return
+	if header_node.has_meta("_os_drag_bound"):
+		return
+	header_node.set_meta("_os_drag_bound", true)
+	target_window.clip_contents = true
 
 	header_node.mouse_filter = Control.MOUSE_FILTER_STOP
 	header_node.mouse_default_cursor_shape = Control.CURSOR_MOVE
@@ -173,36 +264,302 @@ func make_window_draggable(target_window: Control, header_node: Control) -> void
 			if child is Control:
 				child.mouse_filter = Control.MOUSE_FILTER_PASS
 
-	var drag_state := {
+	var bring_to_front := func() -> void:
+		if not is_instance_valid(target_window):
+			return
+		var p := target_window.get_parent()
+		if p is Control and p.get_parent() and p.get_parent().name == "WindowContainer":
+			(p as Control).move_to_front()
+		target_window.move_to_front()
+
+	var detach_anchors_preserve_rect := func() -> void:
+		var gp: Vector2 = target_window.global_position
+		var sz: Vector2 = target_window.size
+		target_window.grow_horizontal = Control.GROW_DIRECTION_END
+		target_window.grow_vertical = Control.GROW_DIRECTION_END
+		target_window.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		target_window.global_position = gp
+		if sz.x > 0 and sz.y > 0:
+			target_window.size = sz
+
+	var vp_now: Vector2 = target_window.get_viewport_rect().size
+	if vp_now.x < 400.0 or vp_now.y < 240.0:
+		vp_now = Vector2(960, 540)
+	var min_w: float = target_window.custom_minimum_size.x
+	var min_h: float = target_window.custom_minimum_size.y
+	if resizable:
+		min_w = clampf(min_w, 220.0, vp_now.x - 40.0)
+		min_h = clampf(min_h, 140.0, vp_now.y - 60.0)
+		if target_window.custom_minimum_size.x < min_w or target_window.custom_minimum_size.y < min_h:
+			target_window.custom_minimum_size = Vector2(min_w, min_h)
+
+	var win_state := {
 		"dragging": false,
-		"mouse_offset": Vector2.ZERO
+		"mouse_offset": Vector2.ZERO,
+		"maximized": false,
+		"restore_pos": Vector2.ZERO,
+		"restore_size": Vector2.ZERO,
+		"resizing": false,
+		"resize_dir": Vector2i.ZERO,
+		"resize_start_mouse": Vector2.ZERO,
+		"resize_start_pos": Vector2.ZERO,
+		"resize_start_size": Vector2.ZERO,
 	}
 
+	var toggle_maximize := func() -> void:
+		if not is_instance_valid(target_window):
+			return
+		var vp_size: Vector2 = target_window.get_viewport_rect().size
+		if vp_size == Vector2.ZERO:
+			vp_size = Vector2(960, 540)
+		var taskbar_h: float = 30.0
+		detach_anchors_preserve_rect.call()
+		if not win_state["maximized"]:
+			win_state["restore_pos"] = target_window.global_position
+			win_state["restore_size"] = target_window.size
+			target_window.global_position = Vector2.ZERO
+			target_window.size = Vector2(vp_size.x, maxf(min_h, vp_size.y - taskbar_h))
+			win_state["maximized"] = true
+		else:
+			target_window.global_position = win_state["restore_pos"]
+			target_window.size = win_state["restore_size"]
+			win_state["maximized"] = false
+		bring_to_front.call()
+
+	# Focus window when clicked
+	target_window.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			bring_to_front.call()
+	)
+
+	# Titlebar drag + optional double-click maximize
 	header_node.gui_input.connect(func(event: InputEvent) -> void:
 		if not is_instance_valid(target_window):
 			return
-		if event is InputEventMouseButton:
-			if event.button_index == MOUSE_BUTTON_LEFT:
-				if event.pressed:
-					target_window.move_to_front()
-					drag_state["dragging"] = true
-					drag_state["mouse_offset"] = target_window.get_global_mouse_position() - target_window.global_position
-				else:
-					drag_state["dragging"] = false
-		elif event is InputEventMouseMotion and drag_state["dragging"]:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			if resizable and event.double_click and event.pressed:
+				win_state["dragging"] = false
+				toggle_maximize.call()
+				return
+			if event.pressed:
+				bring_to_front.call()
+				if resizable and win_state["maximized"]:
+					toggle_maximize.call()
+				detach_anchors_preserve_rect.call()
+				win_state["dragging"] = true
+				win_state["mouse_offset"] = target_window.get_global_mouse_position() - target_window.global_position
+			else:
+				win_state["dragging"] = false
+		elif event is InputEventMouseMotion and win_state["dragging"]:
 			var vp_size: Vector2 = target_window.get_viewport_rect().size
+			if vp_size == Vector2.ZERO:
+				vp_size = Vector2(960, 540)
 			var win_size: Vector2 = target_window.size
 			if win_size.x <= 0:
-				win_size.x = target_window.custom_minimum_size.x if target_window.custom_minimum_size.x > 0 else 100.0
+				win_size.x = min_w
 			if win_size.y <= 0:
-				win_size.y = target_window.custom_minimum_size.y if target_window.custom_minimum_size.y > 0 else 50.0
+				win_size.y = min_h
 
-			var new_pos: Vector2 = target_window.get_global_mouse_position() - drag_state["mouse_offset"]
-			var min_x: float = -(win_size.x - 24.0)
-			var max_x: float = vp_size.x - 24.0
-			var min_y: float = 0.0
-			var max_y: float = vp_size.y - 24.0
-			new_pos.x = clampf(new_pos.x, min_x, max_x)
-			new_pos.y = clampf(new_pos.y, min_y, max_y)
+			var new_pos: Vector2 = target_window.get_global_mouse_position() - win_state["mouse_offset"]
+			new_pos.x = clampf(new_pos.x, -(win_size.x - 48.0), vp_size.x - 48.0)
+			new_pos.y = clampf(new_pos.y, 0.0, vp_size.y - 34.0)
 			target_window.global_position = new_pos
 	)
+
+	if not resizable or target_window.has_meta("_os_resize_handles_bound"):
+		return
+	target_window.set_meta("_os_resize_handles_bound", true)
+
+	# 8-direction Windows-like resize handles
+	var edge_thick: float = 5.0
+	var corner_size: float = 9.0
+	var handle_specs: Array[Dictionary] = [
+		{"name": "ResizeLeft", "dir": Vector2i(-1, 0), "cursor": Control.CURSOR_HSIZE, "anchors": [0.0, 0.0, 0.0, 1.0], "offsets": [0.0, corner_size, edge_thick, -corner_size]},
+		{"name": "ResizeRight", "dir": Vector2i(1, 0), "cursor": Control.CURSOR_HSIZE, "anchors": [1.0, 0.0, 1.0, 1.0], "offsets": [-edge_thick, corner_size, 0.0, -corner_size]},
+		{"name": "ResizeTop", "dir": Vector2i(0, -1), "cursor": Control.CURSOR_VSIZE, "anchors": [0.0, 0.0, 1.0, 0.0], "offsets": [corner_size, 0.0, -corner_size, edge_thick]},
+		{"name": "ResizeBottom", "dir": Vector2i(0, 1), "cursor": Control.CURSOR_VSIZE, "anchors": [0.0, 1.0, 1.0, 1.0], "offsets": [corner_size, -edge_thick, -corner_size, 0.0]},
+		{"name": "ResizeTL", "dir": Vector2i(-1, -1), "cursor": Control.CURSOR_FDIAGSIZE, "anchors": [0.0, 0.0, 0.0, 0.0], "offsets": [0.0, 0.0, corner_size, corner_size]},
+		{"name": "ResizeTR", "dir": Vector2i(1, -1), "cursor": Control.CURSOR_BDIAGSIZE, "anchors": [1.0, 0.0, 1.0, 0.0], "offsets": [-corner_size, 0.0, 0.0, corner_size]},
+		{"name": "ResizeBL", "dir": Vector2i(-1, 1), "cursor": Control.CURSOR_BDIAGSIZE, "anchors": [0.0, 1.0, 0.0, 1.0], "offsets": [0.0, -corner_size, corner_size, 0.0]},
+		{"name": "ResizeBR", "dir": Vector2i(1, 1), "cursor": Control.CURSOR_FDIAGSIZE, "anchors": [1.0, 1.0, 1.0, 1.0], "offsets": [-corner_size, -corner_size, 0.0, 0.0]},
+	]
+
+	for spec: Dictionary in handle_specs:
+		var handle := Control.new()
+		handle.name = str(spec["name"])
+		handle.mouse_filter = Control.MOUSE_FILTER_STOP
+		handle.mouse_default_cursor_shape = int(spec["cursor"])
+		handle.z_index = 20
+		var anc: Array = spec["anchors"]
+		var off: Array = spec["offsets"]
+		handle.anchor_left = float(anc[0])
+		handle.anchor_top = float(anc[1])
+		handle.anchor_right = float(anc[2])
+		handle.anchor_bottom = float(anc[3])
+		handle.offset_left = float(off[0])
+		handle.offset_top = float(off[1])
+		handle.offset_right = float(off[2])
+		handle.offset_bottom = float(off[3])
+
+		var dir: Vector2i = spec["dir"]
+		handle.gui_input.connect(func(event: InputEvent) -> void:
+			if not is_instance_valid(target_window):
+				return
+			if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+				if event.pressed:
+					bring_to_front.call()
+					win_state["maximized"] = false
+					detach_anchors_preserve_rect.call()
+					win_state["resizing"] = true
+					win_state["resize_dir"] = dir
+					win_state["resize_start_mouse"] = target_window.get_global_mouse_position()
+					win_state["resize_start_pos"] = target_window.global_position
+					win_state["resize_start_size"] = target_window.size
+				else:
+					win_state["resizing"] = false
+			elif event is InputEventMouseMotion and win_state["resizing"]:
+				var vp_size: Vector2 = target_window.get_viewport_rect().size
+				if vp_size == Vector2.ZERO:
+					vp_size = Vector2(960, 540)
+				var delta: Vector2 = target_window.get_global_mouse_position() - win_state["resize_start_mouse"]
+				var pos: Vector2 = win_state["resize_start_pos"]
+				var sz: Vector2 = win_state["resize_start_size"]
+				var rdir: Vector2i = win_state["resize_dir"]
+
+				if rdir.x == 1:
+					sz.x = clampf(sz.x + delta.x, min_w, vp_size.x - pos.x)
+				elif rdir.x == -1:
+					var right_edge: float = pos.x + sz.x
+					var new_left: float = clampf(pos.x + delta.x, 0.0, right_edge - min_w)
+					pos.x = new_left
+					sz.x = right_edge - new_left
+
+				if rdir.y == 1:
+					sz.y = clampf(sz.y + delta.y, min_h, vp_size.y - 26.0 - pos.y)
+				elif rdir.y == -1:
+					var bottom_edge: float = pos.y + sz.y
+					var new_top: float = clampf(pos.y + delta.y, 0.0, bottom_edge - min_h)
+					pos.y = new_top
+					sz.y = bottom_edge - new_top
+
+				target_window.global_position = pos
+				target_window.size = sz
+		)
+		target_window.add_child(handle)
+
+func _build_taskbar_tab_style(is_active: bool, is_hover: bool = false) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.content_margin_left = 6.0
+	sb.content_margin_right = 6.0
+	sb.content_margin_top = 2.0
+	sb.content_margin_bottom = 2.0
+	sb.corner_radius_top_left = 0
+	sb.corner_radius_top_right = 0
+	sb.corner_radius_bottom_left = 0
+	sb.corner_radius_bottom_right = 0
+	if is_active:
+		sb.bg_color = Color(0.18, 0.42, 0.74, 0.96) if not is_hover else Color(0.24, 0.5, 0.84, 1.0)
+		sb.border_width_bottom = 0
+		sb.border_color = Color(0.55, 0.86, 1.0, 1.0)
+	else:
+		sb.bg_color = Color(0.76, 0.79, 0.84, 0.95) if not is_hover else Color(0.68, 0.74, 0.82, 1.0)
+		sb.border_width_left = 0
+		sb.border_width_top = 0
+		sb.border_width_right = 0
+		sb.border_width_bottom = 0
+		sb.border_color = Color(0.45, 0.5, 0.58, 0.8)
+	return sb
+
+func register_taskbar_tab(
+	tabs_container: HBoxContainer,
+	win: Control,
+	title: String,
+	icon_tex: Texture2D = null,
+	on_restore: Callable = Callable(),
+	on_minimize: Callable = Callable()
+) -> Button:
+	if not is_instance_valid(tabs_container) or not is_instance_valid(win):
+		return null
+	var tab_name: String = "WinTab_" + str(win.get_instance_id())
+	var tab: Button = tabs_container.get_node_or_null(tab_name) as Button
+	if not tab:
+		tab = Button.new()
+		tab.name = tab_name
+		tab.theme_type_variation = &"TaskbarButton"
+		tab.text = title
+		tab.tooltip_text = title
+		if icon_tex:
+			tab.icon = icon_tex
+			tab.expand_icon = true
+		tab.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		tab.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		tab.clip_text = true
+		tab.custom_minimum_size = Vector2(106, 24)
+		tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		tab.set_meta("target_window", win)
+		tab.pressed.connect(func() -> void:
+			if not is_instance_valid(win):
+				if is_instance_valid(tab):
+					tab.queue_free()
+				return
+			var is_currently_active: bool = win.visible and bool(tab.get_meta("is_active_tab", false))
+			if is_currently_active:
+				win.hide()
+				if on_minimize.is_valid():
+					on_minimize.call()
+				set_taskbar_tab_active(tabs_container, null)
+			else:
+				win.show()
+				win.move_to_front()
+				if on_restore.is_valid():
+					on_restore.call()
+				set_taskbar_tab_active(tabs_container, win)
+			play_sfx("window_click", 0.05, -4.0)
+		)
+		tabs_container.add_child(tab)
+	set_taskbar_tab_active(tabs_container, win)
+	return tab
+
+func set_taskbar_tab_active(tabs_container: HBoxContainer, active_win: Control) -> void:
+	if not is_instance_valid(tabs_container):
+		return
+	var sb_active := _build_taskbar_tab_style(true, false)
+	var sb_active_h := _build_taskbar_tab_style(true, true)
+	var sb_inactive := _build_taskbar_tab_style(false, false)
+	var sb_inactive_h := _build_taskbar_tab_style(false, true)
+	for child in tabs_container.get_children():
+		if child is Button:
+			var btn := child as Button
+			if not btn.has_meta("target_window"):
+				continue
+			var w: Variant = btn.get_meta("target_window")
+			var is_cur: bool = (active_win != null and w == active_win and is_instance_valid(active_win) and active_win.visible)
+			btn.set_meta("is_active_tab", is_cur)
+			if is_cur:
+				btn.add_theme_stylebox_override("normal", sb_active)
+				btn.add_theme_stylebox_override("hover", sb_active_h)
+				btn.add_theme_stylebox_override("pressed", sb_active)
+				btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+				btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
+			else:
+				btn.add_theme_stylebox_override("normal", sb_inactive)
+				btn.add_theme_stylebox_override("hover", sb_inactive_h)
+				btn.add_theme_stylebox_override("pressed", sb_inactive)
+				btn.add_theme_color_override("font_color", Color(0.12, 0.16, 0.22, 1))
+				btn.add_theme_color_override("font_hover_color", Color(0.05, 0.08, 0.14, 1))
+
+func remove_taskbar_tab(tabs_container: HBoxContainer, win: Control) -> void:
+	if not is_instance_valid(tabs_container) or not is_instance_valid(win):
+		return
+	var tab_name: String = "WinTab_" + str(win.get_instance_id())
+	var tab: Node = tabs_container.get_node_or_null(tab_name)
+	if tab:
+		tab.queue_free()
+	# Highlight next visible window on taskbar if any
+	var next_visible: Control = null
+	for child in tabs_container.get_children():
+		if child is Button and child != tab and child.has_meta("target_window"):
+			var w: Variant = child.get_meta("target_window")
+			if w is Control and is_instance_valid(w) and (w as Control).visible:
+				next_visible = w as Control
+	set_taskbar_tab_active(tabs_container, next_visible)

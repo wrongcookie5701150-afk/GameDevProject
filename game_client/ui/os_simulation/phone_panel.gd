@@ -43,16 +43,25 @@ var mesa_messages: String = """14:33 | May
 # March's chat is reserved for Scene 4; empty in base scenes
 var march_history: String = ""
 
+const FIXED_PHONE_SIZE: Vector2 = Vector2(166, 350)
+
 func _ready() -> void:
 	_init_chime_player()
 
+	# Lock modern tall smartphone proportions (~9:19) and disallow resizing
+	custom_minimum_size = FIXED_PHONE_SIZE
+	size = FIXED_PHONE_SIZE
+
 	var global_settings = get_node_or_null("/root/GlobalSettings")
 	if global_settings and global_settings.has_method("make_window_draggable"):
-		if chat_name_btn and chat_name_btn.get_parent() is Control:
-			global_settings.make_window_draggable(self, chat_name_btn.get_parent() as Control)
+		if chat_name_btn:
+			global_settings.make_window_draggable(self, chat_name_btn, false)
+		var task_hdr := find_child("TaskHeader", true, false) as Control
+		if task_hdr:
+			global_settings.make_window_draggable(self, task_hdr, false)
 		var chat_icon_panel := find_child("ChatIcon", true, false) as Control
 		if chat_icon_panel:
-			global_settings.make_window_draggable(self, chat_icon_panel)
+			global_settings.make_window_draggable(self, chat_icon_panel, false)
 
 	if toggle_btn and not toggle_btn.pressed.is_connected(_on_toggle_pressed):
 		toggle_btn.pressed.connect(_on_toggle_pressed)
@@ -336,10 +345,10 @@ func _style_scroll_container(sc: ScrollContainer) -> void:
 	if not vsb.has_theme_stylebox_override("scroll"):
 		var track_box: StyleBoxFlat = StyleBoxFlat.new()
 		track_box.bg_color = Color(0.366595, 0.366594, 0.366594, 1.0)
-		track_box.corner_radius_top_left = 1
-		track_box.corner_radius_top_right = 1
-		track_box.corner_radius_bottom_right = 1
-		track_box.corner_radius_bottom_left = 1
+		track_box.corner_radius_top_left = 0
+		track_box.corner_radius_top_right = 0
+		track_box.corner_radius_bottom_right = 0
+		track_box.corner_radius_bottom_left = 0
 		track_box.content_margin_left = 1.0
 		track_box.content_margin_right = 2.0
 		vsb.add_theme_stylebox_override("scroll", track_box)
@@ -348,10 +357,10 @@ func _style_scroll_container(sc: ScrollContainer) -> void:
 	if not vsb.has_theme_stylebox_override("grabber"):
 		var grabber_box: StyleBoxFlat = StyleBoxFlat.new()
 		grabber_box.bg_color = Color(0.65, 0.70, 0.85, 0.85)
-		grabber_box.corner_radius_top_left = 1
-		grabber_box.corner_radius_top_right = 1
-		grabber_box.corner_radius_bottom_right = 1
-		grabber_box.corner_radius_bottom_left = 1
+		grabber_box.corner_radius_top_left = 0
+		grabber_box.corner_radius_top_right = 0
+		grabber_box.corner_radius_bottom_right = 0
+		grabber_box.corner_radius_bottom_left = 0
 		grabber_box.content_margin_left = 1.0
 		grabber_box.content_margin_right = 2.0
 		vsb.add_theme_stylebox_override("grabber", grabber_box)
@@ -359,10 +368,10 @@ func _style_scroll_container(sc: ScrollContainer) -> void:
 	if not vsb.has_theme_stylebox_override("grabber_highlight"):
 		var hl_box: StyleBoxFlat = StyleBoxFlat.new()
 		hl_box.bg_color = Color(0.85, 0.90, 1.0, 1.0)
-		hl_box.corner_radius_top_left = 1
-		hl_box.corner_radius_top_right = 1
-		hl_box.corner_radius_bottom_right = 1
-		hl_box.corner_radius_bottom_left = 1
+		hl_box.corner_radius_top_left = 0
+		hl_box.corner_radius_top_right = 0
+		hl_box.corner_radius_bottom_right = 0
+		hl_box.corner_radius_bottom_left = 0
 		hl_box.content_margin_left = 1.0
 		hl_box.content_margin_right = 2.0
 		vsb.add_theme_stylebox_override("grabber_highlight", hl_box)
@@ -370,10 +379,10 @@ func _style_scroll_container(sc: ScrollContainer) -> void:
 	if not vsb.has_theme_stylebox_override("grabber_pressed"):
 		var pr_box: StyleBoxFlat = StyleBoxFlat.new()
 		pr_box.bg_color = Color(1.0, 1.0, 1.0, 1.0)
-		pr_box.corner_radius_top_left = 1
-		pr_box.corner_radius_top_right = 1
-		pr_box.corner_radius_bottom_right = 1
-		pr_box.corner_radius_bottom_left = 1
+		pr_box.corner_radius_top_left = 0
+		pr_box.corner_radius_top_right = 0
+		pr_box.corner_radius_bottom_right = 0
+		pr_box.corner_radius_bottom_left = 0
 		pr_box.content_margin_left = 1.0
 		pr_box.content_margin_right = 2.0
 		vsb.add_theme_stylebox_override("grabber_pressed", pr_box)

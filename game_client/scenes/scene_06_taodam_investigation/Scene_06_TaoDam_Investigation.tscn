@@ -20,15 +20,7 @@ content_margin_top = 4.0
 content_margin_right = 6.0
 content_margin_bottom = 4.0
 bg_color = Color(0.06, 0.09, 0.14, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.3, 0.65, 0.9, 0.9)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
 content_margin_left = 10.0
@@ -36,15 +28,7 @@ content_margin_top = 8.0
 content_margin_right = 10.0
 content_margin_bottom = 8.0
 bg_color = Color(0.09, 0.12, 0.18, 0.98)
-border_width_left = 1
-border_width_top = 2
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.35, 0.85, 0.55, 0.95)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
 shadow_size = 6
 
 [node name="Scene_06_TaoDam_Investigation" type="Control" unique_id=137541241]
@@ -88,7 +72,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "1.Hash(T08)"
 
 [node name="EventLogButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/Tools" unique_id=1427916060]
@@ -96,7 +80,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "2.EventLog(T06)"
 
 [node name="DriveHistoryButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/Tools" unique_id=789653556]
@@ -104,7 +88,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "3.DriveLog(T07)"
 
 [node name="MacroButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/Tools" unique_id=485537213]
@@ -112,7 +96,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "4.Macro(T09)"
 
 [node name="DecoderButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/Tools" unique_id=235026751]
@@ -120,7 +104,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "5.Decode(T10-11)"
 
 [node name="PersistenceButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/Tools" unique_id=330700848]
@@ -128,7 +112,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "6.StopTask(T12)"
 
 [node name="BottomRow" type="HBoxContainer" parent="CanvasLayer/ForensicToolbar/Content" unique_id=370475086]
@@ -141,7 +125,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.85, 0.95, 1, 1)
 theme_override_fonts/font = ExtResource("10_font_thai")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "⚡ เสียบ EV-DRIVE (E:) แล้ว: เลือกคลิกเปิดเครื่องมือหรือสำรวจไฟล์หลักฐานในไดรฟ์ได้อย่างอิสระ"
 autowrap_mode = 3
 
@@ -149,28 +133,28 @@ autowrap_mode = 3
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "CMD"
 
 [node name="InspectorButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/BottomRow" unique_id=1779981506]
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "Inspector"
 
 [node name="PhoneButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/BottomRow" unique_id=1779981507]
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("10_font_thai")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "📱 มือถือ [P]"
 
 [node name="ClosePuzzleButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/BottomRow" unique_id=224492934]
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("10_font_thai")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "พับหน้าต่าง [Q]"
 
 [node name="Puzzle_Hash_Verify" parent="CanvasLayer" unique_id=1232594682 instance=ExtResource("2_hash")]
@@ -194,10 +178,14 @@ visible = false
 [node name="PhonePanel" parent="CanvasLayer" instance=ExtResource("11_phone_taodam")]
 visible = false
 z_index = 60
-offset_left = 287.0
-offset_top = 46.0
-offset_right = 408.0
-offset_bottom = 261.0
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -176.0
+offset_top = 158.0
+offset_right = -10.0
+offset_bottom = 508.0
+grow_horizontal = 0
 
 [node name="Terminal" parent="CanvasLayer" instance=ExtResource("12_terminal")]
 visible = false
@@ -214,33 +202,30 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -68.0
-offset_right = 180.0
-offset_bottom = 68.0
+offset_left = -250.0
+offset_top = -115.0
+offset_right = 250.0
+offset_bottom = 115.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="VBox" type="VBoxContainer" parent="CanvasLayer/CompletionPanel" unique_id=894690743]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="TitleLabel" type="Label" parent="CanvasLayer/CompletionPanel/VBox" unique_id=2018368997]
 layout_mode = 2
+theme_type_variation = &"HeadingLabel"
 theme_override_colors/font_color = Color(0.4, 0.95, 0.55, 1)
-theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 8
 text = "FORENSIC INVESTIGATION COMPLETE"
 horizontal_alignment = 1
 
 [node name="CompletionLabel" type="Label" parent="CanvasLayer/CompletionPanel/VBox" unique_id=1441895452]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_fonts/font = ExtResource("10_font_thai")
-theme_override_font_sizes/font_size = 6
-text = "✅ สืบสวนหลักฐานบนเต่าดำครบถ้วนแล้ว!
+text = "สืบสวนหลักฐานบนเต่าดำครบถ้วนแล้ว!
 • เวลาเกิดเหตุ: 19:02:10 (ก่อนเกิดเหตุคือ 18:55)
 • ต้นตอ: อีเมลปลอม (@universcity.example) แนบไฟล์ Macro (vbaProject.bin)
 • มัลแวร์: Office_Update_Helper โหมด FILE_WIPE (ทำลายไฟล์) และปิดกั้น Persistence แล้ว"
@@ -249,10 +234,9 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="RecoveryButton" type="Button" parent="CanvasLayer/CompletionPanel/VBox" unique_id=1521990250]
-custom_minimum_size = Vector2(220, 22)
+custom_minimum_size = Vector2(300, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
-theme_override_fonts/font = ExtResource("10_font_thai")
-theme_override_font_sizes/font_size = 7
+theme_type_variation = &"PrimaryActionButton"
 text = "กลับไปที่เครื่อง PC ของเมย์เพื่อกู้คืน Backup และทำรายงาน ➔"

@@ -3,11 +3,13 @@ extends Control
 
 signal puzzle_submitted(is_correct: bool, attempt_count: int)
 signal puzzle_resolved
+signal idle_highlight_triggered(puzzle: BasePuzzleUI)
 
 @export var scene_id: String = ""
 @export var task_id: StringName
 @export var puzzle_id: StringName
-@export var hint_delay_seconds: float = 5.0
+@export var hint_delay_seconds: float = 30.0
+@export var idle_highlight_seconds: float = 30.0
 
 @export_group("Adaptive Scaffolding")
 @export_multiline var hint_tier_1: String = ""
@@ -27,6 +29,10 @@ var _first_decision_recorded: bool = false
 var _hint_button_node: Button = null
 var _hint_banner_panel: PanelContainer = null
 var _hint_banner_label: Label = null
+var _idle_elapsed_seconds: float = 0.0
+var _idle_highlight_active: bool = false
+var _idle_highlight_tween: Tween = null
+var _idle_highlight_target: Control = null
 
 func _ready() -> void:
 	if visible:
@@ -89,35 +95,77 @@ func _setup_standalone_back_button() -> void:
 	back_btn.position = Vector2(6, 6)
 	back_btn.z_index = 50
 	back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	back_btn.add_theme_font_size_override("font_size", 7)
+	back_btn.add_theme_font_size_override("font_size", 10)
 	back_btn.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://ui/menus/MainMenu.tscn")
 	)
 	add_child(back_btn)
 
 func _setup_scaffolding_ui() -> void:
-	# ตรวจหาปุ่ม HintButton ที่มีอยู่ใน Scene แล้ว
+	# ซ่อนปุ่ม HintButton เดิม (เปลี่ยนไปใช้ระบบจับเวลา 30 วินาที + Highlight กระพริบแทน เพื่อไม่ให้บัง UI เช่นปุ่มซ่อน Checklist)
 	_hint_button_node = find_child("HintButton", true, false) as Button
 	if _hint_button_node:
-		if not _hint_button_node.pressed.is_connected(_on_scaffolding_hint_pressed):
-			_hint_button_node.pressed.connect(_on_scaffolding_hint_pressed)
-	else:
-		# หากไม่มีปุ่ม HintButton ใน Scene ให้สร้างปุ่มลอยสไตล์ Cyberpunk มุมขวาบน
-		var new_btn := Button.new()
-		new_btn.name = "DynamicScaffoldingHintButton"
-		new_btn.text = "💡 Hint [H]"
-		new_btn.position = Vector2(size.x - 70, 6) if size.x > 100 else Vector2(250, 6)
-		new_btn.size = Vector2(64, 18)
-		new_btn.z_index = 40
-		new_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		new_btn.add_theme_font_size_override("font_size", 7)
-		new_btn.pressed.connect(_on_scaffolding_hint_pressed)
-		add_child(new_btn)
-		_hint_button_node = new_btn
+		_hint_button_node.hide()
+
+
+func _process(delta: float) -> void:
+	if not visible or is_resolved or idle_highlight_seconds <= 0.0:
+		return
+	if _idle_highlight_active:
+		return
+	_idle_elapsed_seconds += delta
+	if _idle_elapsed_seconds >= idle_highlight_seconds:
+		_idle_highlight_active = true
+		idle_highlight_triggered.emit(self)
+		_on_idle_highlight_triggered()
+
+
+func reset_idle_highlight_timer() -> void:
+	_idle_elapsed_seconds = 0.0
+	if _idle_highlight_active:
+		stop_idle_highlight()
+
+
+func get_highlight_target() -> Control:
+	var btn := find_child("SubmitButton", true, false) as Control
+	if btn and btn.visible:
+		return btn
+	return null
+
+
+func _on_idle_highlight_triggered() -> void:
+	var target: Control = get_highlight_target()
+	if target and is_instance_valid(target):
+		start_highlight_pulse(target)
+
+
+func start_highlight_pulse(target: Control) -> void:
+	stop_idle_highlight()
+	if not target or not is_instance_valid(target):
+		return
+	_idle_highlight_target = target
+	_idle_highlight_active = true
+	_idle_highlight_tween = create_tween().set_loops()
+	_idle_highlight_tween.tween_property(target, "modulate", Color(1.35, 1.25, 0.55, 1.0), 0.45).set_trans(Tween.TRANS_SINE)
+	_idle_highlight_tween.tween_property(target, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.45).set_trans(Tween.TRANS_SINE)
+
+
+func stop_idle_highlight() -> void:
+	_idle_highlight_active = false
+	if _idle_highlight_tween and _idle_highlight_tween.is_valid():
+		_idle_highlight_tween.kill()
+	_idle_highlight_tween = null
+	if _idle_highlight_target and is_instance_valid(_idle_highlight_target):
+		_idle_highlight_target.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	_idle_highlight_target = null
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
+	if (event is InputEventMouseButton and event.pressed) or (event is InputEventKey and event.pressed and not event.echo):
+		reset_idle_highlight_timer()
+
 	var focused: Control = get_viewport().gui_get_focus_owner()
 	var in_text_input: bool = focused and (focused is LineEdit or focused is TextEdit)
 
@@ -127,11 +175,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_tree().change_scene_to_file("res://ui/menus/MainMenu.tscn")
 				get_viewport().set_input_as_handled()
 				return
-
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_H:
-		if not in_text_input and not is_resolved:
-			request_scaffolding_hint()
-			get_viewport().set_input_as_handled()
 
 func start_puzzle() -> void:
 	if _task_started or is_resolved:
@@ -146,6 +189,7 @@ func start_puzzle() -> void:
 
 ## บันทึกจุดเริ่มต้นของการตัดสินใจ (เมื่อเริ่มเลือกตัวเลือก พิมพ์คำตอบ หรือคลิก)
 func mark_decision_started() -> void:
+	reset_idle_highlight_timer()
 	if not _first_decision_recorded:
 		_first_decision_recorded = true
 		_decision_start_msec = Time.get_ticks_msec()
@@ -214,7 +258,7 @@ func _show_hint_banner(msg: String) -> void:
 		_hint_banner_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_hint_banner_label = Label.new()
 		_hint_banner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_hint_banner_label.add_theme_font_size_override("font_size", 9)
+		_hint_banner_label.add_theme_font_size_override("font_size", 13)
 		_hint_banner_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4, 1.0))
 		_hint_banner_panel.add_child(_hint_banner_label)
 		add_child(_hint_banner_panel)

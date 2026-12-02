@@ -89,7 +89,7 @@ func _ready() -> void:
 
 	# Setup Checklist_UI
 	if checklist and checklist.has_method("setup_custom_checklist"):
-		checklist.setup_custom_checklist("เป้าหมาย: ตรวจวิเคราะห์หลักฐานภาพสะท้อน (EV-01 Investigation)", INVESTIGATION_TASKS)
+		checklist.setup_custom_checklist("เป้าหมาย: สืบสวนหลักฐาน EV-01", INVESTIGATION_TASKS)
 		_update_checklist_progress()
 
 	# Connect PhonePanelTaoDam
@@ -174,8 +174,8 @@ func _trigger_idle_tier1_hint() -> void:
 	if not hint.is_empty():
 		if phone_panel.has_method("send_march_hint"):
 			phone_panel.send_march_hint(hint)
-		if _phone_taskbar_btn:
-			_phone_taskbar_btn.text = "📱 March (มีคำใบ้ใหม่!)"
+		if is_instance_valid(_phone_taskbar_btn):
+			_phone_taskbar_btn.text = "แชทพี่มาร์ช (คำใบ้!)"
 
 func _trigger_idle_tier2_emphasis() -> void:
 	var step: int = _get_current_step()
@@ -204,8 +204,8 @@ func _trigger_idle_tier2_emphasis() -> void:
 			
 	if not hint.is_empty() and phone_panel and phone_panel.has_method("send_march_hint"):
 		phone_panel.send_march_hint(hint)
-		if _phone_taskbar_btn:
-			_phone_taskbar_btn.text = "📱 March (ชี้เป้า!)"
+		if is_instance_valid(_phone_taskbar_btn):
+			_phone_taskbar_btn.text = "แชทพี่มาร์ช (ชี้เป้า!)"
 			
 	if target_control:
 		_emphasize_target_control(target_control)
@@ -271,51 +271,19 @@ func _hide_unnecessary_personal_apps() -> void:
 		menu_word.hide()
 
 func _setup_taskbar_phone_button() -> void:
-	if not notebook_screen:
+	if not notebook_screen or not phone_panel:
 		return
-	var thai_font: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
-
-	var taskbar_box: Container = notebook_screen.find_child("TaskbarTabsContainer", true, false) as Container
-	if not taskbar_box:
-		taskbar_box = notebook_screen.find_child("SystemTray", true, false) as Container
-	if not taskbar_box:
-		taskbar_box = notebook_screen.find_child("HBox", true, false) as Container
-
-	if taskbar_box and not taskbar_box.has_node("PhoneTaskbarBtn"):
-		_phone_taskbar_btn = Button.new()
-		_phone_taskbar_btn.name = "PhoneTaskbarBtn"
-		_phone_taskbar_btn.text = "📱 แชทพี่มาร์ช [P]"
-		_phone_taskbar_btn.custom_minimum_size = Vector2(85, 16)
-		_phone_taskbar_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		if thai_font:
-			_phone_taskbar_btn.add_theme_font_override("font", thai_font)
-		_phone_taskbar_btn.add_theme_font_size_override("font_size", 7)
-
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.12, 0.22, 0.35, 0.95)
-		sb.border_width_left = 1
-		sb.border_width_top = 1
-		sb.border_width_right = 1
-		sb.border_width_bottom = 1
-		sb.border_color = Color(0.35, 0.75, 1.0, 0.9)
-		sb.corner_radius_top_left = 4
-		sb.corner_radius_top_right = 4
-		sb.corner_radius_bottom_right = 4
-		sb.corner_radius_bottom_left = 4
-		sb.content_margin_left = 6.0
-		sb.content_margin_right = 6.0
-		sb.content_margin_top = 2.0
-		sb.content_margin_bottom = 2.0
-		_phone_taskbar_btn.add_theme_stylebox_override("normal", sb)
-
-		var sb_h := sb.duplicate() as StyleBoxFlat
-		sb_h.bg_color = Color(0.18, 0.35, 0.55, 1.0)
-		_phone_taskbar_btn.add_theme_stylebox_override("hover", sb_h)
-
-		_phone_taskbar_btn.pressed.connect(func() -> void:
-			_toggle_phone()
+	var tabs := _get_taskbar_tabs()
+	if tabs and has_node("/root/GlobalSettings"):
+		_phone_taskbar_btn = GlobalSettings.register_taskbar_tab(
+			tabs,
+			phone_panel,
+			"แชทพี่มาร์ช",
+			preload("res://assets/Icon32x32/dialogue_page.png"),
+			func() -> void:
+				if is_instance_valid(_phone_taskbar_btn):
+					_phone_taskbar_btn.text = "แชทพี่มาร์ช"
 		)
-		taskbar_box.add_child(_phone_taskbar_btn)
 
 func _setup_toolbar_buttons() -> void:
 	if hash_btn and not hash_btn.pressed.is_connected(_on_hash_pressed):
@@ -363,10 +331,10 @@ func _refresh_tool_availability() -> void:
 	var done_count: int = _get_completed_steps_count()
 	if status_label:
 		if done_count == 6:
-			status_label.text = "🎉 [6/6] สืบสวนหลักฐานครบทุกขั้นตอนแล้ว! นำโน้ตทั้ง 3 แผ่นกลับไปแปะที่บอร์ดห้องนอน"
+			status_label.text = "[6/6] สืบสวนหลักฐานครบทุกขั้นตอนแล้ว! นำโน้ตทั้ง 3 แผ่นกลับไปแปะที่บอร์ดห้องนอน"
 			status_label.add_theme_color_override("font_color", Color(0.4, 1.0, 0.6, 1.0))
 		else:
-			status_label.text = "⚡ สืบสวนหลักฐาน (%d/6): เปิด EV-01 หรือ CMD / Inspector / Decoder ได้อย่างอิสระ [กด P ถามพี่มาร์ช]" % done_count
+			status_label.text = "สืบสวนหลักฐาน (%d/6): เปิด EV-01 หรือ CMD / Inspector / Decoder ได้อย่างอิสระ [กด P ถามพี่มาร์ช]" % done_count
 			status_label.add_theme_color_override("font_color", Color(0.85, 0.95, 1.0, 1.0))
 
 func _get_completed_steps_count() -> int:
@@ -386,18 +354,18 @@ func _get_current_step() -> int:
 
 func _apply_toolbar_btn_style(btn: Button, is_done: bool) -> void:
 	var sb := StyleBoxFlat.new()
-	sb.corner_radius_top_left = 3
-	sb.corner_radius_top_right = 3
-	sb.corner_radius_bottom_right = 3
-	sb.corner_radius_bottom_left = 3
+	sb.corner_radius_top_left = 0
+	sb.corner_radius_top_right = 0
+	sb.corner_radius_bottom_right = 0
+	sb.corner_radius_bottom_left = 0
 	sb.content_margin_left = 4.0
 	sb.content_margin_right = 4.0
 	sb.content_margin_top = 2.0
 	sb.content_margin_bottom = 2.0
-	sb.border_width_left = 1
-	sb.border_width_top = 1
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
+	sb.border_width_left = 0
+	sb.border_width_top = 0
+	sb.border_width_right = 0
+	sb.border_width_bottom = 0
 
 	if is_done:
 		sb.bg_color = Color(0.08, 0.28, 0.16, 0.95)
@@ -419,9 +387,8 @@ func _setup_isolated_notebook_state() -> void:
 	var window_container: Control = notebook_screen.get_node_or_null("WindowContainer") as Control
 	if window_container:
 		window_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		window_container.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-		window_container.position = Vector2.ZERO
-		window_container.size = Vector2(480, 204)
+		window_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		window_container.offset_bottom = -30.0
 	var wifi_tray_btn: Button = notebook_screen.find_child("WifiTrayButton", true, false) as Button
 	if wifi_tray_btn:
 		wifi_tray_btn.icon = preload("res://assets/Icon32x32/world_disable.png")
@@ -468,14 +435,26 @@ func _unhandled_input(event: InputEvent) -> void:
 func _toggle_phone(target_mode: String = "") -> void:
 	if not phone_panel:
 		return
+	var tabs := _get_taskbar_tabs()
 	if phone_panel.visible:
 		phone_panel.close_phone()
+		if tabs and has_node("/root/GlobalSettings"):
+			GlobalSettings.set_taskbar_tab_active(tabs, null)
 	else:
 		phone_panel.open_phone(target_mode if not target_mode.is_empty() else "chat")
 		phone_panel.move_to_front()
-
-	if _phone_taskbar_btn:
-		_phone_taskbar_btn.text = "📱 แชทพี่มาร์ช [P]"
+		if tabs and has_node("/root/GlobalSettings"):
+			_phone_taskbar_btn = GlobalSettings.register_taskbar_tab(
+				tabs,
+				phone_panel,
+				"แชทพี่มาร์ช",
+				preload("res://assets/Icon32x32/dialogue_page.png"),
+				func() -> void:
+					if is_instance_valid(_phone_taskbar_btn):
+						_phone_taskbar_btn.text = "แชทพี่มาร์ช"
+			)
+			if is_instance_valid(_phone_taskbar_btn):
+				_phone_taskbar_btn.text = "แชทพี่มาร์ช"
 
 func _launch_puzzle(puzzle: BasePuzzleUI) -> void:
 	_reset_idle_timer()
@@ -589,8 +568,8 @@ func _on_persistence_stopped() -> void:
 	_check_knowledge_notes_and_completion()
 
 func _notify_phone_message() -> void:
-	if _phone_taskbar_btn:
-		_phone_taskbar_btn.text = "📱 แชทพี่มาร์ช [P] (!)"
+	if is_instance_valid(_phone_taskbar_btn):
+		_phone_taskbar_btn.text = "แชทพี่มาร์ช (!)"
 
 func _check_knowledge_notes_and_completion() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -650,18 +629,30 @@ func _hide_puzzles() -> void:
 		var wifi_popup := notebook_screen.find_child("WifiPopup", true, false) as Control
 		if wifi_popup: wifi_popup.hide()
 
+func _get_taskbar_tabs() -> HBoxContainer:
+	if not notebook_screen:
+		return null
+	return notebook_screen.find_child("TaskbarTabsContainer", true, false) as HBoxContainer
+
+func _open_taodam_window(app_node: Control, title: String, icon_tex: Texture2D = null) -> void:
+	if not app_node:
+		return
+	if not app_node.has_meta("win_positioned"):
+		_center_app_window(app_node)
+		app_node.set_meta("win_positioned", true)
+	app_node.show()
+	app_node.move_to_front()
+	var tabs := _get_taskbar_tabs()
+	if tabs and has_node("/root/GlobalSettings"):
+		GlobalSettings.register_taskbar_tab(tabs, app_node, title, icon_tex)
+
 func _on_cmd_pressed() -> void:
 	_reset_idle_timer()
 	if not terminal_app:
 		return
-	if terminal_app.visible:
-		terminal_app.hide()
-	else:
-		_center_app_window(terminal_app)
-		terminal_app.show()
-		terminal_app.move_to_front()
-		if terminal_app.has_method("open_terminal"):
-			terminal_app.open_terminal()
+	_open_taodam_window(terminal_app, "CMD", preload("res://assets/Icon32x32/script_text.png"))
+	if terminal_app.has_method("open_terminal"):
+		terminal_app.open_terminal()
 
 func _on_terminal_hash_verified(file_name: String, hash_val: String) -> void:
 	_reset_idle_timer()
@@ -672,46 +663,29 @@ func _on_inspector_pressed() -> void:
 	_reset_idle_timer()
 	if not inspector_app:
 		return
-	if inspector_app.visible:
-		inspector_app.hide()
-	else:
-		_center_app_window(inspector_app)
-		inspector_app.show()
-		inspector_app.move_to_front()
+	_open_taodam_window(inspector_app, "Inspector", preload("res://assets/Icon32x32/eye.png"))
 
 func _on_decoder_app_icon_pressed() -> void:
 	_reset_idle_timer()
 	if not decoder_app:
 		return
-	if decoder_app.visible:
-		decoder_app.hide()
-	else:
-		_center_app_window(decoder_app)
-		decoder_app.show()
-		decoder_app.move_to_front()
-		if _macro_inspected and decoder_puzzle and "input_edit" in decoder_app and decoder_app.input_edit:
-			if decoder_app.input_edit.text.strip_edges().is_empty():
-				if decoder_puzzle.decode_stage == 0:
-					decoder_app.input_edit.text = DecoderPuzzle.HELPER_BASE64
-				else:
-					decoder_app.input_edit.text = DecoderPuzzle.MODE_HEX
+	_open_taodam_window(decoder_app, "Decoder", preload("res://assets/Icon32x32/tools.png"))
+	if _macro_inspected and decoder_puzzle and "input_edit" in decoder_app and decoder_app.input_edit:
+		if decoder_app.input_edit.text.strip_edges().is_empty():
+			if decoder_puzzle.decode_stage == 0:
+				decoder_app.input_edit.text = DecoderPuzzle.HELPER_BASE64
+			else:
+				decoder_app.input_edit.text = DecoderPuzzle.MODE_HEX
 
 func _on_ev_file_icon_pressed() -> void:
 	_reset_idle_timer()
 	if not ev_folder_app:
 		return
-	if ev_folder_app.visible:
-		ev_folder_app.hide()
-	else:
-		_center_app_window(ev_folder_app)
-		ev_folder_app.show()
-		ev_folder_app.move_to_front()
+	_open_taodam_window(ev_folder_app, "EV-01 (E:)", preload("res://assets/Icon32x32/folder_search.png"))
 
 func _on_ev_file_inspect_requested(file_id: String) -> void:
 	if inspector_app:
-		_center_app_window(inspector_app)
-		inspector_app.show()
-		inspector_app.move_to_front()
+		_open_taodam_window(inspector_app, "Inspector", preload("res://assets/Icon32x32/eye.png"))
 		if inspector_app.has_method("select_file"):
 			inspector_app.select_file(file_id)
 
@@ -727,20 +701,76 @@ func _on_puzzle_shortcut_requested(task_key: String) -> void:
 func _center_app_window(app_node: Control) -> void:
 	if not app_node:
 		return
+	# Distinct natural Windows-like size & fit-content minimum size per application
+	# Sized cleanly between left Desktop Icons (x=8..74) and right Checklist/Phone (x=616..952)
+	var target_size := Vector2(526, 350)
+	var min_size := Vector2(460, 270)
+	var target_pos := Vector2(84, 20)
+	match app_node.name:
+		"InspectorApp":
+			target_size = Vector2(530, 385)
+			min_size = Vector2(470, 295)
+			target_pos = Vector2(82, 16)
+		"DecoderApp":
+			target_size = Vector2(526, 365)
+			min_size = Vector2(460, 285)
+			target_pos = Vector2(84, 32)
+		"EvFolder":
+			target_size = Vector2(526, 350)
+			min_size = Vector2(475, 275)
+			target_pos = Vector2(84, 20)
+		"Terminal":
+			target_size = Vector2(526, 308)
+			min_size = Vector2(430, 230)
+			target_pos = Vector2(86, 52)
+
+	var vp_size: Vector2 = get_viewport_rect().size
+	if vp_size.x < 400.0 or vp_size.y < 240.0:
+		vp_size = Vector2(960, 540)
+	target_size.x = minf(target_size.x, vp_size.x - 104.0)
+	target_size.y = minf(target_size.y, vp_size.y - 46.0)
+	target_pos.x = clampf(target_pos.x, 80.0, maxf(80.0, vp_size.x - target_size.x - 12.0))
+	target_pos.y = clampf(target_pos.y, 12.0, maxf(12.0, vp_size.y - 30.0 - target_size.y - 8.0))
+
 	app_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	app_node.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	app_node.position = Vector2(44, 8)
-	app_node.size = Vector2(236, 232)
-	app_node.custom_minimum_size = Vector2(236, 232)
+	app_node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var box = app_node.get_node_or_null("ColorRect") as Control
 	if not box:
 		box = app_node.get_node_or_null("WindowPanel") as Control
 	if box:
 		box.mouse_filter = Control.MOUSE_FILTER_STOP
-		box.set_anchors_preset(Control.PRESET_TOP_LEFT)
-		box.position = Vector2.ZERO
-		box.size = Vector2(236, 232)
-		box.custom_minimum_size = Vector2(236, 232)
+		box.grow_horizontal = Control.GROW_DIRECTION_END
+		box.grow_vertical = Control.GROW_DIRECTION_END
+		box.anchor_left = 0.0
+		box.anchor_top = 0.0
+		box.anchor_right = 0.0
+		box.anchor_bottom = 0.0
+		box.offset_left = target_pos.x
+		box.offset_top = target_pos.y
+		box.offset_right = target_pos.x + target_size.x
+		box.offset_bottom = target_pos.y + target_size.y
+		box.custom_minimum_size = min_size
+
+func _wire_taodam_window_lifecycle(app_node: Control) -> void:
+	if not app_node:
+		return
+	var tabs := _get_taskbar_tabs()
+	if app_node.has_signal("minimized"):
+		app_node.connect("minimized", func() -> void:
+			if tabs and has_node("/root/GlobalSettings"):
+				var next_win: Control = null
+				for child in tabs.get_children():
+					if child is Button and child.has_meta("target_window"):
+						var w: Variant = child.get_meta("target_window")
+						if w is Control and w != app_node and is_instance_valid(w) and (w as Control).visible:
+							next_win = w as Control
+				GlobalSettings.set_taskbar_tab_active(tabs, next_win)
+		)
+	if app_node.has_signal("closed"):
+		app_node.connect("closed", func() -> void:
+			if tabs and has_node("/root/GlobalSettings"):
+				GlobalSettings.remove_taskbar_tab(tabs, app_node)
+		)
 
 func _connect_app_icons() -> void:
 	if not notebook_screen:
@@ -751,16 +781,22 @@ func _connect_app_icons() -> void:
 
 	if inspector_app:
 		_center_app_window(inspector_app)
+		inspector_app.set_meta("win_positioned", true)
+		_wire_taodam_window_lifecycle(inspector_app)
 		inspector_app.hide()
 		if inspector_app.has_signal("puzzle_shortcut_requested") and not inspector_app.puzzle_shortcut_requested.is_connected(_on_puzzle_shortcut_requested):
 			inspector_app.puzzle_shortcut_requested.connect(_on_puzzle_shortcut_requested)
 
 	if decoder_app:
 		_center_app_window(decoder_app)
+		decoder_app.set_meta("win_positioned", true)
+		_wire_taodam_window_lifecycle(decoder_app)
 		decoder_app.hide()
 
 	if ev_folder_app:
 		_center_app_window(ev_folder_app)
+		ev_folder_app.set_meta("win_positioned", true)
+		_wire_taodam_window_lifecycle(ev_folder_app)
 		ev_folder_app.hide()
 		if ev_folder_app.has_signal("file_inspect_requested") and not ev_folder_app.file_inspect_requested.is_connected(_on_ev_file_inspect_requested):
 			ev_folder_app.file_inspect_requested.connect(_on_ev_file_inspect_requested)
@@ -770,9 +806,18 @@ func _connect_app_icons() -> void:
 	# Setup TerminalApp (directly referenced from CanvasLayer in .tscn)
 	if terminal_app:
 		_center_app_window(terminal_app)
+		terminal_app.set_meta("win_positioned", true)
+		_wire_taodam_window_lifecycle(terminal_app)
 		terminal_app.hide()
 		if terminal_app.has_signal("hash_verified_via_cmd") and not terminal_app.hash_verified_via_cmd.is_connected(_on_terminal_hash_verified):
 			terminal_app.hash_verified_via_cmd.connect(_on_terminal_hash_verified)
+
+	if phone_panel and phone_panel.has_signal("closed"):
+		phone_panel.connect("closed", func() -> void:
+			var tabs := _get_taskbar_tabs()
+			if tabs and has_node("/root/GlobalSettings"):
+				GlobalSettings.remove_taskbar_tab(tabs, phone_panel)
+		)
 
 	inspector_icon = notebook_screen.find_child("InspectorIcon", true, false) as Button
 	if inspector_icon and not inspector_icon.pressed.is_connected(_on_inspector_pressed):
@@ -788,41 +833,53 @@ func _connect_app_icons() -> void:
 		if not ev_file_icon.pressed.is_connected(_on_ev_file_icon_pressed):
 			ev_file_icon.pressed.connect(_on_ev_file_icon_pressed)
 
-	# Add Desktop CMD Icon button dynamically into Desktop icon column
-	var thai_font: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
+	# Add Desktop CMD Icon button matching DesktopIconButton Theme Variation
 	var icon_vbox = notebook_screen.get_node_or_null("MarginContainer/VBoxContainer")
 	if icon_vbox and not icon_vbox.has_node("CmdDesktopIcon"):
 		var cmd_icon := Button.new()
 		cmd_icon.name = "CmdDesktopIcon"
+		cmd_icon.theme_type_variation = &"DesktopIconButton"
 		cmd_icon.text = "CMD"
 		cmd_icon.icon = preload("res://assets/Icon32x32/script_text.png")
-		cmd_icon.custom_minimum_size = Vector2(32, 32)
+		cmd_icon.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cmd_icon.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		cmd_icon.custom_minimum_size = Vector2(64, 54)
 		cmd_icon.expand_icon = true
 		cmd_icon.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		if thai_font:
-			cmd_icon.add_theme_font_override("font", thai_font)
-		cmd_icon.add_theme_font_size_override("font_size", 6)
 		cmd_icon.pressed.connect(_on_cmd_pressed)
 		icon_vbox.add_child(cmd_icon)
 		_cmd_desktop_icon = cmd_icon
 
-	# Add Desktop Phone Button dynamically into Desktop icon column
+	# Add Desktop Phone Button matching DesktopIconButton Theme Variation
 	if icon_vbox and not icon_vbox.has_node("PhoneButton"):
 		var phone_desktop_icon := Button.new()
 		phone_desktop_icon.name = "PhoneButton"
+		phone_desktop_icon.theme_type_variation = &"DesktopIconButton"
 		phone_desktop_icon.text = "Phone"
 		phone_desktop_icon.icon = preload("res://assets/Icon32x32/dialogue_page.png")
-		phone_desktop_icon.custom_minimum_size = Vector2(32, 32)
+		phone_desktop_icon.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		phone_desktop_icon.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		phone_desktop_icon.custom_minimum_size = Vector2(64, 54)
 		phone_desktop_icon.expand_icon = true
 		phone_desktop_icon.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		if thai_font:
-			phone_desktop_icon.add_theme_font_override("font", thai_font)
-		phone_desktop_icon.add_theme_font_size_override("font_size", 6)
 		phone_desktop_icon.pressed.connect(func() -> void:
 			if phone_panel:
 				if not phone_panel.visible:
 					phone_panel.open_phone("chat")
 				phone_panel.move_to_front()
+				var tabs := _get_taskbar_tabs()
+				if tabs and has_node("/root/GlobalSettings"):
+					_phone_taskbar_btn = GlobalSettings.register_taskbar_tab(
+						tabs,
+						phone_panel,
+						"แชทพี่มาร์ช",
+						preload("res://assets/Icon32x32/dialogue_page.png"),
+						func() -> void:
+							if is_instance_valid(_phone_taskbar_btn):
+								_phone_taskbar_btn.text = "แชทพี่มาร์ช"
+					)
+					if is_instance_valid(_phone_taskbar_btn):
+						_phone_taskbar_btn.text = "แชทพี่มาร์ช"
 		)
 		icon_vbox.add_child(phone_desktop_icon)
 
@@ -867,131 +924,122 @@ func _connect_app_icons() -> void:
 		)
 
 func _setup_in_app_evidence_buttons() -> void:
-	var thai_font: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
-
 	# 1. In CMD (Terminal): Add Submit Hash Evidence Button
 	if terminal_app:
 		var quick_hbox: HBoxContainer = terminal_app.find_child("QuickCommandsHBox", true, false) as HBoxContainer
 		if quick_hbox and not quick_hbox.has_node("CmdHashEvidenceBtn"):
 			var hash_submit_btn := Button.new()
 			hash_submit_btn.name = "CmdHashEvidenceBtn"
-			hash_submit_btn.text = "📝 บันทึกค่า Hash (T08)"
-			hash_submit_btn.custom_minimum_size = Vector2(0, 16)
+			hash_submit_btn.text = "บันทึกค่า Hash (T08)"
+			hash_submit_btn.custom_minimum_size = Vector2(0, 24)
 			hash_submit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			if thai_font:
-				hash_submit_btn.add_theme_font_override("font", thai_font)
-			hash_submit_btn.add_theme_font_size_override("font_size", 6)
 			_apply_evidence_btn_style(hash_submit_btn)
 			hash_submit_btn.pressed.connect(_on_hash_pressed)
 			quick_hbox.add_child(hash_submit_btn)
 
-	# 2. In Inspector: Add Evidence Submission Shortcut Buttons at bottom of ColorRect
+	# 2. In Inspector: Add Evidence Submission Shortcut Buttons at bottom of ColorRect (reserve bottom space!)
 	if inspector_app:
 		var insp_box: Control = inspector_app.get_node_or_null("ColorRect") as Control
 		if not insp_box:
 			insp_box = inspector_app.find_child("ColorRect", true, false) as Control
 		if insp_box and not insp_box.has_node("InspectorEvidenceBar"):
+			var body_hbox := insp_box.get_node_or_null("HBoxContainer") as Control
+			if body_hbox:
+				body_hbox.offset_bottom = -36.0
 			var bar := HBoxContainer.new()
 			bar.name = "InspectorEvidenceBar"
 			bar.anchor_left = 0.0
 			bar.anchor_right = 1.0
 			bar.anchor_top = 1.0
 			bar.anchor_bottom = 1.0
-			bar.offset_left = 4.0
-			bar.offset_right = -4.0
-			bar.offset_top = -24.0
+			bar.offset_left = 6.0
+			bar.offset_right = -6.0
+			bar.offset_top = -32.0
 			bar.offset_bottom = -4.0
 			bar.alignment = BoxContainer.ALIGNMENT_CENTER
-			bar.add_theme_constant_override("separation", 3)
+			bar.add_theme_constant_override("separation", 6)
 
 			var btn_ev := Button.new()
-			btn_ev.text = "📝 บันทึก Event Log (T06)"
-			_style_sub_evidence_btn(btn_ev, thai_font, _on_event_log_pressed)
+			btn_ev.text = "บันทึก Event Log (T06)"
+			_style_sub_evidence_btn(btn_ev, null, _on_event_log_pressed)
 			bar.add_child(btn_ev)
 
 			var btn_dr := Button.new()
-			btn_dr.text = "📝 บันทึก Drive Log (T07)"
-			_style_sub_evidence_btn(btn_dr, thai_font, _on_drive_history_pressed)
+			btn_dr.text = "บันทึก Drive Log (T07)"
+			_style_sub_evidence_btn(btn_dr, null, _on_drive_history_pressed)
 			bar.add_child(btn_dr)
 
 			var btn_mc := Button.new()
-			btn_mc.text = "📝 บันทึก Macro (T09)"
-			_style_sub_evidence_btn(btn_mc, thai_font, _on_macro_pressed)
+			btn_mc.text = "บันทึก Macro (T09)"
+			_style_sub_evidence_btn(btn_mc, null, _on_macro_pressed)
 			bar.add_child(btn_mc)
 
 			insp_box.add_child(bar)
 
-	# 3. In Decoder: Add Submit Decode Evidence Button at bottom of ColorRect
+	# 3. In Decoder: Add Submit Decode Evidence Button at bottom of ColorRect (reserve bottom space!)
 	if decoder_app:
 		var dec_box: Control = decoder_app.get_node_or_null("ColorRect") as Control
 		if not dec_box:
 			dec_box = decoder_app.find_child("ColorRect", true, false) as Control
 		if dec_box and not dec_box.has_node("DecoderEvidenceBar"):
+			var dec_body := dec_box.get_node_or_null("HBoxContainer") as Control
+			if dec_body:
+				dec_body.offset_bottom = -36.0
 			var bar := HBoxContainer.new()
 			bar.name = "DecoderEvidenceBar"
 			bar.anchor_left = 0.0
 			bar.anchor_right = 1.0
 			bar.anchor_top = 1.0
 			bar.anchor_bottom = 1.0
-			bar.offset_left = 4.0
-			bar.offset_right = -4.0
-			bar.offset_top = -24.0
+			bar.offset_left = 6.0
+			bar.offset_right = -6.0
+			bar.offset_top = -32.0
 			bar.offset_bottom = -4.0
 			bar.alignment = BoxContainer.ALIGNMENT_CENTER
 
 			var decode_submit_btn := Button.new()
 			decode_submit_btn.name = "DecoderEvidenceBtn"
-			decode_submit_btn.text = "📝 บันทึกผลถอดรหัสเพย์โหลด (T10-11)"
-			decode_submit_btn.custom_minimum_size = Vector2(0, 16)
+			decode_submit_btn.text = "บันทึกผลถอดรหัสเพย์โหลด (T10-11)"
+			decode_submit_btn.custom_minimum_size = Vector2(0, 26)
 			decode_submit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			if thai_font:
-				decode_submit_btn.add_theme_font_override("font", thai_font)
-			decode_submit_btn.add_theme_font_size_override("font_size", 6)
 			_apply_evidence_btn_style(decode_submit_btn)
 			decode_submit_btn.pressed.connect(_on_decoder_pressed)
 			bar.add_child(decode_submit_btn)
 
 			dec_box.add_child(bar)
 
-	# 4. In EV-01 Explorer: Add Persistence Evidence Button
+	# 4. In EV-01 Explorer: Add Persistence Evidence Button inside DetailsBar/HBox (NOT PathBar/HBox!)
 	if ev_folder_app:
-		var details_hbox: HBoxContainer = ev_folder_app.find_child("DetailsBar", true, false) as HBoxContainer
-		if not details_hbox:
-			details_hbox = ev_folder_app.find_child("HBox", true, false) as HBoxContainer
+		var details_hbox: HBoxContainer = ev_folder_app.get_node_or_null("ColorRect/DetailsBar/HBox") as HBoxContainer
 		if details_hbox and not details_hbox.has_node("EvPersistenceEvidenceBtn"):
 			var persist_btn := Button.new()
 			persist_btn.name = "EvPersistenceEvidenceBtn"
-			persist_btn.text = "📝 วางแผนตัดวงจร Persistence (T12)"
-			persist_btn.custom_minimum_size = Vector2(0, 16)
+			persist_btn.text = "ตัดวงจร Persistence (T12)"
+			persist_btn.custom_minimum_size = Vector2(0, 28)
+			persist_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			persist_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			if thai_font:
-				persist_btn.add_theme_font_override("font", thai_font)
-			persist_btn.add_theme_font_size_override("font_size", 6)
 			_apply_evidence_btn_style(persist_btn)
 			persist_btn.pressed.connect(_on_persistence_pressed)
 			details_hbox.add_child(persist_btn)
 
-func _style_sub_evidence_btn(btn: Button, font: FontFile, callback: Callable) -> void:
-	btn.custom_minimum_size = Vector2(0, 14)
+func _style_sub_evidence_btn(btn: Button, _font: FontFile, callback: Callable) -> void:
+	btn.custom_minimum_size = Vector2(0, 26)
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	if font:
-		btn.add_theme_font_override("font", font)
-	btn.add_theme_font_size_override("font_size", 5)
 	_apply_evidence_btn_style(btn)
 	btn.pressed.connect(callback)
 
 func _apply_evidence_btn_style(btn: Button) -> void:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.14, 0.32, 0.25, 0.95)
-	sb.border_width_left = 1
-	sb.border_width_top = 1
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
+	sb.border_width_left = 0
+	sb.border_width_top = 0
+	sb.border_width_right = 0
+	sb.border_width_bottom = 0
 	sb.border_color = Color(0.35, 0.85, 0.6, 0.95)
-	sb.corner_radius_top_left = 3
-	sb.corner_radius_top_right = 3
-	sb.corner_radius_bottom_right = 3
-	sb.corner_radius_bottom_left = 3
+	sb.corner_radius_top_left = 0
+	sb.corner_radius_top_right = 0
+	sb.corner_radius_bottom_right = 0
+	sb.corner_radius_bottom_left = 0
 	sb.content_margin_left = 5.0
 	sb.content_margin_right = 5.0
 	sb.content_margin_top = 2.0

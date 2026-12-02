@@ -505,11 +505,12 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_7ldla"]
-radius = 11.0
-height = 24.0
+radius = 24.0
+height = 48.0
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_jexof"]
-height = 34.0
+radius = 27.58617
+height = 70.68956
 
 [node name="Player" type="CharacterBody2D" unique_id=1657159317]
 light_mask = 16
@@ -524,12 +525,12 @@ custom_minimum_size = Vector2(150, 20)
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -70.0
-offset_top = -49.0
-offset_right = 80.0
-offset_bottom = -29.0
+offset_left = -79.0
+offset_top = -35.0
+offset_right = 138.0
+offset_bottom = -15.0
 grow_horizontal = 0
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_jyw5n")
 text = "Place inspect object details here."
 horizontal_alignment = 1
@@ -538,18 +539,19 @@ autowrap_mode = 3
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=141561010]
 visibility_layer = 3
-scale = Vector2(1.5, 1.5)
+position = Vector2(30, 30)
+scale = Vector2(3.642857, 3.642857)
 sprite_frames = SubResource("SpriteFrames_d37hm")
 animation = &"Walk_Up"
 
 [node name="CollisionArea" type="CollisionShape2D" parent="." unique_id=533212913]
-position = Vector2(0, 10)
+position = Vector2(28, 55)
 shape = SubResource("CapsuleShape2D_7ldla")
 
 [node name="InteractionArea" type="Area2D" parent="." unique_id=936145106]
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea" unique_id=531260548]
-position = Vector2(-1, -4)
+position = Vector2(28, 37)
 scale = Vector2(1, 1.1600015)
 shape = SubResource("CapsuleShape2D_jexof")

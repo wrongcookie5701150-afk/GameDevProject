@@ -29,11 +29,11 @@ FloatMenu="*res://ui/menus/FloatMenu.tscn"
 
 [display]
 
-window/size/viewport_width=480
-window/size/viewport_height=270
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/size/mode=3
 window/size/initial_position_type=4
 window/stretch/mode="canvas_items"
-window/stretch/scale_mode="integer"
 window/vsync/vsync_mode=2
 
 [dotnet]
@@ -46,6 +46,7 @@ enabled=PackedStringArray("res://addons/godot_mcp_toolkit/plugin.cfg")
 
 [gui]
 
+theme/custom="res://assets/Themes/DefaultProjectTheme.tres"
 theme/custom_font="uid://gnl606br2xmt"
 
 [input]

@@ -39,38 +39,25 @@ func _setup_collapse_button(task_obj: Control) -> void:
 	
 	_collapse_button = Button.new()
 	_collapse_button.name = "CollapseButton"
+	_collapse_button.theme_type_variation = &"WindowControlButton"
 	_collapse_button.text = "─"
 	_collapse_button.tooltip_text = "ย่อ/ขยายเป้าหมายภารกิจ"
-	_collapse_button.custom_minimum_size = Vector2(16, 14)
-	_collapse_button.size = Vector2(16, 14)
+	_collapse_button.custom_minimum_size = Vector2(22, 20)
+	_collapse_button.size = Vector2(22, 20)
 	_collapse_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_collapse_button.offset_left = -18.0
-	_collapse_button.offset_top = 2.0
-	_collapse_button.offset_right = -2.0
-	_collapse_button.offset_bottom = 16.0
+	_collapse_button.offset_left = -26.0
+	_collapse_button.offset_top = 5.0
+	_collapse_button.offset_right = -4.0
+	_collapse_button.offset_bottom = 25.0
 	_collapse_button.mouse_filter = Control.MOUSE_FILTER_STOP
 	_collapse_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	
-	var mono_font: FontFile = load("res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf")
-	if mono_font:
-		_collapse_button.add_theme_font_override("font", mono_font)
-	_collapse_button.add_theme_font_size_override("font_size", 7)
-	
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.12, 0.14, 0.18, 0.85)
-	sb.border_width_left = 1
-	sb.border_width_top = 1
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
-	sb.border_color = Color(0.4, 0.55, 0.75, 0.8)
-	sb.corner_radius_top_left = 2
-	sb.corner_radius_top_right = 2
-	sb.corner_radius_bottom_right = 2
-	sb.corner_radius_bottom_left = 2
+	sb.bg_color = Color(1.0, 1.0, 1.0, 0.12)
 	_collapse_button.add_theme_stylebox_override("normal", sb)
 	
 	var sb_h := sb.duplicate() as StyleBoxFlat
-	sb_h.bg_color = Color(0.2, 0.3, 0.45, 1.0)
+	sb_h.bg_color = Color(1.0, 1.0, 1.0, 0.24)
 	_collapse_button.add_theme_stylebox_override("hover", sb_h)
 	
 	_collapse_button.pressed.connect(toggle_collapse)
@@ -116,19 +103,28 @@ func _apply_collapse_state() -> void:
 		if feedback_label:
 			feedback_label.visible = !_is_collapsed
 
-	var target_height: float = 18.0 if _is_collapsed else _expanded_height
+	var target_height: float = 32.0 if _is_collapsed else _expanded_height
 	task_obj.offset_bottom = task_obj.offset_top + target_height
 
 func _apply_panel_styling(panel: Control) -> void:
 	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	panel.offset_left = -258.0
-	panel.offset_top = 6.0
-	panel.offset_right = -6.0
-	_expanded_height = 84.0
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	panel.grow_vertical = Control.GROW_DIRECTION_END
+	panel.offset_left = -336.0
+	panel.offset_top = 0.0
+	panel.offset_right = 0.0
+	_expanded_height = 104.0
 	var content: Control = panel.get_node_or_null("Content") as Control
 	if content:
 		content.clip_contents = false
-		content.offset_right = -20.0
+		content.grow_horizontal = Control.GROW_DIRECTION_END
+		content.grow_vertical = Control.GROW_DIRECTION_END
+		content.offset_left = 10.0
+		content.offset_top = 6.0
+		content.offset_right = -30.0
+		content.offset_bottom = -6.0
+		if content is BoxContainer:
+			(content as BoxContainer).alignment = BoxContainer.ALIGNMENT_BEGIN
 	_setup_collapse_button(panel)
 	_apply_collapse_state()
 
@@ -137,12 +133,13 @@ func setup_custom_checklist(title_text: String, items: Array[String]) -> void:
 	_resolve_nodes()
 	
 	var title_lbl: Label = find_child("TitleLabel", true, false) as Label
-	var thai_font: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
 	if title_lbl:
 		title_lbl.text = title_text
-		title_lbl.add_theme_font_size_override("font_size", 7)
-		if thai_font:
-			title_lbl.add_theme_font_override("font", thai_font)
+		title_lbl.theme_type_variation = &"WindowTitleLabel"
+		title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title_lbl.clip_text = true
+		title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			
 	if wifi_check:
 		wifi_check.hide()
@@ -161,7 +158,14 @@ func setup_custom_checklist(title_text: String, items: Array[String]) -> void:
 	if not content:
 		return
 	content.clip_contents = false
-	content.offset_right = -20.0
+	content.grow_horizontal = Control.GROW_DIRECTION_END
+	content.grow_vertical = Control.GROW_DIRECTION_END
+	content.offset_left = 10.0
+	content.offset_top = 7.0
+	content.offset_right = -32.0
+	content.offset_bottom = -7.0
+	if content is BoxContainer:
+		(content as BoxContainer).alignment = BoxContainer.ALIGNMENT_BEGIN
 	
 	for cb: CheckBox in _custom_checkboxes:
 		if is_instance_valid(cb):
@@ -171,7 +175,9 @@ func setup_custom_checklist(title_text: String, items: Array[String]) -> void:
 	var checked_icon: Texture2D = preload("res://assets/UI_Wenrexa/Checked_01.png")
 	var unchecked_icon: Texture2D = preload("res://assets/UI_Wenrexa/Checked_02.png")
 	var empty_style := StyleBoxEmpty.new()
-	empty_style.content_margin_left = 6.0
+	empty_style.content_margin_left = 4.0
+	empty_style.content_margin_top = 0.0
+	empty_style.content_margin_bottom = 0.0
 	
 	for i in range(items.size()):
 		var cb := CheckBox.new()
@@ -179,11 +185,12 @@ func setup_custom_checklist(title_text: String, items: Array[String]) -> void:
 		cb.text = items[i]
 		cb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cb.focus_mode = Control.FOCUS_NONE
-		cb.add_theme_constant_override("icon_max_width", 7)
-		cb.add_theme_font_size_override("font_size", 6)
+		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cb.add_theme_constant_override("icon_max_width", 14)
 		cb.add_theme_stylebox_override("normal", empty_style)
-		if thai_font:
-			cb.add_theme_font_override("font", thai_font)
+		cb.add_theme_stylebox_override("hover", empty_style)
+		cb.add_theme_stylebox_override("pressed", empty_style)
+		cb.add_theme_stylebox_override("focus", empty_style)
 		if checked_icon:
 			cb.add_theme_icon_override("checked", checked_icon)
 		if unchecked_icon:
@@ -194,10 +201,12 @@ func setup_custom_checklist(title_text: String, items: Array[String]) -> void:
 	var task_obj: Control = find_child("TaskObjective", true, false) as Control
 	if task_obj:
 		task_obj.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		task_obj.offset_left = -286.0
-		task_obj.offset_top = 4.0
-		task_obj.offset_right = -6.0
-		_expanded_height = maxf(92.0, 18.0 + items.size() * 14.0)
+		task_obj.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		task_obj.grow_vertical = Control.GROW_DIRECTION_END
+		task_obj.offset_left = -336.0
+		task_obj.offset_top = 0.0
+		task_obj.offset_right = 0.0
+		_expanded_height = maxf(98.0, 32.0 + items.size() * 21.0)
 		_setup_collapse_button(task_obj)
 		_apply_collapse_state()
 
@@ -210,13 +219,14 @@ func set_task_index_completed(idx: int, completed: bool) -> void:
 func _apply_principled_texts_and_fonts() -> void:
 	if _is_custom_mode:
 		return
-	var thai_font: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
 	var title_lbl: Label = find_child("TitleLabel", true, false) as Label
 	if title_lbl:
-		title_lbl.text = "เป้าหมาย: มาตรการกักกันระบบเครื่องเต่าดำ (Isolation Checklist)"
-		title_lbl.add_theme_font_size_override("font_size", 8)
-		if thai_font:
-			title_lbl.add_theme_font_override("font", thai_font)
+		title_lbl.text = "เป้าหมาย: กักกันระบบเต่าดำ (Isolation)"
+		title_lbl.theme_type_variation = &"WindowTitleLabel"
+		title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title_lbl.clip_text = true
+		title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 	# Hide LAN check since TaoDam is Wi-Fi based, but keep it automated in code
 	if lan_check:
@@ -226,26 +236,10 @@ func _apply_principled_texts_and_fonts() -> void:
 
 	if wifi_check:
 		wifi_check.text = "1. ตัดช่องทางการเชื่อมต่อเครือข่ายไร้สายของเครื่อง"
-		wifi_check.add_theme_font_size_override("font_size", 7)
-		if thai_font:
-			wifi_check.add_theme_font_override("font", thai_font)
-
 	if accounts_check:
 		accounts_check.text = "2. ตรวจสอบสถานะบัญชีที่ผูกไว้ในตั้งค่าระบบของเครื่อง"
-		accounts_check.add_theme_font_size_override("font_size", 7)
-		if thai_font:
-			accounts_check.add_theme_font_override("font", thai_font)
-
 	if files_check:
 		files_check.text = "3. สำรวจไฟล์และโฟลเดอร์สำคัญในพื้นที่จัดเก็บหลัก"
-		files_check.add_theme_font_size_override("font_size", 7)
-		if thai_font:
-			files_check.add_theme_font_override("font", thai_font)
-
-	if feedback_label:
-		feedback_label.add_theme_font_size_override("font_size", 7)
-		if thai_font:
-			feedback_label.add_theme_font_override("font", thai_font)
 
 func _resolve_task_check(task_name: String, legacy_name: String) -> CheckBox:
 	# Prefer the exact path defined in Checklist_UI.tscn, then fall back to recursive search.
@@ -357,7 +351,7 @@ func _build_telemetry_param(
 
 func on_solve_success() -> void:
 	if feedback_label:
-		feedback_label.text = "✅ กักกันระบบเต่าดำเรียบร้อยแล้ว พร้อมสำหรับการตรวจวิเคราะห์หลักฐาน"
+		feedback_label.text = "[✓] กักกันระบบเต่าดำเรียบร้อยแล้ว พร้อมสำหรับการตรวจวิเคราะห์หลักฐาน"
 		feedback_label.add_theme_color_override("font_color", Color(0.4, 0.95, 0.55, 1.0))
 	_set_checklist_enabled(false)
 	if submit_button:
@@ -365,7 +359,7 @@ func on_solve_success() -> void:
 
 func on_solve_failed() -> void:
 	if feedback_label:
-		feedback_label.text = "⚠️ กรุณาตรวจสอบและดำเนินการมาตรการกักกันระบบให้ครบทุกข้อ"
+		feedback_label.text = "[!] กรุณาตรวจสอบและดำเนินการมาตรการกักกันระบบให้ครบทุกข้อ"
 		feedback_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45, 1.0))
 
 func _on_submit_pressed() -> void:

@@ -6,15 +6,7 @@
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rr0yd"]
 bg_color = Color(0.6509804, 0.5921569, 0.4862745, 1)
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
 border_color = Color(0.45672458, 0.33005944, 0.20585573, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
 shadow_color = Color(0, 0, 0, 0.4)
 shadow_size = 4
 
@@ -24,15 +16,7 @@ content_margin_top = 3.0
 content_margin_right = 4.0
 content_margin_bottom = 3.0
 bg_color = Color(0.55, 0.50, 0.42, 0.4)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.45, 0.40, 0.32, 0.6)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pin_btn"]
 content_margin_left = 4.0
@@ -40,10 +24,6 @@ content_margin_top = 2.0
 content_margin_right = 4.0
 content_margin_bottom = 2.0
 bg_color = Color(0.2, 0.5, 0.3, 0.9)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_btn"]
 content_margin_left = 4.0
@@ -51,10 +31,6 @@ content_margin_top = 2.0
 content_margin_right = 4.0
 content_margin_bottom = 2.0
 bg_color = Color(0.75, 0.2, 0.2, 0.9)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
 content_margin_left = 10.0
@@ -62,15 +38,7 @@ content_margin_top = 8.0
 content_margin_right = 10.0
 content_margin_bottom = 8.0
 bg_color = Color(0.12, 0.15, 0.22, 0.98)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
 border_color = Color(0.85, 0.75, 0.4, 0.95)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
 shadow_color = Color(0, 0, 0, 0.6)
 shadow_size = 8
 
@@ -120,7 +88,7 @@ offset_bottom = 22.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0.2, 0.12, 0.05, 1)
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 12
 text = "📌 กระดานเบาะแส & องค์ความรู้ (Knowledge & Clues NoteBoard)"
 vertical_alignment = 1
 
@@ -136,7 +104,7 @@ offset_bottom = 20.0
 grow_horizontal = 0
 focus_mode = 0
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 theme_override_styles/normal = SubResource("StyleBoxFlat_pin_btn")
 text = "📌 แปะโน้ตจากกระเป๋า"
 
@@ -152,7 +120,7 @@ offset_bottom = 20.0
 grow_horizontal = 0
 focus_mode = 0
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 theme_override_styles/normal = SubResource("StyleBoxFlat_close_btn")
 text = "[X] ปิด (Q)"
 
@@ -193,7 +161,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.2, 0.15, 0.1, 0.7)
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 text = "[ ช่องว่างแปะโน้ต ]"
 autowrap_mode = 3
 
@@ -217,7 +185,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.2, 0.15, 0.1, 0.7)
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 text = "[ ช่องว่างแปะโน้ต ]"
 autowrap_mode = 3
 
@@ -241,7 +209,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.2, 0.15, 0.1, 0.7)
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 text = "[ ช่องว่างแปะโน้ต ]"
 autowrap_mode = 3
 
@@ -265,7 +233,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.2, 0.15, 0.1, 0.7)
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 text = "[ ช่องว่างแปะโน้ต ]"
 autowrap_mode = 3
 
@@ -289,7 +257,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.2, 0.15, 0.1, 0.7)
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 text = "[ ช่องว่างแปะโน้ต ]"
 autowrap_mode = 3
 
@@ -313,7 +281,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.2, 0.15, 0.1, 0.7)
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 text = "[ ช่องว่างแปะโน้ต ]"
 autowrap_mode = 3
 
@@ -337,7 +305,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.2, 0.15, 0.1, 0.7)
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 text = "[ ช่องว่างแปะโน้ต ]"
 autowrap_mode = 3
 
@@ -361,7 +329,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.2, 0.15, 0.1, 0.7)
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 text = "[ ช่องว่างแปะโน้ต ]"
 autowrap_mode = 3
 
@@ -403,14 +371,14 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 7
+theme_override_font_sizes/font_size = 10
 text = "📌 หัวข้อองค์ความรู้"
 
 [node name="ModalCloseTopBtn" type="Button" parent="InspectModal/ModalVBox/ModalHeader" unique_id=314159269]
 layout_mode = 2
 focus_mode = 0
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 theme_override_styles/normal = SubResource("StyleBoxFlat_close_btn")
 text = "[X]"
 
@@ -429,7 +397,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 text = "เนื้อหารายละเอียดของโน้ต..."
 autowrap_mode = 3
 
@@ -442,6 +410,6 @@ custom_minimum_size = Vector2(100, 18)
 layout_mode = 2
 focus_mode = 0
 theme_override_fonts/font = ExtResource("2_thai_font")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 theme_override_styles/normal = SubResource("StyleBoxFlat_pin_btn")
 text = "เข้าใจแล้ว / ปิด (ESC)"

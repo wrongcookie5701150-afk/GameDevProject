@@ -69,12 +69,9 @@ func _setup_evidence_submission_ui() -> void:
 		if send_hbox and not chat_content.has_node("ActiveEvidenceBtn"):
 			_chat_evidence_btn = Button.new()
 			_chat_evidence_btn.name = "ActiveEvidenceBtn"
-			_chat_evidence_btn.text = "📝 ส่งผลตรวจ: ขั้นที่ 1 (MD5 Hash)"
-			_chat_evidence_btn.custom_minimum_size = Vector2(0, 16)
+			_chat_evidence_btn.text = "ส่งผลตรวจ: ขั้นที่ 1 (MD5 Hash)"
+			_chat_evidence_btn.custom_minimum_size = Vector2(0, 28)
 			_chat_evidence_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			if thai_font:
-				_chat_evidence_btn.add_theme_font_override("font", thai_font)
-			_chat_evidence_btn.add_theme_font_size_override("font_size", 6)
 			_apply_evidence_button_style(_chat_evidence_btn)
 			_chat_evidence_btn.pressed.connect(func() -> void:
 				var target_id := _get_current_active_task_id()
@@ -89,8 +86,8 @@ func _setup_evidence_submission_ui() -> void:
 		var grid := GridContainer.new()
 		grid.name = "EvidenceGrid"
 		grid.columns = 2
-		grid.add_theme_constant_override("h_separation", 2)
-		grid.add_theme_constant_override("v_separation", 2)
+		grid.add_theme_constant_override("h_separation", 4)
+		grid.add_theme_constant_override("v_separation", 4)
 		
 		var tasks_info: Array[Dictionary] = [
 			{"id": TASK_T08_ID, "label": "1.Hash(T08)"},
@@ -105,12 +102,8 @@ func _setup_evidence_submission_ui() -> void:
 			var btn := Button.new()
 			btn.text = t["label"]
 			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			btn.custom_minimum_size = Vector2(0, 14)
+			btn.custom_minimum_size = Vector2(0, 24)
 			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			var mono_font: FontFile = load("res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf")
-			if mono_font:
-				btn.add_theme_font_override("font", mono_font)
-			btn.add_theme_font_size_override("font_size", 5)
 			_apply_evidence_button_style(btn)
 			var tid: String = t["id"]
 			btn.pressed.connect(func() -> void:
@@ -127,15 +120,15 @@ func _setup_evidence_submission_ui() -> void:
 func _apply_evidence_button_style(btn: Button) -> void:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.12, 0.22, 0.35, 0.95)
-	sb.border_width_left = 1
-	sb.border_width_top = 1
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
+	sb.border_width_left = 0
+	sb.border_width_top = 0
+	sb.border_width_right = 0
+	sb.border_width_bottom = 0
 	sb.border_color = Color(0.3, 0.7, 1.0, 0.9)
-	sb.corner_radius_top_left = 3
-	sb.corner_radius_top_right = 3
-	sb.corner_radius_bottom_right = 3
-	sb.corner_radius_bottom_left = 3
+	sb.corner_radius_top_left = 0
+	sb.corner_radius_top_right = 0
+	sb.corner_radius_bottom_right = 0
+	sb.corner_radius_bottom_left = 0
 	sb.content_margin_left = 4.0
 	sb.content_margin_right = 4.0
 	sb.content_margin_top = 2.0
@@ -164,27 +157,29 @@ func _get_current_active_task_id() -> String:
 func update_evidence_ui() -> void:
 	var active_id: String = _get_current_active_task_id()
 	if _chat_evidence_btn:
+		_chat_evidence_btn.clip_text = true
+		_chat_evidence_btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		match active_id:
 			TASK_T08_ID:
-				_chat_evidence_btn.text = "📝 ส่งผลตรวจ: 1.MD5 Hash (T08)"
+				_chat_evidence_btn.text = "ส่ง: 1.MD5 Hash"
 				_chat_evidence_btn.visible = true
 			TASK_T06_ID:
-				_chat_evidence_btn.text = "📝 ส่งผลตรวจ: 2.Event Log (T06)"
+				_chat_evidence_btn.text = "ส่ง: 2.Event Log"
 				_chat_evidence_btn.visible = true
 			TASK_T07_ID:
-				_chat_evidence_btn.text = "📝 ส่งผลตรวจ: 3.Drive Log (T07)"
+				_chat_evidence_btn.text = "ส่ง: 3.Drive Log"
 				_chat_evidence_btn.visible = true
 			TASK_T09_ID:
-				_chat_evidence_btn.text = "📝 ส่งผลตรวจ: 4.Macro Doc (T09)"
+				_chat_evidence_btn.text = "ส่ง: 4.Macro"
 				_chat_evidence_btn.visible = true
 			TASK_T10_ID:
-				_chat_evidence_btn.text = "📝 ส่งผลตรวจ: 5.Decoder (T10-11)"
+				_chat_evidence_btn.text = "ส่ง: 5.Decoder"
 				_chat_evidence_btn.visible = true
 			TASK_T12_ID:
-				_chat_evidence_btn.text = "📝 ส่งผลตรวจ: 6.Stop Persistence (T12)"
+				_chat_evidence_btn.text = "ส่ง: 6.Persistence"
 				_chat_evidence_btn.visible = true
 			_:
-				_chat_evidence_btn.text = "✅ สืบสวนครบ 6 ขั้นตอนแล้ว"
+				_chat_evidence_btn.text = "[✓] ครบ 6 ขั้นตอน"
 				_chat_evidence_btn.visible = true
 
 	for tid: String in _evidence_buttons:

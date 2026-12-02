@@ -38,10 +38,6 @@ content_margin_top = 5.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_up108"]
 bg_color = Color(0.36659512, 0.36659443, 0.36659434, 1)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d37hm"]
 bg_color = Color(0.099985875, 0.0999861, 0.09998568, 0.7411765)
@@ -64,38 +60,40 @@ grow_vertical = 2
 script = ExtResource("1_inspector_script")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=993011958]
-custom_minimum_size = Vector2(400, 200)
+clip_contents = true
+custom_minimum_size = Vector2(300, 180)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -150.0
-offset_top = -90.0
-offset_right = 150.0
-offset_bottom = 90.0
+offset_left = -310.0
+offset_top = -185.0
+offset_right = 310.0
+offset_bottom = 185.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.17770514, 0.13656059, 0.13141516, 1)
 
 [node name="AppTitle" type="Panel" parent="ColorRect" unique_id=878951308]
-custom_minimum_size = Vector2(0, 15)
-layout_mode = 0
-offset_right = 400.0
-offset_bottom = 15.0
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 26.0
+grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_pqs4c")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ColorRect/AppTitle" unique_id=644507722]
-custom_maximum_size = Vector2(390, -1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 5.0
-offset_top = 1.5
-offset_right = -5.0
-offset_bottom = -1.5
+offset_left = 6.0
+offset_top = 2.0
+offset_right = -6.0
+offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -108,13 +106,13 @@ stretch_mode = 4
 [node name="Label" type="Label" parent="ColorRect/AppTitle/HBoxContainer" unique_id=490375083]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 8
+theme_type_variation = &"WindowTitleLabel"
 text = "Inspector"
 
 [node name="Minimize" type="Button" parent="ColorRect/AppTitle/HBoxContainer" unique_id=1495969967]
 layout_mode = 2
+theme_type_variation = &"WindowControlButton"
 theme_override_colors/icon_normal_color = Color(0.96862745, 1, 0, 1)
-theme_override_constants/icon_max_width = 10
 theme_override_styles/normal = SubResource("StyleBoxEmpty_pqs4c")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_hymfj")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_wmt7t")
@@ -124,13 +122,12 @@ icon = ExtResource("2_k5fmp")
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
+theme_type_variation = &"WindowControlButton"
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/icon_normal_color = Color(0.85490197, 0, 0, 1)
 theme_override_colors/icon_focus_color = Color(0.85490197, 0, 0, 1)
 theme_override_colors/icon_pressed_color = Color(0.85490197, 0, 0, 1)
 theme_override_colors/icon_hover_color = Color(0.85490197, 0, 0, 1)
-theme_override_constants/icon_max_width = 10
-theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxEmpty_d37hm")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_j56v3")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_wacsv")
@@ -138,15 +135,18 @@ icon = ExtResource("2_k5fmp")
 icon_alignment = 1
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ColorRect" unique_id=270625511]
-layout_mode = 0
-offset_top = 15.0
-offset_right = 400.0
-offset_bottom = 200.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 26.0
+grow_horizontal = 2
+grow_vertical = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 2
 
 [node name="FileTree" type="Panel" parent="ColorRect/HBoxContainer" unique_id=1376178307]
-custom_minimum_size = Vector2(130, 0)
+custom_minimum_size = Vector2(168, 0)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_m5swj")
@@ -158,7 +158,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/title_button_font_size = 10
+theme_override_font_sizes/title_button_font_size = 14
 theme_override_icons/arrow = ExtResource("5_hymfj")
 theme_override_icons/arrow_collapsed = ExtResource("4_wmt7t")
 theme_override_styles/panel = SubResource("StyleBoxEmpty_rr0yd")
@@ -186,7 +186,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 6
+theme_type_variation = &"MonoTextEdit"
 theme_override_styles/normal = SubResource("StyleBoxEmpty_up108")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_1845q")
 editable = false

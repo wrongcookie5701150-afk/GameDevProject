@@ -27,10 +27,6 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 bg_color = Color(0.6789437, 0.6789437, 0.6789436, 0.5411765)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 expand_margin_left = 2.0
 expand_margin_top = 2.0
 expand_margin_right = 2.0
@@ -42,15 +38,7 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 bg_color = Color(0.82605994, 0.82606006, 0.8260599, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.6419339, 0.64193404, 0.64193374, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 expand_margin_left = 2.0
 expand_margin_top = 2.0
 expand_margin_right = 2.0
@@ -62,15 +50,7 @@ content_margin_top = 2.0
 content_margin_right = 2.0
 content_margin_bottom = 2.0
 bg_color = Color(0.9376958, 0.94850093, 0.9636405, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.8175212, 0.81752133, 0.8175211, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 corner_detail = 10
 
 [node name="DownloadedFolder" type="Control" unique_id=203498997]
@@ -107,7 +87,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="ColorRect" type="ColorRect" parent="ColorRect/VBoxContainer" unique_id=26738817]
-custom_minimum_size = Vector2(0, 10)
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 color = Color(0.0595019, 0.44635677, 0.7725091, 1)
 
@@ -116,16 +96,12 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 1.0
-offset_top = -1.0
-offset_right = 1.0
-offset_bottom = 11.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 2
 theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 13
+theme_override_constants/margin_bottom = 2
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="ColorRect/VBoxContainer/ColorRect/space" unique_id=2087403601]
 layout_mode = 2
@@ -134,8 +110,7 @@ alignment = 1
 [node name="Label" type="Label" parent="ColorRect/VBoxContainer/ColorRect/space/HBoxContainer2" unique_id=1870716383]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_fonts/font = ExtResource("1_m3mv8")
-theme_override_font_sizes/font_size = 6
+theme_type_variation = &"WindowTitleLabel"
 text = "งานกลุ่ม (C:/Users/May/Downloads/งานกลุ่ม)"
 horizontal_alignment = 1
 
@@ -144,8 +119,7 @@ layout_mode = 2
 
 [node name="Hide" type="Button" parent="ColorRect/VBoxContainer/ColorRect/space/HBoxContainer2/HBoxContainer" unique_id=1536697359]
 layout_mode = 2
-theme_override_constants/icon_max_width = 6
-theme_override_font_sizes/font_size = 8
+theme_type_variation = &"WindowControlButton"
 theme_override_styles/normal = SubResource("StyleBoxEmpty_u2tgf")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_fo87n")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_fc5u7")
@@ -153,11 +127,9 @@ icon = ExtResource("2_2mbbl")
 
 [node name="Exit" type="Button" parent="ColorRect/VBoxContainer/ColorRect/space/HBoxContainer2/HBoxContainer" unique_id=813852399]
 layout_mode = 2
+theme_type_variation = &"WindowControlButton"
 theme_override_colors/font_color = Color(0.87734634, 3.8745256e-06, 1.2513996e-06, 1)
 theme_override_colors/font_hover_color = Color(0.5268136, 0, 0, 1)
-theme_override_constants/icon_max_width = 6
-theme_override_fonts/font = ExtResource("3_o1vug")
-theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxEmpty_u2tgf")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_fo87n")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_fc5u7")
@@ -166,18 +138,18 @@ icon_alignment = 1
 
 [node name="Utility" type="MarginContainer" parent="ColorRect/VBoxContainer" unique_id=1657683463]
 layout_mode = 2
-theme_override_constants/margin_top = 1
+theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 1
+theme_override_constants/margin_bottom = 4
 
 [node name="IconBar" type="HBoxContainer" parent="ColorRect/VBoxContainer/Utility" unique_id=838608321]
 layout_mode = 2
+theme_override_constants/separation = 8
 alignment = 2
 
 [node name="Download" type="Button" parent="ColorRect/VBoxContainer/Utility/IconBar" unique_id=515120862]
 layout_mode = 2
 size_flags_horizontal = 9
-theme_override_constants/icon_max_width = 4
 theme_override_styles/normal = SubResource("StyleBoxEmpty_rx616")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_6bbf8")
 theme_override_styles/hover = SubResource("StyleBoxFlat_5ahq7")
@@ -187,7 +159,6 @@ icon_alignment = 1
 [node name="History" type="Button" parent="ColorRect/VBoxContainer/Utility/IconBar" unique_id=528023218]
 layout_mode = 2
 size_flags_horizontal = 9
-theme_override_constants/icon_max_width = 4
 theme_override_styles/normal = SubResource("StyleBoxEmpty_rx616")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_6bbf8")
 theme_override_styles/hover = SubResource("StyleBoxFlat_5ahq7")
@@ -201,7 +172,7 @@ theme_override_constants/margin_bottom = 10
 
 [node name="FilesList" type="VBoxContainer" parent="ColorRect/VBoxContainer/MarginContainer" unique_id=531583229]
 layout_mode = 2
-theme_override_constants/separation = 1
+theme_override_constants/separation = 4
 
 [node name="MSWordReport" type="PanelContainer" parent="ColorRect/VBoxContainer/MarginContainer/FilesList" unique_id=1475563523]
 layout_mode = 2
@@ -214,23 +185,21 @@ size_flags_vertical = 4
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ColorRect/VBoxContainer/MarginContainer/FilesList/MSWordReport/VBoxContainer" unique_id=880618078]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 6
 
 [node name="WordIcon" type="TextureRect" parent="ColorRect/VBoxContainer/MarginContainer/FilesList/MSWordReport/VBoxContainer/HBoxContainer" unique_id=622858114]
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
-size_flags_vertical = 5
+size_flags_vertical = 4
 texture = ExtResource("7_3e0ob")
 expand_mode = 2
 stretch_mode = 4
 
 [node name="FileName" type="Label" parent="ColorRect/VBoxContainer/MarginContainer/FilesList/MSWordReport/VBoxContainer/HBoxContainer" unique_id=1034711714]
-custom_minimum_size = Vector2(45, 0)
 layout_mode = 2
-size_flags_vertical = 5
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.26293245, 0.26293248, 0.26293233, 1)
-theme_override_constants/line_spacing = -2
-theme_override_fonts/font = ExtResource("8_1gcpk")
-theme_override_font_sizes/font_size = 4
 text = "Report.docx"
 autowrap_mode = 3
 
@@ -244,23 +213,21 @@ size_flags_vertical = 4
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ColorRect/VBoxContainer/MarginContainer/FilesList/PPPresentation/VBoxContainer" unique_id=2117144403]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 6
 
 [node name="PPIcon" type="TextureRect" parent="ColorRect/VBoxContainer/MarginContainer/FilesList/PPPresentation/VBoxContainer/HBoxContainer" unique_id=1873981275]
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
-size_flags_vertical = 5
+size_flags_vertical = 4
 texture = ExtResource("9_jm6nt")
 expand_mode = 2
 stretch_mode = 4
 
 [node name="FileName" type="Label" parent="ColorRect/VBoxContainer/MarginContainer/FilesList/PPPresentation/VBoxContainer/HBoxContainer" unique_id=1337408647]
-custom_minimum_size = Vector2(45, 0)
 layout_mode = 2
-size_flags_vertical = 5
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.26293245, 0.26293248, 0.26293233, 1)
-theme_override_constants/line_spacing = -2
-theme_override_fonts/font = ExtResource("8_1gcpk")
-theme_override_font_sizes/font_size = 4
 text = "Presentation.ppxt"
 autowrap_mode = 3
 
@@ -274,23 +241,21 @@ size_flags_vertical = 4
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ColorRect/VBoxContainer/MarginContainer/FilesList/PNGNetworkDiagram/VBoxContainer" unique_id=1165440474]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 6
 
 [node name="PPIcon" type="TextureRect" parent="ColorRect/VBoxContainer/MarginContainer/FilesList/PNGNetworkDiagram/VBoxContainer/HBoxContainer" unique_id=4055717]
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
-size_flags_vertical = 5
+size_flags_vertical = 4
 texture = ExtResource("11_o1vug")
 expand_mode = 2
 stretch_mode = 4
 
 [node name="FileName" type="Label" parent="ColorRect/VBoxContainer/MarginContainer/FilesList/PNGNetworkDiagram/VBoxContainer/HBoxContainer" unique_id=1709099267]
-custom_minimum_size = Vector2(45, 0)
 layout_mode = 2
-size_flags_vertical = 5
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.26293245, 0.26293248, 0.26293233, 1)
-theme_override_constants/line_spacing = -2
-theme_override_fonts/font = ExtResource("8_1gcpk")
-theme_override_font_sizes/font_size = 4
 text = "Network Diagram.png"
 autowrap_mode = 3
 
@@ -305,22 +270,20 @@ size_flags_vertical = 4
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ColorRect/VBoxContainer/MarginContainer/FilesList/AlertFile/VBoxContainer" unique_id=1937408663]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 6
 
 [node name="PPIcon" type="TextureRect" parent="ColorRect/VBoxContainer/MarginContainer/FilesList/AlertFile/VBoxContainer/HBoxContainer" unique_id=603217589]
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
-size_flags_vertical = 5
+size_flags_vertical = 4
 texture = ExtResource("12_7h0xq")
 expand_mode = 2
 stretch_mode = 4
 
 [node name="FileName" type="Label" parent="ColorRect/VBoxContainer/MarginContainer/FilesList/AlertFile/VBoxContainer/HBoxContainer" unique_id=56509078]
-custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
-size_flags_vertical = 5
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.26293245, 0.26293248, 0.26293233, 1)
-theme_override_constants/line_spacing = -2
-theme_override_fonts/font = ExtResource("8_1gcpk")
-theme_override_font_sizes/font_size = 4
 text = "ReadMe_to_recovery.txt"
 autowrap_mode = 3

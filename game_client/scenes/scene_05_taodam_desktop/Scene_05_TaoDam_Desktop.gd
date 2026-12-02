@@ -60,6 +60,8 @@ func _ready() -> void:
 	
 	_setup_taodam_isolation_hooks()
 	_setup_draggable_windows()
+	if has_node("/root/GlobalSettings"):
+		GlobalSettings.preload_scene_async(SCENE_06_INVESTIGATION_PATH)
 
 func _process(delta: float) -> void:
 	if completion_panel and completion_panel.visible:
@@ -68,12 +70,9 @@ func _process(delta: float) -> void:
 		return
 		
 	_idle_seconds += delta
-	if _idle_seconds >= 35.0 and not _idle_tier2_sent:
+	if _idle_seconds >= 30.0 and not _idle_tier2_sent:
 		_idle_tier2_sent = true
 		_trigger_idle_tier2_emphasis()
-	elif _idle_seconds >= 20.0 and not _idle_tier1_sent:
-		_idle_tier1_sent = true
-		_trigger_idle_tier1_hint()
 
 func _reset_idle_timer() -> void:
 	_idle_seconds = 0.0
@@ -98,42 +97,42 @@ func _trigger_idle_tier1_hint() -> void:
 	if guide_label:
 		if thai_font:
 			guide_label.add_theme_font_override("font", thai_font)
-		guide_label.add_theme_font_size_override("font_size", 6)
+		guide_label.add_theme_font_size_override("font_size", 9)
 		match _get_current_missing_condition():
 			"wifi":
-				guide_label.text = "💡 คำใบ้พี่มาร์ช (20s): Isolate เครื่องก่อน! สังเกตที่ Taskbar มุมล่างขวา มีปุ่มสัญญาณเน็ตอยู่ ให้คลิกเพื่อตัดการเชื่อมต่อไร้สาย"
+				guide_label.text = "[Hint] Isolate เครื่องก่อน! สังเกตที่ Taskbar มุมล่างขวา มีปุ่มสัญญาณเน็ตอยู่ ให้คลิกเพื่อตัดการเชื่อมต่อไร้สาย"
 			"accounts":
-				guide_label.text = "💡 คำใบ้พี่มาร์ช (20s): ตรวจสอบบัญชีในเครื่อง! เปิด '⚙️ ตั้งค่าระบบ' จากไอคอนบนเดสก์ท็อปหรือเมนูเริ่ม เพื่อยืนยันการตัดการซิงค์"
+				guide_label.text = "[Hint] ตรวจสอบบัญชีในเครื่อง! เปิด 'ตั้งค่าระบบ' จากไอคอนบนเดสก์ท็อปหรือเมนูเริ่ม เพื่อยืนยันการตัดการซิงค์"
 			"files":
-				guide_label.text = "💡 คำใบ้พี่มาร์ช (20s): สำรวจไดรฟ์ C: ของเครื่องเต่าดำ โดยเปิด '📁 ไฟล์ในเครื่อง' หรือโฟลเดอร์หลักว่าไม่มีไฟล์สำคัญหลงเหลือ"
+				guide_label.text = "[Hint] สำรวจไดรฟ์ C: ของเครื่องเต่าดำ โดยเปิด 'ไฟล์ในเครื่อง' หรือโฟลเดอร์หลักว่าไม่มีไฟล์สำคัญหลงเหลือ"
 			"ready_ev":
-				guide_label.text = "💡 คำใบ้พี่มาร์ช (20s): กักกันระบบเสร็จแล้ว! ดับเบิลคลิกไอคอนแฟลชไดรฟ์ 'EV-01' บนเดสก์ท็อปเพื่อเริ่มวิเคราะห์หลักฐาน"
+				guide_label.text = "[Hint] กักกันระบบเสร็จแล้ว! ดับเบิลคลิกไอคอนแฟลชไดรฟ์ 'EV-01' บนเดสก์ท็อปเพื่อเริ่มวิเคราะห์หลักฐาน"
 
 func _trigger_idle_tier2_emphasis() -> void:
 	var thai_font: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
 	if guide_label:
 		if thai_font:
 			guide_label.add_theme_font_override("font", thai_font)
-		guide_label.add_theme_font_size_override("font_size", 6)
+		guide_label.add_theme_font_size_override("font_size", 9)
 	match _get_current_missing_condition():
 		"wifi":
 			if guide_label:
-				guide_label.text = "👉 ชี้เป้า (35s): กดที่ปุ่มสัญญาณ Wi-Fi ที่มุมล่างขวา (กำลังกระพริบไฮไลท์) เพื่อตัดเน็ตทันที!"
+				guide_label.text = "[ชี้เป้า] กดที่ปุ่มสัญญาณ Wi-Fi ที่มุมล่างขวา (กำลังกระพริบไฮไลท์) เพื่อตัดเน็ตทันที!"
 			if _wifi_tray_btn:
 				_emphasize_target_control(_wifi_tray_btn)
 		"accounts":
 			if guide_label:
-				guide_label.text = "👉 ชี้เป้า (35s): เปิดไอคอน '⚙️ ตั้งค่าระบบ' บนหน้าจอ (กำลังกระพริบไฮไลท์) เพื่อตรวจสอบบัญชี"
+				guide_label.text = "[ชี้เป้า] เปิดไอคอน 'ตั้งค่าระบบ' บนหน้าจอ (กำลังกระพริบไฮไลท์) เพื่อตรวจสอบบัญชี"
 			if _settings_desktop_icon:
 				_emphasize_target_control(_settings_desktop_icon)
 		"files":
 			if guide_label:
-				guide_label.text = "👉 ชี้เป้า (35s): เปิดไอคอน '📁 ไฟล์ในเครื่อง' บนหน้าจอ (กำลังกระพริบไฮไลท์) เพื่อสำรวจไดรฟ์ C:"
+				guide_label.text = "[ชี้เป้า] เปิดไอคอน 'ไฟล์ในเครื่อง' บนหน้าจอ (กำลังกระพริบไฮไลท์) เพื่อสำรวจไดรฟ์ C:"
 			if _files_desktop_icon:
 				_emphasize_target_control(_files_desktop_icon)
 		"ready_ev":
 			if guide_label:
-				guide_label.text = "👉 ชี้เป้า (35s): ดับเบิลคลิกไอคอนแฟลชไดรฟ์ 'EV-01' (กำลังกระพริบไฮไลท์) เพื่อเข้าสู่การสืบสวน"
+				guide_label.text = "[ชี้เป้า] ดับเบิลคลิกไอคอนแฟลชไดรฟ์ 'EV-01' (กำลังกระพริบไฮไลท์) เพื่อเข้าสู่การสืบสวน"
 			if _evfile_icon:
 				_emphasize_target_control(_evfile_icon)
 
@@ -304,7 +303,7 @@ func _setup_taodam_isolation_hooks() -> void:
 
 	if guide_label:
 		guide_label.text = "🎯 เป้าหมายการเตรียมเครื่องวิเคราะห์ (Isolation): ตรวจสอบและตัดช่องทางสื่อสารภายนอก บัญชีซิงค์ในตั้งค่าระบบ และพื้นที่จัดเก็บหลักก่อนเปิดหลักฐาน"
-		guide_label.add_theme_font_size_override("font_size", 6)
+		guide_label.add_theme_font_size_override("font_size", 9)
 		if thai_font:
 			guide_label.add_theme_font_override("font", thai_font)
 
@@ -361,6 +360,8 @@ func _setup_taodam_isolation_hooks() -> void:
 			wifi_popup.hide()
 		)
 
+	var taskbar_tabs: HBoxContainer = notebook_screen.find_child("TaskbarTabsContainer", true, false) as HBoxContainer
+
 	# 2. System Settings -> Accounts & Sync Window
 	_setup_system_settings_window(thai_font, mono_font)
 
@@ -368,11 +369,11 @@ func _setup_taodam_isolation_hooks() -> void:
 		_reset_idle_timer()
 		if start_popup:
 			start_popup.hide()
-		if file_explorer_window:
-			file_explorer_window.hide()
 		if app_login_window:
 			app_login_window.show()
 			app_login_window.move_to_front()
+			if taskbar_tabs and has_node("/root/GlobalSettings"):
+				GlobalSettings.register_taskbar_tab(taskbar_tabs, app_login_window, "ตั้งค่าระบบ", preload("res://assets/Icon32x32/tools.png"))
 		# Opening the Accounts & Sync window is the verification step itself.
 		_mark_personal_accounts_unlinked()
 
@@ -382,15 +383,13 @@ func _setup_taodam_isolation_hooks() -> void:
 		if start_vbox and not start_vbox.has_node("MenuSettings"):
 			var menu_settings := Button.new()
 			menu_settings.name = "MenuSettings"
-			menu_settings.text = "⚙️ ตั้งค่าระบบ (Settings)"
+			menu_settings.theme_type_variation = &"StartMenuButton"
+			menu_settings.text = "ตั้งค่าระบบ (Settings)"
 			menu_settings.icon = preload("res://assets/Icon32x32/tools.png")
 			menu_settings.expand_icon = true
-			menu_settings.custom_minimum_size = Vector2(0, 16)
+			menu_settings.custom_minimum_size = Vector2(0, 26)
 			menu_settings.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			menu_settings.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			if thai_font:
-				menu_settings.add_theme_font_override("font", thai_font)
-			menu_settings.add_theme_font_size_override("font_size", 7)
 			start_vbox.add_child(menu_settings)
 			start_vbox.move_child(menu_settings, 2)
 			menu_settings.pressed.connect(open_settings_check)
@@ -402,11 +401,11 @@ func _setup_taodam_isolation_hooks() -> void:
 		_reset_idle_timer()
 		if start_popup:
 			start_popup.hide()
-		if app_login_window:
-			app_login_window.hide()
 		if file_explorer_window:
 			file_explorer_window.show()
 			file_explorer_window.move_to_front()
+			if taskbar_tabs and has_node("/root/GlobalSettings"):
+				GlobalSettings.register_taskbar_tab(taskbar_tabs, file_explorer_window, "ไฟล์ในเครื่อง", preload("res://assets/Icon32x32/folder.png"))
 		if checklist and checklist.has_method("update_condition"):
 			checklist.update_condition("no_important_files", true)
 
@@ -414,22 +413,20 @@ func _setup_taodam_isolation_hooks() -> void:
 		if btn and not btn.pressed.is_connected(open_file_check):
 			btn.pressed.connect(open_file_check)
 
-	# Add Settings and Files icons on Desktop
+	# Add Settings and Files icons on Desktop matching DesktopIconButton Theme Variation
 	var icon_vbox = notebook_screen.get_node_or_null("MarginContainer/VBoxContainer")
 	if icon_vbox:
 		if not icon_vbox.has_node("SettingsDesktopIcon"):
 			var settings_icon := Button.new()
 			settings_icon.name = "SettingsDesktopIcon"
-			settings_icon.text = "⚙️ ตั้งค่าระบบ"
+			settings_icon.theme_type_variation = &"DesktopIconButton"
+			settings_icon.text = "ตั้งค่าระบบ"
 			settings_icon.icon = preload("res://assets/Icon32x32/tools.png")
 			settings_icon.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			settings_icon.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 			settings_icon.expand_icon = true
-			settings_icon.custom_minimum_size = Vector2(36, 36)
+			settings_icon.custom_minimum_size = Vector2(64, 54)
 			settings_icon.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			if thai_font:
-				settings_icon.add_theme_font_override("font", thai_font)
-			settings_icon.add_theme_font_size_override("font_size", 5)
 			settings_icon.pressed.connect(open_settings_check)
 			icon_vbox.add_child(settings_icon)
 			_settings_desktop_icon = settings_icon
@@ -437,16 +434,14 @@ func _setup_taodam_isolation_hooks() -> void:
 		if not icon_vbox.has_node("FilesDesktopIcon"):
 			var files_icon := Button.new()
 			files_icon.name = "FilesDesktopIcon"
-			files_icon.text = "📁 ไฟล์ในเครื่อง"
+			files_icon.theme_type_variation = &"DesktopIconButton"
+			files_icon.text = "ไฟล์ในเครื่อง"
 			files_icon.icon = preload("res://assets/Icon32x32/folder.png")
 			files_icon.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			files_icon.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 			files_icon.expand_icon = true
-			files_icon.custom_minimum_size = Vector2(36, 36)
+			files_icon.custom_minimum_size = Vector2(64, 54)
 			files_icon.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			if thai_font:
-				files_icon.add_theme_font_override("font", thai_font)
-			files_icon.add_theme_font_size_override("font_size", 5)
 			files_icon.pressed.connect(open_file_check)
 			icon_vbox.add_child(files_icon)
 			_files_desktop_icon = files_icon
@@ -462,6 +457,9 @@ func _on_file_explorer_close_pressed() -> void:
 	_reset_idle_timer()
 	if file_explorer_window:
 		file_explorer_window.hide()
+		var taskbar_tabs: HBoxContainer = notebook_screen.find_child("TaskbarTabsContainer", true, false) as HBoxContainer if notebook_screen else null
+		if taskbar_tabs and has_node("/root/GlobalSettings"):
+			GlobalSettings.remove_taskbar_tab(taskbar_tabs, file_explorer_window)
 	if checklist and checklist.has_method("update_condition"):
 		checklist.update_condition("no_important_files", true)
 
@@ -471,7 +469,7 @@ func _mark_personal_accounts_unlinked() -> void:
 	if app_login_window:
 		var status_lbl: Label = app_login_window.find_child("StatusLabel", true, false) as Label
 		if status_lbl:
-			status_lbl.text = "💻 เครื่อง: TaoDam-Lab (ชมรมไซเบอร์ - เครื่องส่วนกลาง)\n👤 บัญชีระบบ: TaoDam-Lab-User (บัญชีมาตรฐาน)\n✅ ตรวจสอบแล้ว: ไม่มีบัญชีส่วนตัวหรือคลาวด์ภายนอกผูกค้าง (ตัดการซิงค์เรียบร้อย)"
+			status_lbl.text = "เครื่อง: TaoDam-Lab (ชมรมไซเบอร์ - เครื่องส่วนกลาง)\nบัญชีระบบ: TaoDam-Lab-User (บัญชีมาตรฐาน)\nตรวจสอบแล้ว: ไม่มีบัญชีส่วนตัวหรือคลาวด์ภายนอกผูกค้าง (ตัดการซิงค์เรียบร้อย)"
 			status_lbl.add_theme_color_override("font_color", Color(0.4, 0.95, 0.55, 1.0))
 	if checklist and checklist.has_method("update_condition"):
 		checklist.update_condition("personal_accounts_unlinked", true)
@@ -480,6 +478,9 @@ func _on_app_login_close_pressed() -> void:
 	_mark_personal_accounts_unlinked()
 	if app_login_window:
 		app_login_window.hide()
+		var taskbar_tabs: HBoxContainer = notebook_screen.find_child("TaskbarTabsContainer", true, false) as HBoxContainer if notebook_screen else null
+		if taskbar_tabs and has_node("/root/GlobalSettings"):
+			GlobalSettings.remove_taskbar_tab(taskbar_tabs, app_login_window)
 
 func _setup_system_settings_window(thai_font: FontFile, mono_font: FontFile) -> void:
 	if not app_login_window:
@@ -488,15 +489,15 @@ func _setup_system_settings_window(thai_font: FontFile, mono_font: FontFile) -> 
 	# Style window with rounded corners, dark cyber theme, and shadow
 	var win_sb := StyleBoxFlat.new()
 	win_sb.bg_color = Color(0.09, 0.12, 0.18, 0.98)
-	win_sb.border_width_left = 1
-	win_sb.border_width_top = 2
-	win_sb.border_width_right = 1
-	win_sb.border_width_bottom = 1
+	win_sb.border_width_left = 0
+	win_sb.border_width_top = 0
+	win_sb.border_width_right = 0
+	win_sb.border_width_bottom = 0
 	win_sb.border_color = Color(0.3, 0.65, 0.95, 0.9)
-	win_sb.corner_radius_top_left = 6
-	win_sb.corner_radius_top_right = 6
-	win_sb.corner_radius_bottom_right = 6
-	win_sb.corner_radius_bottom_left = 6
+	win_sb.corner_radius_top_left = 0
+	win_sb.corner_radius_top_right = 0
+	win_sb.corner_radius_bottom_right = 0
+	win_sb.corner_radius_bottom_left = 0
 	win_sb.content_margin_left = 8.0
 	win_sb.content_margin_top = 6.0
 	win_sb.content_margin_right = 8.0
@@ -507,93 +508,111 @@ func _setup_system_settings_window(thai_font: FontFile, mono_font: FontFile) -> 
 
 	var title_lbl: Label = app_login_window.find_child("Title", true, false) as Label
 	if title_lbl:
-		title_lbl.text = "⚙️ ตั้งค่าระบบ — บัญชีผู้ใช้และการซิงค์ข้อมูล (Accounts & Sync)"
-		if thai_font:
-			title_lbl.add_theme_font_override("font", thai_font)
-		title_lbl.add_theme_font_size_override("font_size", 7)
+		title_lbl.text = "ตั้งค่าระบบ — บัญชีผู้ใช้และการซิงค์ข้อมูล (Accounts & Sync)"
+		title_lbl.theme_type_variation = &"WindowTitleLabel"
 		title_lbl.add_theme_color_override("font_color", Color(0.4, 0.85, 1.0, 1.0))
 
 	var close_btn: Button = app_login_close_btn
 	if not is_instance_valid(close_btn):
 		close_btn = app_login_window.find_child("AppLoginCloseBtn", true, false) as Button
 	if close_btn:
+		close_btn.theme_type_variation = &"WindowControlButton"
+		close_btn.custom_minimum_size = Vector2(24, 22)
 		close_btn.text = "✕"
-		close_btn.add_theme_font_size_override("font_size", 7)
-		if mono_font:
-			close_btn.add_theme_font_override("font", mono_font)
 		if not close_btn.pressed.is_connected(_on_app_login_close_pressed):
 			close_btn.pressed.connect(_on_app_login_close_pressed)
+		var title_bar_parent := close_btn.get_parent()
+		if title_bar_parent and not title_bar_parent.has_node("AppLoginMinBtn"):
+			var min_btn := Button.new()
+			min_btn.name = "AppLoginMinBtn"
+			min_btn.theme_type_variation = &"WindowControlButton"
+			min_btn.custom_minimum_size = Vector2(24, 22)
+			min_btn.text = "─"
+			min_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			min_btn.pressed.connect(func() -> void:
+				if app_login_window:
+					app_login_window.hide()
+					var tabs: HBoxContainer = notebook_screen.find_child("TaskbarTabsContainer", true, false) as HBoxContainer if notebook_screen else null
+					if tabs and has_node("/root/GlobalSettings"):
+						GlobalSettings.set_taskbar_tab_active(tabs, null)
+			)
+			title_bar_parent.add_child(min_btn)
+			title_bar_parent.move_child(min_btn, close_btn.get_index())
 
 	var status_lbl: Label = app_login_window.find_child("StatusLabel", true, false) as Label
 	if status_lbl:
-		status_lbl.text = "💻 เครื่อง: TaoDam-Lab (ชมรมไซเบอร์ - เครื่องส่วนกลาง)\n👤 บัญชีระบบ: TaoDam-Lab-User (บัญชีมาตรฐาน)\n✅ ตรวจไม่พบบัญชีส่วนตัวหรือคลาวด์ภายนอกที่ผูกค้างไว้"
-		if thai_font:
-			status_lbl.add_theme_font_override("font", thai_font)
-		status_lbl.add_theme_font_size_override("font_size", 7)
+		status_lbl.text = "เครื่อง: TaoDam-Lab (ชมรมไซเบอร์ - เครื่องส่วนกลาง)\nบัญชีระบบ: TaoDam-Lab-User (บัญชีมาตรฐาน)\nตรวจไม่พบบัญชีส่วนตัวหรือคลาวด์ภายนอกที่ผูกค้างไว้"
+		status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		status_lbl.add_theme_color_override("font_color", Color(0.4, 0.95, 0.55, 1.0))
 
 	var desc_lbl: Label = app_login_window.find_child("DescLabel", true, false) as Label
 	if desc_lbl:
 		desc_lbl.text = "หลักการ Isolate: ตรวจสอบและยกเลิกการซิงค์บัญชีภายนอก (Google Drive, Discord, อีเมลส่วนตัว) เพื่อป้องกันไม่ให้ข้อมูลหรือโทเคนถูกส่งออกภายนอก"
-		if thai_font:
-			desc_lbl.add_theme_font_override("font", thai_font)
-		desc_lbl.add_theme_font_size_override("font_size", 6)
 		desc_lbl.add_theme_color_override("font_color", Color(0.8, 0.85, 0.92, 0.85))
 
 	# Bottom confirm button removed: opening/closing (✕) the window completes the check.
 	if is_instance_valid(app_login_action_btn):
 		app_login_action_btn.hide()
 
-func _setup_file_explorer_window_style(thai_font: FontFile, mono_font: FontFile) -> void:
+func _setup_file_explorer_window_style(_thai_font: FontFile, _mono_font: FontFile) -> void:
 	if not file_explorer_window:
 		return
 
 	var win_sb := StyleBoxFlat.new()
 	win_sb.bg_color = Color(0.08, 0.11, 0.16, 0.98)
-	win_sb.border_width_left = 1
-	win_sb.border_width_top = 2
-	win_sb.border_width_right = 1
-	win_sb.border_width_bottom = 1
+	win_sb.border_width_left = 0
+	win_sb.border_width_top = 0
+	win_sb.border_width_right = 0
+	win_sb.border_width_bottom = 0
 	win_sb.border_color = Color(0.3, 0.65, 0.85, 0.9)
-	win_sb.corner_radius_top_left = 6
-	win_sb.corner_radius_top_right = 6
-	win_sb.corner_radius_bottom_right = 6
-	win_sb.corner_radius_bottom_left = 6
-	win_sb.content_margin_left = 8.0
-	win_sb.content_margin_top = 6.0
-	win_sb.content_margin_right = 8.0
-	win_sb.content_margin_bottom = 8.0
+	win_sb.corner_radius_top_left = 0
+	win_sb.corner_radius_top_right = 0
+	win_sb.corner_radius_bottom_right = 0
+	win_sb.corner_radius_bottom_left = 0
+	win_sb.content_margin_left = 12.0
+	win_sb.content_margin_top = 8.0
+	win_sb.content_margin_right = 12.0
+	win_sb.content_margin_bottom = 10.0
 	win_sb.shadow_size = 8
 	win_sb.shadow_color = Color(0, 0, 0, 0.5)
 	file_explorer_window.add_theme_stylebox_override("panel", win_sb)
 
 	var title_lbl: Label = file_explorer_window.find_child("Title", true, false) as Label
 	if title_lbl:
-		title_lbl.text = "📁 พื้นที่จัดเก็บหลัก (Local Storage C:) — TaoDam Lab"
-		if thai_font:
-			title_lbl.add_theme_font_override("font", thai_font)
-		title_lbl.add_theme_font_size_override("font_size", 7)
+		title_lbl.text = "พื้นที่จัดเก็บหลัก (Local Storage C:) — TaoDam Lab"
+		title_lbl.theme_type_variation = &"WindowTitleLabel"
 
 	var close_btn: Button = file_explorer_window.find_child("FileExplorerCloseBtn", true, false) as Button
 	if close_btn:
+		close_btn.theme_type_variation = &"WindowControlButton"
+		close_btn.custom_minimum_size = Vector2(24, 22)
 		close_btn.text = "✕"
-		close_btn.add_theme_font_size_override("font_size", 7)
-		if mono_font:
-			close_btn.add_theme_font_override("font", mono_font)
+		var title_bar_parent := close_btn.get_parent()
+		if title_bar_parent and not title_bar_parent.has_node("FileExplorerMinBtn"):
+			var min_btn := Button.new()
+			min_btn.name = "FileExplorerMinBtn"
+			min_btn.theme_type_variation = &"WindowControlButton"
+			min_btn.custom_minimum_size = Vector2(24, 22)
+			min_btn.text = "─"
+			min_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			min_btn.pressed.connect(func() -> void:
+				if file_explorer_window:
+					file_explorer_window.hide()
+					var tabs: HBoxContainer = notebook_screen.find_child("TaskbarTabsContainer", true, false) as HBoxContainer if notebook_screen else null
+					if tabs and has_node("/root/GlobalSettings"):
+						GlobalSettings.set_taskbar_tab_active(tabs, null)
+			)
+			title_bar_parent.add_child(min_btn)
+			title_bar_parent.move_child(min_btn, close_btn.get_index())
 
-	var status_lbl: Label = file_explorer_window.find_child("StatusLabel", true, false) as Label
+	var status_lbl: Label = file_explorer_window.find_child("EmptyLabel", true, false) as Label
 	if status_lbl:
-		status_lbl.text = "✅ สำรวจไดรฟ์ C: เรียบร้อย — ไม่พบไฟล์สำคัญที่ไม่ได้สำรองข้อมูล"
-		if thai_font:
-			status_lbl.add_theme_font_override("font", thai_font)
-		status_lbl.add_theme_font_size_override("font_size", 7)
+		status_lbl.text = "สำรวจไดรฟ์ C: เรียบร้อย — ไม่พบไฟล์สำคัญที่ไม่ได้สำรองข้อมูล"
+		status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	var desc_lbl: Label = file_explorer_window.find_child("DescLabel", true, false) as Label
 	if desc_lbl:
 		desc_lbl.text = "เครื่องเต่าดำเป็นเครื่องสำหรับวิเคราะห์มัลแวร์โดยเฉพาะ ไม่มีไฟล์เอกสารงานกลุ่มหรือข้อมูลส่วนตัวหลงเหลือ"
-		if thai_font:
-			desc_lbl.add_theme_font_override("font", thai_font)
-		desc_lbl.add_theme_font_size_override("font_size", 6)
 
 	# Bottom confirm button removed: player closes the window with the top-right ✕.
 	if is_instance_valid(file_explorer_action_btn):
@@ -662,6 +681,9 @@ func _show_isolation_breach_popup() -> void:
 
 	_breach_popup.show()
 	_breach_popup.move_to_front()
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_sfx"):
+		gs.call("play_sfx", "notify_alert")
 
 func _on_breach_popup_close_pressed() -> void:
 	# Close the alert and return the player to the checklist flow immediately.
@@ -686,6 +708,6 @@ func _on_checklist_completed() -> void:
 		completion_panel.show()
 
 func _on_continue_to_investigation() -> void:
-	var result: Error = get_tree().change_scene_to_file(SCENE_06_INVESTIGATION_PATH)
+	var result: Error = GlobalSettings.change_scene_preloaded(get_tree(), SCENE_06_INVESTIGATION_PATH) if has_node("/root/GlobalSettings") else get_tree().change_scene_to_file(SCENE_06_INVESTIGATION_PATH)
 	if result != OK:
 		push_error("Unable to load Scene 6 Investigation: %s (error %d)" % [SCENE_06_INVESTIGATION_PATH, result])

@@ -21,8 +21,6 @@ content_margin_top = 1.0
 content_margin_right = 5.0
 content_margin_bottom = 1.0
 bg_color = Color(0.08, 0.35, 0.68, 1)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ribbon_tab_home"]
 content_margin_left = 5.0
@@ -30,7 +28,6 @@ content_margin_top = 1.0
 content_margin_right = 5.0
 content_margin_bottom = 1.0
 bg_color = Color(0.945098, 0.9490196, 0.9607843, 1)
-border_width_bottom = 2
 border_color = Color(0.08, 0.35, 0.68, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ribbon_bar"]
@@ -39,7 +36,6 @@ content_margin_top = 2.0
 content_margin_right = 4.0
 content_margin_bottom = 2.0
 bg_color = Color(0.945098, 0.9490196, 0.9607843, 1)
-border_width_bottom = 1
 border_color = Color(0.82, 0.83, 0.86, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tool_btn"]
@@ -48,15 +44,7 @@ content_margin_top = 1.0
 content_margin_right = 3.0
 content_margin_bottom = 1.0
 bg_color = Color(1, 1, 1, 0.6)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.8, 0.82, 0.85, 1)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tool_btn_hover"]
 content_margin_left = 3.0
@@ -64,15 +52,7 @@ content_margin_top = 1.0
 content_margin_right = 3.0
 content_margin_bottom = 1.0
 bg_color = Color(0.85, 0.9, 0.98, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.4, 0.6, 0.9, 1)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tool_btn_active"]
 content_margin_left = 3.0
@@ -80,15 +60,7 @@ content_margin_top = 1.0
 content_margin_right = 3.0
 content_margin_bottom = 1.0
 bg_color = Color(0.78, 0.86, 0.98, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.2, 0.45, 0.85, 1)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_word_statusbar"]
 content_margin_left = 6.0
@@ -96,7 +68,6 @@ content_margin_top = 1.0
 content_margin_right = 6.0
 content_margin_bottom = 1.0
 bg_color = Color(0.10588235, 0.36862745, 0.6901961, 1)
-border_width_top = 1
 border_color = Color(0.08, 0.3, 0.58, 1)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_48kt2"]
@@ -114,16 +85,8 @@ content_margin_top = 0.0
 content_margin_right = 2.0
 content_margin_bottom = 0.0
 bg_color = Color(1, 1, 1, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.7764706, 0.45490196, 0.35686275, 1)
 border_blend = true
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_r7g63"]
 
@@ -133,16 +96,8 @@ content_margin_top = 0.0
 content_margin_right = 2.0
 content_margin_bottom = 0.0
 bg_color = Color(0.8474744, 0.84747446, 0.84747446, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.7764706, 0.45490196, 0.35686275, 1)
 border_blend = true
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d37hm"]
 content_margin_left = 4.0
@@ -150,10 +105,6 @@ content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 0.0
 bg_color = Color(0.83033526, 0.83033514, 0.830335, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_o58am"]
 content_margin_left = 4.0
@@ -161,10 +112,6 @@ content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 2.0
 bg_color = Color(0.78039217, 0.78039217, 0.78039217, 0.7882353)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ftuyi"]
 content_margin_left = 4.0
@@ -172,10 +119,6 @@ content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 2.0
 bg_color = Color(0.21176471, 0.21176471, 0.21176471, 0.4745098)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ftuyi"]
 
@@ -183,38 +126,18 @@ corner_radius_bottom_left = 2
 content_margin_left = 1.0
 content_margin_right = 1.0
 bg_color = Color(0.66656864, 0.6665687, 0.6665685, 1)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1845q"]
 content_margin_left = 1.0
 content_margin_right = 1.0
 bg_color = Color(0.40392157, 0.40392157, 0.40392157, 0.40392157)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dx54t"]
 bg_color = Color(0.21950102, 0.21950102, 0.21950102, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_48kt2"]
 bg_color = Color(1, 1, 1, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.73333335, 0.73333335, 0.73333335, 0.73333335)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
 expand_margin_left = 1.0
 expand_margin_top = 1.0
 expand_margin_right = 1.0
@@ -222,7 +145,6 @@ expand_margin_bottom = 1.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xil4g"]
 bg_color = Color(0.95686275, 0.95686275, 0.95686275, 1)
-border_width_top = 1
 border_color = Color(0.23392546, 0.23392546, 0.2339254, 1)
 border_blend = true
 
@@ -233,23 +155,24 @@ content_margin_right = 0.0
 content_margin_bottom = 0.0
 
 [node name="MsWord" type="Control" unique_id=908828390]
-custom_minimum_size = Vector2(390, 220)
+custom_minimum_size = Vector2(560, 340)
 layout_mode = 3
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -195.0
-offset_top = -118.0
-offset_right = 195.0
-offset_bottom = 102.0
+offset_left = -280.0
+offset_top = -170.0
+offset_right = 280.0
+offset_bottom = 170.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("5_script")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=142237650]
-custom_minimum_size = Vector2(390, 220)
+clip_contents = true
+custom_minimum_size = Vector2(560, 340)
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -263,13 +186,12 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -2.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 0
 
 [node name="AppHeader" type="ColorRect" parent="ColorRect/VBoxContainer" unique_id=530711891]
-custom_minimum_size = Vector2(0, 10)
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 color = Color(0.05882353, 0.44705883, 0.77254903, 1)
 
@@ -281,19 +203,18 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 8
-theme_override_constants/margin_right = 4
-theme_override_constants/margin_bottom = 0
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 2
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="ColorRect/VBoxContainer/AppHeader/MarginContainer" unique_id=819910125]
-custom_maximum_size = Vector2(-1, 12)
 layout_mode = 2
 alignment = 1
 
 [node name="Label" type="Label" parent="ColorRect/VBoxContainer/AppHeader/MarginContainer/HBoxContainer2" unique_id=1149577927]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 6
+theme_type_variation = &"WindowTitleLabel"
 text = "(Ms Word) งานกลุ่ม/Report.docx"
 horizontal_alignment = 1
 
@@ -302,8 +223,7 @@ layout_mode = 2
 
 [node name="Hide" type="Button" parent="ColorRect/VBoxContainer/AppHeader/MarginContainer/HBoxContainer2/HBoxContainer" unique_id=1802444250]
 layout_mode = 2
-theme_override_constants/icon_max_width = 6
-theme_override_font_sizes/font_size = 8
+theme_type_variation = &"WindowControlButton"
 theme_override_styles/normal = SubResource("StyleBoxEmpty_48kt2")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_xil4g")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_i6dyk")
@@ -311,11 +231,9 @@ icon = ExtResource("3_ftuyi")
 
 [node name="Exit" type="Button" parent="ColorRect/VBoxContainer/AppHeader/MarginContainer/HBoxContainer2/HBoxContainer" unique_id=1957775084]
 layout_mode = 2
+theme_type_variation = &"WindowControlButton"
 theme_override_colors/font_color = Color(0.87734634, 3.8745256e-06, 1.2513996e-06, 1)
 theme_override_colors/font_hover_color = Color(0.5268136, 0, 0, 1)
-theme_override_constants/icon_max_width = 6
-theme_override_fonts/font = ExtResource("2_lbttl")
-theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxEmpty_48kt2")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_xil4g")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_i6dyk")
@@ -329,9 +247,10 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_pqs4c")
 [node name="HBox" type="HBoxContainer" parent="ColorRect/VBoxContainer/MacroBanner" unique_id=191837718]
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_constants/separation = 6
 
 [node name="Label" type="TextureRect" parent="ColorRect/VBoxContainer/MacroBanner/HBox" unique_id=1486265677]
-custom_minimum_size = Vector2(0, 5)
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
 texture = ExtResource("4_cejbt")
@@ -341,8 +260,6 @@ stretch_mode = 4
 [node name="StatusLabel" type="Label" parent="ColorRect/VBoxContainer/MacroBanner/HBox" unique_id=903346844]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.2231029, 0.2231029, 0.22310284, 1)
-theme_override_fonts/font = ExtResource("5_8nw4h")
-theme_override_font_sizes/font_size = 4
 text = "Securities:  This document contains macros. Enable content to view."
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -353,8 +270,6 @@ size_flags_vertical = 4
 offset_transform_enabled = true
 theme_override_colors/font_color = Color(0.39607844, 0.39607844, 0.39607844, 1)
 theme_override_colors/font_hover_color = Color(0.39607844, 0.39607844, 0.39607844, 1)
-theme_override_fonts/font = ExtResource("4_g0dcb")
-theme_override_font_sizes/font_size = 3
 theme_override_styles/normal = SubResource("StyleBoxFlat_rr0yd")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_r7g63")
 theme_override_styles/hover = SubResource("StyleBoxFlat_tlii3")
@@ -362,57 +277,51 @@ text = "Enable"
 icon_alignment = 1
 
 [node name="RibbonTabs" type="HBoxContainer" parent="ColorRect/VBoxContainer" unique_id=983202120]
-custom_minimum_size = Vector2(0, 10)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
-theme_override_constants/separation = 1
+theme_override_constants/separation = 2
 
 [node name="FileTab" type="Label" parent="ColorRect/VBoxContainer/RibbonTabs" unique_id=983202121]
 layout_mode = 2
+theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
 theme_override_styles/normal = SubResource("StyleBoxFlat_ribbon_tab_file")
 text = "File"
 vertical_alignment = 1
 
 [node name="HomeTab" type="Label" parent="ColorRect/VBoxContainer/RibbonTabs" unique_id=983202122]
 layout_mode = 2
+theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.1, 0.15, 0.25, 1)
-theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
 theme_override_styles/normal = SubResource("StyleBoxFlat_ribbon_tab_home")
 text = "Home"
 vertical_alignment = 1
 
 [node name="InsertTab" type="Label" parent="ColorRect/VBoxContainer/RibbonTabs" unique_id=983202124]
 layout_mode = 2
+theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.35, 0.4, 0.45, 1)
-theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
 text = " Insert "
 vertical_alignment = 1
 
 [node name="LayoutTab" type="Label" parent="ColorRect/VBoxContainer/RibbonTabs" unique_id=983202125]
 layout_mode = 2
+theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.35, 0.4, 0.45, 1)
-theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
 text = " Layout "
 vertical_alignment = 1
 
 [node name="ReviewTab" type="Label" parent="ColorRect/VBoxContainer/RibbonTabs" unique_id=983202126]
 layout_mode = 2
+theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.35, 0.4, 0.45, 1)
-theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
 text = " Review "
 vertical_alignment = 1
 
 [node name="ViewTab" type="Label" parent="ColorRect/VBoxContainer/RibbonTabs" unique_id=983202127]
 layout_mode = 2
+theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.35, 0.4, 0.45, 1)
-theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
 text = " View "
 vertical_alignment = 1
 
@@ -431,9 +340,9 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.15, 0.15, 0.2, 1)
 theme_override_colors/font_hover_color = Color(0.05, 0.25, 0.6, 1)
-theme_override_constants/icon_max_width = 8
+theme_override_constants/icon_max_width = 12
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxFlat_tool_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_tool_btn_active")
 theme_override_styles/hover = SubResource("StyleBoxFlat_tool_btn_hover")
@@ -444,7 +353,7 @@ icon_alignment = 0
 [node name="UndoBtn" type="Button" parent="ColorRect/VBoxContainer/ToolBar/Hbox" unique_id=549877729]
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_constants/icon_max_width = 7
+theme_override_constants/icon_max_width = 10
 theme_override_styles/normal = SubResource("StyleBoxFlat_tool_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_tool_btn_hover")
 icon = ExtResource("6_undo")
@@ -452,7 +361,7 @@ icon = ExtResource("6_undo")
 [node name="RedoBtn" type="Button" parent="ColorRect/VBoxContainer/ToolBar/Hbox" unique_id=549877730]
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_constants/icon_max_width = 7
+theme_override_constants/icon_max_width = 10
 theme_override_styles/normal = SubResource("StyleBoxFlat_tool_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_tool_btn_hover")
 icon = ExtResource("7_redo")
@@ -471,7 +380,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_tool_btn")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.15, 0.15, 0.2, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 text = "Calibri ▼"
 
 [node name="SizeBox" type="PanelContainer" parent="ColorRect/VBoxContainer/ToolBar/Hbox" unique_id=549877734]
@@ -482,7 +391,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_tool_btn")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.15, 0.15, 0.2, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 text = "11 ▼"
 
 [node name="Sep2" type="ColorRect" parent="ColorRect/VBoxContainer/ToolBar/Hbox" unique_id=549877736]
@@ -496,7 +405,7 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.15, 0.15, 0.2, 1)
 theme_override_fonts/font = ExtResource("5_8nw4h")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 theme_override_styles/normal = SubResource("StyleBoxFlat_tool_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_tool_btn_hover")
 text = "B"
@@ -506,7 +415,7 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.15, 0.15, 0.2, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 theme_override_styles/normal = SubResource("StyleBoxFlat_tool_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_tool_btn_hover")
 text = "I"
@@ -516,7 +425,7 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.15, 0.15, 0.2, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 9
 theme_override_styles/normal = SubResource("StyleBoxFlat_tool_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_tool_btn_hover")
 text = "U"
@@ -530,7 +439,7 @@ color = Color(0.78, 0.8, 0.83, 1)
 [node name="BulletsBtn" type="Button" parent="ColorRect/VBoxContainer/ToolBar/Hbox" unique_id=549877741]
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_constants/icon_max_width = 8
+theme_override_constants/icon_max_width = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_tool_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_tool_btn_hover")
 icon = ExtResource("8_bullets")
@@ -538,7 +447,7 @@ icon = ExtResource("8_bullets")
 [node name="AlignBtn" type="Button" parent="ColorRect/VBoxContainer/ToolBar/Hbox" unique_id=549877742]
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_constants/icon_max_width = 8
+theme_override_constants/icon_max_width = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_tool_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_tool_btn_hover")
 icon = ExtResource("9_align")
@@ -553,7 +462,7 @@ color = Color(0.78, 0.8, 0.83, 1)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.1, 0.15, 0.25, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxFlat_tool_btn_active")
 text = "Normal"
 vertical_alignment = 1
@@ -562,7 +471,7 @@ vertical_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.18, 0.42, 0.72, 1)
 theme_override_fonts/font = ExtResource("5_8nw4h")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxFlat_tool_btn")
 text = "Heading 1"
 vertical_alignment = 1
@@ -617,32 +526,32 @@ theme_override_styles/grabber_pressed = SubResource("StyleBoxFlat_48kt2")
 rounded = true
 
 [node name="DetailsBar" type="PanelContainer" parent="ColorRect/VBoxContainer" unique_id=128244053]
-custom_minimum_size = Vector2(0, 11)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_word_statusbar")
 
 [node name="HBox" type="HBoxContainer" parent="ColorRect/VBoxContainer/DetailsBar" unique_id=941245955]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 6
 
 [node name="LeftInfo" type="HBoxContainer" parent="ColorRect/VBoxContainer/DetailsBar/HBox" unique_id=941245956]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 5
 
 [node name="PageCountLabel" type="Label" parent="ColorRect/VBoxContainer/DetailsBar/HBox/LeftInfo" unique_id=941245957]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 11
 text = "Page 1 of 1"
 vertical_alignment = 1
 
 [node name="Div1" type="Label" parent="ColorRect/VBoxContainer/DetailsBar/HBox/LeftInfo" unique_id=941245958]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.8, 1, 0.7)
+theme_override_colors/font_color = Color(0.7, 0.85, 1, 0.75)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 11
 text = "|"
 vertical_alignment = 1
 
@@ -651,15 +560,15 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 11
 text = "0 words"
 vertical_alignment = 1
 
 [node name="Div2" type="Label" parent="ColorRect/VBoxContainer/DetailsBar/HBox/LeftInfo" unique_id=941245960]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.8, 1, 0.7)
+theme_override_colors/font_color = Color(0.7, 0.85, 1, 0.75)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 11
 text = "|"
 vertical_alignment = 1
 
@@ -667,23 +576,23 @@ vertical_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 11
 text = "English (U.S.)"
 vertical_alignment = 1
 
 [node name="Div3" type="Label" parent="ColorRect/VBoxContainer/DetailsBar/HBox/LeftInfo" unique_id=941245962]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.8, 1, 0.7)
+theme_override_colors/font_color = Color(0.7, 0.85, 1, 0.75)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 11
 text = "|"
 vertical_alignment = 1
 
 [node name="ProofLabel" type="Label" parent="ColorRect/VBoxContainer/DetailsBar/HBox/LeftInfo" unique_id=941245963]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 1, 0.7, 1)
+theme_override_colors/font_color = Color(0.75, 1, 0.78, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 11
 text = "✓"
 vertical_alignment = 1
 
@@ -697,30 +606,30 @@ theme_override_constants/separation = 4
 
 [node name="ReadModeLabel" type="Label" parent="ColorRect/VBoxContainer/DetailsBar/HBox/RightControls" unique_id=941245966]
 layout_mode = 2
+theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.85, 0.92, 1, 0.8)
-theme_override_font_sizes/font_size = 4
-text = "📖"
+text = "Read"
 vertical_alignment = 1
 
 [node name="PrintLayoutLabel" type="Label" parent="ColorRect/VBoxContainer/DetailsBar/HBox/RightControls" unique_id=941245967]
 layout_mode = 2
+theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 4
-text = "📄"
+text = "[Print]"
 vertical_alignment = 1
 
 [node name="WebLayoutLabel" type="Label" parent="ColorRect/VBoxContainer/DetailsBar/HBox/RightControls" unique_id=941245968]
 layout_mode = 2
+theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.85, 0.92, 1, 0.8)
-theme_override_font_sizes/font_size = 4
-text = "🌐"
+text = "Web"
 vertical_alignment = 1
 
 [node name="Div4" type="Label" parent="ColorRect/VBoxContainer/DetailsBar/HBox/RightControls" unique_id=941245969]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.8, 1, 0.7)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 text = "|"
 vertical_alignment = 1
 
@@ -728,7 +637,7 @@ vertical_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 text = "—"
 vertical_alignment = 1
 
@@ -736,7 +645,7 @@ vertical_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 text = "+"
 vertical_alignment = 1
 
@@ -744,7 +653,7 @@ vertical_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
-theme_override_font_sizes/font_size = 5
+theme_override_font_sizes/font_size = 8
 text = "100%"
 vertical_alignment = 1
 
