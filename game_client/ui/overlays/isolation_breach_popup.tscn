@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/overlays/isolation_breach_popup.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="2_font_thai"]
+[ext_resource type="FontFile" uid="uid://clkm7j1liksi4" path="res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf" id="3_font_mono"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_breach_panel"]
+bg_color = Color(0.14, 0.04, 0.05, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.25, 0.25, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_title_bar"]
+bg_color = Color(0.22, 0.06, 0.07, 1)
+border_width_bottom = 1
+border_color = Color(1, 0.25, 0.25, 0.6)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_close_normal"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_hover"]
+bg_color = Color(0.91, 0.08, 0.14, 1)
+corner_radius_top_right = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_pressed"]
+bg_color = Color(0.75, 0.05, 0.1, 1)
+corner_radius_top_right = 6
+
+[node name="IsolationBreachPopup" type="PanelContainer"]
+z_index = 60
+custom_minimum_size = Vector2(360, 175)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -87.0
+offset_right = 180.0
+offset_bottom = 88.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_breach_panel")
+script = ExtResource("1_script")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TitleBar" type="Panel" parent="VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+mouse_default_cursor_shape = 13
+theme_override_styles/panel = SubResource("StyleBoxFlat_title_bar")
+
+[node name="HBox" type="HBoxContainer" parent="VBox/TitleBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="VBox/TitleBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 7
+text = "💥 [SECURITY ALERT]: ละเมิดขั้นตอนการกักกันระบบ (Isolation Breach)!"
+vertical_alignment = 1
+
+[node name="ExitButton" type="Button" parent="VBox/TitleBar/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 18)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_mono")
+theme_override_font_sizes/font_size = 7
+theme_override_styles/normal = SubResource("StyleBoxEmpty_close_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_close_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_close_pressed")
+text = "✕"
+
+[node name="BodyMargin" type="MarginContainer" parent="VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="BreachDesc" type="RichTextLabel" parent="VBox/BodyMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/normal_font = ExtResource("2_font_thai")
+theme_override_font_sizes/normal_font_size = 6
+bbcode_enabled = true
+text = "[color=#ffcccc]ตรวจพบการพยายามเปิดแฟลชไดรฟ์หลักฐาน EV-01 ทั้งที่เงื่อนไข Isolation ยังไม่ครบทุกข้อ!
+
+• ตรวจพบเงื่อนไขการกักกันระบบยังไม่ครบถ้วน กรุณาดำเนินการตามเป้าหมายใน Checklist ให้ครบ
+
+[color=#ffff66]หลัก Forensic: ต้องตัดการเชื่อมต่อเครือข่ายและตรวจสอบความพร้อมของระบบก่อนเสียบสื่อหลักฐานเสมอ[/color][/color]"

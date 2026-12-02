@@ -1,6 +1,7 @@
 extends Control
 
 const SCENE_06_INVESTIGATION_PATH: String = "res://scenes/scene_06_taodam_investigation/Scene_06_TaoDam_Investigation.tscn"
+const ISOLATION_BREACH_POPUP_SCENE: PackedScene = preload("res://ui/overlays/isolation_breach_popup.tscn")
 
 @onready var notebook_screen: Control = $CanvasLayer/NotebookScreen
 @onready var checklist: BasePuzzleUI = $CanvasLayer/NotebookScreen/Checklist_UI
@@ -614,128 +615,27 @@ func _on_evfile_icon_pressed() -> void:
 		_on_checklist_completed()
 
 func _show_isolation_breach_popup() -> void:
-	var thai_font: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
-	var mono_font: FontFile = load("res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf")
-
 	if not _breach_popup:
-		_breach_popup = PanelContainer.new()
-		_breach_popup.name = "IsolationBreachPopup"
-		_breach_popup.custom_minimum_size = Vector2(360, 175)
-		_breach_popup.set_anchors_preset(Control.PRESET_CENTER)
-		_breach_popup.offset_left = -180.0
-		_breach_popup.offset_top = -87.0
-		_breach_popup.offset_right = 180.0
-		_breach_popup.offset_bottom = 88.0
-		_breach_popup.z_index = 60
-
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.14, 0.04, 0.05, 0.98)
-		sb.border_width_left = 2
-		sb.border_width_top = 2
-		sb.border_width_right = 2
-		sb.border_width_bottom = 2
-		sb.border_color = Color(1.0, 0.25, 0.25, 1.0)
-		sb.corner_radius_top_left = 6
-		sb.corner_radius_top_right = 6
-		sb.corner_radius_bottom_right = 6
-		sb.corner_radius_bottom_left = 6
-		sb.content_margin_left = 0.0
-		sb.content_margin_top = 0.0
-		sb.content_margin_right = 0.0
-		sb.content_margin_bottom = 0.0
-		sb.shadow_size = 8
-		sb.shadow_color = Color(0, 0, 0, 0.5)
-		_breach_popup.add_theme_stylebox_override("panel", sb)
-
-		var vbox := VBoxContainer.new()
-		vbox.add_theme_constant_override("separation", 0)
-		_breach_popup.add_child(vbox)
-
-		# Title Bar (Draggable) — same layout/style as terminal.tscn
-		var title_sb := StyleBoxFlat.new()
-		title_sb.bg_color = Color(0.22, 0.06, 0.07, 1.0)
-		title_sb.border_width_bottom = 1
-		title_sb.border_color = Color(1.0, 0.25, 0.25, 0.6)
-		title_sb.corner_radius_top_left = 6
-		title_sb.corner_radius_top_right = 6
-
-		var header_bar := Panel.new()
-		header_bar.name = "TitleBar"
-		header_bar.custom_minimum_size = Vector2(0, 18)
-		header_bar.mouse_default_cursor_shape = Control.CURSOR_MOVE
-		header_bar.add_theme_stylebox_override("panel", title_sb)
-		vbox.add_child(header_bar)
-
-		var title_hbox := HBoxContainer.new()
-		title_hbox.name = "HBox"
-		title_hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-		title_hbox.offset_left = 5.0
-		title_hbox.add_theme_constant_override("separation", 4)
-		header_bar.add_child(title_hbox)
-
-		var title := Label.new()
-		title.name = "TitleLabel"
-		title.text = "💥 [SECURITY ALERT]: ละเมิดขั้นตอนการกักกันระบบ (Isolation Breach)!"
-		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		if thai_font:
-			title.add_theme_font_override("font", thai_font)
-		title.add_theme_font_size_override("font_size", 7)
-		title.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35, 1.0))
-		title_hbox.add_child(title)
-
-		var close_hover_sb := StyleBoxFlat.new()
-		close_hover_sb.bg_color = Color(0.91, 0.08, 0.14, 1.0)
-		close_hover_sb.corner_radius_top_right = 6
-		var close_pressed_sb := StyleBoxFlat.new()
-		close_pressed_sb.bg_color = Color(0.75, 0.05, 0.1, 1.0)
-		close_pressed_sb.corner_radius_top_right = 6
-
-		var close_btn := Button.new()
-		close_btn.name = "ExitButton"
-		close_btn.text = "✕"
-		close_btn.custom_minimum_size = Vector2(24, 18)
-		close_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		close_btn.focus_mode = Control.FOCUS_NONE
-		if mono_font:
-			close_btn.add_theme_font_override("font", mono_font)
-		close_btn.add_theme_font_size_override("font_size", 7)
-		close_btn.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85, 1.0))
-		close_btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
-		close_btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-		close_btn.add_theme_stylebox_override("hover", close_hover_sb)
-		close_btn.add_theme_stylebox_override("pressed", close_pressed_sb)
-		close_btn.pressed.connect(_on_breach_popup_close_pressed)
-		title_hbox.add_child(close_btn)
-
-		var body_margin := MarginContainer.new()
-		body_margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		body_margin.add_theme_constant_override("margin_left", 8)
-		body_margin.add_theme_constant_override("margin_top", 6)
-		body_margin.add_theme_constant_override("margin_right", 8)
-		body_margin.add_theme_constant_override("margin_bottom", 8)
-		vbox.add_child(body_margin)
-
-		var desc := RichTextLabel.new()
-		desc.name = "BreachDesc"
-		desc.bbcode_enabled = true
-		desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		if thai_font:
-			desc.add_theme_font_override("normal_font", thai_font)
-		desc.add_theme_font_size_override("normal_font_size", 6)
-		body_margin.add_child(desc)
+		_breach_popup = ISOLATION_BREACH_POPUP_SCENE.instantiate() as PanelContainer
+		if not _breach_popup:
+			return
+		if _breach_popup.has_signal("close_requested"):
+			_breach_popup.connect("close_requested", _on_breach_popup_close_pressed)
 
 		var target_parent: Node = get_node_or_null("CanvasLayer")
 		if not target_parent:
 			target_parent = self
 		target_parent.add_child(_breach_popup)
-		_make_window_draggable(_breach_popup, header_bar)
+
+		var header_bar: Control = _breach_popup.find_child("TitleBar", true, false) as Control
+		if header_bar:
+			_make_window_draggable(_breach_popup, header_bar)
 
 	# Dynamic simulation logs based on missed conditions
 	var vals: Dictionary = {}
 	if checklist and checklist.has_method("_checklist_values"):
 		vals = checklist._checklist_values()
-	
+
 	var log_lines: Array[String] = []
 	if not vals.get("wifi_disabled", false):
 		log_lines.append("• [color=#ff7777]ตรวจพบการเชื่อมต่อเครือข่ายไร้สายยังเปิดอยู่:[/color] มัลแวร์พยายามส่ง Beacon ออกไปยัง C2 Server ทันทีที่เสียบไดรฟ์!")
@@ -747,13 +647,18 @@ func _show_isolation_breach_popup() -> void:
 	if log_lines.is_empty():
 		log_lines.append("• ตรวจพบเงื่อนไขการกักกันระบบยังไม่ครบถ้วน กรุณาดำเนินการตามเป้าหมายใน Checklist ให้ครบ")
 
-	var desc_label: RichTextLabel = _breach_popup.find_child("BreachDesc", true, false) as RichTextLabel
-	if desc_label:
-		desc_label.text = "[color=#ffcccc]ตรวจพบการพยายามเปิดแฟลชไดรฟ์หลักฐาน EV-01 ทั้งที่เงื่อนไข Isolation ยังไม่ครบทุกข้อ!
+	var bbcode_text: String = "[color=#ffcccc]ตรวจพบการพยายามเปิดแฟลชไดรฟ์หลักฐาน EV-01 ทั้งที่เงื่อนไข Isolation ยังไม่ครบทุกข้อ!
 
 " + "\n".join(log_lines) + "
 
 [color=#ffff66]หลัก Forensic: ต้องตัดการเชื่อมต่อเครือข่ายและตรวจสอบความพร้อมของระบบก่อนเสียบสื่อหลักฐานเสมอ[/color][/color]"
+
+	if _breach_popup.has_method("set_description_bbcode"):
+		_breach_popup.call("set_description_bbcode", bbcode_text)
+	else:
+		var desc_label: RichTextLabel = _breach_popup.find_child("BreachDesc", true, false) as RichTextLabel
+		if desc_label:
+			desc_label.text = bbcode_text
 
 	_breach_popup.show()
 	_breach_popup.move_to_front()

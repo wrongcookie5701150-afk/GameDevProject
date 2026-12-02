@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hvyljww33m8r"
-path="res://.godot/imported/InteriorTilesLITE.png-8ed0c1c43ee1c35fea73ca46c8c891c2.ctex"
+uid="uid://bwrw78jparwdg"
+path="res://.godot/imported/room_02_512x256.png-f9df4aca3836a59cc1cda6eadd889e0c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/House/InteriorTilesLITE.png"
-dest_files=["res://.godot/imported/InteriorTilesLITE.png-8ed0c1c43ee1c35fea73ca46c8c891c2.ctex"]
+source_file="res://assets/house/room_02_512x256.png"
+dest_files=["res://.godot/imported/room_02_512x256.png-f9df4aca3836a59cc1cda6eadd889e0c.ctex"]
 
 [params]
 

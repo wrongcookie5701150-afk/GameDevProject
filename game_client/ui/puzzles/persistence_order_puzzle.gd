@@ -2,6 +2,7 @@ extends BaseSequencePuzzle
 
 const FONT_THAI: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
 const FONT_MONO: FontFile = preload("res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf")
+const SIM_CONSOLE_MODAL_SCENE: PackedScene = preload("res://ui/overlays/sim_console_modal.tscn")
 
 const CORRECT_SEQUENCE: Array[String] = [
 	"safe_mode",
@@ -158,105 +159,44 @@ func _on_submit_pressed() -> void:
 # ---------------------------------------------------------------------------
 func _build_or_show_sim_console() -> void:
 	if not _sim_panel:
-		_sim_panel = PanelContainer.new()
+		_sim_panel = SIM_CONSOLE_MODAL_SCENE.instantiate() as PanelContainer
+		if not _sim_panel:
+			return
 		_sim_panel.name = "LiveSimulationConsole"
-		_sim_panel.custom_minimum_size = Vector2(380, 180)
-		_sim_panel.set_anchors_preset(Control.PRESET_CENTER)
-		_sim_panel.offset_left = -190.0
-		_sim_panel.offset_top = -90.0
-		_sim_panel.offset_right = 190.0
-		_sim_panel.offset_bottom = 90.0
-		_sim_panel.z_index = 50
-
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.05, 0.07, 0.12, 0.98)
-		sb.border_width_left = 1
-		sb.border_width_top = 2
-		sb.border_width_right = 1
-		sb.border_width_bottom = 1
-		sb.border_color = Color(0.2, 0.7, 1.0, 0.95)
-		sb.corner_radius_top_left = 4
-		sb.corner_radius_top_right = 4
-		sb.corner_radius_bottom_right = 4
-		sb.corner_radius_bottom_left = 4
-		sb.content_margin_left = 8.0
-		sb.content_margin_top = 6.0
-		sb.content_margin_right = 8.0
-		sb.content_margin_bottom = 6.0
-		sb.shadow_size = 6
-		_sim_panel.add_theme_stylebox_override("panel", sb)
-
-		var vbox := VBoxContainer.new()
-		vbox.add_theme_constant_override("separation", 4)
-		_sim_panel.add_child(vbox)
-
-		var title_lbl := Label.new()
-		title_lbl.text = "🖥️ Live Simulation Console: จำลองการรันคำสั่งตัดวงจร Persistence ทีละขั้นตอน"
-		title_lbl.add_theme_font_override("font", FONT_THAI)
-		title_lbl.add_theme_font_size_override("font_size", 6)
-		title_lbl.add_theme_color_override("font_color", Color(0.4, 0.85, 1, 1))
-		title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		vbox.add_child(title_lbl)
-
-		_sim_output = RichTextLabel.new()
-		_sim_output.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		_sim_output.bbcode_enabled = true
-		_sim_output.scroll_following = true
-		_sim_output.add_theme_font_override("normal_font", FONT_MONO)
-		_sim_output.add_theme_font_size_override("normal_font_size", 5)
-		_sim_output.add_theme_color_override("default_color", Color(0.9, 0.95, 1, 1))
-		var out_sb := StyleBoxFlat.new()
-		out_sb.bg_color = Color(0.02, 0.03, 0.05, 1)
-		out_sb.border_width_left = 1
-		out_sb.border_width_top = 1
-		out_sb.border_width_right = 1
-		out_sb.border_width_bottom = 1
-		out_sb.border_color = Color(0.15, 0.25, 0.35, 1)
-		out_sb.content_margin_left = 6.0
-		out_sb.content_margin_top = 4.0
-		out_sb.content_margin_right = 6.0
-		out_sb.content_margin_bottom = 4.0
-		_sim_output.add_theme_stylebox_override("normal", out_sb)
-		vbox.add_child(_sim_output)
-
-		var btn_hbox := HBoxContainer.new()
-		btn_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-		btn_hbox.add_theme_constant_override("separation", 8)
-		vbox.add_child(btn_hbox)
-
-		_sim_btn_retry = Button.new()
-		_sim_btn_retry.text = "🔄 ย้อนกลับไปปรับลำดับใหม่ (Try Again)"
-		_sim_btn_retry.custom_minimum_size = Vector2(160, 18)
-		_sim_btn_retry.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		_sim_btn_retry.add_theme_font_override("font", FONT_THAI)
-		_sim_btn_retry.add_theme_font_size_override("font_size", 6)
-		_sim_btn_retry.pressed.connect(func() -> void:
-			_sim_panel.hide()
-			_is_simulating = false
-			submit_button.disabled = false
-		)
-		btn_hbox.add_child(_sim_btn_retry)
-
-		_sim_btn_continue = Button.new()
-		_sim_btn_continue.text = "✓ ดำเนินการต่อ (Complete)"
-		_sim_btn_continue.custom_minimum_size = Vector2(140, 18)
-		_sim_btn_continue.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		_sim_btn_continue.add_theme_font_override("font", FONT_THAI)
-		_sim_btn_continue.add_theme_font_size_override("font_size", 6)
-		_sim_btn_continue.pressed.connect(func() -> void:
-			_sim_panel.hide()
-			_is_simulating = false
-			submit_sequence(submitted_steps)
-		)
-		btn_hbox.add_child(_sim_btn_continue)
-
 		add_child(_sim_panel)
+		if _sim_panel.has_method("configure"):
+			_sim_panel.call(
+				"configure",
+				"🖥️ Live Simulation Console: จำลองการรันคำสั่งตัดวงจร Persistence ทีละขั้นตอน",
+				"🔄 ย้อนกลับไปปรับลำดับใหม่ (Try Again)"
+			)
+		_sim_output = _sim_panel.get_node_or_null("%OutputLog") as RichTextLabel
+		_sim_btn_retry = _sim_panel.get_node_or_null("%RetryButton") as Button
+		_sim_btn_continue = _sim_panel.get_node_or_null("%ContinueButton") as Button
+		if _sim_panel.has_signal("retry_pressed"):
+			_sim_panel.connect("retry_pressed", func() -> void:
+				_sim_panel.hide()
+				_is_simulating = false
+				submit_button.disabled = false
+			)
+		if _sim_panel.has_signal("continue_pressed"):
+			_sim_panel.connect("continue_pressed", func() -> void:
+				_sim_panel.hide()
+				_is_simulating = false
+				submit_sequence(submitted_steps)
+			)
 
-	_sim_panel.show()
-	_sim_panel.move_to_front()
-	_sim_output.clear()
-	_sim_btn_retry.hide()
-	_sim_btn_continue.hide()
+	if _sim_panel.has_method("open_console"):
+		_sim_panel.call("open_console")
+	else:
+		_sim_panel.show()
+		_sim_panel.move_to_front()
+		if _sim_output:
+			_sim_output.clear()
+		if _sim_btn_retry:
+			_sim_btn_retry.hide()
+		if _sim_btn_continue:
+			_sim_btn_continue.hide()
 
 func _run_simulation_sequence() -> void:
 	_is_simulating = true

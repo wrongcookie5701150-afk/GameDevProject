@@ -303,6 +303,8 @@ func award_knowledge_note(note_id: String, parent_context: Node = null) -> int:
 	show_knowledge_toast("✏️ จดบันทึกองค์ความรู้ใหม่ลงกระเป๋าแล้ว!\n(นำไปแปะที่ NoteBoard เพื่ออ่านสรุป)", parent_context)
 	return slot_idx
 
+const KNOWLEDGE_TOAST_SCENE: PackedScene = preload("res://ui/overlays/knowledge_toast.tscn")
+
 ## แสดงแบนเนอร์ Toast แจ้งเตือนสั้นๆ ด้านบนของจอ
 func show_knowledge_toast(message: String, parent_context: Node = null) -> void:
 	var target_parent: Node = parent_context
@@ -312,49 +314,13 @@ func show_knowledge_toast(message: String, parent_context: Node = null) -> void:
 			target_parent = tree.root
 	if not target_parent:
 		return
-	
-	var toast_layer: CanvasLayer = CanvasLayer.new()
-	toast_layer.layer = 120
+
+	var toast_layer: CanvasLayer = KNOWLEDGE_TOAST_SCENE.instantiate() as CanvasLayer
+	if not toast_layer:
+		return
 	target_parent.add_child(toast_layer)
-	
-	var panel: PanelContainer = PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	panel.offset_left = 60.0
-	panel.offset_top = 8.0
-	panel.offset_right = -60.0
-	panel.offset_bottom = 36.0
-	
-	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = Color(0.12, 0.16, 0.24, 0.95)
-	sb.border_color = Color(0.95, 0.82, 0.35, 0.9)
-	sb.border_width_left = 1
-	sb.border_width_top = 1
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
-	sb.corner_radius_top_left = 4
-	sb.corner_radius_top_right = 4
-	sb.corner_radius_bottom_right = 4
-	sb.corner_radius_bottom_left = 4
-	sb.content_margin_left = 8.0
-	sb.content_margin_top = 3.0
-	sb.content_margin_right = 8.0
-	sb.content_margin_bottom = 3.0
-	panel.add_theme_stylebox_override("panel", sb)
-	
-	var label: Label = Label.new()
-	label.text = message
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 6)
-	label.add_theme_color_override("font_color", Color(1.0, 0.95, 0.75, 1.0))
-	panel.add_child(label)
-	toast_layer.add_child(panel)
-	
-	var timer := target_parent.get_tree().create_timer(3.0)
-	timer.timeout.connect(func() -> void:
-		if is_instance_valid(toast_layer):
-			toast_layer.queue_free()
-	)
+	if toast_layer.has_method("show_message"):
+		toast_layer.call("show_message", message, 3.0)
 
 ## แปะโน้ตที่กำลังเลือกอยู่ลงกระดาน NoteBoard
 func pin_active_note_to_board() -> String:
