@@ -132,6 +132,34 @@ func _resolve_all_nodes() -> void:
 	clock_label = _find_node_safe("ClockLabel") as Label
 	taskbar_tabs_container = _find_node_safe("TaskbarTabsContainer") as HBoxContainer
 	leave_pc_button = _find_node_safe("LeavePCButton") as Button
+	if leave_pc_button:
+		var l_norm := StyleBoxFlat.new()
+		l_norm.bg_color = Color(0.99, 0.94, 0.94, 0.96)
+		l_norm.border_width_left = 1
+		l_norm.border_width_top = 1
+		l_norm.border_width_right = 1
+		l_norm.border_width_bottom = 1
+		l_norm.border_color = Color(0.84, 0.24, 0.20, 0.85)
+		l_norm.corner_radius_top_left = 4
+		l_norm.corner_radius_top_right = 4
+		l_norm.corner_radius_bottom_left = 4
+		l_norm.corner_radius_bottom_right = 4
+		l_norm.content_margin_left = 8.0
+		l_norm.content_margin_right = 8.0
+		var l_hover := l_norm.duplicate() as StyleBoxFlat
+		l_hover.bg_color = Color(0.82, 0.16, 0.14, 1.0)
+		l_hover.border_color = Color(0.70, 0.10, 0.10, 1.0)
+		var l_press := l_norm.duplicate() as StyleBoxFlat
+		l_press.bg_color = Color(0.66, 0.10, 0.10, 1.0)
+		l_press.border_color = Color(0.55, 0.08, 0.08, 1.0)
+		leave_pc_button.add_theme_stylebox_override("normal", l_norm)
+		leave_pc_button.add_theme_stylebox_override("hover", l_hover)
+		leave_pc_button.add_theme_stylebox_override("pressed", l_press)
+		leave_pc_button.add_theme_stylebox_override("focus", l_hover)
+		leave_pc_button.add_theme_color_override("font_color", Color(0.72, 0.12, 0.10, 1.0))
+		leave_pc_button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
+		leave_pc_button.add_theme_color_override("font_pressed_color", Color(1.0, 1.0, 1.0, 1.0))
+		leave_pc_button.add_theme_color_override("font_focus_color", Color(1.0, 1.0, 1.0, 1.0))
 	start_menu_leave_btn = _find_node_safe("StartMenuLeaveBtn") as Button
 	
 	# Start Menu Buttons

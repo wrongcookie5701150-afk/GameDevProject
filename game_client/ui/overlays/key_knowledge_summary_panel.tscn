@@ -3,27 +3,37 @@
 [ext_resource type="Script" path="res://ui/overlays/key_knowledge_summary_panel.gd" id="1_script"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_knowledge_panel"]
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
 bg_color = Color(0.06, 0.09, 0.15, 0.98)
-border_color = Color(0.3, 0.7, 1, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.65, 0.92, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="KeyKnowledgeSummaryPanel" type="PanelContainer"]
 z_index = 60
+custom_minimum_size = Vector2(660, 380)
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -310.0
-offset_top = -180.0
-offset_right = 310.0
-offset_bottom = 180.0
+offset_left = -330.0
+offset_top = -190.0
+offset_right = 330.0
+offset_bottom = 190.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"DarkWindowPanel"
+theme_override_styles/panel = SubResource("StyleBoxFlat_knowledge_panel")
 script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
@@ -34,7 +44,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 theme_override_colors/font_color = Color(0.4, 0.9, 1, 1)
-text = "📚 สรุปองค์ความรู้สำคัญ 4 สถานการณ์ (Key Knowledge Summary)"
+text = "สรุปองค์ความรู้สำคัญ 4 สถานการณ์ (Key Knowledge Summary)"
 horizontal_alignment = 1
 
 [node name="ScrollContainer" type="ScrollContainer" parent="VBox"]

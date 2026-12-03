@@ -27,10 +27,10 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	preview.add_theme_stylebox_override("panel", sb)
 
 	var lbl := Label.new()
-	lbl.text = "📌 " + current_step_text
+	lbl.text = current_step_text
 	if font_ref:
 		lbl.add_theme_font_override("font", font_ref)
-	lbl.add_theme_font_size_override("font_size", 8)
+	lbl.add_theme_font_size_override("font_size", 11)
 	lbl.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	preview.add_child(lbl)
 	set_drag_preview(preview)

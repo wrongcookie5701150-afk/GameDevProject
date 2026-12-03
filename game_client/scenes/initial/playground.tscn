@@ -19,7 +19,7 @@ script = ExtResource("1_playground_script")
 metadata/_edit_group_ = true
 
 [node name="Player" parent="." unique_id=1657159317 instance=ExtResource("2_cplki")]
-position = Vector2(214, 356)
+position = Vector2(324, 316)
 
 [node name="Textbox" type="CanvasLayer" parent="." unique_id=1621444230]
 

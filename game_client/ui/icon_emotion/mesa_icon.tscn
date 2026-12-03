@@ -1,0 +1,67 @@
+[gd_scene format=3 uid="uid://c2urhmkuf2sbf"]
+
+[ext_resource type="Texture2D" uid="uid://5gvv8eytv10u" path="res://assets/sprite/Mesa_Icon.png" id="1_irv4j"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_apq4m"]
+atlas = ExtResource("1_irv4j")
+region = Rect2(293, 225, 690, 680)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cn07j"]
+atlas = ExtResource("1_irv4j")
+region = Rect2(1583, 225, 690, 680)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xgrxw"]
+atlas = ExtResource("1_irv4j")
+region = Rect2(293, 1515, 690, 680)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sp2eo"]
+atlas = ExtResource("1_irv4j")
+region = Rect2(1583, 1515, 690, 680)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_pqs4c"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_apq4m")
+}],
+"loop": 1,
+"name": &"nomal",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cn07j")
+}],
+"loop": 1,
+"name": &"shock",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xgrxw")
+}],
+"loop": 1,
+"name": &"smile",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sp2eo")
+}],
+"loop": 1,
+"name": &"tired",
+"speed": 5.0
+}]
+
+[node name="mesa_icon" type="Control" unique_id=1125336689]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=646229362]
+scale = Vector2(0.2, 0.2)
+sprite_frames = SubResource("SpriteFrames_pqs4c")
+animation = &"smile"

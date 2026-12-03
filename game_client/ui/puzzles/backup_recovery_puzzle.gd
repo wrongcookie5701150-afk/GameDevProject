@@ -18,11 +18,14 @@ const CLOUD_SYNC_ENABLED: String = "enabled"
 @onready var version_detail_label: RichTextLabel = find_child("VersionDetailLabel", true, false) as RichTextLabel
 @onready var destination_selector: OptionButton = find_child("DestinationSelector", true, false) as OptionButton
 @onready var confirm_321_checkbox: CheckBox = find_child("Confirm321CheckBox", true, false) as CheckBox
+@onready var copies_badge: Label = find_child("CopiesBadge", true, false) as Label
+@onready var media_badge: Label = find_child("MediaBadge", true, false) as Label
+@onready var offsite_badge: Label = find_child("OffsiteBadge", true, false) as Label
 @onready var restore_progress_bar: ProgressBar = find_child("RestoreProgressBar", true, false) as ProgressBar
 @onready var feedback_label: Label = find_child("FeedbackLabel", true, false) as Label
 @onready var submit_button: Button = find_child("SubmitButton", true, false) as Button
 
-var _is_auto_sync_active: bool = true
+var _is_auto_sync_active: bool = false # Already paused by May during Scene 4 PC Containment!
 var _sim_panel: PanelContainer = null
 var _sim_output: RichTextLabel = null
 var _sim_btn_retry: Button = null
@@ -32,36 +35,31 @@ var _is_simulating: bool = false
 const VERSION_DATA: Array[Dictionary] = [
 	{
 		"id": "infected_1910",
-		"display": "🔴 v4 | 19:10 น. | Report_Final.docx.locked (48 KB)",
-		"detail": "[color=#ff4d4d]🔴 v4 (19:10 น.):[/color] แก้ไขโดย Auto-Sync หลังติด Ransomware! ไฟล์ถูกเข้ารหัส .locked เสียหายหมด หากกู้คืนเวอร์ชันนี้จะไม่ได้ข้อมูลคืน"
+		"display": "v4 | 19:10 น. | 48.0 KB | Auto-Sync (May's PC)",
+		"detail": "[b]v4 (19:10 น.) — Report_Final.docx (48.0 KB)[/b]\nอัปโหลดอัตโนมัติโดยบริการ Cloud Auto-Sync จากเครื่อง PC ของเมย์"
 	},
 	{
 		"id": "infected_1905",
-		"display": "🔴 v3 | 19:05 น. | Report_Final.docx [Macro Active] (47 KB)",
-		"detail": "[color=#ff4d4d]🔴 v3 (19:05 น.):[/color] อัปโหลดโดย mesasohot.sukj@universcity.example มี Macro ไวรัสฝังตัว หากกู้คืนเวอร์ชันนี้ไวรัสจะทำงานซ้ำ"
+		"display": "v3 | 19:05 น. | 47.1 KB | mesasohot.sukj@universcity.example",
+		"detail": "[b]v3 (19:05 น.) — Report_Final.docx (47.1 KB)[/b]\nอัปโหลดโดยบัญชี mesasohot.sukj@universcity.example"
 	},
 	{
 		"id": "before_1902",
-		"display": "🟢 v2 | 18:55 น. | Report_Final.docx [Verified Clean] (42.5 KB)",
-		"detail": "[color=#00e676]🟢 v2 (18:55 น.):[/color] อัปโหลดโดย mesa.sukj@university.example ก่อนเกิดเหตุ! ไฟล์สะอาด ปลอดภัย 100% มีเนื้อหารายงานครบถ้วน"
+		"display": "v2 | 18:55 น. | 42.5 KB | mesa.sukj@university.example",
+		"detail": "[b]v2 (18:55 น.) — Report_Final.docx (42.5 KB)[/b]\nอัปโหลดโดยบัญชี mesa.sukj@university.example"
 	},
 	{
 		"id": "draft_outline",
-		"display": "⚪ v1 | เมื่อวาน 20:30 น. | Report_Draft_Outline.docx (12 KB)",
-		"detail": "[color=#cccccc]⚪ v1 (เมื่อวาน 20:30 น.):[/color] โครงร่างเปล่า Report_Draft_Outline.docx เนื้อหารายงานยังไม่ครบ"
+		"display": "v1 | เมื่อวาน 20:30 | 12.0 KB | mesa.sukj@university.example",
+		"detail": "[b]v1 (เมื่อวาน 20:30 น.) — Report_Draft_Outline.docx (12.0 KB)[/b]\nไฟล์โครงร่างเริ่มต้น อัปโหลดโดย mesa.sukj@university.example"
 	}
 ]
 
 func _ready() -> void:
-	hint_tier_1 = "ก่อนกู้คืน ต้องกดระงับ Auto-Sync เพื่อไม่ให้ระบบคลาวด์ซิงค์ไฟล์ .locked มาทับไฟล์ดี"
-	hint_tier_2 = "เลือกจุดเวลาสะอาด v2 (18:55 น.) ก่อนเปิด Macro (19:02) และกู้คืนลง External Drive แยกต่างหากตามกฎ 3-2-1"
+	hint_tier_1 = "ก่อนกู้คืน ต้องกดระงับ Auto-Sync เพื่อไม่ให้ระบบคลาวด์ซิงค์ไฟล์เสียหายมาทับไฟล์ดี"
+	hint_tier_2 = "เลือกจุดเวลาสะอาด v2 (18:55 น.) ก่อนเปิดไฟล์ปลอม (19:02) และกู้คืนลง External Drive แยกต่างหากตามกฎ 3-2-1"
 	hint_tier_3 = "กดปุ่ม 'ระงับ Auto-Sync' -> เลือกเวอร์ชัน v2 (18:55) -> เลือกปลายทาง Separate external recovery drive -> ติ๊กถูกกฎ 3-2-1 แล้วเริ่มกู้คืน"
 	super._ready()
-
-	# Hook draggable header
-	var global_settings = get_node_or_null("/root/GlobalSettings")
-	if global_settings and global_settings.has_method("make_window_draggable") and panel_window and top_header_bar:
-		global_settings.make_window_draggable(panel_window, top_header_bar)
 
 	_setup_version_list()
 	_setup_destination_selector()
@@ -71,9 +69,43 @@ func _ready() -> void:
 	if submit_button:
 		submit_button.pressed.connect(_on_submit_pressed)
 	if confirm_321_checkbox:
-		confirm_321_checkbox.toggled.connect(func(_b: bool) -> void: mark_decision_started())
+		confirm_321_checkbox.toggled.connect(func(_b: bool) -> void:
+			mark_decision_started()
+			_update_321_badges()
+		)
 
 	_update_auto_sync_ui()
+	_update_321_badges()
+
+	# Defer fit-content sizing until after container width settles (prevents wrapped labels inflating height)
+	call_deferred("_fit_window_to_content")
+
+	# Hook draggable header
+	var global_settings = get_node_or_null("/root/GlobalSettings")
+	if global_settings and global_settings.has_method("make_window_draggable") and panel_window and top_header_bar:
+		global_settings.make_window_draggable(panel_window, top_header_bar)
+
+func _fit_window_to_content() -> void:
+	if not panel_window:
+		return
+	var content_box := panel_window.get_node_or_null("Content") as Control
+	var vp_size := get_viewport_rect().size
+	if vp_size.x <= 0.0:
+		vp_size = Vector2(960.0, 540.0)
+	var target_w: float = 780.0
+	var target_h: float = 420.0
+	panel_window.size = Vector2(target_w, target_h)
+	if content_box:
+		var cmin := content_box.get_combined_minimum_size() + Vector2(24.0, 20.0)
+		target_w = clampf(maxf(target_w, cmin.x), 760.0, vp_size.x - 40.0)
+		target_h = clampf(maxf(target_h, cmin.y), 400.0, vp_size.y - 88.0)
+	panel_window.custom_minimum_size = Vector2(target_w, target_h)
+	panel_window.size = Vector2(target_w, target_h)
+	var safe_top: float = 40.0
+	var safe_bottom: float = vp_size.y - 44.0
+	var pos_x: float = (vp_size.x - target_w) * 0.5
+	var pos_y: float = safe_top + maxf(0.0, (safe_bottom - safe_top - target_h) * 0.5)
+	panel_window.position = Vector2(pos_x, pos_y)
 
 func _setup_version_list() -> void:
 	if not version_list:
@@ -95,7 +127,23 @@ func _setup_destination_selector() -> void:
 	destination_selector.add_item("Separate external recovery drive (D:\\External + C:\\Clean)")
 	destination_selector.set_item_metadata(1, SEPARATE_DESTINATION)
 	destination_selector.select(0)
-	destination_selector.item_selected.connect(func(_idx: int) -> void: mark_decision_started())
+	destination_selector.item_selected.connect(func(_idx: int) -> void:
+		mark_decision_started()
+		_update_321_badges()
+	)
+
+func _update_321_badges() -> void:
+	var has_3_copies: bool = confirm_321_checkbox != null and confirm_321_checkbox.button_pressed
+	var has_2_media: bool = _get_selected_destination() == SEPARATE_DESTINATION
+	var has_offsite: bool = has_3_copies
+	var col_ready := Color(0.4, 0.95, 0.6, 1.0)
+	var col_idle := Color(0.62, 0.72, 0.84, 1.0)
+	if copies_badge:
+		copies_badge.add_theme_color_override("font_color", col_ready if has_3_copies else col_idle)
+	if media_badge:
+		media_badge.add_theme_color_override("font_color", col_ready if has_2_media else col_idle)
+	if offsite_badge:
+		offsite_badge.add_theme_color_override("font_color", col_ready if has_offsite else col_idle)
 
 func _on_version_selected(index: int) -> void:
 	mark_decision_started()
@@ -110,17 +158,15 @@ func _toggle_auto_sync() -> void:
 func _update_auto_sync_ui() -> void:
 	if auto_sync_status_label:
 		if _is_auto_sync_active:
-			auto_sync_status_label.text = "🔄 Auto-Sync: ACTIVE (เสี่ยงซิงค์ไฟล์เสีย!)"
+			auto_sync_status_label.text = "Auto-Sync: ACTIVE (เสี่ยงซิงค์ไฟล์เสีย!)"
 			auto_sync_status_label.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35, 1.0))
 		else:
-			auto_sync_status_label.text = "⏸️ Auto-Sync: PAUSED (ปลอดภัย)"
+			auto_sync_status_label.text = "Auto-Sync: PAUSED (ปิดอยู่แล้วตั้งแต่ตอนกักกัน PC)"
 			auto_sync_status_label.add_theme_color_override("font_color", Color(0.4, 0.95, 0.55, 1.0))
 
 	if auto_sync_toggle_button:
-		if _is_auto_sync_active:
-			auto_sync_toggle_button.text = "⏸️ กดเพื่อระงับ Auto-Sync"
-		else:
-			auto_sync_toggle_button.text = "▶️ เปิด Auto-Sync"
+		# Auto-Sync was already paused in Scene 4 — no need to toggle it off a second time!
+		auto_sync_toggle_button.hide()
 
 func _get_selected_version() -> String:
 	if not version_list or version_list.get_selected_items().is_empty():
@@ -176,7 +222,7 @@ func _build_telemetry_param(
 	return param
 
 func on_solve_success() -> void:
-	feedback_label.text = "✅ กู้คืนสำเร็จ: ดึงไฟล์ v2 (18:55 น.) ลงไดรฟ์แยกและระงับ Cloud Sync ตามกฎ 3-2-1 ปลอดภัย 100%!"
+	feedback_label.text = "[สำเร็จ] กู้คืนไฟล์ v2 (18:55 น.) ลงไดรฟ์แยกและระงับ Cloud Sync ตามกฎ 3-2-1 ปลอดภัย 100%!"
 	if restore_progress_bar:
 		restore_progress_bar.value = 100
 	_set_controls_disabled(true)
@@ -186,18 +232,18 @@ func on_solve_failed() -> void:
 	var dest: String = _get_selected_destination()
 
 	if _is_auto_sync_active:
-		feedback_label.text = "💥 [ล้มเหลว]: เปิด Auto-Sync ทิ้งไว้! Cloud ซิงค์ไฟล์ .locked ลงมาทับไฟล์สะอาดทันที!"
+		feedback_label.text = "[ล้มเหลว]: เปิด Auto-Sync ทิ้งไว้! Cloud ซิงค์ไฟล์เสียหายลงมาทับไฟล์สะอาดทันที!"
 		return
 
 	if ver != CLEAN_VERSION:
-		feedback_label.text = "💥 [ล้มเหลว]: เวอร์ชันที่เลือกติดมัลแวร์หรือยังไม่สมบูรณ์! ต้องเลือกสแนปช็อตก่อนเวลา 19:02 น."
+		feedback_label.text = "[ล้มเหลว]: เวอร์ชันที่เลือกเสียหายหรือยังไม่สมบูรณ์! ต้องเลือกสแนปช็อตก่อนเวลา 19:02 น."
 		return
 
 	if dest != SEPARATE_DESTINATION:
-		feedback_label.text = "⚠️ [ล้มเหลว]: กู้คืนลงไดรฟ์เดิมที่เพิ่งติดมัลแวร์ เสี่ยงเขียนทับซ้ำ! ต้องใช้ Separate external recovery drive!"
+		feedback_label.text = "[ล้มเหลว]: กู้คืนลงไดรฟ์เดิมที่เสี่ยงปนเปื้อน! ต้องใช้ Separate external recovery drive!"
 		return
 
-	feedback_label.text = "❌ การตั้งค่ายังไม่ปลอดภัย กรุณาตรวจสอบกฎ 3-2-1 แล้วทดสอบใหม่"
+	feedback_label.text = "การตั้งค่ายังไม่ปลอดภัย กรุณาตรวจสอบกฎ 3-2-1 แล้วทดสอบใหม่"
 
 func _on_submit_pressed() -> void:
 	mark_decision_started()
@@ -219,8 +265,8 @@ func _build_or_show_sim_console() -> void:
 		if _sim_panel.has_method("configure"):
 			_sim_panel.call(
 				"configure",
-				"🖥️ Live Simulation Console: จำลองการกู้คืนข้อมูลสำรอง 3-2-1 Backup Engine",
-				"🔄 ย้อนกลับไปตั้งค่าใหม่ (Try Again)"
+				"Live Simulation Console: จำลองการกู้คืนข้อมูลสำรอง 3-2-1 Backup Engine",
+				"ย้อนกลับไปตั้งค่าใหม่ (Try Again)"
 			)
 		_sim_output = _sim_panel.get_node_or_null("%OutputLog") as RichTextLabel
 		_sim_btn_retry = _sim_panel.get_node_or_null("%RetryButton") as Button
@@ -267,13 +313,13 @@ func _run_recovery_simulation() -> void:
 	await get_tree().create_timer(0.25).timeout
 
 	if _is_auto_sync_active:
-		_sim_output.append_text("[color=#ff3333]💥 [SYNC COLLISION]: Auto-Sync ยังทำงานอยู่! ไดรฟ์คลาวด์ซิงค์ไฟล์ .locked ลงมาทับไฟล์สะอาดที่เพิ่งกู้คืนทันที!\nกรุณาระงับ Auto-Sync ก่อนเริ่มกู้คืน![/color]\n")
+		_sim_output.append_text("[color=#ff3333][SYNC COLLISION]: Auto-Sync ยังทำงานอยู่! ไดรฟ์คลาวด์ซิงค์ไฟล์เสียหายลงมาทับไฟล์สะอาดที่เพิ่งกู้คืนทันที!\nกรุณาระงับ Auto-Sync ก่อนเริ่มกู้คืน![/color]\n")
 		_sim_btn_retry.show()
 		_is_simulating = false
 		_submit_final_payload()
 		return
 
-	_sim_output.append_text("[color=#a8ffb2]  ✔ ผ่าน: ระงับ Cloud Auto-Sync แล้ว ปลอดภัยจากการซิงค์ไฟล์เสียทับซ้อน[/color]\n")
+	_sim_output.append_text("[color=#a8ffb2]  [OK] ผ่าน: ระงับ Cloud Auto-Sync แล้ว ปลอดภัยจากการซิงค์ไฟล์เสียทับซ้อน[/color]\n")
 	if restore_progress_bar:
 		restore_progress_bar.value = 35
 	await get_tree().create_timer(0.2).timeout
@@ -284,17 +330,17 @@ func _run_recovery_simulation() -> void:
 
 	if ver != CLEAN_VERSION:
 		if ver == "infected_1910":
-			_sim_output.append_text("[color=#ff3333]💥 [VERSION ERROR]: เลือก v4 (19:10 น.) ไฟล์ถูกเข้ารหัส .locked หมดแล้ว ไม่สามารถนำมาใช้งานได้![/color]\n")
+			_sim_output.append_text("[color=#ff3333][VERSION ERROR]: เลือก v4 (19:10 น.) ไฟล์ถูกเขียนทับจนเสียหายหมดแล้ว ไม่สามารถนำมาใช้งานได้![/color]\n")
 		elif ver == "infected_1905":
-			_sim_output.append_text("[color=#ff3333]💥 [VERSION ERROR]: เลือก v3 (19:05 น.) เป็นไฟล์ที่มีโค้ดมัลแวร์ฝังอยู่ ไวรัสจะทำงานซ้ำทันที![/color]\n")
+			_sim_output.append_text("[color=#ff3333][VERSION ERROR]: เลือก v3 (19:05 น.) เป็นไฟล์ที่มีสคริปต์อันตรายฝังอยู่ จะทำงานซ้ำทันที![/color]\n")
 		else:
-			_sim_output.append_text("[color=#ff3333]💥 [VERSION ERROR]: เลือก v1 เป็นโครงร่างเปล่า เนื้อหารายงานยังไม่สมบูรณ์![/color]\n")
+			_sim_output.append_text("[color=#ff3333][VERSION ERROR]: เลือก v1 เป็นโครงร่างเปล่า เนื้อหารายงานยังไม่สมบูรณ์![/color]\n")
 		_sim_btn_retry.show()
 		_is_simulating = false
 		_submit_final_payload()
 		return
 
-	_sim_output.append_text("[color=#a8ffb2]  ✔ ผ่าน: สแนปช็อต v2 (18:55 น.) เป็นจุดเวลาก่อนติดเชื้อ ไฟล์สมบูรณ์ ปลอดภัย 100%[/color]\n")
+	_sim_output.append_text("[color=#a8ffb2]  [OK] ผ่าน: สแนปช็อต v2 (18:55 น.) เป็นจุดเวลาก่อนเกิดเหตุ ไฟล์สมบูรณ์ ปลอดภัย 100%[/color]\n")
 	if restore_progress_bar:
 		restore_progress_bar.value = 65
 	await get_tree().create_timer(0.2).timeout
@@ -304,13 +350,13 @@ func _run_recovery_simulation() -> void:
 	await get_tree().create_timer(0.25).timeout
 
 	if dest != SEPARATE_DESTINATION:
-		_sim_output.append_text("[color=#ff9900]⚠️ [STORAGE RISK]: กู้คืนลงไดรฟ์เดิมที่เพิ่งติดมัลแวร์ เสี่ยงต่อการถูกมัลแวร์ในระบบเขียนทับ!\nตามกฎ 3-2-1 ต้องกู้คืนลงไดรฟ์สำรองแยกต่างหาก (Separate external drive)![/color]\n")
+		_sim_output.append_text("[color=#ff9900][STORAGE RISK]: กู้คืนลงไดรฟ์เดิมที่เสี่ยงปนเปื้อน!\nตามกฎ 3-2-1 ต้องกู้คืนลงไดรฟ์สำรองแยกต่างหาก (Separate external drive)![/color]\n")
 		_sim_btn_retry.show()
 		_is_simulating = false
 		_submit_final_payload()
 		return
 
-	_sim_output.append_text("[color=#a8ffb2]  ✔ ผ่าน: แยกไดรฟ์กู้คืนภายนอก (D:\\External + C:\\Clean) ป้องกันการปนเปื้อน[/color]\n")
+	_sim_output.append_text("[color=#a8ffb2]  [OK] ผ่าน: แยกไดรฟ์กู้คืนภายนอก (D:\\External + C:\\Clean) ป้องกันการปนเปื้อน[/color]\n")
 	if restore_progress_bar:
 		restore_progress_bar.value = 85
 	await get_tree().create_timer(0.2).timeout
@@ -319,12 +365,12 @@ func _run_recovery_simulation() -> void:
 	_sim_output.append_text("[color=#80d8ff][ขั้นตอนที่ 4/4][/color] ตรวจสอบความสอดคล้องตามกฎ 3-2-1 Backup Rule...\n")
 	await get_tree().create_timer(0.2).timeout
 
-	_sim_output.append_text("[color=#a8ffb2]  ✔ 3 Copies: Cloud Snapshot + External Drive + Clean Local Work\n  ✔ 2 Media: Cloud Storage + USB External Flash Drive\n  ✔ 1 Off-site: GG Disk Cloud Server (Off-premise)[/color]\n")
+	_sim_output.append_text("[color=#a8ffb2]  [OK] 3 Copies: Cloud Snapshot + External Drive + Clean Local Work\n  [OK] 2 Media: Cloud Storage + USB External Flash Drive\n  [OK] 1 Off-site: GG Disk Cloud Server (Off-premise)[/color]\n")
 	if restore_progress_bar:
 		restore_progress_bar.value = 100
 
 	# Complete
-	_sim_output.append_text("\n[color=#00e676]🎉 [RESTORE COMPLETE 100%]: กู้คืนไฟล์ Report_Final.docx จากจุดเวลา 18:55 ลงไดรฟ์แยกโดยระงับ Cloud Sync สำเร็จสมบูรณ์แบบ!\nข้อมูลปลอดภัย ปราศจากมัลแวร์ 100%![/color]\n")
+	_sim_output.append_text("\n[color=#00e676][RESTORE COMPLETE 100%]: กู้คืนไฟล์ Report_Final.docx จากจุดเวลา 18:55 ลงไดรฟ์แยกโดยระงับ Cloud Sync สำเร็จสมบูรณ์แบบ!\nข้อมูลปลอดภัย 100%![/color]\n")
 	_sim_btn_continue.show()
 	_is_simulating = false
 

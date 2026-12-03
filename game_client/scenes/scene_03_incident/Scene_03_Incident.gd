@@ -37,6 +37,7 @@ const ICON_DISK_SAVE: Texture2D = preload("res://assets/Icon32x32/disk_save.png"
 
 # Cutscene state
 var _is_skipped: bool = false
+var _is_pretest_completed: bool = false
 var _is_cutscene_running: bool = false
 var _is_waiting_for_save: bool = false
 var _is_waiting_for_word_close: bool = false
@@ -45,6 +46,7 @@ var _is_progressive_locking: bool = false
 var _is_ransomware_triggered: bool = false
 var _can_exit_pc: bool = false
 var _alert_pulse_tween: Tween = null
+var _save_blink_tween: Tween = null
 
 var _passage_label: RichTextLabel
 
@@ -90,16 +92,16 @@ const CUTSCENE_SECTIONS: Array[Dictionary] = [
 	{
 		"time": "19:30",
 		"title": "1. กลไกการหลอกลวงทางวิศวกรรมสังคมและการฝังสคริปต์มาโครในเอกสาร",
-		"text": "      จากการศึกษาพฤติกรรมการโจมตีทางไซเบอร์พบว่า ผู้โจมตีนิยมใช้เทคนิคจดชื่อโดเมนเลียนแบบหน่วยงานจริง หรือ [b][color=#0d5c9e]Domain Typosquatting[/color][/b] (เช่น เปลี่ยนรหัสจาก [b].ac.th[/b] เป็น [b][color=#b91c1c].ac.co[/color][/b]) ร่วมกับการเร่งรัดให้เปิดไฟล์แนบ เมื่อเหยื่อกดอนุญาต [b]Enable Content[/b] โมดูลมาโครแฝง ([b]word/vbaProject.bin[/b]) จะถอดรหัสสตริง [b]Base64[/b] และ [b]Hexadecimal[/b] เพื่อรันคำสั่งทำลายข้อมูลทันที",
-		"notification": "⚙️ ระบบเบื้องหลัง (19:30 น.): สคริปต์จากปุ่ม Enable Macro กำลังทำงานเงียบๆ ในพื้นหลัง...",
+		"text": "      จากการศึกษาพฤติกรรมการโจมตีทางไซเบอร์พบว่า ผู้โจมตีนิยมใช้เทคนิคจดชื่อโดเมนเลียนแบบหน่วยงานจริง หรือ [b][color=#0d5c9e]Domain Typosquatting[/color][/b] (เช่น เปลี่ยนจาก [b]@university.example[/b] เป็น [b][color=#b91c1c]@universcity.example[/color][/b]) ร่วมกับการส่งอีเมลฟิชชิ่งเร่งรัดให้เปิดไฟล์แนบ เมื่อเหยื่อกดอนุญาต [b]Enable Content[/b] โมดูลมาโครแฝง ([b]word/vbaProject.bin[/b]) จะถอดรหัสสตริง [b]Base64[/b] และ [b]Hexadecimal[/b] เพื่อรันคำสั่งทำลายข้อมูลทันที",
+		"notification": "[ระบบเบื้องหลัง 19:30 น.]: สคริปต์จากปุ่ม Enable Macro กำลังทำงานเงียบๆ ในพื้นหลัง...",
 		"fig_type": "fig1",
 		"fig_badge": "[กำลังสร้างและแทรกแผนภาพประกอบ Figure 1...]"
 	},
 	{
 		"time": "20:15",
 		"title": "2. การจำกัดขอบเขตความเสียหาย (Containment) และผลกระทบต่อระบบซิงค์คลาวด์",
-		"text": "      เมื่อพบว่าเครื่องคอมพิวเตอร์มีอาการผิดปกติหรือสงสัยว่าติดมัลแวร์ มาตรการแรกที่สำคัญที่สุดคือ [b][color=#0d5c9e]การตัดการเชื่อมต่อเครือข่ายและระงับบริการซิงค์ข้อมูลอัตโนมัติ (Network & Cloud Sync Isolation)[/color][/b] ทันที เพราะหากปล่อยให้เชื่อมต่ออินเทอร์เน็ตต่อไป ระบบ Cloud Auto-Sync จะอัปโหลดไฟล์ที่ถูกล็อก ([b].locked[/b]) ขึ้นไปเขียนทับสำเนาที่ปลอดภัยบนคลาวด์โดยอัตโนมัติ",
-		"notification": "⚠️ System Alert (20:15 น.): แอบติดตั้ง 'Office_Update_Helper' ลงใน Scheduled Task สำเร็จ",
+		"text": "      เมื่อพบว่าเครื่องคอมพิวเตอร์มีอาการผิดปกติหรือสงสัยว่าติดมัลแวร์ มาตรการแรกที่สำคัญที่สุดคือ [b][color=#0d5c9e]การตัดการเชื่อมต่อเครือข่ายและระงับบริการซิงค์ข้อมูลอัตโนมัติ (Network & Cloud Sync Isolation)[/color][/b] ทันที เพราะหากปล่อยให้เชื่อมต่ออินเทอร์เน็ตต่อไป ระบบ Cloud Auto-Sync จะอัปโหลดไฟล์ที่เสียหายหรือถูกเขียนทับขึ้นไปแทนที่สำเนาที่ปลอดภัยบนคลาวด์โดยอัตโนมัติ",
+		"notification": "[System Alert 20:15 น.]: แอบติดตั้ง 'Office_Update_Helper' ลงใน Scheduled Task สำเร็จ",
 		"fig_type": "fig2",
 		"fig_badge": "[กำลังสร้างและแทรกแผนภาพประกอบ Figure 2...]"
 	},
@@ -125,7 +127,7 @@ func _ready() -> void:
 	super._ready()
 	_init_incident_overlays()
 	_connect_incident_signals()
-	_show_toast("💡 ภารกิจ: เปิดแอป 'GG Disk' เพื่อดาวน์โหลดโฟลเดอร์ 'งานกลุ่ม' มาทำรายงาน")
+	_show_toast("ภารกิจ: เปิดแอป 'GG Disk' เพื่อดาวน์โหลดโฟลเดอร์ 'งานกลุ่ม' มาทำรายงาน")
 
 func _init_incident_overlays() -> void:
 	if notification_panel:
@@ -151,6 +153,10 @@ func _connect_incident_signals() -> void:
 	
 	if ransom_close_btn and not ransom_close_btn.pressed.is_connected(_on_ransom_dismissed):
 		ransom_close_btn.pressed.connect(_on_ransom_dismissed)
+	if gg_disk_window and gg_disk_window.has_signal("backup_requested"):
+		gg_disk_window.connect("backup_requested", func() -> void:
+			_show_toast("GG Disk Backup: เปิดใช้งาน Cloud Auto-Sync & Version History อัตโนมัติอยู่")
+		)
 	if ransom_minimize_btn and not ransom_minimize_btn.pressed.is_connected(_on_ransom_dismissed):
 		ransom_minimize_btn.pressed.connect(_on_ransom_dismissed)
 	
@@ -179,6 +185,7 @@ func _on_word_macro_enabled() -> void:
 	TelemetryManager.track_event("Scene_02", "T03", "macro_enabled", 0.0, true)
 
 func _on_typing_game_completed() -> void:
+	_is_pretest_completed = true
 	# Transition smoothly into the improved cinematic report writing cutscene
 	_play_report_writing_cutscene()
 
@@ -361,7 +368,7 @@ func _show_transition_loading_card() -> void:
 	card.add_child(vb)
 
 	var title_lbl := Label.new()
-	title_lbl.text = "⏳ กำลังบันทึกผลแบบประเมิน และเปิดไฟล์ร่างรายงานวิชาการ..."
+	title_lbl.text = "กำลังบันทึกผลแบบประเมิน และเปิดไฟล์ร่างรายงานวิชาการ..."
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
 	title_lbl.add_theme_font_size_override("font_size", 10)
@@ -676,7 +683,7 @@ func _create_figure_for_section(fig_type: String) -> Control:
 			var hb := HBoxContainer.new()
 			hb.add_theme_constant_override("separation", 3)
 			vb.add_child(hb)
-			hb.add_child(_create_pastel_card("1. โดเมนปลอมแปลง", "ของจริง: @chula.ac.th\nของปลอม: @chula.ac.co\nหลอกเปิดไฟล์แนบ", Color(1.0, 0.98, 0.92, 1.0), Color(0.95, 0.76, 0.4, 1.0), Color(0.55, 0.28, 0.05, 1.0), ICON_WARNING))
+			hb.add_child(_create_pastel_card("1. โดเมนปลอมแปลง", "ของจริง: @university.example\nของปลอม: @universcity.example\nหลอกเปิดไฟล์แนบ (Phishing)", Color(1.0, 0.98, 0.92, 1.0), Color(0.95, 0.76, 0.4, 1.0), Color(0.55, 0.28, 0.05, 1.0), ICON_WARNING))
 			hb.add_child(_create_flow_arrow())
 			hb.add_child(_create_pastel_card("2. โครงสร้าง .docx", "ปกติไม่มีสคริปต์\nตรวจพบ: vbaProject.bin\nรันเมื่อกด Enable", Color(1.0, 0.95, 0.95, 1.0), Color(0.94, 0.6, 0.6, 1.0), Color(0.6, 0.12, 0.12, 1.0), ICON_DOC))
 			hb.add_child(_create_flow_arrow())
@@ -687,7 +694,7 @@ func _create_figure_for_section(fig_type: String) -> Control:
 			var hb := HBoxContainer.new()
 			hb.add_theme_constant_override("separation", 3)
 			vb.add_child(hb)
-			hb.add_child(_create_pastel_card("เครื่องที่ติดเชื้อ", "ไฟล์ถูกล็อก (.locked)\nมัลแวร์ทำงานเบื้องหลัง", Color(1.0, 0.95, 0.95, 1.0), Color(0.94, 0.6, 0.6, 1.0), Color(0.6, 0.12, 0.12, 1.0), ICON_COMPUTER))
+			hb.add_child(_create_pastel_card("เครื่องที่ติดเชื้อ", "ไฟล์งานเสียหายเปิดไม่ได้\nมัลแวร์ทำงานเบื้องหลัง", Color(1.0, 0.95, 0.95, 1.0), Color(0.94, 0.6, 0.6, 1.0), Color(0.6, 0.12, 0.12, 1.0), ICON_COMPUTER))
 			hb.add_child(_create_flow_arrow())
 			hb.add_child(_create_pastel_card("จุดสกัดกั้น (ตัดเน็ต)", "ถอดสาย LAN / ปิด Wi-Fi\nระงับ Cloud Auto-Sync", Color(1.0, 0.98, 0.92, 1.0), Color(0.95, 0.76, 0.4, 1.0), Color(0.55, 0.28, 0.05, 1.0), ICON_WIFI_OFF))
 			hb.add_child(_create_flow_arrow())
@@ -876,34 +883,52 @@ func _ready_for_save_event() -> void:
 
 	var save_btn: Button = ms_word_window.find_child("SaveButton", true, false) as Button if ms_word_window else null
 	if save_btn:
-		var save_tw := create_tween().set_loops(6)
-		save_tw.tween_property(save_btn, "modulate", Color(1.3, 1.3, 0.4, 1.0), 0.35)
-		save_tw.tween_property(save_btn, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.35)
+		save_btn.disabled = false
+		if _save_blink_tween and _save_blink_tween.is_valid():
+			_save_blink_tween.kill()
+		_save_blink_tween = create_tween().set_loops(6)
+		_save_blink_tween.tween_property(save_btn, "modulate", Color(1.3, 1.3, 0.4, 1.0), 0.35)
+		_save_blink_tween.tween_property(save_btn, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.35)
 
-	_show_cutscene_toast("💡 เมย์: พิมพ์รายงานเสร็จแล้ว! กดปุ่ม 'Save' ด้านบนเพื่อบันทึกงาน")
+	_show_cutscene_toast("เมย์: พิมพ์รายงานเสร็จแล้ว! กดปุ่ม 'Save' ด้านบนเพื่อบันทึกงาน")
 
 func _on_save_clicked() -> void:
 	if _is_ransomware_triggered:
 		return
-	if not _is_waiting_for_save:
-		if ms_word_window and ms_word_window.has_method("is_macro_enabled") and not ms_word_window.call("is_macro_enabled"):
-			_show_toast("💡 เมย์: ต้องกดปุ่ม 'Enable' ที่แถบสีเหลืองด้านบนเพื่อเปิดเนื้อหาและพิมพ์รายงานก่อนบันทึก!")
-		elif _is_cutscene_running:
-			_show_toast("💡 เมย์: รอพิมพ์รายงานให้เสร็จก่อน หรือกด 'Skip Cutscene' มุมขวาบน")
-		else:
-			_show_toast("💡 เมย์: ต้องพิมพ์ข้อความในรายงานให้ครบก่อนถึงจะกด Save ได้!")
+	if _is_waiting_for_word_close:
+		_show_cutscene_toast("บันทึกงานเสร็จแล้ว! กดปิดหน้าต่าง Microsoft Word (✕) เพื่อกลับไปดูโฟลเดอร์งานกลุ่ม", 4.0)
 		return
+	if not _is_waiting_for_save:
+		if _is_pretest_completed and not _is_cutscene_running:
+			_is_waiting_for_save = true
+		elif ms_word_window and ms_word_window.has_method("is_macro_enabled") and not ms_word_window.call("is_macro_enabled"):
+			_show_toast("เมย์: ต้องกดปุ่ม 'Enable' ที่แถบสีเหลืองด้านบนเพื่อเปิดเนื้อหาและพิมพ์รายงานก่อนบันทึก!")
+			return
+		elif _is_cutscene_running:
+			_show_toast("เมย์: รอพิมพ์รายงานให้เสร็จก่อน หรือกด 'Skip Cutscene' มุมขวาบน")
+			return
+		else:
+			_show_toast("เมย์: ต้องทำแบบประเมินและให้รายงานเรียบเรียงเสร็จก่อนถึงจะกด Save ได้!")
+			return
 	_is_waiting_for_save = false
 	_is_waiting_for_word_close = true
+	if _save_blink_tween and _save_blink_tween.is_valid():
+		_save_blink_tween.kill()
+		_save_blink_tween = null
+	var save_btn: Button = ms_word_window.find_child("SaveButton", true, false) as Button if ms_word_window else null
+	if save_btn:
+		save_btn.modulate = Color(1.0, 1.0, 1.0, 1.0)
+		save_btn.text = "Saved"
+		save_btn.disabled = true
 
 	_hide_toast()
-	_show_cutscene_toast("☁️ CloudSync: กำลังบันทึกและซิงค์ Report_Final.docx ขึ้น Cloud อัตโนมัติ...")
-	await get_tree().create_timer(2.0).timeout
+	_show_cutscene_toast("CloudSync: กำลังบันทึกและซิงค์ Report_Final.docx ขึ้น Cloud อัตโนมัติ...")
+	await get_tree().create_timer(1.8).timeout
 	if not is_instance_valid(self) or not is_inside_tree():
 		return
 	if not _is_waiting_for_word_close:
 		return
-	_show_cutscene_toast("✅ บันทึกงานเสร็จแล้ว! กดปิดหน้าต่าง Microsoft Word (✕) เพื่อกลับไปดูโฟลเดอร์งานกลุ่ม", 5.0)
+	_show_cutscene_toast("บันทึกงานเสร็จแล้ว! กดปิดหน้าต่าง Microsoft Word (✕) เพื่อกลับไปดูโฟลเดอร์งานกลุ่ม", 5.0)
 
 
 func _on_word_close() -> void:
@@ -937,9 +962,9 @@ func _begin_post_word_folder_alert() -> void:
 			_alert_pulse_tween.tween_property(alert_panel, "modulate", Color(1.3, 0.7, 0.7, 1.0), 0.4)
 			_alert_pulse_tween.tween_property(alert_panel, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.4)
 
-	_show_cutscene_toast("⚠️ [FILE ALERT]: พบไฟล์แปลกปลอม 'ReadMe_to_recovery.txt' ในโฟลเดอร์งานกลุ่ม! กดเข้าไปอ่านดู...", 5.5)
+	_show_cutscene_toast("[FILE ALERT]: พบไฟล์แปลกปลอม 'ReadMe_to_recovery.txt' ในโฟลเดอร์งานกลุ่ม! กดเข้าไปอ่านดู...", 5.5)
 
-	# หากผู้เล่นไม่กดอ่านไฟล์แปลกภายใน 6 วินาที จะเริ่มเข้ารหัสเพิ่ม .locked ทีละไฟล์ทุก 1 วินาที
+	# หากผู้เล่นไม่กดอ่านไฟล์แปลกภายใน 6 วินาที สคริปต์จะเริ่มทำลาย/เขียนทับไฟล์ทีละไฟล์ทุก 1 วินาที
 	await get_tree().create_timer(6.0).timeout
 	if not is_instance_valid(self) or not is_inside_tree():
 		return
@@ -971,12 +996,12 @@ func _start_progressive_file_locking() -> void:
 
 	var gs = get_node_or_null("/root/GlobalSettings")
 	var lock_steps: Array[Dictionary] = [
-		{"node": "MSWordReport", "fallback": "PanelContainer", "locked_name": "Report_Final.docx.locked", "hide_after": true},
-		{"node": "PPPresentation", "fallback": "", "locked_name": "Presentation.pptx.locked", "hide_after": false},
-		{"node": "PNGNetworkDiagram", "fallback": "", "locked_name": "Network_Diagram.png.locked", "hide_after": false},
+		{"node": "MSWordReport", "fallback": "PanelContainer", "locked_name": "Report_Final.docx [Corrupted]", "hide_after": true},
+		{"node": "PPPresentation", "fallback": "", "locked_name": "Presentation.pptx [Corrupted]", "hide_after": false},
+		{"node": "PNGNetworkDiagram", "fallback": "", "locked_name": "Network_Diagram.png [Corrupted]", "hide_after": false},
 	]
 
-	_show_cutscene_toast("🚨 [RANSOMWARE]: ตรวจพบโปรเซสผิดปกติกำลังเข้ารหัสไฟล์ในโฟลเดอร์ทีละไฟล์!", 3.5)
+	_show_cutscene_toast("[SYSTEM ALERT]: ตรวจพบสคริปต์ผิดปกติกำลังเขียนทับและทำให้ไฟล์ในโฟลเดอร์เสียหายทีละไฟล์!", 3.5)
 
 	for step: Dictionary in lock_steps:
 		if not is_instance_valid(self) or not is_inside_tree():
@@ -1052,36 +1077,36 @@ func _show_locked_files() -> void:
 
 	var title_lbl: Label = downloaded_folder_window.find_child("Label", true, false) as Label
 	if title_lbl:
-		title_lbl.text = "งานกลุ่มล้านแปด (ALL .LOCKED)"
+		title_lbl.text = "งานกลุ่มล้านแปด (ไฟล์เสียหาย)"
 		title_lbl.add_theme_color_override("font_color", Color(1.0, 0.25, 0.25, 1.0))
 
 	var pp_panel: Control = downloaded_folder_window.find_child("PPPresentation", true, false) as Control
 	if pp_panel:
 		var pp_lbl: Label = pp_panel.find_child("FileName", true, false) as Label
 		if pp_lbl:
-			pp_lbl.text = "Presentation.pptx.locked"
+			pp_lbl.text = "Presentation.pptx [Corrupted]"
 			pp_lbl.add_theme_color_override("font_color", Color(0.95, 0.2, 0.2, 1.0))
 
 	var png_panel: Control = downloaded_folder_window.find_child("PNGNetworkDiagram", true, false) as Control
 	if png_panel:
 		var png_lbl: Label = png_panel.find_child("FileName", true, false) as Label
 		if png_lbl:
-			png_lbl.text = "Network_Diagram.png.locked"
+			png_lbl.text = "Network_Diagram.png [Corrupted]"
 			png_lbl.add_theme_color_override("font_color", Color(0.95, 0.2, 0.2, 1.0))
 
-# บล็อกไม่ให้เปิด MS Word อีกเด็ดขาดหลังจาก Ransomware ทำงาน
+# บล็อกไม่ให้เปิด MS Word อีกเด็ดขาดหลังจากมัลแวร์ทำงาน
 func _on_app_activated(app_id: String) -> void:
 	if app_id == "ms_word" and _is_ransomware_triggered:
-		_show_cutscene_toast("⚠️ ไม่สามารถเปิด Microsoft Word ได้: โปรแกรมถูกล็อกและไฟล์เสียหาย (.locked)")
+		_show_cutscene_toast("[ALERT] ไม่สามารถเปิด Microsoft Word ได้: โครงสร้างไฟล์เอกสารถูกเขียนทับจนเสียหาย")
 		return
 	if app_id == "discord" and _is_ransomware_triggered:
-		_show_cutscene_toast("💬 Discord: เล่น Roblox ป่าวน้อง")
+		_show_cutscene_toast("Discord: เล่น Roblox ป่าวน้อง")
 		return
 	super._on_app_activated(app_id)
 
 func _open_app_window(win: Control, tab_title: String) -> void:
 	if win == ms_word_window and _is_ransomware_triggered:
-		_show_cutscene_toast("⚠️ ไม่สามารถเปิด Microsoft Word ได้: โปรแกรมถูกล็อกและไฟล์เสียหาย (.locked)")
+		_show_cutscene_toast("[ALERT] ไม่สามารถเปิด Microsoft Word ได้: โครงสร้างไฟล์เอกสารถูกเขียนทับจนเสียหาย")
 		return
 	super._open_app_window(win, tab_title)
 
@@ -1102,7 +1127,7 @@ func _on_file_opened_from_folder(file_name: String) -> void:
 				ransom_note.show()
 				ransom_note.move_to_front()
 			return
-		_show_cutscene_toast("⚠️ ไม่สามารถเปิดไฟล์นี้ได้: ไฟล์ถูกเข้ารหัสโดย Ransomware (.locked)")
+		_show_cutscene_toast("[ALERT] ไม่สามารถเปิดไฟล์นี้ได้: ข้อมูลภายในไฟล์ถูกเขียนทับและเสียหาย")
 		return
 	super._on_file_opened_from_folder(file_name)
 
@@ -1113,11 +1138,30 @@ func _on_ransom_dismissed() -> void:
 	_can_exit_pc = true
 
 	if leave_pc_button:
-		leave_pc_button.add_theme_color_override("font_color", Color(1.0, 0.9, 0.2, 1.0))
+		var sb_exit := StyleBoxFlat.new()
+		sb_exit.bg_color = Color(0.78, 0.14, 0.14, 1.0)
+		sb_exit.corner_radius_top_left = 4
+		sb_exit.corner_radius_top_right = 4
+		sb_exit.corner_radius_bottom_left = 4
+		sb_exit.corner_radius_bottom_right = 4
+		sb_exit.content_margin_left = 8.0
+		sb_exit.content_margin_right = 8.0
+		var sb_exit_h := sb_exit.duplicate() as StyleBoxFlat
+		sb_exit_h.bg_color = Color(0.90, 0.20, 0.20, 1.0)
+		var sb_exit_p := sb_exit.duplicate() as StyleBoxFlat
+		sb_exit_p.bg_color = Color(0.62, 0.10, 0.10, 1.0)
+		leave_pc_button.add_theme_stylebox_override("normal", sb_exit)
+		leave_pc_button.add_theme_stylebox_override("hover", sb_exit_h)
+		leave_pc_button.add_theme_stylebox_override("pressed", sb_exit_p)
+		leave_pc_button.add_theme_stylebox_override("focus", sb_exit_h)
+		leave_pc_button.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+		leave_pc_button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
+		leave_pc_button.add_theme_color_override("font_pressed_color", Color(1.0, 1.0, 1.0, 1.0))
+		leave_pc_button.add_theme_color_override("font_focus_color", Color(1.0, 1.0, 1.0, 1.0))
 		leave_pc_button.text = "ออก (Exit)"
 
-	# แจ้งเตือนข้อความบนหน้าจอคอมพิวเตอร์หลัง Ransomware มีแค่ "เล่น Roblox ป่าวน้อง" (ที่เหลือดูได้ในมือถือ)
-	_show_cutscene_toast("💬 Discord: เล่น Roblox ป่าวน้อง")
+	# แจ้งเตือนข้อความบนหน้าจอคอมพิวเตอร์หลังเกิดเหตุ
+	_show_cutscene_toast("Discord: เล่น Roblox ป่าวน้อง")
 
 func _on_leave_pc_pressed() -> void:
 	if not _can_exit_pc:

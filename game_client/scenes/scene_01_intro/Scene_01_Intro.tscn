@@ -11,7 +11,8 @@ script = ExtResource("1_cutscene_script")
 
 [node name="MayOnBed" type="Node2D" parent="." unique_id=1747289514]
 z_index = 5
-position = Vector2(58, 142)
+position = Vector2(96, 284)
+scale = Vector2(2, 2)
 
 [node name="Sprite" type="Sprite2D" parent="MayOnBed" unique_id=289736010]
 texture_filter = 1

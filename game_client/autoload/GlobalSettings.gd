@@ -29,6 +29,83 @@ var bgm_volume: float = 80.0
 var sfx_volume: float = 80.0
 var is_mute_all: bool = false
 var pending_decoder_task: String = ""
+var _window_stacks: Dictionary = {} # current_scene_id -> OSWindowStack
+
+func get_window_stack(ref_node: Node = null) -> OSWindowStack:
+	var scene_node: Node = null
+	if is_instance_valid(ref_node) and ref_node.get_tree():
+		scene_node = ref_node.get_tree().current_scene
+	elif get_tree():
+		scene_node = get_tree().current_scene
+	var key: int = scene_node.get_instance_id() if is_instance_valid(scene_node) else 0
+	# Prune stale scene stacks
+	var stale: Array = []
+	for k in _window_stacks.keys():
+		if k != key:
+			stale.append(k)
+	for k in stale:
+		_window_stacks.erase(k)
+	if not _window_stacks.has(key):
+		_window_stacks[key] = OSWindowStack.new()
+	return _window_stacks[key] as OSWindowStack
+
+func _resolve_stack_window(win: Control) -> Control:
+	if not is_instance_valid(win):
+		return null
+	if win.has_meta("_os_stack_root"):
+		var root_ref: Variant = win.get_meta("_os_stack_root")
+		if root_ref is Control and is_instance_valid(root_ref):
+			return root_ref as Control
+	var p := win.get_parent()
+	if p is Control and (win.name == "ColorRect" or win.name == "WindowPanel" or win.name == "Panel"):
+		if p.has_meta("_os_stack_registered"):
+			return p as Control
+	return win
+
+func _tag_stack_children(win: Control) -> void:
+	if not is_instance_valid(win):
+		return
+	win.set_meta("_os_stack_registered", true)
+	for child_name: String in ["ColorRect", "WindowPanel", "Panel"]:
+		var inner := win.get_node_or_null(child_name) as Control
+		if inner:
+			inner.set_meta("_os_stack_root", win)
+			# Ensure outer full-rect wrapper never swallows clicks intended for windows underneath
+			if win.mouse_filter == Control.MOUSE_FILTER_STOP and inner.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+				win.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func os_focus_window(win: Control) -> void:
+	var target := _resolve_stack_window(win)
+	if not is_instance_valid(target):
+		return
+	_tag_stack_children(target)
+	get_window_stack(target).bring_to_front(target)
+
+func os_hide_window(win: Control) -> void:
+	var target := _resolve_stack_window(win)
+	if not is_instance_valid(target):
+		return
+	get_window_stack(target).hide_window(target)
+
+func os_toggle_window(
+	win: Control,
+	tabs_container: HBoxContainer = null,
+	title: String = "",
+	icon_tex: Texture2D = null,
+	on_open: Callable = Callable(),
+	on_hide: Callable = Callable()
+) -> bool:
+	var target := _resolve_stack_window(win)
+	if not is_instance_valid(target):
+		return false
+	_tag_stack_children(target)
+	var stack := get_window_stack(target)
+	if is_instance_valid(tabs_container):
+		stack.bind_taskbar(tabs_container)
+	var opened: bool = stack.toggle_window(target, on_open, on_hide)
+	if opened and is_instance_valid(tabs_container) and not title.is_empty():
+		register_taskbar_tab(tabs_container, target, title, icon_tex, on_open, on_hide)
+	return opened
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -208,7 +285,7 @@ func play_sfx(sfx_key: String, pitch_variance: float = 0.0, volume_db_offset: fl
 
 func play_notification_sfx_for_message(message: String) -> void:
 	var low := message.to_lower()
-	if "⚠️" in message or "💥" in message or "🚨" in message or ".locked" in low or "ransomware" in low or "breach" in low or "alert" in low or "ไม่สามารถ" in message:
+	if "⚠️" in message or "💥" in message or "🚨" in message or ".locked" in low or "corrupted" in low or "เสียหาย" in message or "ransomware" in low or "breach" in low or "alert" in low or "ไม่สามารถ" in message:
 		play_sfx("notify_alert")
 	elif "💬" in message or "discord" in low or "แชท" in message or "roblox" in low:
 		play_sfx("notify_chat")
@@ -267,10 +344,7 @@ func make_window_draggable(target_window: Control, header_node: Control, resizab
 	var bring_to_front := func() -> void:
 		if not is_instance_valid(target_window):
 			return
-		var p := target_window.get_parent()
-		if p is Control and p.get_parent() and p.get_parent().name == "WindowContainer":
-			(p as Control).move_to_front()
-		target_window.move_to_front()
+		os_focus_window(target_window)
 
 	var detach_anchors_preserve_rect := func() -> void:
 		var gp: Vector2 = target_window.global_position
@@ -366,7 +440,9 @@ func make_window_draggable(target_window: Control, header_node: Control, resizab
 			target_window.global_position = new_pos
 	)
 
-	if not resizable or target_window.has_meta("_os_resize_handles_bound"):
+	# Never attach resize handles directly to a Container (e.g. PanelContainer),
+	# because Containers force all direct children to fill 100% of the rect and swallow button clicks!
+	if not resizable or target_window is Container or target_window.has_meta("_os_resize_handles_bound"):
 		return
 	target_window.set_meta("_os_resize_handles_bound", true)
 
@@ -480,6 +556,10 @@ func register_taskbar_tab(
 ) -> Button:
 	if not is_instance_valid(tabs_container) or not is_instance_valid(win):
 		return null
+	_tag_stack_children(win)
+	var stack := get_window_stack(win)
+	stack.bind_taskbar(tabs_container)
+	stack.register_window(win)
 	var tab_name: String = "WinTab_" + str(win.get_instance_id())
 	var tab: Button = tabs_container.get_node_or_null(tab_name) as Button
 	if not tab:
@@ -502,22 +582,16 @@ func register_taskbar_tab(
 				if is_instance_valid(tab):
 					tab.queue_free()
 				return
-			var is_currently_active: bool = win.visible and bool(tab.get_meta("is_active_tab", false))
-			if is_currently_active:
-				win.hide()
-				if on_minimize.is_valid():
-					on_minimize.call()
-				set_taskbar_tab_active(tabs_container, null)
-			else:
-				win.show()
-				win.move_to_front()
-				if on_restore.is_valid():
-					on_restore.call()
-				set_taskbar_tab_active(tabs_container, win)
+			var cur_stack := get_window_stack(win)
+			cur_stack.bind_taskbar(tabs_container)
+			cur_stack.toggle_window(win, on_restore, on_minimize)
 			play_sfx("window_click", 0.05, -4.0)
 		)
 		tabs_container.add_child(tab)
-	set_taskbar_tab_active(tabs_container, win)
+	if win.visible:
+		stack.bring_to_front(win)
+	else:
+		set_taskbar_tab_active(tabs_container, stack.get_top_visible_window())
 	return tab
 
 func set_taskbar_tab_active(tabs_container: HBoxContainer, active_win: Control) -> void:
@@ -555,11 +629,6 @@ func remove_taskbar_tab(tabs_container: HBoxContainer, win: Control) -> void:
 	var tab: Node = tabs_container.get_node_or_null(tab_name)
 	if tab:
 		tab.queue_free()
-	# Highlight next visible window on taskbar if any
-	var next_visible: Control = null
-	for child in tabs_container.get_children():
-		if child is Button and child != tab and child.has_meta("target_window"):
-			var w: Variant = child.get_meta("target_window")
-			if w is Control and is_instance_valid(w) and (w as Control).visible:
-				next_visible = w as Control
-	set_taskbar_tab_active(tabs_container, next_visible)
+	var stack := get_window_stack(win)
+	stack.bind_taskbar(tabs_container)
+	stack.unregister_window(win)

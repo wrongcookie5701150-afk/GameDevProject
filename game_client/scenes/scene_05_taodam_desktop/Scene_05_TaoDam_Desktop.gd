@@ -1,383 +1,204 @@
 extends Control
 
 const SCENE_06_INVESTIGATION_PATH: String = "res://scenes/scene_06_taodam_investigation/Scene_06_TaoDam_Investigation.tscn"
-const ISOLATION_BREACH_POPUP_SCENE: PackedScene = preload("res://ui/overlays/isolation_breach_popup.tscn")
+const SCENE_04_BEDROOM_PATH: String = "res://scenes/world_scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn"
+const PHONE_PANEL_SCENE: PackedScene = preload("res://ui/os_simulation/phone_panel.tscn")
+const TERMINAL_SCENE: PackedScene = preload("res://ui/os_simulation/Application/terminal.tscn")
+const SettingsAppClass = preload("res://ui/os_simulation/Application/taodam_settings_app.gd")
 
 @onready var notebook_screen: Control = $CanvasLayer/NotebookScreen
 @onready var checklist: BasePuzzleUI = $CanvasLayer/NotebookScreen/Checklist_UI
 @onready var app_login_window: Control = $CanvasLayer/NotebookScreen/AppLoginWindow
 @onready var file_explorer_window: Control = $CanvasLayer/NotebookScreen/FileExplorerWindow
-@onready var guide_label: Label = $CanvasLayer/NotebookScreen/GuideBanner/GuideLabel
 @onready var guide_banner: Control = get_node_or_null("CanvasLayer/NotebookScreen/GuideBanner") as Control
-@onready var app_login_close_btn: Button = get_node_or_null("CanvasLayer/NotebookScreen/AppLoginWindow/VBox/TitleBar/AppLoginCloseBtn") as Button
-@onready var app_login_action_btn: Button = get_node_or_null("CanvasLayer/NotebookScreen/AppLoginWindow/VBox/BodyVBox/AppLoginActionBtn") as Button
-@onready var file_explorer_close_btn: Button = get_node_or_null("CanvasLayer/NotebookScreen/FileExplorerWindow/VBox/TitleBar/FileExplorerCloseBtn") as Button
-@onready var file_explorer_action_btn: Button = get_node_or_null("CanvasLayer/NotebookScreen/FileExplorerWindow/VBox/BodyVBox/FileExplorerActionBtn") as Button
 @onready var completion_panel: Control = $CanvasLayer/CompletionPanel
 @onready var continue_button: Button = $CanvasLayer/CompletionPanel/VBox/ContinueButton
 
 var _wifi_disconnected: bool = false
 var _personal_accounts_unlinked: bool = false
-var _breach_popup: PanelContainer = null
+var _no_important_files: bool = false
 
-var _idle_seconds: float = 0.0
-var _idle_tier1_sent: bool = false
-var _idle_tier2_sent: bool = false
-var _active_emphasis_tween: Tween = null
-var _emphasized_node: Control = null
+var settings_app: Control = null
+var inspector_app: Control = null
+var decoder_app: Control = null
+var terminal_app: Control = null
+var phone_panel: PhonePanelController = null
+var _phone_taskbar_btn: Button = null
 
 var _wifi_tray_btn: Button = null
-var _settings_desktop_icon: Button = null
-var _files_desktop_icon: Button = null
-var _evfile_icon: Button = null
+var _wifi_popup: Control = null
+var _wifi_status_lbl: Label = null
+var _ssid_lbl: Label = null
+var _wifi_toggle_btn: Button = null
+var _wifi_sync_lbl: Label = null
 
 func _ready() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv and inv.has_method("hide_inventory"):
 		inv.hide_inventory()
-	
+
+	# Hide legacy windows, guide banner, and Checklist_UI (replaced by Gradient Task/Chat Pane)
 	if app_login_window:
 		app_login_window.hide()
 	if file_explorer_window:
 		file_explorer_window.hide()
 	if completion_panel:
 		completion_panel.hide()
-	# Checklist_UI is the single source of objectives; hide the redundant guide banner.
 	if is_instance_valid(guide_banner):
 		guide_banner.hide()
-	
+
+	# Keep Checklist_UI hidden visually, used silently for T05 telemetry tracking only
 	if checklist:
+		checklist.visible = false
 		checklist.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		checklist.show()
-		checklist.visible = true
 		if checklist.has_method("start_puzzle"):
 			checklist.start_puzzle()
 		if not checklist.puzzle_resolved.is_connected(_on_checklist_completed):
 			checklist.puzzle_resolved.connect(_on_checklist_completed)
-	
+
 	if continue_button and not continue_button.pressed.is_connected(_on_continue_to_investigation):
 		continue_button.pressed.connect(_on_continue_to_investigation)
-	
-	_setup_taodam_isolation_hooks()
-	_setup_draggable_windows()
+
+	_setup_unified_taodam_desktop()
+	_setup_settings_app()
+	_setup_task_chat_pane()
+	_setup_layer_hierarchy()
+	_setup_exit_anytime_button()
+	_restore_taodam_state()
+
 	if has_node("/root/GlobalSettings"):
 		GlobalSettings.preload_scene_async(SCENE_06_INVESTIGATION_PATH)
+		GlobalSettings.preload_scene_async(SCENE_04_BEDROOM_PATH)
 
-func _process(delta: float) -> void:
-	if completion_panel and completion_panel.visible:
+func _unhandled_input(event: InputEvent) -> void:
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	if focused is LineEdit or focused is TextEdit:
 		return
-	if checklist and checklist.has_method("is_all_conditions_met") and checklist.is_all_conditions_met():
+	if event.is_action_pressed("Exit") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Q):
+		if phone_panel and phone_panel.visible:
+			phone_panel.close_phone()
+			_refresh_phone_taskbar_style()
+			get_viewport().set_input_as_handled()
+			return
+	if event.is_action_pressed("Chat") or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_P or event.keycode == KEY_C)):
+		_toggle_phone("chat")
+		get_viewport().set_input_as_handled()
 		return
-		
-	_idle_seconds += delta
-	if _idle_seconds >= 30.0 and not _idle_tier2_sent:
-		_idle_tier2_sent = true
-		_trigger_idle_tier2_emphasis()
-
-func _reset_idle_timer() -> void:
-	_idle_seconds = 0.0
-	_idle_tier1_sent = false
-	_idle_tier2_sent = false
-	_clear_target_emphasis()
-
-func _get_current_missing_condition() -> String:
-	var vals: Dictionary = {}
-	if checklist and checklist.has_method("_checklist_values"):
-		vals = checklist._checklist_values()
-	if not vals.get("wifi_disabled", false):
-		return "wifi"
-	if not vals.get("personal_accounts_unlinked", false):
-		return "accounts"
-	if not vals.get("no_important_files", false):
-		return "files"
-	return "ready_ev"
-
-func _trigger_idle_tier1_hint() -> void:
-	var thai_font: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
-	if guide_label:
-		if thai_font:
-			guide_label.add_theme_font_override("font", thai_font)
-		guide_label.add_theme_font_size_override("font_size", 9)
-		match _get_current_missing_condition():
-			"wifi":
-				guide_label.text = "[Hint] Isolate เครื่องก่อน! สังเกตที่ Taskbar มุมล่างขวา มีปุ่มสัญญาณเน็ตอยู่ ให้คลิกเพื่อตัดการเชื่อมต่อไร้สาย"
-			"accounts":
-				guide_label.text = "[Hint] ตรวจสอบบัญชีในเครื่อง! เปิด 'ตั้งค่าระบบ' จากไอคอนบนเดสก์ท็อปหรือเมนูเริ่ม เพื่อยืนยันการตัดการซิงค์"
-			"files":
-				guide_label.text = "[Hint] สำรวจไดรฟ์ C: ของเครื่องเต่าดำ โดยเปิด 'ไฟล์ในเครื่อง' หรือโฟลเดอร์หลักว่าไม่มีไฟล์สำคัญหลงเหลือ"
-			"ready_ev":
-				guide_label.text = "[Hint] กักกันระบบเสร็จแล้ว! ดับเบิลคลิกไอคอนแฟลชไดรฟ์ 'EV-01' บนเดสก์ท็อปเพื่อเริ่มวิเคราะห์หลักฐาน"
-
-func _trigger_idle_tier2_emphasis() -> void:
-	var thai_font: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
-	if guide_label:
-		if thai_font:
-			guide_label.add_theme_font_override("font", thai_font)
-		guide_label.add_theme_font_size_override("font_size", 9)
-	match _get_current_missing_condition():
-		"wifi":
-			if guide_label:
-				guide_label.text = "[ชี้เป้า] กดที่ปุ่มสัญญาณ Wi-Fi ที่มุมล่างขวา (กำลังกระพริบไฮไลท์) เพื่อตัดเน็ตทันที!"
-			if _wifi_tray_btn:
-				_emphasize_target_control(_wifi_tray_btn)
-		"accounts":
-			if guide_label:
-				guide_label.text = "[ชี้เป้า] เปิดไอคอน 'ตั้งค่าระบบ' บนหน้าจอ (กำลังกระพริบไฮไลท์) เพื่อตรวจสอบบัญชี"
-			if _settings_desktop_icon:
-				_emphasize_target_control(_settings_desktop_icon)
-		"files":
-			if guide_label:
-				guide_label.text = "[ชี้เป้า] เปิดไอคอน 'ไฟล์ในเครื่อง' บนหน้าจอ (กำลังกระพริบไฮไลท์) เพื่อสำรวจไดรฟ์ C:"
-			if _files_desktop_icon:
-				_emphasize_target_control(_files_desktop_icon)
-		"ready_ev":
-			if guide_label:
-				guide_label.text = "[ชี้เป้า] ดับเบิลคลิกไอคอนแฟลชไดรฟ์ 'EV-01' (กำลังกระพริบไฮไลท์) เพื่อเข้าสู่การสืบสวน"
-			if _evfile_icon:
-				_emphasize_target_control(_evfile_icon)
-
-func _emphasize_target_control(target_node: Control) -> void:
-	if not target_node:
-		return
-	_clear_target_emphasis()
-	_emphasized_node = target_node
-	_active_emphasis_tween = create_tween().set_loops()
-	_active_emphasis_tween.tween_property(target_node, "modulate", Color(1.8, 1.8, 0.4, 1.0), 0.5)\
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_active_emphasis_tween.tween_property(target_node, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.5)\
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-
-func _clear_target_emphasis() -> void:
-	if _active_emphasis_tween and _active_emphasis_tween.is_valid():
-		_active_emphasis_tween.kill()
-	_active_emphasis_tween = null
-	if _emphasized_node and is_instance_valid(_emphasized_node):
-		_emphasized_node.modulate = Color(1.0, 1.0, 1.0, 1.0)
-	_emphasized_node = null
-
-func _setup_draggable_windows() -> void:
-	if app_login_window:
-		var login_title: Control = app_login_window.find_child("TitleBar", true, false) as Control
-		_make_window_draggable(app_login_window, login_title)
-	if file_explorer_window:
-		var file_title: Control = file_explorer_window.find_child("TitleBar", true, false) as Control
-		_make_window_draggable(file_explorer_window, file_title)
-	if notebook_screen:
-		var wifi_popup: Control = notebook_screen.find_child("WifiPopup", true, false) as Control
-		if wifi_popup:
-			var wifi_header: Control = wifi_popup.find_child("WifiHeader", true, false) as Control
-			_make_window_draggable(wifi_popup, wifi_header)
-
-func _make_window_draggable(window_box: Control, title_bar: Control) -> void:
-	if not window_box or not title_bar:
+	if event.is_action_pressed("Task") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T):
+		_toggle_phone("task")
+		get_viewport().set_input_as_handled()
 		return
 
-	var gs = get_node_or_null("/root/GlobalSettings")
-	if gs and gs.has_method("make_window_draggable"):
-		gs.call("make_window_draggable", window_box, title_bar)
-		return
+func _get_taskbar_tabs() -> HBoxContainer:
+	if not notebook_screen:
+		return null
+	return notebook_screen.find_child("TaskbarTabsContainer", true, false) as HBoxContainer
 
-	for child in title_bar.find_children("*", "Control", true, false):
-		if child is Control and not (child is BaseButton):
-			(child as Control).mouse_filter = Control.MOUSE_FILTER_PASS
-
-	title_bar.mouse_filter = Control.MOUSE_FILTER_STOP
-	title_bar.mouse_default_cursor_shape = Control.CURSOR_MOVE
-
-	var drag_state := {
-		"is_dragging": false,
-		"drag_start_pos": Vector2.ZERO,
-		"box_start_pos": Vector2.ZERO
-	}
-
-	title_bar.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton:
-			if event.button_index == MOUSE_BUTTON_LEFT:
-				if event.pressed:
-					drag_state["is_dragging"] = true
-					drag_state["drag_start_pos"] = event.global_position
-					var cur_gp: Vector2 = window_box.global_position
-					window_box.set_anchors_preset(Control.PRESET_TOP_LEFT)
-					window_box.global_position = cur_gp
-					drag_state["box_start_pos"] = cur_gp
-					window_box.move_to_front()
-				else:
-					drag_state["is_dragging"] = false
-		elif event is InputEventMouseMotion and drag_state["is_dragging"]:
-			var delta: Vector2 = event.global_position - drag_state["drag_start_pos"]
-			var target_pos: Vector2 = drag_state["box_start_pos"] + delta
-
-			var vp_size: Vector2 = get_viewport_rect().size
-			if vp_size == Vector2.ZERO:
-				vp_size = Vector2(480, 270)
-			var box_size: Vector2 = window_box.size
-			if box_size == Vector2.ZERO:
-				box_size = Vector2(240, 130)
-
-			var min_x: float = -box_size.x + 40.0
-			var max_x: float = vp_size.x - 40.0
-			var min_y: float = 0.0
-			var max_y: float = vp_size.y - 20.0
-
-			target_pos.x = clampf(target_pos.x, min_x, max_x)
-			target_pos.y = clampf(target_pos.y, min_y, max_y)
-
-			window_box.global_position = target_pos
-	)
-
-func _setup_taodam_isolation_hooks() -> void:
+func _setup_unified_taodam_desktop() -> void:
 	if not notebook_screen:
 		return
-	
-	var thai_font: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
-	var mono_font: FontFile = load("res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf")
 
-	# Free internal TaskObjective inside locked notebook_screen.tscn
 	var old_task: Control = notebook_screen.get_node_or_null("TaskObjective") as Control
 	if old_task:
 		old_task.queue_free()
-	
-	# Ensure WindowContainer does not block desktop icons in top-left corner
+
 	var window_container: Control = notebook_screen.get_node_or_null("WindowContainer") as Control
 	if window_container:
 		window_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		window_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		window_container.offset_bottom = -30.0
 
-	# 1. Hide unnecessary personal apps from TaoDam lab laptop (Desktop & Start Menu)
-	var discord_icon: Button = notebook_screen.find_child("Discord", true, false) as Button
-	if discord_icon:
-		discord_icon.hide()
-	var ggdisk_icon: Button = notebook_screen.find_child("GGdisk", true, false) as Button
-	if ggdisk_icon:
-		ggdisk_icon.hide()
-	var msword_icon: Button = notebook_screen.find_child("MSword", true, false) as Button
-	if msword_icon:
-		msword_icon.hide()
+	# Hide May's personal apps (same as Scene 6)
+	for node_name: String in ["Discord", "GGdisk", "MSword", "MenuDiscord", "MenuGGDisk", "MenuWord", "Folder"]:
+		var btn: Control = notebook_screen.find_child(node_name, true, false) as Control
+		if btn:
+			btn.hide()
 
-	var menu_discord: Button = notebook_screen.find_child("MenuDiscord", true, false) as Button
-	if menu_discord:
-		menu_discord.hide()
-	var menu_ggdisk: Button = notebook_screen.find_child("MenuGGDisk", true, false) as Button
-	if menu_ggdisk:
-		menu_ggdisk.hide()
-	var menu_word: Button = notebook_screen.find_child("MenuWord", true, false) as Button
-	if menu_word:
-		menu_word.hide()
-
-	# Show EV-01 flashdrive icon from start
+	# Scene 5 vs Scene 6 difference: EV-01 is NOT mounted yet until Isolation is complete!
 	var evfile_icon: Button = notebook_screen.find_child("EvfileIcon", true, false) as Button
-	_evfile_icon = evfile_icon
 	if evfile_icon:
-		evfile_icon.show()
-		evfile_icon.visible = true
-		if not evfile_icon.pressed.is_connected(_on_evfile_icon_pressed):
-			evfile_icon.pressed.connect(_on_evfile_icon_pressed)
+		evfile_icon.hide()
+
+	# Keep Inspector & Decoder visible and usable on Scene 5 (unified desktop!)
+	inspector_app = notebook_screen.find_child("InspectorApp", true, false) as Control
+	decoder_app = notebook_screen.find_child("DecoderApp", true, false) as Control
+	var ev_folder_app: Control = notebook_screen.find_child("EvFolder", true, false) as Control
+	if ev_folder_app:
+		ev_folder_app.hide()
+
+	if inspector_app:
+		_position_app_window(inspector_app, Vector2(530, 380), Vector2(460, 290), Vector2(84, 18))
+		if inspector_app.has_method("set_evidence_mounted"):
+			inspector_app.call("set_evidence_mounted", false)
+		_wire_app_lifecycle(inspector_app)
+		inspector_app.hide()
+	if decoder_app:
+		_position_app_window(decoder_app, Vector2(526, 360), Vector2(450, 280), Vector2(88, 32))
+		_wire_app_lifecycle(decoder_app)
+		decoder_app.hide()
+
+	# Instantiate Terminal (CMD) inside WindowContainer so ALL desktop apps share the exact same parent for Z-order + input hit-testing!
+	var app_host: Node = window_container if window_container else get_node_or_null("CanvasLayer")
+	if app_host and TERMINAL_SCENE:
+		terminal_app = TERMINAL_SCENE.instantiate() as Control
+		if terminal_app:
+			terminal_app.name = "Terminal"
+			app_host.add_child(terminal_app)
+			_position_app_window(terminal_app, Vector2(520, 308), Vector2(430, 230), Vector2(92, 50))
+			_wire_app_lifecycle(terminal_app)
+			terminal_app.hide()
 
 	var inspector_icon: Button = notebook_screen.find_child("InspectorIcon", true, false) as Button
 	if inspector_icon:
-		inspector_icon.hide()
+		inspector_icon.show()
+		if not inspector_icon.pressed.is_connected(_on_inspector_pressed):
+			inspector_icon.pressed.connect(_on_inspector_pressed)
+
 	var decoder_icon: Button = notebook_screen.find_child("DecoderIcon", true, false) as Button
 	if decoder_icon:
-		decoder_icon.hide()
-	var folder_icon: Button = notebook_screen.find_child("Folder", true, false) as Button
+		decoder_icon.show()
+		if not decoder_icon.pressed.is_connected(_on_decoder_pressed):
+			decoder_icon.pressed.connect(_on_decoder_pressed)
 
-	var wifi_tray_btn: Button = notebook_screen.find_child("WifiTrayButton", true, false) as Button
-	_wifi_tray_btn = wifi_tray_btn
-	var wifi_popup: Control = notebook_screen.find_child("WifiPopup", true, false) as Control
+	# Add CMD & Settings desktop icons (matching Scene 6 — no Phone/Chat app on offline notebook!)
+	var icon_vbox := notebook_screen.get_node_or_null("MarginContainer/VBoxContainer")
+	if icon_vbox:
+		if not icon_vbox.has_node("CmdDesktopIcon"):
+			var cmd_icon := _create_desktop_icon("CmdDesktopIcon", "CMD", preload("res://assets/Icon32x32/script_text.png"))
+			cmd_icon.pressed.connect(_on_cmd_pressed)
+			icon_vbox.add_child(cmd_icon)
+		if not icon_vbox.has_node("SettingsDesktopIcon"):
+			var set_icon := _create_desktop_icon("SettingsDesktopIcon", "ตั้งค่าระบบ", preload("res://assets/Icon32x32/settings_gear.png"))
+			set_icon.pressed.connect(_on_settings_pressed)
+			icon_vbox.add_child(set_icon)
+
+	# Wire Start Menu & Wi-Fi Popup (now closes cleanly!)
+	_wifi_tray_btn = notebook_screen.find_child("WifiTrayButton", true, false) as Button
+	_wifi_popup = notebook_screen.find_child("WifiPopup", true, false) as Control
 	var wifi_close_btn: Button = notebook_screen.find_child("WifiCloseBtn", true, false) as Button
-	var wifi_toggle_btn: Button = notebook_screen.find_child("WifiToggleBtn", true, false) as Button
-	var wifi_status_lbl: Label = notebook_screen.find_child("WifiStatusLabel", true, false) as Label
-	var ssid_lbl: Label = notebook_screen.find_child("SSIDLabel", true, false) as Label
-	var wifi_sync_lbl: Label = notebook_screen.find_child("WifiCloudSyncLabel", true, false) as Label
+	_wifi_toggle_btn = notebook_screen.find_child("WifiToggleBtn", true, false) as Button
+	_wifi_status_lbl = notebook_screen.find_child("WifiStatusLabel", true, false) as Label
+	_ssid_lbl = notebook_screen.find_child("SSIDLabel", true, false) as Label
+	_wifi_sync_lbl = notebook_screen.find_child("WifiCloudSyncLabel", true, false) as Label
 
 	var start_btn: Button = notebook_screen.find_child("StartButton", true, false) as Button
 	var start_popup: Control = notebook_screen.find_child("StartMenuPopup", true, false) as Control
 	var start_leave_btn: Button = notebook_screen.find_child("StartMenuLeaveBtn", true, false) as Button
 
-	var menu_files: Button = notebook_screen.find_child("MenuFiles", true, false) as Button
-	var menu_notepad: Button = notebook_screen.find_child("MenuNotepad", true, false) as Button
-	var menu_recycle: Button = notebook_screen.find_child("MenuRecycleBin", true, false) as Button
-
-	# Guide Banner is superseded by Checklist_UI (top-right); keep it hidden.
-	if is_instance_valid(guide_banner):
-		guide_banner.hide()
-
-	if guide_label:
-		guide_label.text = "🎯 เป้าหมายการเตรียมเครื่องวิเคราะห์ (Isolation): ตรวจสอบและตัดช่องทางสื่อสารภายนอก บัญชีซิงค์ในตั้งค่าระบบ และพื้นที่จัดเก็บหลักก่อนเปิดหลักฐาน"
-		guide_label.add_theme_font_size_override("font_size", 9)
-		if thai_font:
-			guide_label.add_theme_font_override("font", thai_font)
-
 	if start_btn and start_popup:
 		start_btn.pressed.connect(func() -> void:
 			start_popup.visible = !start_popup.visible
-			if wifi_popup:
-				wifi_popup.hide()
+			if _wifi_popup:
+				_wifi_popup.hide()
 		)
-
 	if start_leave_btn:
+		start_leave_btn.text = "ลุกจากเครื่องเต่าดำ (กลับห้องนอน)"
 		start_leave_btn.pressed.connect(func() -> void:
 			if start_popup:
 				start_popup.hide()
-			if guide_label:
-				guide_label.text = "⚠️ กรุณาตรวจสอบเงื่อนไขการ Isolate เต่าดำให้ครบทุกข้อก่อนเริ่มสืบสวน!"
+			_leave_taodam_to_bedroom()
 		)
 
-	# 1. Network Disconnect (Wi-Fi)
-	var perform_disconnect := func() -> void:
-		_wifi_disconnected = true
-		_reset_idle_timer()
-		if wifi_tray_btn:
-			wifi_tray_btn.icon = preload("res://assets/Icon32x32/world_disable.png")
-			wifi_tray_btn.text = "No Net"
-		if wifi_status_lbl:
-			wifi_status_lbl.text = "สถานะ: ตัดการเชื่อมต่อแล้ว (Disconnected)"
-			wifi_status_lbl.add_theme_color_override("font_color", Color(0.95, 0.35, 0.35, 1.0))
-		if ssid_lbl:
-			ssid_lbl.text = "เครือข่าย: ไม่ได้เชื่อมต่อ (Disconnected)"
-		if wifi_toggle_btn:
-			wifi_toggle_btn.text = "สัญญาณ Wi-Fi: ปิดใช้งาน (Disabled)"
-		if wifi_sync_lbl:
-			wifi_sync_lbl.text = "CloudSync: ปิดการทำงาน (Offline)"
-		if checklist and checklist.has_method("update_condition"):
-			checklist.update_condition("wifi_disabled", true)
-			checklist.update_condition("lan_unplugged", true)
-
-	if wifi_tray_btn and wifi_popup:
-		wifi_tray_btn.pressed.connect(func() -> void:
-			wifi_popup.visible = !wifi_popup.visible
-			if start_popup:
-				start_popup.hide()
-			perform_disconnect.call()
-		)
-
-	if wifi_toggle_btn:
-		wifi_toggle_btn.pressed.connect(func() -> void:
-			perform_disconnect.call()
-		)
-
-	if wifi_close_btn and wifi_popup:
-		wifi_close_btn.pressed.connect(func() -> void:
-			wifi_popup.hide()
-		)
-
-	var taskbar_tabs: HBoxContainer = notebook_screen.find_child("TaskbarTabsContainer", true, false) as HBoxContainer
-
-	# 2. System Settings -> Accounts & Sync Window
-	_setup_system_settings_window(thai_font, mono_font)
-
-	var open_settings_check := func() -> void:
-		_reset_idle_timer()
-		if start_popup:
-			start_popup.hide()
-		if app_login_window:
-			app_login_window.show()
-			app_login_window.move_to_front()
-			if taskbar_tabs and has_node("/root/GlobalSettings"):
-				GlobalSettings.register_taskbar_tab(taskbar_tabs, app_login_window, "ตั้งค่าระบบ", preload("res://assets/Icon32x32/tools.png"))
-		# Opening the Accounts & Sync window is the verification step itself.
-		_mark_personal_accounts_unlinked()
-
-	# Add Settings button to Start Menu
 	if start_popup:
 		var start_vbox: VBoxContainer = start_popup.find_child("VBox", true, false) as VBoxContainer
 		if start_vbox and not start_vbox.has_node("MenuSettings"):
@@ -385,329 +206,376 @@ func _setup_taodam_isolation_hooks() -> void:
 			menu_settings.name = "MenuSettings"
 			menu_settings.theme_type_variation = &"StartMenuButton"
 			menu_settings.text = "ตั้งค่าระบบ (Settings)"
-			menu_settings.icon = preload("res://assets/Icon32x32/tools.png")
+			menu_settings.icon = preload("res://assets/Icon32x32/settings_gear.png")
 			menu_settings.expand_icon = true
 			menu_settings.custom_minimum_size = Vector2(0, 26)
 			menu_settings.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			menu_settings.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			start_vbox.add_child(menu_settings)
 			start_vbox.move_child(menu_settings, 2)
-			menu_settings.pressed.connect(open_settings_check)
+			menu_settings.pressed.connect(func() -> void:
+				start_popup.hide()
+				_on_settings_pressed()
+			)
 
-	# 3. Check File Explorer (Storage Check)
-	_setup_file_explorer_window_style(thai_font, mono_font)
+	if _wifi_tray_btn and _wifi_popup:
+		_wifi_tray_btn.pressed.connect(func() -> void:
+			_wifi_popup.visible = !_wifi_popup.visible
+			if start_popup:
+				start_popup.hide()
+		)
+	if _wifi_toggle_btn:
+		_wifi_toggle_btn.pressed.connect(func() -> void:
+			_set_wifi_connected(_wifi_disconnected) # toggle
+		)
+	if wifi_close_btn and _wifi_popup:
+		wifi_close_btn.pressed.connect(func() -> void:
+			_wifi_popup.hide()
+		)
 
-	var open_file_check := func() -> void:
-		_reset_idle_timer()
-		if start_popup:
-			start_popup.hide()
-		if file_explorer_window:
-			file_explorer_window.show()
-			file_explorer_window.move_to_front()
-			if taskbar_tabs and has_node("/root/GlobalSettings"):
-				GlobalSettings.register_taskbar_tab(taskbar_tabs, file_explorer_window, "ไฟล์ในเครื่อง", preload("res://assets/Icon32x32/folder.png"))
+	var menu_files: Button = notebook_screen.find_child("MenuFiles", true, false) as Button
+	if menu_files:
+		menu_files.pressed.connect(func() -> void:
+			if start_popup:
+				start_popup.hide()
+			_open_settings_tab("storage")
+		)
+
+	_apply_wifi_ui()
+
+func _create_desktop_icon(node_name: String, label_txt: String, icon_tex: Texture2D) -> Button:
+	var btn := Button.new()
+	btn.name = node_name
+	btn.theme_type_variation = &"DesktopIconButton"
+	btn.text = label_txt
+	btn.icon = icon_tex
+	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	btn.expand_icon = true
+	btn.custom_minimum_size = Vector2(64, 54)
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	return btn
+
+func _setup_settings_app() -> void:
+	var win_container: Node = notebook_screen.get_node_or_null("WindowContainer") if notebook_screen else null
+	var app_host: Node = win_container if win_container else get_node_or_null("CanvasLayer")
+	if not app_host:
+		return
+	settings_app = SettingsAppClass.new() as Control
+	app_host.add_child(settings_app)
+	settings_app.hide()
+	_wire_app_lifecycle(settings_app)
+	settings_app.connect("wifi_toggled", func(is_conn: bool) -> void:
+		_set_wifi_connected(is_conn)
+	)
+	settings_app.connect("accounts_verified", func() -> void:
+		_personal_accounts_unlinked = true
+		if checklist and checklist.has_method("update_condition"):
+			checklist.update_condition("personal_accounts_unlinked", true)
+		if phone_panel:
+			phone_panel.set_task_completed("personal_accounts_unlinked", true)
+		_save_taodam_state()
+		_check_isolation_complete()
+	)
+	settings_app.connect("storage_verified", func() -> void:
+		_no_important_files = true
 		if checklist and checklist.has_method("update_condition"):
 			checklist.update_condition("no_important_files", true)
+		if phone_panel:
+			phone_panel.set_task_completed("no_important_files", true)
+		_save_taodam_state()
+		_check_isolation_complete()
+	)
 
-	for btn: Button in [menu_files, menu_notepad, menu_recycle, folder_icon]:
-		if btn and not btn.pressed.is_connected(open_file_check):
-			btn.pressed.connect(open_file_check)
-
-	# Add Settings and Files icons on Desktop matching DesktopIconButton Theme Variation
-	var icon_vbox = notebook_screen.get_node_or_null("MarginContainer/VBoxContainer")
-	if icon_vbox:
-		if not icon_vbox.has_node("SettingsDesktopIcon"):
-			var settings_icon := Button.new()
-			settings_icon.name = "SettingsDesktopIcon"
-			settings_icon.theme_type_variation = &"DesktopIconButton"
-			settings_icon.text = "ตั้งค่าระบบ"
-			settings_icon.icon = preload("res://assets/Icon32x32/tools.png")
-			settings_icon.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			settings_icon.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-			settings_icon.expand_icon = true
-			settings_icon.custom_minimum_size = Vector2(64, 54)
-			settings_icon.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			settings_icon.pressed.connect(open_settings_check)
-			icon_vbox.add_child(settings_icon)
-			_settings_desktop_icon = settings_icon
-
-		if not icon_vbox.has_node("FilesDesktopIcon"):
-			var files_icon := Button.new()
-			files_icon.name = "FilesDesktopIcon"
-			files_icon.theme_type_variation = &"DesktopIconButton"
-			files_icon.text = "ไฟล์ในเครื่อง"
-			files_icon.icon = preload("res://assets/Icon32x32/folder.png")
-			files_icon.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			files_icon.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-			files_icon.expand_icon = true
-			files_icon.custom_minimum_size = Vector2(64, 54)
-			files_icon.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			files_icon.pressed.connect(open_file_check)
-			icon_vbox.add_child(files_icon)
-			_files_desktop_icon = files_icon
-
-	# File Explorer: close via the top-right ✕ only (bottom confirm button removed)
-	if is_instance_valid(file_explorer_action_btn):
-		file_explorer_action_btn.hide()
-	if is_instance_valid(file_explorer_close_btn) and file_explorer_window:
-		if not file_explorer_close_btn.pressed.is_connected(_on_file_explorer_close_pressed):
-			file_explorer_close_btn.pressed.connect(_on_file_explorer_close_pressed)
-
-func _on_file_explorer_close_pressed() -> void:
-	_reset_idle_timer()
-	if file_explorer_window:
-		file_explorer_window.hide()
-		var taskbar_tabs: HBoxContainer = notebook_screen.find_child("TaskbarTabsContainer", true, false) as HBoxContainer if notebook_screen else null
-		if taskbar_tabs and has_node("/root/GlobalSettings"):
-			GlobalSettings.remove_taskbar_tab(taskbar_tabs, file_explorer_window)
-	if checklist and checklist.has_method("update_condition"):
-		checklist.update_condition("no_important_files", true)
-
-func _mark_personal_accounts_unlinked() -> void:
-	_reset_idle_timer()
-	_personal_accounts_unlinked = true
-	if app_login_window:
-		var status_lbl: Label = app_login_window.find_child("StatusLabel", true, false) as Label
-		if status_lbl:
-			status_lbl.text = "เครื่อง: TaoDam-Lab (ชมรมไซเบอร์ - เครื่องส่วนกลาง)\nบัญชีระบบ: TaoDam-Lab-User (บัญชีมาตรฐาน)\nตรวจสอบแล้ว: ไม่มีบัญชีส่วนตัวหรือคลาวด์ภายนอกผูกค้าง (ตัดการซิงค์เรียบร้อย)"
-			status_lbl.add_theme_color_override("font_color", Color(0.4, 0.95, 0.55, 1.0))
-	if checklist and checklist.has_method("update_condition"):
-		checklist.update_condition("personal_accounts_unlinked", true)
-
-func _on_app_login_close_pressed() -> void:
-	_mark_personal_accounts_unlinked()
-	if app_login_window:
-		app_login_window.hide()
-		var taskbar_tabs: HBoxContainer = notebook_screen.find_child("TaskbarTabsContainer", true, false) as HBoxContainer if notebook_screen else null
-		if taskbar_tabs and has_node("/root/GlobalSettings"):
-			GlobalSettings.remove_taskbar_tab(taskbar_tabs, app_login_window)
-
-func _setup_system_settings_window(thai_font: FontFile, mono_font: FontFile) -> void:
-	if not app_login_window:
+func _setup_task_chat_pane() -> void:
+	var canvas: Node = get_node_or_null("CanvasLayer")
+	if not canvas or not PHONE_PANEL_SCENE:
 		return
-
-	# Style window with rounded corners, dark cyber theme, and shadow
-	var win_sb := StyleBoxFlat.new()
-	win_sb.bg_color = Color(0.09, 0.12, 0.18, 0.98)
-	win_sb.border_width_left = 0
-	win_sb.border_width_top = 0
-	win_sb.border_width_right = 0
-	win_sb.border_width_bottom = 0
-	win_sb.border_color = Color(0.3, 0.65, 0.95, 0.9)
-	win_sb.corner_radius_top_left = 0
-	win_sb.corner_radius_top_right = 0
-	win_sb.corner_radius_bottom_right = 0
-	win_sb.corner_radius_bottom_left = 0
-	win_sb.content_margin_left = 8.0
-	win_sb.content_margin_top = 6.0
-	win_sb.content_margin_right = 8.0
-	win_sb.content_margin_bottom = 8.0
-	win_sb.shadow_size = 8
-	win_sb.shadow_color = Color(0, 0, 0, 0.5)
-	app_login_window.add_theme_stylebox_override("panel", win_sb)
-
-	var title_lbl: Label = app_login_window.find_child("Title", true, false) as Label
-	if title_lbl:
-		title_lbl.text = "ตั้งค่าระบบ — บัญชีผู้ใช้และการซิงค์ข้อมูล (Accounts & Sync)"
-		title_lbl.theme_type_variation = &"WindowTitleLabel"
-		title_lbl.add_theme_color_override("font_color", Color(0.4, 0.85, 1.0, 1.0))
-
-	var close_btn: Button = app_login_close_btn
-	if not is_instance_valid(close_btn):
-		close_btn = app_login_window.find_child("AppLoginCloseBtn", true, false) as Button
-	if close_btn:
-		close_btn.theme_type_variation = &"WindowControlButton"
-		close_btn.custom_minimum_size = Vector2(24, 22)
-		close_btn.text = "✕"
-		if not close_btn.pressed.is_connected(_on_app_login_close_pressed):
-			close_btn.pressed.connect(_on_app_login_close_pressed)
-		var title_bar_parent := close_btn.get_parent()
-		if title_bar_parent and not title_bar_parent.has_node("AppLoginMinBtn"):
-			var min_btn := Button.new()
-			min_btn.name = "AppLoginMinBtn"
-			min_btn.theme_type_variation = &"WindowControlButton"
-			min_btn.custom_minimum_size = Vector2(24, 22)
-			min_btn.text = "─"
-			min_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			min_btn.pressed.connect(func() -> void:
-				if app_login_window:
-					app_login_window.hide()
-					var tabs: HBoxContainer = notebook_screen.find_child("TaskbarTabsContainer", true, false) as HBoxContainer if notebook_screen else null
-					if tabs and has_node("/root/GlobalSettings"):
-						GlobalSettings.set_taskbar_tab_active(tabs, null)
-			)
-			title_bar_parent.add_child(min_btn)
-			title_bar_parent.move_child(min_btn, close_btn.get_index())
-
-	var status_lbl: Label = app_login_window.find_child("StatusLabel", true, false) as Label
-	if status_lbl:
-		status_lbl.text = "เครื่อง: TaoDam-Lab (ชมรมไซเบอร์ - เครื่องส่วนกลาง)\nบัญชีระบบ: TaoDam-Lab-User (บัญชีมาตรฐาน)\nตรวจไม่พบบัญชีส่วนตัวหรือคลาวด์ภายนอกที่ผูกค้างไว้"
-		status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		status_lbl.add_theme_color_override("font_color", Color(0.4, 0.95, 0.55, 1.0))
-
-	var desc_lbl: Label = app_login_window.find_child("DescLabel", true, false) as Label
-	if desc_lbl:
-		desc_lbl.text = "หลักการ Isolate: ตรวจสอบและยกเลิกการซิงค์บัญชีภายนอก (Google Drive, Discord, อีเมลส่วนตัว) เพื่อป้องกันไม่ให้ข้อมูลหรือโทเคนถูกส่งออกภายนอก"
-		desc_lbl.add_theme_color_override("font_color", Color(0.8, 0.85, 0.92, 0.85))
-
-	# Bottom confirm button removed: opening/closing (✕) the window completes the check.
-	if is_instance_valid(app_login_action_btn):
-		app_login_action_btn.hide()
-
-func _setup_file_explorer_window_style(_thai_font: FontFile, _mono_font: FontFile) -> void:
-	if not file_explorer_window:
+	phone_panel = PHONE_PANEL_SCENE.instantiate() as PhonePanelController
+	if not phone_panel:
 		return
+	phone_panel.name = "PhonePanel"
+	phone_panel._show_contact_switcher = false
+	phone_panel.current_contact = "march"
+	canvas.add_child(phone_panel)
+	phone_panel.set_bottom_inset(30.0)
+	var inv_s5 = get_node_or_null("/root/InventoryManager")
+	var s5_intro_sent: bool = false
+	if inv_s5 and "playground_state" in inv_s5 and inv_s5.playground_state:
+		s5_intro_sent = inv_s5.playground_state.get_story_flag("scene05_intro_sent", false)
+		inv_s5.playground_state.set_story_flag("scene05_intro_sent", true)
+	if not s5_intro_sent:
+		phone_panel.append_chat_entry("march", "March", "เปิดเครื่องเต่าดำแล้วนะน้อง! ก่อนเสียบแฟลชไดรฟ์ EV-01 ต้องเตรียมเครื่องแยกส่วน (Isolation) ให้ครบก่อน", "21:42", "normal")
+		phone_panel.append_chat_entry("march", "March", "ลองเปิดแอป 'ตั้งค่าระบบ' เพื่อตัด Wi-Fi เช็คบัญชี และตรวจพื้นที่ไดรฟ์ C: ให้ครบทั้ง 3 ข้อนะ (กด [T] ดูรายการภารกิจได้)", "21:42", "smile")
+	phone_panel.set_tasks([
+		{"id": "wifi_disabled", "text": "ตัดการเชื่อมต่อ Wi-Fi (ผ่าน Settings > Network หรือปุ่มมุมขวาล่าง)", "completed": false},
+		{"id": "personal_accounts_unlinked", "text": "ตรวจ Settings > Accounts ยืนยันไม่ผูกบัญชีส่วนตัว", "completed": false},
+		{"id": "no_important_files", "text": "ตรวจ Settings > Storage (C:) ยืนยันไม่พบไฟล์สำคัญตกค้าง", "completed": false}
+	])
+	phone_panel.open_phone("task")
+	# Phone panel is May's separate mobile phone overlay opened via [C] / [T] (not an app on the offline notebook taskbar)
 
-	var win_sb := StyleBoxFlat.new()
-	win_sb.bg_color = Color(0.08, 0.11, 0.16, 0.98)
-	win_sb.border_width_left = 0
-	win_sb.border_width_top = 0
-	win_sb.border_width_right = 0
-	win_sb.border_width_bottom = 0
-	win_sb.border_color = Color(0.3, 0.65, 0.85, 0.9)
-	win_sb.corner_radius_top_left = 0
-	win_sb.corner_radius_top_right = 0
-	win_sb.corner_radius_bottom_right = 0
-	win_sb.corner_radius_bottom_left = 0
-	win_sb.content_margin_left = 12.0
-	win_sb.content_margin_top = 8.0
-	win_sb.content_margin_right = 12.0
-	win_sb.content_margin_bottom = 10.0
-	win_sb.shadow_size = 8
-	win_sb.shadow_color = Color(0, 0, 0, 0.5)
-	file_explorer_window.add_theme_stylebox_override("panel", win_sb)
+func _toggle_phone(target_mode: String = "") -> void:
+	if not phone_panel:
+		return
+	if target_mode.is_empty():
+		if phone_panel.visible:
+			phone_panel.close_phone()
+		else:
+			phone_panel.open_phone("task")
+	else:
+		phone_panel.toggle_phone(target_mode)
+	if phone_panel.visible:
+		phone_panel.z_as_relative = false
+		phone_panel.z_index = 310
+	_refresh_phone_taskbar_style()
 
-	var title_lbl: Label = file_explorer_window.find_child("Title", true, false) as Label
-	if title_lbl:
-		title_lbl.text = "พื้นที่จัดเก็บหลัก (Local Storage C:) — TaoDam Lab"
-		title_lbl.theme_type_variation = &"WindowTitleLabel"
+func _refresh_phone_taskbar_style() -> void:
+	if not is_instance_valid(_phone_taskbar_btn) or not phone_panel:
+		return
+	var is_open: bool = phone_panel.visible
+	var sb := StyleBoxFlat.new()
+	sb.content_margin_left = 6.0
+	sb.content_margin_right = 6.0
+	sb.content_margin_top = 2.0
+	sb.content_margin_bottom = 2.0
+	sb.bg_color = Color(0.18, 0.42, 0.74, 0.96) if is_open else Color(0.76, 0.79, 0.84, 0.95)
+	_phone_taskbar_btn.add_theme_stylebox_override("normal", sb)
+	_phone_taskbar_btn.add_theme_stylebox_override("hover", sb)
+	_phone_taskbar_btn.add_theme_stylebox_override("pressed", sb)
+	_phone_taskbar_btn.add_theme_color_override("font_color", Color(1, 1, 1, 1) if is_open else Color(0.12, 0.16, 0.22, 1))
 
-	var close_btn: Button = file_explorer_window.find_child("FileExplorerCloseBtn", true, false) as Button
-	if close_btn:
-		close_btn.theme_type_variation = &"WindowControlButton"
-		close_btn.custom_minimum_size = Vector2(24, 22)
-		close_btn.text = "✕"
-		var title_bar_parent := close_btn.get_parent()
-		if title_bar_parent and not title_bar_parent.has_node("FileExplorerMinBtn"):
-			var min_btn := Button.new()
-			min_btn.name = "FileExplorerMinBtn"
-			min_btn.theme_type_variation = &"WindowControlButton"
-			min_btn.custom_minimum_size = Vector2(24, 22)
-			min_btn.text = "─"
-			min_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			min_btn.pressed.connect(func() -> void:
-				if file_explorer_window:
-					file_explorer_window.hide()
-					var tabs: HBoxContainer = notebook_screen.find_child("TaskbarTabsContainer", true, false) as HBoxContainer if notebook_screen else null
-					if tabs and has_node("/root/GlobalSettings"):
-						GlobalSettings.set_taskbar_tab_active(tabs, null)
-			)
-			title_bar_parent.add_child(min_btn)
-			title_bar_parent.move_child(min_btn, close_btn.get_index())
+func _set_wifi_connected(is_conn: bool) -> void:
+	_wifi_disconnected = not is_conn
+	_apply_wifi_ui()
+	if settings_app and settings_app.has_method("sync_wifi_state"):
+		settings_app.call("sync_wifi_state", is_conn)
+	if checklist and checklist.has_method("update_condition"):
+		checklist.update_condition("wifi_disabled", _wifi_disconnected)
+		checklist.update_condition("lan_unplugged", _wifi_disconnected)
+	if phone_panel:
+		phone_panel.set_task_completed("wifi_disabled", _wifi_disconnected)
+	_save_taodam_state()
+	_check_isolation_complete()
 
-	var status_lbl: Label = file_explorer_window.find_child("EmptyLabel", true, false) as Label
-	if status_lbl:
-		status_lbl.text = "สำรวจไดรฟ์ C: เรียบร้อย — ไม่พบไฟล์สำคัญที่ไม่ได้สำรองข้อมูล"
-		status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+func _apply_wifi_ui() -> void:
+	if _wifi_tray_btn:
+		_wifi_tray_btn.icon = preload("res://assets/Icon32x32/world_disable.png") if _wifi_disconnected else preload("res://assets/Icon32x32/world_enable.png")
+		_wifi_tray_btn.text = "No Net" if _wifi_disconnected else "Wi-Fi"
+	if _wifi_status_lbl:
+		_wifi_status_lbl.text = "สถานะ: ตัดการเชื่อมต่อแล้ว (Disconnected)" if _wifi_disconnected else "สถานะ: เชื่อมต่ออยู่ (Connected)"
+		_wifi_status_lbl.add_theme_color_override("font_color", Color(0.38, 0.92, 0.56, 1.0) if _wifi_disconnected else Color(0.95, 0.35, 0.35, 1.0))
+	if _ssid_lbl:
+		_ssid_lbl.text = "เครือข่าย: ไม่ได้เชื่อมต่อ (Disconnected)" if _wifi_disconnected else "เครือข่าย: Lab-WiFi-5G"
+	if _wifi_toggle_btn:
+		_wifi_toggle_btn.text = "เปิด Wi-Fi อีกครั้ง" if _wifi_disconnected else "ปิด Wi-Fi (ตัดเน็ต)"
+	if _wifi_sync_lbl:
+		_wifi_sync_lbl.text = "CloudSync: ปิดการทำงาน (Offline)" if _wifi_disconnected else "CloudSync: กำลังทำงาน (Active)"
 
-	var desc_lbl: Label = file_explorer_window.find_child("DescLabel", true, false) as Label
-	if desc_lbl:
-		desc_lbl.text = "เครื่องเต่าดำเป็นเครื่องสำหรับวิเคราะห์มัลแวร์โดยเฉพาะ ไม่มีไฟล์เอกสารงานกลุ่มหรือข้อมูลส่วนตัวหลงเหลือ"
-
-	# Bottom confirm button removed: player closes the window with the top-right ✕.
-	if is_instance_valid(file_explorer_action_btn):
-		file_explorer_action_btn.hide()
-
-func _on_evfile_icon_pressed() -> void:
-	var all_met: bool = false
-	if checklist and checklist.has_method("is_all_conditions_met"):
-		all_met = checklist.is_all_conditions_met()
-	elif checklist and "is_resolved" in checklist:
-		all_met = checklist.is_resolved
-
-	if not all_met:
-		if checklist and checklist.has_method("submit_puzzle"):
+func _check_isolation_complete() -> void:
+	if _wifi_disconnected and _personal_accounts_unlinked and _no_important_files:
+		if checklist and checklist.has_method("submit_puzzle") and not checklist.is_resolved:
 			var cur_vals: Variant = checklist._checklist_values() if checklist.has_method("_checklist_values") else null
 			checklist.submit_puzzle(cur_vals)
-		_show_isolation_breach_popup()
-	else:
 		_on_checklist_completed()
 
-func _show_isolation_breach_popup() -> void:
-	if not _breach_popup:
-		_breach_popup = ISOLATION_BREACH_POPUP_SCENE.instantiate() as PanelContainer
-		if not _breach_popup:
-			return
-		if _breach_popup.has_signal("close_requested"):
-			_breach_popup.connect("close_requested", _on_breach_popup_close_pressed)
+func _open_window(app_node: Control, title: String, icon_tex: Texture2D, force_open: bool = false) -> bool:
+	if not app_node:
+		return false
+	var tabs := _get_taskbar_tabs()
+	if has_node("/root/GlobalSettings"):
+		if force_open:
+			app_node.show()
+			GlobalSettings.register_taskbar_tab(tabs, app_node, title, icon_tex)
+			GlobalSettings.os_focus_window(app_node)
+			return true
+		return GlobalSettings.os_toggle_window(app_node, tabs, title, icon_tex)
+	app_node.show()
+	return true
 
-		var target_parent: Node = get_node_or_null("CanvasLayer")
-		if not target_parent:
-			target_parent = self
-		target_parent.add_child(_breach_popup)
+func _on_settings_pressed() -> void:
+	_open_window(settings_app, "ตั้งค่าระบบ", preload("res://assets/Icon32x32/settings_gear.png"))
 
-		var header_bar: Control = _breach_popup.find_child("TitleBar", true, false) as Control
-		if header_bar:
-			_make_window_draggable(_breach_popup, header_bar)
+func _open_settings_tab(tab_id: String) -> void:
+	_open_window(settings_app, "ตั้งค่าระบบ", preload("res://assets/Icon32x32/settings_gear.png"), true)
+	if settings_app and settings_app.has_method("open_tab"):
+		settings_app.call("open_tab", tab_id)
 
-	# Dynamic simulation logs based on missed conditions
-	var vals: Dictionary = {}
-	if checklist and checklist.has_method("_checklist_values"):
-		vals = checklist._checklist_values()
+func _on_inspector_pressed() -> void:
+	_open_window(inspector_app, "Inspector", preload("res://assets/Icon32x32/eye.png"))
 
-	var log_lines: Array[String] = []
-	if not vals.get("wifi_disabled", false):
-		log_lines.append("• [color=#ff7777]ตรวจพบการเชื่อมต่อเครือข่ายไร้สายยังเปิดอยู่:[/color] มัลแวร์พยายามส่ง Beacon ออกไปยัง C2 Server ทันทีที่เสียบไดรฟ์!")
-	if not vals.get("personal_accounts_unlinked", false):
-		log_lines.append("• [color=#ff7777]ตรวจพบบัญชีในเครื่องยังไม่ได้ตรวจสอบในตั้งค่าระบบ:[/color] มีความเสี่ยงที่โทเคนหรือข้อมูลผู้ใช้จะถูกส่งออกภายนอก!")
-	if not vals.get("no_important_files", false):
-		log_lines.append("• [color=#ff7777]ตรวจพบพื้นที่จัดเก็บหลักยังไม่ได้รับการสำรวจ:[/color] มีความเสี่ยงที่ข้อมูลภายในเครื่องวิเคราะห์จะได้รับความเสียหาย!")
+func _on_decoder_pressed() -> void:
+	_open_window(decoder_app, "Decoder", preload("res://assets/Icon32x32/tools.png"))
 
-	if log_lines.is_empty():
-		log_lines.append("• ตรวจพบเงื่อนไขการกักกันระบบยังไม่ครบถ้วน กรุณาดำเนินการตามเป้าหมายใน Checklist ให้ครบ")
+func _on_cmd_pressed() -> void:
+	var opened := _open_window(terminal_app, "CMD", preload("res://assets/Icon32x32/script_text.png"))
+	if opened and terminal_app and terminal_app.has_method("open_terminal"):
+		terminal_app.call("open_terminal")
 
-	var bbcode_text: String = "[color=#ffcccc]ตรวจพบการพยายามเปิดแฟลชไดรฟ์หลักฐาน EV-01 ทั้งที่เงื่อนไข Isolation ยังไม่ครบทุกข้อ!
+func _position_app_window(app_node: Control, target_size: Vector2, min_size: Vector2, target_pos: Vector2) -> void:
+	if not app_node:
+		return
+	app_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	app_node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var box := app_node.get_node_or_null("ColorRect") as Control
+	if not box:
+		box = app_node.get_node_or_null("WindowPanel") as Control
+	if box:
+		box.mouse_filter = Control.MOUSE_FILTER_STOP
+		box.grow_horizontal = Control.GROW_DIRECTION_END
+		box.grow_vertical = Control.GROW_DIRECTION_END
+		box.anchor_left = 0.0
+		box.anchor_top = 0.0
+		box.anchor_right = 0.0
+		box.anchor_bottom = 0.0
+		box.offset_left = target_pos.x
+		box.offset_top = target_pos.y
+		box.offset_right = target_pos.x + target_size.x
+		box.offset_bottom = target_pos.y + target_size.y
+		box.custom_minimum_size = min_size
 
-" + "\n".join(log_lines) + "
-
-[color=#ffff66]หลัก Forensic: ต้องตัดการเชื่อมต่อเครือข่ายและตรวจสอบความพร้อมของระบบก่อนเสียบสื่อหลักฐานเสมอ[/color][/color]"
-
-	if _breach_popup.has_method("set_description_bbcode"):
-		_breach_popup.call("set_description_bbcode", bbcode_text)
-	else:
-		var desc_label: RichTextLabel = _breach_popup.find_child("BreachDesc", true, false) as RichTextLabel
-		if desc_label:
-			desc_label.text = bbcode_text
-
-	_breach_popup.show()
-	_breach_popup.move_to_front()
-	var gs = get_node_or_null("/root/GlobalSettings")
-	if gs and gs.has_method("play_sfx"):
-		gs.call("play_sfx", "notify_alert")
-
-func _on_breach_popup_close_pressed() -> void:
-	# Close the alert and return the player to the checklist flow immediately.
-	if is_instance_valid(_breach_popup):
-		_breach_popup.hide()
-	_reset_idle_timer()
-	if checklist:
-		checklist.visible = true
-		var feedback: Label = checklist.find_child("FeedbackLabel", true, false) as Label
-		if feedback:
-			feedback.text = ""
+func _wire_app_lifecycle(app_node: Control) -> void:
+	if not app_node:
+		return
+	var tabs := _get_taskbar_tabs()
+	if app_node.has_signal("minimized"):
+		app_node.connect("minimized", func() -> void:
+			if has_node("/root/GlobalSettings"):
+				GlobalSettings.os_hide_window(app_node)
+		)
+	if app_node.has_signal("closed"):
+		app_node.connect("closed", func() -> void:
+			if tabs and has_node("/root/GlobalSettings"):
+				GlobalSettings.remove_taskbar_tab(tabs, app_node)
+		)
 
 func _on_checklist_completed() -> void:
-	_reset_idle_timer()
-	if app_login_window:
-		app_login_window.hide()
-	if file_explorer_window:
-		file_explorer_window.hide()
-	if guide_label:
-		guide_label.text = "✅ ยืนยันการ Isolate เต่าดำครบถ้วนแล้ว! ดับเบิลคลิกไอคอน EV-01 เพื่อเริ่มการสืบสวน"
+	if settings_app:
+		settings_app.hide()
+	# Paced Note #2 (Isolation & Air-Gap) awarded right here — 1 note at a time!
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv and inv.has_method("award_knowledge_note"):
+		if not inv.has_knowledge_note("note_isolation_logs"):
+			inv.award_knowledge_note("note_isolation_logs", self)
 	if completion_panel:
 		completion_panel.show()
+		completion_panel.move_to_front()
 
 func _on_continue_to_investigation() -> void:
+	_save_taodam_state(true)
 	var result: Error = GlobalSettings.change_scene_preloaded(get_tree(), SCENE_06_INVESTIGATION_PATH) if has_node("/root/GlobalSettings") else get_tree().change_scene_to_file(SCENE_06_INVESTIGATION_PATH)
 	if result != OK:
 		push_error("Unable to load Scene 6 Investigation: %s (error %d)" % [SCENE_06_INVESTIGATION_PATH, result])
+
+func _setup_layer_hierarchy() -> void:
+	if notebook_screen:
+		var taskbar := notebook_screen.find_child("Taskbar", true, false) as Control
+		if taskbar:
+			taskbar.z_as_relative = false
+			taskbar.z_index = 300
+		var start_popup := notebook_screen.find_child("StartMenuPopup", true, false) as Control
+		if start_popup:
+			start_popup.z_as_relative = false
+			start_popup.z_index = 320
+		if _wifi_popup:
+			_wifi_popup.z_as_relative = false
+			_wifi_popup.z_index = 320
+	if phone_panel:
+		phone_panel.z_as_relative = false
+		phone_panel.z_index = 310
+	if completion_panel:
+		completion_panel.z_as_relative = false
+		completion_panel.z_index = 350
+
+func _setup_exit_anytime_button() -> void:
+	if not notebook_screen:
+		return
+	var taskbar_hbox: HBoxContainer = notebook_screen.find_child("TaskbarHBox", true, false) as HBoxContainer
+	if not taskbar_hbox:
+		var tabs := _get_taskbar_tabs()
+		if tabs and tabs.get_parent() is HBoxContainer:
+			taskbar_hbox = tabs.get_parent() as HBoxContainer
+	if not taskbar_hbox or taskbar_hbox.has_node("ExitTaoDamBtn"):
+		return
+	var exit_btn := Button.new()
+	exit_btn.name = "ExitTaoDamBtn"
+	exit_btn.text = "Exit"
+	exit_btn.tooltip_text = "ออกจากหน้าจอเต่าดำกลับห้องนอนได้ทุกเมื่อ (บันทึกความคืบหน้าอัตโนมัติ)"
+	exit_btn.custom_minimum_size = Vector2(58, 24)
+	exit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var thai_font: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
+	if thai_font:
+		exit_btn.add_theme_font_override("font", thai_font)
+	exit_btn.add_theme_font_size_override("font_size", 11)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.62, 0.14, 0.16, 0.96)
+	sb.content_margin_left = 8.0
+	sb.content_margin_right = 8.0
+	sb.content_margin_top = 2.0
+	sb.content_margin_bottom = 2.0
+	var sb_h := sb.duplicate() as StyleBoxFlat
+	sb_h.bg_color = Color(0.78, 0.18, 0.20, 1.0)
+	var sb_p := sb.duplicate() as StyleBoxFlat
+	sb_p.bg_color = Color(0.48, 0.10, 0.12, 1.0)
+	exit_btn.add_theme_stylebox_override("normal", sb)
+	exit_btn.add_theme_stylebox_override("hover", sb_h)
+	exit_btn.add_theme_stylebox_override("pressed", sb_p)
+	exit_btn.add_theme_stylebox_override("focus", sb_h)
+	exit_btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	exit_btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
+	exit_btn.add_theme_color_override("font_pressed_color", Color(1, 1, 1, 1))
+	exit_btn.add_theme_color_override("font_focus_color", Color(1, 1, 1, 1))
+	exit_btn.pressed.connect(_leave_taodam_to_bedroom)
+	taskbar_hbox.add_child(exit_btn)
+	var wifi_btn := taskbar_hbox.find_child("WifiTrayButton", true, false)
+	if wifi_btn and wifi_btn.get_parent() == taskbar_hbox:
+		taskbar_hbox.move_child(exit_btn, wifi_btn.get_index())
+
+func _save_taodam_state(isolation_done: bool = false) -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if not inv or not ("playground_state" in inv) or not inv.playground_state:
+		return
+	inv.playground_state.save_taodam_scene05({
+		"wifi_disconnected": _wifi_disconnected,
+		"personal_accounts_unlinked": _personal_accounts_unlinked,
+		"no_important_files": _no_important_files,
+		"isolation_completed": isolation_done
+	})
+
+func _restore_taodam_state() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if not inv or not ("playground_state" in inv) or not inv.playground_state:
+		return
+	var s5: Dictionary = inv.playground_state.get_taodam_scene05()
+	if bool(s5.get("wifi_disconnected", false)):
+		_wifi_disconnected = true
+		_apply_wifi_ui()
+		if settings_app:
+			settings_app.call("sync_wifi_state", false)
+		if checklist and checklist.has_method("update_condition"):
+			checklist.update_condition("wifi_disabled", true)
+			checklist.update_condition("lan_unplugged", true)
+		if phone_panel:
+			phone_panel.set_task_completed("wifi_disabled", true)
+	if bool(s5.get("personal_accounts_unlinked", false)):
+		_personal_accounts_unlinked = true
+		if settings_app:
+			settings_app.call("sync_accounts_verified", true)
+		if checklist and checklist.has_method("update_condition"):
+			checklist.update_condition("personal_accounts_unlinked", true)
+		if phone_panel:
+			phone_panel.set_task_completed("personal_accounts_unlinked", true)
+	if bool(s5.get("no_important_files", false)):
+		_no_important_files = true
+		if settings_app:
+			settings_app.call("sync_storage_verified", true)
+		if checklist and checklist.has_method("update_condition"):
+			checklist.update_condition("no_important_files", true)
+		if phone_panel:
+			phone_panel.set_task_completed("no_important_files", true)
+
+func _leave_taodam_to_bedroom() -> void:
+	_save_taodam_state(false)
+	var result: Error = GlobalSettings.change_scene_preloaded(get_tree(), SCENE_04_BEDROOM_PATH) if has_node("/root/GlobalSettings") else get_tree().change_scene_to_file(SCENE_04_BEDROOM_PATH)
+	if result != OK:
+		push_error("Unable to return to Scene 4 bedroom: %s (error %d)" % [SCENE_04_BEDROOM_PATH, result])

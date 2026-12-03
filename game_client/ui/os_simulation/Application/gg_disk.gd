@@ -1,20 +1,26 @@
 class_name GGDiskApp extends Control
 
 signal folder_downloaded
+signal backup_requested
+signal wrong_recovery_action(message: String)
 signal minimize_requested
 signal close_requested
 
 const FONT_MONO: FontFile = preload("res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf")
+const FONT_THAI: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
+const ICON_CLOCK: Texture2D = preload("res://assets/Icon32x32/clock.png")
 
 @onready var hide_button: Button = $ColorRect/VBoxContainer/ColorRect/space/HBoxContainer2/HBoxContainer/Hide
 @onready var exit_button: Button = $ColorRect/VBoxContainer/ColorRect/space/HBoxContainer2/HBoxContainer/Exit
 var maximize_button: Button = null
 
 @onready var download_button: Button = $ColorRect/VBoxContainer/Utility/IconBar/Download
+@onready var history_button: Button = get_node_or_null("ColorRect/VBoxContainer/Utility/IconBar/History") as Button
 @onready var report_item: PanelContainer = $ColorRect/VBoxContainer/MarginContainer/GridContainer/PanelContainer
 @onready var title_label: Label = $ColorRect/VBoxContainer/ColorRect/space/HBoxContainer2/Label
 
 var _is_downloaded: bool = false
+var _is_recovery_mode: bool = false
 var _is_maximized: bool = false
 var _pre_maximize_pos: Vector2 = Vector2(90, 45)
 var _pre_maximize_size: Vector2 = Vector2(300, 180)
@@ -29,20 +35,87 @@ func _ready() -> void:
 	_apply_modern_styling()
 
 	_setup_window_buttons()
-	if download_button:
-		if not download_button.pressed.is_connected(_on_download_pressed):
-			download_button.pressed.connect(_on_download_pressed)
-		download_button.custom_minimum_size = Vector2(12, 10)
-		download_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		download_button.tooltip_text = "ดาวน์โหลดโฟลเดอร์งานกลุ่ม (Download Folder)"
+	_setup_utility_icon_buttons()
 	
-	# Clicking on the report panel or download icon also triggers download
-	if report_item:
+	# Wire all file cards inside GridContainer (normal mode -> download on report; recovery mode -> warn wrong click!)
+	var grid_box := find_child("GridContainer", true, false) as GridContainer
+	if grid_box:
+		for child in grid_box.get_children():
+			if child is PanelContainer:
+				var card := child as PanelContainer
+				_set_mouse_filter_recursive(card, Control.MOUSE_FILTER_IGNORE)
+				card.mouse_filter = Control.MOUSE_FILTER_STOP
+				card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+				var is_rep: bool = (card == report_item)
+				if not card.has_meta("_gg_card_wired"):
+					card.set_meta("_gg_card_wired", true)
+					card.gui_input.connect(func(event: InputEvent) -> void:
+						_on_file_card_gui_input(event, is_rep)
+					)
+	elif report_item:
 		_set_mouse_filter_recursive(report_item, Control.MOUSE_FILTER_IGNORE)
 		report_item.mouse_filter = Control.MOUSE_FILTER_STOP
 		report_item.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		if not report_item.gui_input.is_connected(_on_report_item_gui_input):
 			report_item.gui_input.connect(_on_report_item_gui_input)
+
+func _setup_utility_icon_buttons() -> void:
+	var icon_sb_norm := StyleBoxFlat.new()
+	icon_sb_norm.bg_color = Color(0.92, 0.95, 0.99, 1.0)
+	icon_sb_norm.border_width_left = 1
+	icon_sb_norm.border_width_top = 1
+	icon_sb_norm.border_width_right = 1
+	icon_sb_norm.border_width_bottom = 1
+	icon_sb_norm.border_color = Color(0.76, 0.82, 0.90, 1.0)
+	icon_sb_norm.corner_radius_top_left = 5
+	icon_sb_norm.corner_radius_top_right = 5
+	icon_sb_norm.corner_radius_bottom_left = 5
+	icon_sb_norm.corner_radius_bottom_right = 5
+	icon_sb_norm.content_margin_left = 4.0
+	icon_sb_norm.content_margin_right = 4.0
+	icon_sb_norm.content_margin_top = 4.0
+	icon_sb_norm.content_margin_bottom = 4.0
+
+	var icon_sb_hover := icon_sb_norm.duplicate() as StyleBoxFlat
+	icon_sb_hover.bg_color = Color(0.82, 0.90, 0.99, 1.0)
+	icon_sb_hover.border_color = Color(0.16, 0.48, 0.85, 1.0)
+
+	var icon_sb_press := icon_sb_norm.duplicate() as StyleBoxFlat
+	icon_sb_press.bg_color = Color(0.72, 0.84, 0.98, 1.0)
+	icon_sb_press.border_color = Color(0.08, 0.36, 0.72, 1.0)
+
+	if download_button:
+		download_button.show()
+		download_button.text = ""
+		download_button.expand_icon = true
+		download_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		download_button.custom_minimum_size = Vector2(28, 28)
+		download_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		download_button.tooltip_text = "ดาวน์โหลดโฟลเดอร์งานกลุ่ม (Download Folder)"
+		download_button.add_theme_stylebox_override("normal", icon_sb_norm)
+		download_button.add_theme_stylebox_override("hover", icon_sb_hover)
+		download_button.add_theme_stylebox_override("pressed", icon_sb_press)
+		download_button.add_theme_stylebox_override("focus", icon_sb_hover)
+		if not download_button.pressed.is_connected(_on_download_pressed):
+			download_button.pressed.connect(_on_download_pressed)
+
+	if not history_button:
+		history_button = find_child("History", true, false) as Button
+	if history_button:
+		history_button.show()
+		history_button.text = ""
+		history_button.icon = ICON_CLOCK
+		history_button.expand_icon = true
+		history_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		history_button.custom_minimum_size = Vector2(28, 28)
+		history_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		history_button.tooltip_text = "ประวัติเวอร์ชันและการสำรองข้อมูล (Backup & Version History)"
+		history_button.add_theme_stylebox_override("normal", icon_sb_norm)
+		history_button.add_theme_stylebox_override("hover", icon_sb_hover)
+		history_button.add_theme_stylebox_override("pressed", icon_sb_press)
+		history_button.add_theme_stylebox_override("focus", icon_sb_hover)
+		if not history_button.pressed.is_connected(_on_backup_button_pressed):
+			history_button.pressed.connect(_on_backup_button_pressed)
 
 func _apply_modern_styling() -> void:
 	var win := get_node_or_null("ColorRect") as Control
@@ -129,11 +202,38 @@ func _set_mouse_filter_recursive(node: Node, filter_mode: Control.MouseFilter) -
 			child.mouse_filter = filter_mode
 			_set_mouse_filter_recursive(child, filter_mode)
 
-func _on_report_item_gui_input(event: InputEvent) -> void:
+func set_recovery_mode(enabled: bool) -> void:
+	_is_recovery_mode = enabled
+	_setup_utility_icon_buttons()
+	if not enabled:
+		return
+	if title_label:
+		title_label.text = "(GG Disk) Project/CyberSecurity — Cloud Drive"
+	if download_button:
+		download_button.show()
+		download_button.disabled = false
+		download_button.tooltip_text = "ดาวน์โหลดโฟลเดอร์งานกลุ่ม (Download Folder)"
+	if history_button:
+		history_button.show()
+		history_button.tooltip_text = "ประวัติเวอร์ชันและการสำรองข้อมูล (Backup & Version History)"
+
+func _on_backup_button_pressed() -> void:
+	backup_requested.emit()
+
+func _on_file_card_gui_input(event: InputEvent, is_report: bool) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_trigger_download()
+		if _is_recovery_mode:
+			wrong_recovery_action.emit("ไม่ถูกต้อง! กดที่ตัวไฟล์โดยตรงจะไม่ได้เวอร์ชันสำรอง กรุณากดปุ่มไอคอนที่ถูกต้องด้านบนของ GG Disk")
+		elif is_report:
+			_trigger_download()
+
+func _on_report_item_gui_input(event: InputEvent) -> void:
+	_on_file_card_gui_input(event, true)
 
 func _on_download_pressed() -> void:
+	if _is_recovery_mode:
+		wrong_recovery_action.emit("ไม่ถูกต้อง! ปุ่มนี้คือดาวน์โหลดไฟล์ล่าสุด (ซึ่งเป็นไฟล์ที่เสียหาย) กรุณาเลือกปุ่มประวัติเวอร์ชันสำรองแทน")
+		return
 	_trigger_download()
 
 func _trigger_download() -> void:

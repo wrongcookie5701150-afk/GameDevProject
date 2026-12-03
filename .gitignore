@@ -59,6 +59,7 @@ htmlcov/
 ehthumbs.db
 Thumbs.db
 desktop.ini
+*:Zone.Identifier
 
 # ==========================================
 # Local Tooling & Temporary Files

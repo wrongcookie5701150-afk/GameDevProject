@@ -24,131 +24,121 @@ const ICON_LOCK: Texture2D = preload("res://assets/Icon32x32/lock.png")
 const ICON_CHECK: Texture2D = preload("res://assets/Icon32x32/checkmark.png")
 
 # ---------------------------------------------------------------------------
-# 1. ข้อมูลคำถามแบบเติมคำด้วย Dropdown 6 ช่อง (ข้อ 1, 3, 4, 5, 6, 10 เดิม = 6 คะแนน)
+# ส่วนที่ 1: ติ๊กเลือกสัญญาณของมัลแวร์ / ภัยคุกคามพื้นฐาน (เลือก 3 ข้อ = 3 คะแนน)
 # ---------------------------------------------------------------------------
-const DROPDOWN_QUESTIONS: Array[Dictionary] = [
+const PART1_MALWARE_OPTIONS: Array[Dictionary] = [
+	{
+		"id": "macro_prompt",
+		"text": "ไฟล์แนบจากผู้ส่งที่ไม่คุ้นเคยเด้งเตือนให้กดเปิดสคริปต์อัตโนมัติ (Enable Macro / Content) ก่อนอ่านเนื้อหา",
+		"is_correct": true
+	},
+	{
+		"id": "spoof_domain",
+		"text": "ได้รับอีเมลเร่งด่วนให้คลิกลิงก์ล็อกอิน แต่ชื่อโดเมนหลังเครื่องหมาย @ สะกดผิดเพี้ยนจากของจริงเล็กน้อย",
+		"is_correct": true
+	},
+	{
+		"id": "odd_behavior",
+		"text": "คอมพิวเตอร์เปิดหน้าต่างแปลกปลอมเอง ไฟล์เอกสารเสียหายเปิดไม่ได้ และมีโปรเซสไม่รู้จักทำงานเบื้องหลัง",
+		"is_correct": true
+	},
+	{
+		"id": "normal_os_update",
+		"text": "ระบบปฏิบัติการแจ้งเตือนให้อัปเดตแพตช์ความปลอดภัยตามรอบปกติผ่านเมนูการตั้งค่าของระบบ",
+		"is_correct": false
+	},
+	{
+		"id": "cloud_version_view",
+		"text": "การเปิดดูประวัติการแก้ไขเอกสาร (Version History) บนพื้นที่คลาวด์ส่วนตัวที่ล็อกอินไว้",
+		"is_correct": false
+	},
+	{
+		"id": "verified_share",
+		"text": "การส่งไฟล์รูปภาพและเอกสารให้เพื่อนร่วมงานผ่านช่องทางที่ยืนยันตัวตนผู้รับเรียบร้อยแล้ว",
+		"is_correct": false
+	}
+]
+
+# ---------------------------------------------------------------------------
+# ส่วนที่ 2: ลากวางจับคู่คำศัพท์ภัยคุกคาม 3 ตัว กับความหมาย (3 คะแนน)
+# (Typosquatting, Phishing, Ransomware)
+# ---------------------------------------------------------------------------
+const PART2_MATCH_SLOTS: Array[Dictionary] = [
+	{
+		"expected_id": "typosquatting",
+		"definition": "การจดชื่อเว็บไซต์หรือโดเมนอีเมลให้สะกดคล้ายของจริง (เช่น สลับหรือเพิ่มตัวอักษร) เพื่อหลอกให้ผู้ใช้เข้าใจผิด"
+	},
+	{
+		"expected_id": "phishing",
+		"definition": "การปลอมแปลงอีเมลหรือข้อความเป็นบุคคล/หน่วยงานที่น่าเชื่อถือ เพื่อหลอกให้คลิกลิงก์ โหลดไฟล์ หรือกรอกข้อมูลสำคัญ"
+	},
+	{
+		"expected_id": "ransomware",
+		"definition": "มัลแวร์ที่เข้าล็อกหรือเข้ารหัสไฟล์ข้อมูลบนเครื่องของเหยื่อจนเปิดใช้งานไม่ได้ เพื่อข่มขู่หรือเรียกค่าไถ่"
+	}
+]
+
+const PART2_TERM_POOL: Array[Dictionary] = [
+	{"id": "typosquatting", "short": "Typosquatting (การเลียนแบบชื่อโดเมน)"},
+	{"id": "phishing", "short": "Phishing (การหลอกลวงผ่านอีเมล/ข้อความ)"},
+	{"id": "ransomware", "short": "Ransomware (มัลแวร์เรียกค่าไถ่)"}
+]
+
+# ---------------------------------------------------------------------------
+# ส่วนที่ 3: ความรู้พื้นฐานด้านการสำรองข้อมูล (Backup — 4 คะแนน: 2 Dropdown + 2 CheckBox)
+# ---------------------------------------------------------------------------
+const PART3_DROPDOWN_QUESTIONS: Array[Dictionary] = [
 	{
 		"blank_id": 1,
-		"label": "ช่องว่าง __(1)__ :",
-		"correct_id": "phishing_spoof",
+		"label": "ข้อ 3.1 เป้าหมายหลักของการสำรองข้อมูล (Data Backup) คือข้อใด?",
+		"correct_id": "restore_copy",
 		"options": [
-			["-- เลือกคำตอบช่อง (1) --", ""],
-			["อีเมลล่อลวงที่ปลอมแปลงชื่อหรือโดเมนผู้ส่งให้คล้ายคลึงกับหน่วยงานที่เหยื่อคุ้นเคย", "phishing_spoof"],
-			["อีเมลแจ้งเตือนอัตโนมัติที่แนบใบรับรองความปลอดภัยดิจิทัล (SSL Certificate) จากเซิร์ฟเวอร์หลัก", "ssl_notice"],
-			["ข้อความระบบที่ส่งผ่านโปรโตคอลเข้ารหัสต้นทางถึงปลายทาง (End-to-End Encryption) ขององค์กร", "e2ee_msg"],
-			["แพ็กเก็ตข้อมูลตรวจสอบสถานะเครือข่าย (Network Ping Request) ที่ส่งมาจากเกตเวย์ภายใน", "ping_packet"]
+			["-- เลือกคำตอบ --", ""],
+			["เก็บสำเนาไฟล์สำคัญไว้อีกแหล่งหนึ่ง เพื่อให้กู้คืนมาใช้งานได้เมื่อเครื่องพังหรือไฟล์เสียหาย", "restore_copy"],
+			["ช่วยให้คอมพิวเตอร์ประมวลผลเกมและโปรแกรมกราฟิกได้เร็วขึ้นสองเท่า", "speed_boost"],
+			["ช่วยลบประวัติการเข้าเว็บไซต์และคุกกี้ออกจากเบราว์เซอร์โดยอัตโนมัติ", "clear_history"],
+			["ทำให้ไม่ต้องตั้งรหัสผ่านหรืออัปเดตโปรแกรมป้องกันไวรัสอีกต่อไป", "no_password"]
 		]
 	},
 	{
 		"blank_id": 2,
-		"label": "ช่องว่าง __(2)__ :",
-		"correct_id": "malware_ransom",
+		"label": "ข้อ 3.2 หากสงสัยว่าเครื่องติดมัลแวร์ ควรทำอย่างไรกับอุปกรณ์สำรองข้อมูลหรือการซิงค์คลาวด์?",
+		"correct_id": "pause_isolate",
 		"options": [
-			["-- เลือกคำตอบช่อง (2) --", ""],
-			["โปรแกรมประสงค์ร้ายหรือมัลแวร์ที่ถูกตั้งค่าให้ล็อกรหัสและทำลายไฟล์ข้อมูลของผู้ใช้", "malware_ransom"],
-			["บริการจัดทำดัชนีค้นหาไฟล์อัตโนมัติ (Search Indexer) ที่กำลังสแกนพาร์ทิชันในฮาร์ดดิสก์", "search_indexer"],
-			["โมดูลตรวจสอบความเข้ากันได้ของไดรเวอร์ที่รันสคริปต์วิเคราะห์ฮาร์ดแวร์ในโหมดเบื้องหลัง", "driver_compat"],
-			["โปรเซสจัดการหน่วยความจำเสมือน (Virtual Memory Paging) ที่กำลังโอนย้ายข้อมูลลงดิสก์", "vmem_paging"]
-		]
-	},
-	{
-		"blank_id": 3,
-		"label": "ช่องว่าง __(3)__ :",
-		"correct_id": "disconnect_network",
-		"options": [
-			["-- เลือกคำตอบช่อง (3) --", ""],
-			["ตัดการเชื่อมต่ออินเทอร์เน็ตและเครือข่ายทั้งหมดเพื่อบล็อกการสื่อสารกับภายนอก", "disconnect_network"],
-			["สั่งบีบอัดโฟลเดอร์ระบบทั้งหมดเป็นไฟล์เดียวเพื่อจำกัดพื้นที่การทำงานของโปรเซสแปลกปลอม", "compress_sys"],
-			["เปลี่ยนสิทธิ์บัญชีผู้ใช้ปัจจุบันให้เป็น Guest ชั่วคราวขณะยังเชื่อมต่อเครือข่ายตามปกติ", "switch_guest"],
-			["ล้างข้อมูลในหน่วยความจำแคชของเบราว์เซอร์และรีเซ็ตค่า DNS ผ่านหน้าต่างคำสั่งระบบ", "clear_dns_cache"]
-		]
-	},
-	{
-		"blank_id": 4,
-		"label": "ช่องว่าง __(4)__ :",
-		"correct_id": "copy_isolated",
-		"options": [
-			["-- เลือกคำตอบช่อง (4) --", ""],
-			["คัดลอกไฟล์แยกออกมาตรวจสอบในพื้นที่จำกัดโดยไม่เปิดหรือแก้ไขไฟล์ต้นฉบับโดยตรง", "copy_isolated"],
-			["เปิดไฟล์ต้นฉบับในโหมดแก้ไขเพื่อบันทึกประวัติการเปลี่ยนแปลงลงในบันทึกของโปรแกรม", "open_edit_mode"],
-			["ย้ายไฟล์ต้นฉบับไปไว้ในโฟลเดอร์ระบบเพื่อให้วินโดวส์จำกัดสิทธิ์การเข้าถึงโดยอัตโนมัติ", "move_sys_folder"],
-			["เปลี่ยนนามสกุลไฟล์ต้นฉบับให้เป็นรูปแบบไฟล์ข้อความก่อนดับเบิลคลิกเปิดดูบนเครื่องเดิม", "rename_txt_open"]
-		]
-	},
-	{
-		"blank_id": 5,
-		"label": "ช่องว่าง __(5)__ :",
-		"correct_id": "file_checksum",
-		"options": [
-			["-- เลือกคำตอบช่อง (5) --", ""],
-			["ค่าลายนิ้วมือดิจิทัลของไฟล์ (File Checksum / Hash) ที่คำนวณจากเนื้อหาข้อมูลภายใน", "file_checksum"],
-			["ขนาดพื้นที่จัดเก็บจริงบนดิสก์ (Size on Disk) ที่แสดงในหน้าต่างคุณสมบัติของระบบไฟล์", "size_on_disk"],
-			["หมายเลขลำดับเซกเตอร์เริ่มต้น (Starting Cluster Number) ที่ระบบปฏิบัติการใช้เก็บข้อมูล", "cluster_num"],
-			["รายการสิทธิ์การเข้าถึงไฟล์ (Access Control List) ที่ระบุรายชื่อบัญชีผู้ใช้ในเครื่อง", "acl_list"]
-		]
-	},
-	{
-		"blank_id": 6,
-		"label": "ช่องว่าง __(6)__ :",
-		"correct_id": "multi_location_backup",
-		"options": [
-			["-- เลือกคำตอบช่อง (6) --", ""],
-			["การสำรองข้อมูลแยกเก็บไว้หลายแหล่ง ทั้งในอุปกรณ์คนละประเภทและพื้นที่จัดเก็บนอกเครื่อง", "multi_location_backup"],
-			["การแบ่งพาร์ทิชันฮาร์ดดิสก์ในเครื่องเดิมออกเป็นหลายไดรฟ์แล้วคัดลอกไฟล์ไว้ทุกพาร์ทิชัน", "same_disk_partition"],
-			["การตั้งค่าให้ระบบสร้างจุดคืนค่า (System Restore Point) ลงในไดรฟ์หลักทุกครั้งที่เปิดเครื่อง", "sys_restore_point"],
-			["การเข้ารหัสโฟลเดอร์งานสำคัญด้วยรหัสผ่านระดับสูงแล้วเก็บไว้ในเดสก์ท็อปของเครื่องหลักเพียงจุดเดียว", "single_desktop_enc"]
+			["-- เลือกคำตอบ --", ""],
+			["หยุดการซิงค์และถอดอุปกรณ์สำรองออกก่อน เพื่อไม่ให้ไฟล์ที่เสียหายไปทับข้อมูลสำรองที่ดี", "pause_isolate"],
+			["สั่งซิงค์ไฟล์ทั้งหมดขึ้นคลาวด์ทันทีเพื่อให้ไฟล์ที่เสียหายถูกอัปเดตครบทุกอุปกรณ์", "sync_all"],
+			["เสียบแฟลชไดรฟ์สำรองข้อมูลทุกอันเข้ากับเครื่องที่มีปัญหาเพื่อคัดลอกไฟล์ออกพร้อมกัน", "plug_all_usb"],
+			["ฟอร์แมตพื้นที่สำรองข้อมูลบนคลาวด์ทิ้งทั้งหมดก่อนเริ่มตรวจสอบเครื่อง", "format_cloud"]
 		]
 	}
 ]
 
-# ---------------------------------------------------------------------------
-# 2. ข้อมูลภาพประกอบที่ 1 (Figure 1): แบบติ๊กเลือก CheckBox 2 ส่วน (2 คะแนน)
-# ---------------------------------------------------------------------------
-const FIG1_PART_A_OPTIONS: Array[Dictionary] = [
-	{"id": "domain_mismatch", "text": "โดเมนหลังเครื่องหมาย @ ของผู้ส่งสะกดผิดเพี้ยนไปจากโดเมนทางการของหน่วยงานแม้ชื่อที่แสดงจะตรงกัน", "is_correct": true},
-	{"id": "macro_prompt", "text": "ไฟล์เอกสารแนบแจ้งเตือนให้ผู้ใช้กดเปิดสิทธิ์รันคำสั่งอัตโนมัติ (Enable Macro / Content) ทันทีที่เปิดไฟล์", "is_correct": true},
-	{"id": "smtp_limit", "text": "อีเมลถูกส่งผ่านโปรโตคอลมาตรฐาน SMTP และมีขนาดไฟล์แนบรวมกันไม่เกินขีดจำกัดของเมลเซิร์ฟเวอร์", "is_correct": false},
-	{"id": "utc_html", "text": "ส่วนหัวของอีเมลระบุเวลาส่งตามเขตเวลามาตรฐานสากลและมีการจัดรูปแบบข้อความด้วยภาษา HTML", "is_correct": false}
-]
-
-const FIG1_PART_B_OPTIONS: Array[Dictionary] = [
-	{"id": "unplug_backup", "text": "ถอดอุปกรณ์จัดเก็บข้อมูลสำรองภายนอกออกทุกครั้งหลังสำรองข้อมูลเสร็จเพื่อป้องกันการถูกล็อกไฟล์พ่วง", "is_correct": true},
-	{"id": "disable_auto_script", "text": "ปิดการทำงานอัตโนมัติของสคริปต์และมาโครในโปรแกรมเอกสารสำหรับไฟล์ที่ดาวน์โหลดมาจากภายนอก", "is_correct": true},
-	{"id": "realtime_sync_ext", "text": "ตั้งค่าให้ไดรฟ์สำรองข้อมูลภายนอกเชื่อมต่อและซิงค์ทับไฟล์ทุกการเปลี่ยนแปลงแบบเรียลไทม์ตลอดเวลา", "is_correct": false},
-	{"id": "single_dir_mix", "text": "รวมไฟล์งานสำคัญและไฟล์ติดตั้งโปรแกรมที่ดาวน์โหลดจากอินเทอร์เน็ตไว้ในไดเรกทอรีเดียวกันเพื่อให้ง่ายต่อการสแกน", "is_correct": false}
-]
-
-# ---------------------------------------------------------------------------
-# 3. ข้อมูลภาพประกอบที่ 2 (Figure 2): แบบลากวาง (Drag & Drop Flowchart) 4 ขั้นตอน (2 คะแนน)
-# ---------------------------------------------------------------------------
-const FIG2_CORRECT_ORDER: Array[String] = [
-	"notice_stop",
-	"disconnect_net",
-	"scan_remove",
-	"restore_verified"
-]
-
-const FIG2_STEP_ITEMS: Array[Dictionary] = [
+const PART3_BACKUP_CHECKS: Array[Dictionary] = [
 	{
-		"id": "notice_stop",
-		"short": "สังเกตความผิดปกติของระบบและหยุดการเปิดใช้งานไฟล์หรือโปรแกรมที่ต้องสงสัยทันที"
+		"id": "multi_place",
+		"text": "เก็บสำเนาไฟล์สำคัญแยกไว้มากกว่า 1 แหล่ง (เช่น บนเครื่อง และแยกเก็บบน Flashdrive หรือ Cloud)",
+		"is_correct": true
 	},
 	{
-		"id": "disconnect_net",
-		"short": "ตัดการเชื่อมต่อเครือข่ายทั้งสาย LAN และ Wi-Fi เพื่อสกัดกั้นการแพร่กระจายข้อมูล"
+		"id": "regular_verify",
+		"text": "สำรองข้อมูลสำคัญเป็นประจำ และทดสอบเป็นระยะว่าไฟล์สำรองสามารถนำกลับมาเปิดใช้งานได้จริง",
+		"is_correct": true
 	},
 	{
-		"id": "scan_remove",
-		"short": "ตรวจสอบโปรเซสในระบบและกำจัดโปรแกรมแปลกปลอมออกจากเครื่องให้หมดสิ้น"
+		"id": "same_drive_only",
+		"text": "คัดลอกไฟล์ซ้ำไว้หลายโฟลเดอร์บนฮาร์ดดิสก์ลูกเดิมเพียงเครื่องเดียวก็ปลอดภัยแล้ว",
+		"is_correct": false
 	},
 	{
-		"id": "restore_verified",
-		"short": "นำข้อมูลจากแหล่งสำรองที่ตรวจสอบความสมบูรณ์แล้วกลับคืนสู่ระบบตามปกติ"
+		"id": "always_plugged_overwrite",
+		"text": "เสียบแฟลชไดรฟ์สำรองข้อมูลคาไว้ที่เครื่องและปล่อยให้เขียนทับอัตโนมัติตลอดเวลา",
+		"is_correct": false
 	}
 ]
 
 # ---------------------------------------------------------------------------
-# Node & State References (Drag/Drop buttons use standalone FlowchartDragPoolButton & FlowchartDropSlotButton)
+# Node & State References
 # ---------------------------------------------------------------------------
 @onready var passage_label: RichTextLabel = get_node_or_null("PassageLabel") as RichTextLabel
 @onready var feedback_label: Label = get_node_or_null("FeedbackLabel") as Label
@@ -166,17 +156,16 @@ var _last_dragdrop_score: int = 0
 var _pretest_scroll: ScrollContainer
 var _cutscene_scroll: ScrollContainer
 var _cutscene_sections_ui: Array[Control] = []
-var _para1_rtl: RichTextLabel
-var _para2_rtl: RichTextLabel
-var _para3_rtl: RichTextLabel
-var _dropdown_controls: Dictionary = {} # blank_id (1..6) -> OptionButton
-var _fig1_part_a_checks: Array[CheckBox] = []
-var _fig1_part_b_checks: Array[CheckBox] = []
-var _fig2_slots: Array[FlowchartDropSlotButton] = []
-var _fig2_pool_btns: Dictionary = {} # step_id -> FlowchartDragPoolButton
-var _selected_pool_step_id: String = ""
-var _fig2_pool_title: Label = null
-var _fig2_pool_container: VBoxContainer = null
+
+var _part1_checks: Array[CheckBox] = []
+var _part2_slots: Array[FlowchartDropSlotButton] = []
+var _part2_pool_btns: Dictionary = {} # term_id -> FlowchartDragPoolButton
+var _selected_pool_term_id: String = ""
+var _part2_pool_title: Label = null
+var _part2_pool_container: VBoxContainer = null
+var _part3_dropdowns: Dictionary = {} # blank_id -> OptionButton
+var _part3_checks: Array[CheckBox] = []
+
 var _progress_label: Label
 var _status_msg_label: Label
 var _submit_btn: Button
@@ -268,6 +257,7 @@ func _passage_label_should_hide() -> bool:
 	return passage_label != null and is_instance_valid(passage_label)
 
 func start_puzzle() -> void:
+	show()
 	super.start_puzzle()
 	_started_at_msec = Time.get_ticks_msec()
 	_first_interaction_msec = 0
@@ -283,8 +273,7 @@ func start_puzzle() -> void:
 	if _pretest_scroll:
 		_pretest_scroll.show()
 		_pretest_scroll.scroll_vertical = 0
-	_refresh_paragraph_texts()
-	_refresh_fig2_ui()
+	_refresh_part2_ui()
 	_update_progress_status()
 
 func _mark_first_interaction() -> void:
@@ -292,7 +281,7 @@ func _mark_first_interaction() -> void:
 		_first_interaction_msec = Time.get_ticks_msec()
 
 # ---------------------------------------------------------------------------
-# สร้างหน้ากระดาษรายงานวิชาการ A4 สำหรับทำ Pre-test (Dropdown 6 + Academic Figure 1 & 2)
+# สร้างแบบวัดความรู้พื้นฐานด้านความมั่นคงปลอดภัยไซเบอร์ (Pre-test 10 คะแนน)
 # ---------------------------------------------------------------------------
 func _build_pretest_word_ui() -> void:
 	if _pretest_scroll and is_instance_valid(_pretest_scroll):
@@ -308,29 +297,13 @@ func _build_pretest_word_ui() -> void:
 	if not doc_vbox:
 		return
 
-	# 1. ส่วนหัวกระดาษรายงานวิชาการ (Running Head + Formal Title Block)
 	_build_doc_header(doc_vbox)
-
-	# 2. ย่อหน้าที่ 1 + Dropdown ช่อง (1) และ (2)
-	_build_paragraph_1(doc_vbox)
-
-	# 3. ภาพประกอบที่ 1 (Figure 1.1 & 1.2 แบบรายงานวิชาการสีพาสเทลอ่อน)
-	_build_figure_1_checkbox_visual(doc_vbox)
-
-	# 4. ย่อหน้าที่ 2 + Dropdown ช่อง (3), (4), (5)
-	_build_paragraph_2(doc_vbox)
-
-	# 5. ภาพประกอบที่ 2 (Figure 2.1: แผนผัง Flowchart วิชาการสีพาสเทลอ่อน)
-	_build_figure_2_dragdrop_visual(doc_vbox)
-
-	# 6. ย่อหน้าที่ 3 + Dropdown ช่อง (6)
-	_build_paragraph_3(doc_vbox)
-
-	# 7. แถบตรวจสอบสถานะและปุ่มยืนยันท้ายกระดาษ
+	_build_part1_malware_check(doc_vbox)
+	_build_part2_term_matching(doc_vbox)
+	_build_part3_backup_basics(doc_vbox)
 	_build_submit_footer(doc_vbox)
 
-	_refresh_paragraph_texts()
-	_refresh_fig2_ui()
+	_refresh_part2_ui()
 	_update_progress_status()
 
 func _build_doc_header(parent: VBoxContainer) -> void:
@@ -341,445 +314,514 @@ func _build_doc_header(parent: VBoxContainer) -> void:
 	if header.has_method("configure"):
 		header.call(
 			"configure",
-			"รายวิชา 2110xxx ความมั่นคงปลอดภัยไซเบอร์เบื้องต้น (ภาคการศึกษาต้น)",
-			"กลุ่มที่ 8 • แบบร่างก่อนส่ง (Pre-test)",
-			"รายงานการศึกษาค้นคว้าส่วนบุคคลและกลุ่ม (ACADEMIC TERM REPORT)",
-			"หลักการพื้นฐานในการป้องกันและรับมือภัยคุกคามทางไซเบอร์เบื้องต้น",
-			"คณะผู้จัดทำ: นางสาวเมย์ และสมาชิกกลุ่มที่ 8  |  คำชี้แจง: เลือกข้อความทางวิชาการเติมลงในช่อง (1)-(6) และระบุคำตอบจากภาพประกอบที่ 1-2"
+			"แบบวัดความรู้พื้นฐานความมั่นคงปลอดภัยไซเบอร์ (Cybersecurity Baseline Pre-test)",
+			"10 คะแนน • 3 ส่วน",
+			"แบบประเมินความรู้พื้นฐานก่อนเริ่มเรียน (PRE-TEST)",
+			"ความรู้เบื้องต้นเกี่ยวกับมัลแวร์ ภัยคุกคามทางไซเบอร์ และการสำรองข้อมูล",
+			"คำชี้แจง: ทำแบบประเมินครบทั้ง 3 ส่วน (ติ๊กเลือกสัญญาณมัลแวร์, ลากวางจับคู่คำศัพท์ 3 คำ, และพื้นฐานการ Backup) เพื่อวัดระดับความรู้ตั้งต้น"
 		)
 
-func _build_paragraph_1(parent: VBoxContainer) -> void:
-	var sec_vbox := VBoxContainer.new()
-	sec_vbox.add_theme_constant_override("separation", 4)
-	parent.add_child(sec_vbox)
+func _build_section_title(text: String) -> Label:
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.add_theme_font_override("font", FONT_THAI_BOLD)
+	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.add_theme_color_override("font_color", Color(0.08, 0.14, 0.24, 1.0))
+	return lbl
 
-	var sec_title := Label.new()
-	sec_title.text = "1. กลไกการล่อลวงทางวิศวกรรมสังคมและผลกระทบของโปรแกรมประสงค์ร้าย"
-	sec_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	sec_title.add_theme_font_size_override("font_size", 14)
-	sec_title.add_theme_color_override("font_color", Color(0.08, 0.14, 0.24, 1.0))
-	sec_vbox.add_child(sec_title)
+func _build_part1_malware_check(parent: VBoxContainer) -> void:
+	var frame := _create_academic_figure_frame()
+	parent.add_child(frame)
 
-	_para1_rtl = _create_paragraph_rtl()
-	sec_vbox.add_child(_para1_rtl)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 6)
+	frame.add_child(vbox)
 
-	var dd_box := _create_dropdown_group_panel()
-	sec_vbox.add_child(dd_box)
-	var dd_vbox := VBoxContainer.new()
-	dd_vbox.add_theme_constant_override("separation", 4)
-	dd_box.add_child(dd_vbox)
+	vbox.add_child(_build_section_title("ส่วนที่ 1: สัญญาณของมัลแวร์และภัยคุกคามเบื้องต้น (3 คะแนน)"))
 
-	dd_vbox.add_child(_create_dropdown_row(DROPDOWN_QUESTIONS[0]))
-	dd_vbox.add_child(_create_dropdown_row(DROPDOWN_QUESTIONS[1]))
+	var prompt := Label.new()
+	prompt.text = "จากสถานการณ์ทั่วไปต่อไปนี้ ข้อใดบ่งชี้ว่าอาจเป็น \"มัลแวร์หรือภัยคุกคามทางไซเบอร์\"? (ติ๊กเลือก 3 ข้อ)"
+	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	prompt.add_theme_font_override("font", FONT_THAI_REG)
+	prompt.add_theme_font_size_override("font_size", 12)
+	prompt.add_theme_color_override("font_color", Color(0.16, 0.22, 0.32, 1.0))
+	vbox.add_child(prompt)
 
-func _build_figure_1_checkbox_visual(parent: VBoxContainer) -> void:
-	var fig_panel := _create_academic_figure_frame()
-	parent.add_child(fig_panel)
-
-	var fig_vbox := VBoxContainer.new()
-	fig_vbox.add_theme_constant_override("separation", 6)
-	fig_panel.add_child(fig_vbox)
-
-	# --- ภาพที่ 1.1: แผนภาพองค์ประกอบอีเมลล่อลวงและคำเตือนมาโคร (สีพาสเทลอ่อน) ---
-	var card_a := _create_visual_subcard()
-	fig_vbox.add_child(card_a)
-	var card_a_vbox := VBoxContainer.new()
-	card_a_vbox.add_theme_constant_override("separation", 4)
-	card_a.add_child(card_a_vbox)
-
-	var schematic_a_hbox := HBoxContainer.new()
-	schematic_a_hbox.add_theme_constant_override("separation", 4)
-	card_a_vbox.add_child(schematic_a_hbox)
-
-	var box_a1 := _create_pastel_diagram_box(
-		"(ก) ส่วนหัวของอีเมลจากภายนอก (Email Header)",
-		"ชื่อผู้ส่งที่แสดง: \"ฝ่ายทะเบียนมหาวิทยาลัย\"\nที่อยู่จริง: <registrar@university-verify-portal.net>\n[จุดสังเกต: ชื่อผู้ส่งดูน่าเชื่อถือ แต่โดเมนหลัง @ ไม่ใช่ของสถาบัน]",
-		Color(0.94, 0.97, 1.0, 1.0),
-		Color(0.58, 0.77, 0.98, 1.0),
-		Color(0.08, 0.26, 0.52, 1.0),
-		ICON_INFO
-	)
-	box_a1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	schematic_a_hbox.add_child(box_a1)
-
-	schematic_a_hbox.add_child(_create_diagram_arrow_label())
-
-	var box_a2 := _create_pastel_diagram_box(
-		"(ข) การแจ้งเตือนขณะเปิดไฟล์เอกสารแนบ (.docm)",
-		"ไฟล์แนบ: แบบฟอร์มยืนยันสิทธิ์_ด่วน.docm\n⚠️ คำเตือนความปลอดภัย: เอกสารนี้ขอเปิดใช้งาน Macro\n[หากกด Enable Content สคริปต์แฝงจะรันอัตโนมัติทันที]",
-		Color(1.0, 0.98, 0.92, 1.0),
-		Color(0.96, 0.76, 0.38, 1.0),
-		Color(0.55, 0.28, 0.04, 1.0),
-		ICON_WARN
-	)
-	box_a2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	schematic_a_hbox.add_child(box_a2)
-
-	card_a_vbox.add_child(_create_academic_caption_label(
-		"ภาพที่ 1.1: แผนภาพแสดงองค์ประกอบของอีเมลล่อลวง (ก) และการขอสิทธิ์รันชุดคำสั่งอัตโนมัติในไฟล์เอกสารแนบ (ข)"
-	))
-
-	var prompt_a := Label.new()
-	prompt_a.text = "[คำถามประกอบภาพที่ 1.1] จากแผนภาพข้างต้น ข้อใดคือ \"สัญญาณเตือนความเสี่ยงทางเทคนิค\" ที่บ่งชี้ว่าอาจเป็นภัยคุกคาม? (ติ๊กเลือก 2 ข้อ)"
-	prompt_a.add_theme_font_override("font", FONT_THAI_BOLD)
-	prompt_a.add_theme_font_size_override("font_size", 12)
-	prompt_a.add_theme_color_override("font_color", Color(0.12, 0.16, 0.24, 1.0))
-	prompt_a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	card_a_vbox.add_child(prompt_a)
-
-	_fig1_part_a_checks.clear()
-	var shuffled_a: Array[Dictionary] = FIG1_PART_A_OPTIONS.duplicate()
-	shuffled_a.shuffle()
-	for opt: Dictionary in shuffled_a:
+	_part1_checks.clear()
+	var shuffled: Array[Dictionary] = PART1_MALWARE_OPTIONS.duplicate()
+	shuffled.shuffle()
+	for opt: Dictionary in shuffled:
 		var cb := _create_word_checkbox(str(opt["text"]), str(opt["id"]), bool(opt["is_correct"]))
 		cb.toggled.connect(func(pressed: bool) -> void:
-			_on_fig1_checkbox_toggled(_fig1_part_a_checks, cb, pressed)
+			_on_limited_checkbox_toggled(_part1_checks, cb, pressed, 3)
 		)
-		card_a_vbox.add_child(cb)
-		_fig1_part_a_checks.append(cb)
+		vbox.add_child(cb)
+		_part1_checks.append(cb)
 
-	# --- ภาพที่ 1.2: แผนภาพแนวปฏิบัติในการดูแลอุปกรณ์และข้อมูลสำรอง (สีพาสเทลอ่อน) ---
-	var card_b := _create_visual_subcard()
-	fig_vbox.add_child(card_b)
-	var card_b_vbox := VBoxContainer.new()
-	card_b_vbox.add_theme_constant_override("separation", 4)
-	card_b.add_child(card_b_vbox)
+func _build_part2_term_matching(parent: VBoxContainer) -> void:
+	var frame := _create_academic_figure_frame()
+	parent.add_child(frame)
 
-	var schematic_b_vbox := VBoxContainer.new()
-	schematic_b_vbox.add_theme_constant_override("separation", 3)
-	card_b_vbox.add_child(schematic_b_vbox)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 6)
+	frame.add_child(vbox)
 
-	var box_b1 := _create_pastel_diagram_box(
-		"(ก) สื่อสำรองข้อมูลภายนอก (External Drive)",
-		"เชื่อมต่อเฉพาะขณะสำรองข้อมูล\nและถอดออกทันทีเมื่อเสร็จสิ้นเพื่อกันถูกล็อกพ่วง",
-		Color(0.93, 0.99, 0.96, 1.0),
-		Color(0.45, 0.84, 0.65, 1.0),
-		Color(0.06, 0.38, 0.24, 1.0),
-		ICON_DISK
-	)
-	box_b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	schematic_b_vbox.add_child(box_b1)
+	var hdr_hbox := HBoxContainer.new()
+	vbox.add_child(hdr_hbox)
 
-	var box_b2 := _create_pastel_diagram_box(
-		"(ข) นโยบายสคริปต์อัตโนมัติ (Macro Policy)",
-		"ปิดการรันสคริปต์และมาโครอัตโนมัติ\nสำหรับไฟล์ที่ดาวน์โหลดจากแหล่งภายนอก",
-		Color(0.96, 0.95, 1.0, 1.0),
-		Color(0.74, 0.66, 0.96, 1.0),
-		Color(0.28, 0.16, 0.58, 1.0),
-		ICON_TOOL
-	)
-	box_b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	schematic_b_vbox.add_child(box_b2)
+	var sec_title := _build_section_title("ส่วนที่ 2: ลากวางจับคู่คำศัพท์ภัยคุกคามกับความหมาย (3 คะแนน)")
+	sec_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr_hbox.add_child(sec_title)
 
-	var box_b3 := _create_pastel_diagram_box(
-		"(ค) การจัดระเบียบไดเรกทอรี (Directory Hygiene)",
-		"แยกโฟลเดอร์เก็บงานสำคัญออกจาก\nโฟลเดอร์ไฟล์ติดตั้งที่ดาวน์โหลดจากเน็ต",
-		Color(0.94, 0.98, 1.0, 1.0),
-		Color(0.56, 0.82, 0.96, 1.0),
-		Color(0.08, 0.32, 0.54, 1.0),
-		ICON_FOLDER
-	)
-	box_b3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	schematic_b_vbox.add_child(box_b3)
+	var reset_btn := Button.new()
+	reset_btn.text = "ล้างคำตอบ"
+	reset_btn.custom_minimum_size = Vector2(76, 26)
+	reset_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	reset_btn.add_theme_font_override("font", FONT_THAI_REG)
+	reset_btn.add_theme_font_size_override("font_size", 11)
+	var rst_sb := StyleBoxFlat.new()
+	rst_sb.bg_color = Color(0.94, 0.96, 0.99, 1.0)
+	rst_sb.border_width_left = 1
+	rst_sb.border_width_top = 1
+	rst_sb.border_width_right = 1
+	rst_sb.border_width_bottom = 1
+	rst_sb.border_color = Color(0.68, 0.74, 0.84, 1.0)
+	rst_sb.corner_radius_top_left = 4
+	rst_sb.corner_radius_top_right = 4
+	rst_sb.corner_radius_bottom_left = 4
+	rst_sb.corner_radius_bottom_right = 4
+	var rst_sb_h := rst_sb.duplicate() as StyleBoxFlat
+	rst_sb_h.bg_color = Color(0.86, 0.91, 0.98, 1.0)
+	rst_sb_h.border_color = Color(0.24, 0.50, 0.84, 1.0)
+	var rst_sb_p := rst_sb.duplicate() as StyleBoxFlat
+	rst_sb_p.bg_color = Color(0.78, 0.86, 0.96, 1.0)
+	reset_btn.add_theme_stylebox_override("normal", rst_sb)
+	reset_btn.add_theme_stylebox_override("hover", rst_sb_h)
+	reset_btn.add_theme_stylebox_override("pressed", rst_sb_p)
+	reset_btn.add_theme_stylebox_override("focus", rst_sb_h)
+	reset_btn.add_theme_color_override("font_color", Color(0.10, 0.16, 0.26, 1.0))
+	reset_btn.add_theme_color_override("font_hover_color", Color(0.04, 0.18, 0.42, 1.0))
+	reset_btn.add_theme_color_override("font_pressed_color", Color(0.04, 0.14, 0.34, 1.0))
+	reset_btn.add_theme_color_override("font_focus_color", Color(0.04, 0.18, 0.42, 1.0))
+	reset_btn.pressed.connect(_on_part2_reset_pressed)
+	hdr_hbox.add_child(reset_btn)
 
-	card_b_vbox.add_child(_create_academic_caption_label(
-		"ภาพที่ 1.2: แผนภาพแสดงแนวปฏิบัติพื้นฐานในการจัดสภาพแวดล้อมของอุปกรณ์และสื่อสำรองข้อมูลเพื่อลดความเสี่ยง"
-	))
+	var desc := Label.new()
+	desc.text = "ลากป้ายคำศัพท์จากด้านล่างไปวางในช่องความหมายที่ตรงกัน (หรือคลิกที่ป้ายคำศัพท์เพื่อวางทีละช่อง):"
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.add_theme_font_override("font", FONT_THAI_REG)
+	desc.add_theme_font_size_override("font_size", 12)
+	desc.add_theme_color_override("font_color", Color(0.16, 0.22, 0.32, 1.0))
+	vbox.add_child(desc)
 
-	var prompt_b := Label.new()
-	prompt_b.text = "[คำถามประกอบภาพที่ 1.2] ข้อใดคือ \"แนวปฏิบัติที่ถูกต้อง\" ในการตั้งค่าและใช้งานอุปกรณ์เพื่อลดความเสี่ยงจากการสูญเสียข้อมูลสำคัญ? (ติ๊กเลือก 2 ข้อ)"
-	prompt_b.add_theme_font_override("font", FONT_THAI_BOLD)
-	prompt_b.add_theme_font_size_override("font_size", 12)
-	prompt_b.add_theme_color_override("font_color", Color(0.12, 0.16, 0.24, 1.0))
-	prompt_b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	card_b_vbox.add_child(prompt_b)
+	_part2_slots.clear()
+	for i: int in range(PART2_MATCH_SLOTS.size()):
+		var spec: Dictionary = PART2_MATCH_SLOTS[i]
+		var card := _create_visual_subcard()
+		vbox.add_child(card)
+		var card_vb := VBoxContainer.new()
+		card_vb.add_theme_constant_override("separation", 4)
+		card.add_child(card_vb)
 
-	_fig1_part_b_checks.clear()
-	var shuffled_b: Array[Dictionary] = FIG1_PART_B_OPTIONS.duplicate()
+		var def_lbl := Label.new()
+		def_lbl.text = "%d. %s" % [i + 1, str(spec["definition"])]
+		def_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		def_lbl.add_theme_font_override("font", FONT_THAI_REG)
+		def_lbl.add_theme_font_size_override("font_size", 12)
+		def_lbl.add_theme_color_override("font_color", Color(0.08, 0.12, 0.20, 1.0))
+		card_vb.add_child(def_lbl)
+
+		var slot := FlowchartDropSlotButton.new()
+		slot.slot_index = i
+		slot.drag_type = "pretest_term_match"
+		slot.puzzle_ref = self
+		slot.font_ref = FONT_THAI_BOLD
+		slot.custom_minimum_size = Vector2(0, 30)
+		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slot.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		slot.add_theme_font_override("font", FONT_THAI_BOLD)
+		slot.add_theme_font_size_override("font_size", 12)
+		slot.pressed.connect(func() -> void: _on_term_slot_clicked(i))
+		card_vb.add_child(slot)
+		_part2_slots.append(slot)
+
+	_part2_pool_title = Label.new()
+	_part2_pool_title.text = "ป้ายคำศัพท์สำหรับลากวาง (Drag & Drop หรือคลิก):"
+	_part2_pool_title.add_theme_font_override("font", FONT_THAI_BOLD)
+	_part2_pool_title.add_theme_font_size_override("font_size", 12)
+	_part2_pool_title.add_theme_color_override("font_color", Color(0.08, 0.30, 0.62, 1.0))
+	vbox.add_child(_part2_pool_title)
+
+	_part2_pool_container = VBoxContainer.new()
+	_part2_pool_container.add_theme_constant_override("separation", 5)
+	vbox.add_child(_part2_pool_container)
+
+	_part2_pool_btns.clear()
+	var pool_items: Array[Dictionary] = PART2_TERM_POOL.duplicate()
+	pool_items.shuffle()
+	for item: Dictionary in pool_items:
+		var pbtn := FlowchartDragPoolButton.new()
+		pbtn.step_id = str(item["id"])
+		pbtn.step_text = str(item["short"])
+		pbtn.drag_type = "pretest_term_match"
+		pbtn.puzzle_ref = self
+		pbtn.font_ref = FONT_THAI_BOLD
+		pbtn.custom_minimum_size = Vector2(0, 30)
+		pbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		pbtn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		pbtn.add_theme_font_override("font", FONT_THAI_BOLD)
+		pbtn.add_theme_font_size_override("font_size", 12)
+
+		var psb := StyleBoxFlat.new()
+		psb.bg_color = Color(0.92, 0.96, 1.0, 1.0)
+		psb.border_width_left = 1
+		psb.border_width_top = 1
+		psb.border_width_right = 1
+		psb.border_width_bottom = 1
+		psb.border_color = Color(0.28, 0.56, 0.88, 1.0)
+		psb.corner_radius_top_left = 5
+		psb.corner_radius_top_right = 5
+		psb.corner_radius_bottom_left = 5
+		psb.corner_radius_bottom_right = 5
+		psb.content_margin_left = 8.0
+		psb.content_margin_right = 8.0
+		pbtn.add_theme_stylebox_override("normal", psb)
+		var psb_h := psb.duplicate() as StyleBoxFlat
+		psb_h.bg_color = Color(0.82, 0.91, 1.0, 1.0)
+		var psb_p := psb.duplicate() as StyleBoxFlat
+		psb_p.bg_color = Color(0.74, 0.86, 0.98, 1.0)
+		pbtn.add_theme_stylebox_override("hover", psb_h)
+		pbtn.add_theme_stylebox_override("pressed", psb_p)
+		pbtn.add_theme_stylebox_override("focus", psb_h)
+		pbtn.add_theme_color_override("font_color", Color(0.06, 0.16, 0.34, 1.0))
+		pbtn.add_theme_color_override("font_hover_color", Color(0.02, 0.12, 0.28, 1.0))
+		pbtn.add_theme_color_override("font_pressed_color", Color(0.02, 0.10, 0.26, 1.0))
+		pbtn.add_theme_color_override("font_focus_color", Color(0.02, 0.12, 0.28, 1.0))
+
+		var tid: String = pbtn.step_id
+		pbtn.pressed.connect(func() -> void: _on_pool_term_clicked(tid))
+		_part2_pool_container.add_child(pbtn)
+		_part2_pool_btns[tid] = pbtn
+
+func _build_part3_backup_basics(parent: VBoxContainer) -> void:
+	var frame := _create_academic_figure_frame()
+	parent.add_child(frame)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	frame.add_child(vbox)
+
+	vbox.add_child(_build_section_title("ส่วนที่ 3: พื้นฐานการสำรองข้อมูล (Data Backup — 4 คะแนน)"))
+
+	# Dropdowns (3.1 & 3.2 = 2 คะแนน)
+	var dd_box := _create_dropdown_group_panel()
+	vbox.add_child(dd_box)
+	var dd_vbox := VBoxContainer.new()
+	dd_vbox.add_theme_constant_override("separation", 8)
+	dd_box.add_child(dd_vbox)
+
+	_part3_dropdowns.clear()
+	for q: Dictionary in PART3_DROPDOWN_QUESTIONS:
+		var q_vb := VBoxContainer.new()
+		q_vb.add_theme_constant_override("separation", 4)
+		dd_vbox.add_child(q_vb)
+
+		var q_lbl := Label.new()
+		q_lbl.text = str(q["label"])
+		q_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		q_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
+		q_lbl.add_theme_font_size_override("font_size", 12)
+		q_lbl.add_theme_color_override("font_color", Color(0.08, 0.16, 0.28, 1.0))
+		q_vb.add_child(q_lbl)
+
+		var opt_btn := OptionButton.new()
+		opt_btn.custom_minimum_size = Vector2(0, 30)
+		opt_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		opt_btn.clip_text = true
+		opt_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		opt_btn.add_theme_font_override("font", FONT_THAI_REG)
+		opt_btn.add_theme_font_size_override("font_size", 12)
+		var ob_sb := StyleBoxFlat.new()
+		ob_sb.bg_color = Color(1.0, 1.0, 1.0, 1.0)
+		ob_sb.border_width_left = 1
+		ob_sb.border_width_top = 1
+		ob_sb.border_width_right = 1
+		ob_sb.border_width_bottom = 1
+		ob_sb.border_color = Color(0.62, 0.72, 0.86, 1.0)
+		ob_sb.corner_radius_top_left = 4
+		ob_sb.corner_radius_top_right = 4
+		ob_sb.corner_radius_bottom_left = 4
+		ob_sb.corner_radius_bottom_right = 4
+		ob_sb.content_margin_left = 8.0
+		ob_sb.content_margin_right = 8.0
+		var ob_sb_h := ob_sb.duplicate() as StyleBoxFlat
+		ob_sb_h.bg_color = Color(0.93, 0.96, 1.0, 1.0)
+		ob_sb_h.border_color = Color(0.18, 0.48, 0.84, 1.0)
+		var ob_sb_p := ob_sb.duplicate() as StyleBoxFlat
+		ob_sb_p.bg_color = Color(0.87, 0.93, 1.0, 1.0)
+		ob_sb_p.border_color = Color(0.12, 0.40, 0.78, 1.0)
+		opt_btn.add_theme_stylebox_override("normal", ob_sb)
+		opt_btn.add_theme_stylebox_override("hover", ob_sb_h)
+		opt_btn.add_theme_stylebox_override("pressed", ob_sb_p)
+		opt_btn.add_theme_stylebox_override("focus", ob_sb_h)
+		opt_btn.add_theme_color_override("font_color", Color(0.08, 0.12, 0.18, 1.0))
+		opt_btn.add_theme_color_override("font_hover_color", Color(0.04, 0.20, 0.48, 1.0))
+		opt_btn.add_theme_color_override("font_pressed_color", Color(0.04, 0.16, 0.40, 1.0))
+		opt_btn.add_theme_color_override("font_hover_pressed_color", Color(0.04, 0.16, 0.40, 1.0))
+		opt_btn.add_theme_color_override("font_focus_color", Color(0.04, 0.20, 0.48, 1.0))
+		var popup := opt_btn.get_popup()
+		if popup:
+			popup.add_theme_font_override("font", FONT_THAI_REG)
+			popup.add_theme_font_size_override("font_size", 12)
+
+		var opts: Array = q["options"]
+		for idx: int in range(opts.size()):
+			var pair: Array = opts[idx]
+			opt_btn.add_item(str(pair[0]), idx)
+			opt_btn.set_item_metadata(idx, str(pair[1]))
+		opt_btn.select(0)
+		opt_btn.item_selected.connect(func(_sel: int) -> void:
+			_mark_first_interaction()
+			_update_progress_status()
+		)
+		q_vb.add_child(opt_btn)
+		_part3_dropdowns[int(q["blank_id"])] = opt_btn
+
+	# CheckBoxes (3.3 = 2 คะแนน)
+	var chk_prompt := Label.new()
+	chk_prompt.text = "ข้อ 3.3 ข้อใดคือแนวทางการสำรองข้อมูลที่ดี? (ติ๊กเลือก 2 ข้อ)"
+	chk_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	chk_prompt.add_theme_font_override("font", FONT_THAI_BOLD)
+	chk_prompt.add_theme_font_size_override("font_size", 12)
+	chk_prompt.add_theme_color_override("font_color", Color(0.12, 0.16, 0.24, 1.0))
+	vbox.add_child(chk_prompt)
+
+	_part3_checks.clear()
+	var shuffled_b: Array[Dictionary] = PART3_BACKUP_CHECKS.duplicate()
 	shuffled_b.shuffle()
 	for opt: Dictionary in shuffled_b:
 		var cb := _create_word_checkbox(str(opt["text"]), str(opt["id"]), bool(opt["is_correct"]))
 		cb.toggled.connect(func(pressed: bool) -> void:
-			_on_fig1_checkbox_toggled(_fig1_part_b_checks, cb, pressed)
+			_on_limited_checkbox_toggled(_part3_checks, cb, pressed, 2)
 		)
-		card_b_vbox.add_child(cb)
-		_fig1_part_b_checks.append(cb)
-
-func _build_paragraph_2(parent: VBoxContainer) -> void:
-	var sec_vbox := VBoxContainer.new()
-	sec_vbox.add_theme_constant_override("separation", 4)
-	parent.add_child(sec_vbox)
-
-	var sec_title := Label.new()
-	sec_title.text = "2. การควบคุมความเสียหายเบื้องต้นและการตรวจสอบความสมบูรณ์ของข้อมูล"
-	sec_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	sec_title.add_theme_font_size_override("font_size", 14)
-	sec_title.add_theme_color_override("font_color", Color(0.08, 0.14, 0.24, 1.0))
-	sec_vbox.add_child(sec_title)
-
-	_para2_rtl = _create_paragraph_rtl()
-	sec_vbox.add_child(_para2_rtl)
-
-	var dd_box := _create_dropdown_group_panel()
-	sec_vbox.add_child(dd_box)
-	var dd_vbox := VBoxContainer.new()
-	dd_vbox.add_theme_constant_override("separation", 4)
-	dd_box.add_child(dd_vbox)
-
-	dd_vbox.add_child(_create_dropdown_row(DROPDOWN_QUESTIONS[2]))
-	dd_vbox.add_child(_create_dropdown_row(DROPDOWN_QUESTIONS[3]))
-	dd_vbox.add_child(_create_dropdown_row(DROPDOWN_QUESTIONS[4]))
-
-func _build_figure_2_dragdrop_visual(parent: VBoxContainer) -> void:
-	var fig_panel := _create_academic_figure_frame()
-	parent.add_child(fig_panel)
-
-	var fig_vbox := VBoxContainer.new()
-	fig_vbox.add_theme_constant_override("separation", 4)
-	fig_panel.add_child(fig_vbox)
-
-	# แผนภาพจำลองขั้นตอนมาตรฐานสีพาสเทลอ่อนด้านบน
-	var flow_diagram_hbox := HBoxContainer.new()
-	flow_diagram_hbox.add_theme_constant_override("separation", 3)
-	fig_vbox.add_child(flow_diagram_hbox)
-
-	var step_badges: Array[Dictionary] = [
-		{"title": "ระยะที่ 1: สังเกตอาการ", "sub": "หยุดเปิดไฟล์ต้องสงสัย", "bg": Color(0.94, 0.97, 1.0, 1.0), "bd": Color(0.6, 0.78, 0.98, 1.0), "fg": Color(0.08, 0.28, 0.55, 1.0), "icon": ICON_SEARCH},
-		{"title": "ระยะที่ 2: จำกัดวง", "sub": "ตัดการเชื่อมต่อเครือข่าย", "bg": Color(1.0, 0.98, 0.92, 1.0), "bd": Color(0.95, 0.76, 0.4, 1.0), "fg": Color(0.55, 0.28, 0.05, 1.0), "icon": ICON_LOCK},
-		{"title": "ระยะที่ 3: กำจัดต้นตอ", "sub": "สแกนและลบโปรเซสแปลกปลอม", "bg": Color(0.96, 0.95, 1.0, 1.0), "bd": Color(0.75, 0.66, 0.96, 1.0), "fg": Color(0.28, 0.16, 0.55, 1.0), "icon": ICON_TOOL},
-		{"title": "ระยะที่ 4: ฟื้นฟูระบบ", "sub": "กู้คืนจากแหล่งสำรองที่ปลอดภัย", "bg": Color(0.93, 0.99, 0.96, 1.0), "bd": Color(0.45, 0.84, 0.65, 1.0), "fg": Color(0.06, 0.38, 0.24, 1.0), "icon": ICON_CHECK}
-	]
-	for idx: int in range(step_badges.size()):
-		var sb_info: Dictionary = step_badges[idx]
-		var sbox := _create_pastel_diagram_box(str(sb_info["title"]), str(sb_info["sub"]), sb_info["bg"], sb_info["bd"], sb_info["fg"], sb_info.get("icon") as Texture2D)
-		sbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		flow_diagram_hbox.add_child(sbox)
-		if idx < step_badges.size() - 1:
-			flow_diagram_hbox.add_child(_create_diagram_arrow_label())
-
-	fig_vbox.add_child(_create_academic_caption_label(
-		"ภาพที่ 2.1: แผนผังลำดับขั้นตอนมาตรฐานในการรับมือเหตุผิดปกติเบื้องต้นและการฟื้นฟูข้อมูลกลับสู่ระบบ"
-	))
-
-	var header_hbox := HBoxContainer.new()
-	fig_vbox.add_child(header_hbox)
-
-	var fig_header := Label.new()
-	fig_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	fig_header.text = "[กิจกรรมประกอบภาพที่ 2.1] ลากบล็อกขั้นตอนด้านล่างมาวางเรียงลำดับ ขั้นที่ 1 ➔ 4 (หรือคลิกที่บล็อกเพื่อเติม):"
-	fig_header.add_theme_font_override("font", FONT_THAI_BOLD)
-	fig_header.add_theme_font_size_override("font_size", 12)
-	fig_header.add_theme_color_override("font_color", Color(0.12, 0.16, 0.24, 1.0))
-	fig_header.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	header_hbox.add_child(fig_header)
-
-	var reset_btn := Button.new()
-	reset_btn.text = "ล้างลำดับ"
-	reset_btn.custom_minimum_size = Vector2(64, 24)
-	reset_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	reset_btn.add_theme_font_override("font", FONT_THAI_REG)
-	reset_btn.add_theme_font_size_override("font_size", 12)
-	reset_btn.pressed.connect(_on_fig2_reset_pressed)
-	header_hbox.add_child(reset_btn)
-
-	# แผนผัง Flowchart 4 ช่อง
-	var flow_panel := PanelContainer.new()
-	var flow_sb := StyleBoxFlat.new()
-	flow_sb.bg_color = Color(1.0, 1.0, 1.0, 1.0)
-	flow_sb.border_width_left = 1
-	flow_sb.border_width_top = 1
-	flow_sb.border_width_right = 1
-	flow_sb.border_width_bottom = 1
-	flow_sb.border_color = Color(0.75, 0.8, 0.86, 1.0)
-	flow_sb.corner_radius_top_left = 4
-	flow_sb.corner_radius_top_right = 4
-	flow_sb.corner_radius_bottom_left = 4
-	flow_sb.corner_radius_bottom_right = 4
-	flow_sb.content_margin_left = 6.0
-	flow_sb.content_margin_right = 6.0
-	flow_sb.content_margin_top = 5.0
-	flow_sb.content_margin_bottom = 5.0
-	flow_panel.add_theme_stylebox_override("panel", flow_sb)
-	fig_vbox.add_child(flow_panel)
-
-	var flow_vbox := VBoxContainer.new()
-	flow_vbox.add_theme_constant_override("separation", 4)
-	flow_panel.add_child(flow_vbox)
-
-	_fig2_slots.clear()
-	for i: int in range(4):
-		var slot_row := HBoxContainer.new()
-		slot_row.add_theme_constant_override("separation", 4)
-		flow_vbox.add_child(slot_row)
-
-		var badge := Label.new()
-		badge.custom_minimum_size = Vector2(64, 28)
-		badge.text = "ขั้นที่ %d ➔" % (i + 1)
-		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		badge.add_theme_font_override("font", FONT_THAI_BOLD)
-		badge.add_theme_font_size_override("font_size", 12)
-		badge.add_theme_color_override("font_color", Color(0.22, 0.15, 0.48, 1.0))
-		slot_row.add_child(badge)
-
-		var slot_btn := FlowchartDropSlotButton.new()
-		slot_btn.slot_index = i
-		slot_btn.drag_type = "pretest_flowchart_step"
-		slot_btn.preview_bg_color = Color(0.15, 0.36, 0.65, 0.95)
-		slot_btn.font_ref = FONT_THAI_REG
-		slot_btn.puzzle_ref = self
-		slot_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		slot_btn.custom_minimum_size = Vector2(0, 28)
-		slot_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		slot_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		slot_btn.clip_text = true
-		slot_btn.add_theme_font_override("font", FONT_THAI_REG)
-		slot_btn.add_theme_font_size_override("font_size", 12)
-		slot_btn.add_theme_color_override("font_color", Color(0.06, 0.09, 0.15, 1.0))
-		slot_btn.add_theme_color_override("font_focus_color", Color(0.06, 0.09, 0.15, 1.0))
-		slot_btn.add_theme_color_override("font_hover_color", Color(0.02, 0.25, 0.55, 1.0))
-		slot_btn.add_theme_color_override("font_pressed_color", Color(0.02, 0.25, 0.55, 1.0))
-		slot_btn.pressed.connect(func() -> void:
-			_on_flowchart_slot_clicked(i)
-		)
-		slot_row.add_child(slot_btn)
-		_fig2_slots.append(slot_btn)
-
-	# คลังบล็อกสำหรับลากวาง (Drag & Drop Pool)
-	var pool_title := Label.new()
-	pool_title.text = "📦 คลังบล็อกขั้นตอน (ลากไปวางในช่อง ขั้นที่ 1-4 ด้านบน หรือคลิกที่บล็อกเพื่อเติมลงช่องว่าง):"
-	pool_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	pool_title.add_theme_font_size_override("font_size", 12)
-	pool_title.add_theme_color_override("font_color", Color(0.25, 0.28, 0.38, 1.0))
-	fig_vbox.add_child(pool_title)
-
-	var pool_vbox := VBoxContainer.new()
-	pool_vbox.add_theme_constant_override("separation", 3)
-	fig_vbox.add_child(pool_vbox)
-
-	_fig2_pool_title = pool_title
-	_fig2_pool_container = pool_vbox
-
-	_fig2_pool_btns.clear()
-	var shuffled_steps: Array[Dictionary] = FIG2_STEP_ITEMS.duplicate()
-	shuffled_steps.shuffle()
-
-	var matches_correct: bool = true
-	if shuffled_steps.size() == FIG2_CORRECT_ORDER.size():
-		for idx: int in range(shuffled_steps.size()):
-			if str(shuffled_steps[idx]["id"]) != FIG2_CORRECT_ORDER[idx]:
-				matches_correct = false
-				break
-	else:
-		matches_correct = false
-
-	if matches_correct and shuffled_steps.size() >= 2:
-		var tmp: Dictionary = shuffled_steps[0]
-		shuffled_steps[0] = shuffled_steps[1]
-		shuffled_steps[1] = tmp
-
-	for item: Dictionary in shuffled_steps:
-		var sid := str(item["id"])
-		var stext := str(item["short"])
-		var pbtn := FlowchartDragPoolButton.new()
-		pbtn.step_id = sid
-		pbtn.step_text = stext
-		pbtn.drag_type = "pretest_flowchart_step"
-		pbtn.preview_bg_color = Color(0.15, 0.36, 0.65, 0.95)
-		pbtn.font_ref = FONT_THAI_REG
-		pbtn.puzzle_ref = self
-		pbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pbtn.custom_minimum_size = Vector2(0, 28)
-		pbtn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		pbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		pbtn.clip_text = true
-		pbtn.text = "⠿  " + stext
-		pbtn.add_theme_font_override("font", FONT_THAI_REG)
-		pbtn.add_theme_font_size_override("font_size", 12)
-
-		var pool_sb := StyleBoxFlat.new()
-		pool_sb.bg_color = Color(0.97, 0.98, 1.0, 1.0)
-		pool_sb.border_width_left = 1
-		pool_sb.border_width_top = 1
-		pool_sb.border_width_right = 1
-		pool_sb.border_width_bottom = 1
-		pool_sb.border_color = Color(0.55, 0.65, 0.8, 1.0)
-		pool_sb.corner_radius_top_left = 4
-		pool_sb.corner_radius_top_right = 4
-		pool_sb.corner_radius_bottom_left = 4
-		pool_sb.corner_radius_bottom_right = 4
-		pool_sb.content_margin_left = 6.0
-		pool_sb.content_margin_right = 6.0
-		pool_sb.content_margin_top = 2.0
-		pool_sb.content_margin_bottom = 2.0
-		pbtn.add_theme_stylebox_override("normal", pool_sb)
-
-		var pool_hover := pool_sb.duplicate() as StyleBoxFlat
-		pool_hover.bg_color = Color(0.9, 0.95, 1.0, 1.0)
-		pool_hover.border_color = Color(0.2, 0.48, 0.85, 1.0)
-		pbtn.add_theme_stylebox_override("hover", pool_hover)
-		pbtn.add_theme_stylebox_override("focus", pool_hover)
-
-		var pool_pressed := pool_sb.duplicate() as StyleBoxFlat
-		pool_pressed.bg_color = Color(0.82, 0.9, 1.0, 1.0)
-		pool_pressed.border_color = Color(0.15, 0.4, 0.75, 1.0)
-		pbtn.add_theme_stylebox_override("pressed", pool_pressed)
-
-		pbtn.add_theme_color_override("font_color", Color(0.06, 0.09, 0.15, 1.0))
-		pbtn.add_theme_color_override("font_focus_color", Color(0.06, 0.09, 0.15, 1.0))
-		pbtn.add_theme_color_override("font_hover_color", Color(0.02, 0.25, 0.55, 1.0))
-		pbtn.add_theme_color_override("font_pressed_color", Color(0.02, 0.25, 0.55, 1.0))
-		pbtn.add_theme_color_override("font_disabled_color", Color(0.5, 0.55, 0.65, 1.0))
-
-		pbtn.pressed.connect(func() -> void:
-			_on_flowchart_pool_btn_clicked(sid)
-		)
-		pool_vbox.add_child(pbtn)
-		_fig2_pool_btns[sid] = pbtn
-
-func _build_paragraph_3(parent: VBoxContainer) -> void:
-	var sec_vbox := VBoxContainer.new()
-	sec_vbox.add_theme_constant_override("separation", 4)
-	parent.add_child(sec_vbox)
-
-	var sec_title := Label.new()
-	sec_title.text = "3. การกู้คืนข้อมูลสำรองอย่างปลอดภัย (Safe Backup Recovery)"
-	sec_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	sec_title.add_theme_font_size_override("font_size", 14)
-	sec_title.add_theme_color_override("font_color", Color(0.1, 0.28, 0.55, 1.0))
-	sec_vbox.add_child(sec_title)
-
-	_para3_rtl = _create_paragraph_rtl()
-	sec_vbox.add_child(_para3_rtl)
-
-	var dd_box := _create_dropdown_group_panel()
-	sec_vbox.add_child(dd_box)
-	var dd_vbox := VBoxContainer.new()
-	dd_vbox.add_theme_constant_override("separation", 4)
-	dd_box.add_child(dd_vbox)
-
-	dd_vbox.add_child(_create_dropdown_row(DROPDOWN_QUESTIONS[5]))
+		vbox.add_child(cb)
+		_part3_checks.append(cb)
 
 func _build_submit_footer(parent: VBoxContainer) -> void:
-	var footer_panel: PanelContainer = WORD_SUBMIT_FOOTER_SCENE.instantiate() as PanelContainer
-	if not footer_panel:
+	var footer: PanelContainer = WORD_SUBMIT_FOOTER_SCENE.instantiate() as PanelContainer
+	if not footer:
 		return
-	parent.add_child(footer_panel)
-	if footer_panel.has_method("configure_theme"):
-		footer_panel.call(
-			"configure_theme",
-			"pretest",
-			"ยืนยันเนื้อหารายงานและส่งคำตอบ (Submit Pre-test)"
-		)
-	_progress_label = footer_panel.get_node_or_null("%ProgressLabel") as Label
-	_status_msg_label = footer_panel.get_node_or_null("%StatusMsgLabel") as Label
-	_submit_btn = footer_panel.get_node_or_null("%SubmitButton") as Button
-	if footer_panel.has_signal("submit_pressed"):
-		footer_panel.connect("submit_pressed", _on_submit_pretest_pressed)
-	elif _submit_btn:
-		_submit_btn.pressed.connect(_on_submit_pretest_pressed)
+	parent.add_child(footer)
+	if footer.has_method("configure"):
+		footer.call("configure", "บันทึกและส่งแบบประเมิน Pre-test (ยืนยันคำตอบ)")
+	if footer.has_signal("submit_pressed"):
+		footer.connect("submit_pressed", _on_submit_pretest_pressed)
+	_progress_label = footer.get_node_or_null("%ProgressLabel") as Label
+	_status_msg_label = footer.get_node_or_null("%StatusMessageLabel") as Label
+	_submit_btn = footer.get_node_or_null("%SubmitButton") as Button
 
 # ---------------------------------------------------------------------------
-# UI Helpers
+# Helpers: Styling & Drag/Drop Interactions
+# ---------------------------------------------------------------------------
+func _create_word_checkbox(label_text: String, opt_id: String, is_correct: bool) -> CheckBox:
+	var cb := CheckBox.new()
+	cb.text = label_text
+	cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	cb.add_theme_font_override("font", FONT_THAI_REG)
+	cb.add_theme_font_size_override("font_size", 12)
+	var cb_norm := StyleBoxFlat.new()
+	cb_norm.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	cb_norm.content_margin_left = 4.0
+	cb_norm.content_margin_right = 4.0
+	cb_norm.content_margin_top = 3.0
+	cb_norm.content_margin_bottom = 3.0
+	var cb_hover := StyleBoxFlat.new()
+	cb_hover.bg_color = Color(0.91, 0.95, 1.0, 1.0)
+	cb_hover.corner_radius_top_left = 4
+	cb_hover.corner_radius_top_right = 4
+	cb_hover.corner_radius_bottom_left = 4
+	cb_hover.corner_radius_bottom_right = 4
+	cb_hover.content_margin_left = 4.0
+	cb_hover.content_margin_right = 4.0
+	cb_hover.content_margin_top = 3.0
+	cb_hover.content_margin_bottom = 3.0
+	var cb_pressed := cb_hover.duplicate() as StyleBoxFlat
+	cb_pressed.bg_color = Color(0.86, 0.93, 1.0, 1.0)
+	cb.add_theme_stylebox_override("normal", cb_norm)
+	cb.add_theme_stylebox_override("hover", cb_hover)
+	cb.add_theme_stylebox_override("pressed", cb_pressed)
+	cb.add_theme_stylebox_override("hover_pressed", cb_pressed)
+	cb.add_theme_stylebox_override("focus", cb_hover)
+	cb.add_theme_color_override("font_color", Color(0.08, 0.12, 0.18, 1.0))
+	cb.add_theme_color_override("font_hover_color", Color(0.04, 0.22, 0.52, 1.0))
+	cb.add_theme_color_override("font_pressed_color", Color(0.04, 0.22, 0.52, 1.0))
+	cb.add_theme_color_override("font_hover_pressed_color", Color(0.04, 0.18, 0.45, 1.0))
+	cb.add_theme_color_override("font_focus_color", Color(0.08, 0.12, 0.18, 1.0))
+	cb.set_meta("opt_id", opt_id)
+	cb.set_meta("is_correct", is_correct)
+	return cb
+
+func _on_limited_checkbox_toggled(group: Array[CheckBox], changed_cb: CheckBox, pressed: bool, max_allowed: int) -> void:
+	_mark_first_interaction()
+	if pressed:
+		var count: int = _count_checked(group)
+		if count > max_allowed:
+			changed_cb.set_pressed_no_signal(false)
+			if _status_msg_label:
+				_status_msg_label.text = "เลือกได้สูงสุด %d ข้อในส่วนนี้ (หากต้องการเปลี่ยนให้ติ๊กเอาข้อเดิมออกก่อน)" % max_allowed
+			return
+	_update_progress_status()
+
+func _on_flowchart_item_dropped(target_slot_idx: int, payload: Dictionary) -> void:
+	_on_term_dropped(target_slot_idx, payload)
+
+func _on_term_dropped(target_slot_idx: int, payload: Dictionary) -> void:
+	_mark_first_interaction()
+	if target_slot_idx < 0 or target_slot_idx >= _part2_slots.size():
+		return
+	var term_id: String = str(payload.get("step_id", ""))
+	if term_id.is_empty():
+		return
+	var from_slot: int = int(payload.get("from_slot", -1))
+	var term_text: String = _get_term_short_text(term_id)
+	var target_slot: FlowchartDropSlotButton = _part2_slots[target_slot_idx]
+
+	if from_slot >= 0 and from_slot < _part2_slots.size():
+		var src_slot: FlowchartDropSlotButton = _part2_slots[from_slot]
+		var prev_id: String = target_slot.current_step_id
+		var prev_text: String = target_slot.current_step_text
+		target_slot.current_step_id = term_id
+		target_slot.current_step_text = term_text
+		src_slot.current_step_id = prev_id
+		src_slot.current_step_text = prev_text
+	else:
+		for s: FlowchartDropSlotButton in _part2_slots:
+			if s.current_step_id == term_id:
+				s.current_step_id = ""
+				s.current_step_text = ""
+		target_slot.current_step_id = term_id
+		target_slot.current_step_text = term_text
+
+	_selected_pool_term_id = ""
+	_refresh_part2_ui()
+	_update_progress_status()
+
+func _on_pool_term_clicked(term_id: String) -> void:
+	_mark_first_interaction()
+	for i: int in range(_part2_slots.size()):
+		if _part2_slots[i].current_step_id.is_empty():
+			_on_term_dropped(i, {"type": "pretest_flowchart_step", "step_id": term_id, "from_slot": -1})
+			return
+	_selected_pool_term_id = term_id
+	_refresh_part2_ui()
+
+func _on_term_slot_clicked(slot_idx: int) -> void:
+	_mark_first_interaction()
+	if slot_idx < 0 or slot_idx >= _part2_slots.size():
+		return
+	var slot: FlowchartDropSlotButton = _part2_slots[slot_idx]
+	if not _selected_pool_term_id.is_empty():
+		_on_term_dropped(slot_idx, {"type": "pretest_flowchart_step", "step_id": _selected_pool_term_id, "from_slot": -1})
+		return
+	if not slot.current_step_id.is_empty():
+		slot.current_step_id = ""
+		slot.current_step_text = ""
+		_refresh_part2_ui()
+		_update_progress_status()
+
+func _on_part2_reset_pressed() -> void:
+	_mark_first_interaction()
+	for slot: FlowchartDropSlotButton in _part2_slots:
+		slot.current_step_id = ""
+		slot.current_step_text = ""
+	_selected_pool_term_id = ""
+	_refresh_part2_ui()
+	_update_progress_status()
+
+func _get_term_short_text(term_id: String) -> String:
+	for item: Dictionary in PART2_TERM_POOL:
+		if str(item["id"]) == term_id:
+			return str(item["short"])
+	return term_id
+
+func _refresh_part2_ui() -> void:
+	var used_ids: Dictionary = {}
+	var filled_count: int = 0
+	for slot: FlowchartDropSlotButton in _part2_slots:
+		var sid: String = slot.current_step_id
+		if sid.is_empty():
+			slot.text = "[ ลากคำศัพท์จากด้านล่างมาวาง หรือคลิกคำศัพท์เพื่อเติม ]"
+			var empty_sb := StyleBoxFlat.new()
+			empty_sb.bg_color = Color(0.96, 0.98, 1.0, 1.0)
+			empty_sb.border_width_left = 1
+			empty_sb.border_width_top = 1
+			empty_sb.border_width_right = 1
+			empty_sb.border_width_bottom = 1
+			empty_sb.border_color = Color(0.55, 0.65, 0.80, 1.0)
+			empty_sb.corner_radius_top_left = 4
+			empty_sb.corner_radius_top_right = 4
+			empty_sb.corner_radius_bottom_left = 4
+			empty_sb.corner_radius_bottom_right = 4
+			empty_sb.content_margin_left = 8.0
+			empty_sb.content_margin_right = 8.0
+			var empty_sb_h := empty_sb.duplicate() as StyleBoxFlat
+			empty_sb_h.bg_color = Color(0.90, 0.95, 1.0, 1.0)
+			empty_sb_h.border_color = Color(0.22, 0.50, 0.85, 1.0)
+			slot.add_theme_stylebox_override("normal", empty_sb)
+			slot.add_theme_stylebox_override("hover", empty_sb_h)
+			slot.add_theme_stylebox_override("pressed", empty_sb_h)
+			slot.add_theme_stylebox_override("focus", empty_sb_h)
+			slot.add_theme_color_override("font_color", Color(0.24, 0.34, 0.48, 1.0))
+			slot.add_theme_color_override("font_hover_color", Color(0.04, 0.24, 0.56, 1.0))
+			slot.add_theme_color_override("font_pressed_color", Color(0.04, 0.20, 0.48, 1.0))
+			slot.add_theme_color_override("font_focus_color", Color(0.04, 0.24, 0.56, 1.0))
+		else:
+			used_ids[sid] = true
+			filled_count += 1
+			slot.text = "คำตอบที่เลือก: %s   (คลิกเพื่อนำออก)" % slot.current_step_text
+			var filled_sb := StyleBoxFlat.new()
+			filled_sb.bg_color = Color(0.89, 0.95, 1.0, 1.0)
+			filled_sb.border_width_left = 1
+			filled_sb.border_width_top = 1
+			filled_sb.border_width_right = 1
+			filled_sb.border_width_bottom = 1
+			filled_sb.border_color = Color(0.16, 0.48, 0.84, 1.0)
+			filled_sb.corner_radius_top_left = 4
+			filled_sb.corner_radius_top_right = 4
+			filled_sb.corner_radius_bottom_left = 4
+			filled_sb.corner_radius_bottom_right = 4
+			filled_sb.content_margin_left = 8.0
+			filled_sb.content_margin_right = 8.0
+			var filled_sb_h := filled_sb.duplicate() as StyleBoxFlat
+			filled_sb_h.bg_color = Color(0.82, 0.91, 1.0, 1.0)
+			slot.add_theme_stylebox_override("normal", filled_sb)
+			slot.add_theme_stylebox_override("hover", filled_sb_h)
+			slot.add_theme_stylebox_override("pressed", filled_sb_h)
+			slot.add_theme_stylebox_override("focus", filled_sb_h)
+			slot.add_theme_color_override("font_color", Color(0.05, 0.14, 0.28, 1.0))
+			slot.add_theme_color_override("font_hover_color", Color(0.03, 0.12, 0.26, 1.0))
+			slot.add_theme_color_override("font_pressed_color", Color(0.03, 0.10, 0.24, 1.0))
+			slot.add_theme_color_override("font_focus_color", Color(0.03, 0.12, 0.26, 1.0))
+
+	for tid: String in _part2_pool_btns.keys():
+		var pbtn: FlowchartDragPoolButton = _part2_pool_btns[tid]
+		var is_used: bool = used_ids.has(tid)
+		pbtn.visible = not is_used
+		pbtn.disabled = is_used
+		pbtn.text = "⠿  " + pbtn.step_text
+
+	var all_filled: bool = (filled_count >= _part2_slots.size()) and (_part2_slots.size() > 0)
+	if _part2_pool_title and is_instance_valid(_part2_pool_title):
+		_part2_pool_title.visible = not all_filled
+	if _part2_pool_container and is_instance_valid(_part2_pool_container):
+		_part2_pool_container.visible = not all_filled
+
+# ---------------------------------------------------------------------------
+# Shared Academic Box Builders (used by Pretest & Cutscene)
 # ---------------------------------------------------------------------------
 func _create_paragraph_rtl() -> RichTextLabel:
 	var rtl := RichTextLabel.new()
@@ -787,13 +829,11 @@ func _create_paragraph_rtl() -> RichTextLabel:
 	rtl.fit_content = true
 	rtl.scroll_active = false
 	rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rtl.mouse_filter = Control.MOUSE_FILTER_PASS
 	rtl.add_theme_font_override("normal_font", FONT_THAI_REG)
 	rtl.add_theme_font_override("bold_font", FONT_THAI_BOLD)
 	rtl.add_theme_font_size_override("normal_font_size", 12)
 	rtl.add_theme_font_size_override("bold_font_size", 12)
-	rtl.add_theme_color_override("default_color", Color(0.05, 0.08, 0.14, 1.0))
-	rtl.add_theme_constant_override("line_separation", 2)
+	rtl.add_theme_color_override("default_color", Color(0.1, 0.14, 0.2, 1.0))
 	return rtl
 
 func _create_dropdown_group_panel() -> PanelContainer:
@@ -811,21 +851,6 @@ func _create_dropdown_group_panel() -> PanelContainer:
 	p.add_theme_stylebox_override("panel", sb)
 	return p
 
-func _create_dropdown_row(q: Dictionary) -> HBoxContainer:
-	var blank_id: int = int(q["blank_id"])
-	var row: HBoxContainer = WORD_DROPDOWN_ROW_SCENE.instantiate() as HBoxContainer
-	if not row:
-		return HBoxContainer.new()
-	var opt_btn: OptionButton = row.call("setup_question", q) as OptionButton
-	if opt_btn:
-		opt_btn.item_selected.connect(func(_idx: int) -> void:
-			_mark_first_interaction()
-			_refresh_paragraph_texts()
-			_update_progress_status()
-		)
-		_dropdown_controls[blank_id] = opt_btn
-	return row
-
 func _create_visual_subcard() -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
@@ -834,15 +859,15 @@ func _create_visual_subcard() -> PanelContainer:
 	sb.border_width_top = 1
 	sb.border_width_right = 1
 	sb.border_width_bottom = 1
-	sb.border_color = Color(0.8, 0.84, 0.9, 1.0)
+	sb.border_color = Color(0.80, 0.84, 0.90, 1.0)
 	sb.corner_radius_top_left = 4
 	sb.corner_radius_top_right = 4
 	sb.corner_radius_bottom_left = 4
 	sb.corner_radius_bottom_right = 4
-	sb.content_margin_left = 8.0
-	sb.content_margin_right = 8.0
-	sb.content_margin_top = 6.0
-	sb.content_margin_bottom = 6.0
+	sb.content_margin_left = 10.0
+	sb.content_margin_right = 10.0
+	sb.content_margin_top = 7.0
+	sb.content_margin_bottom = 7.0
 	p.add_theme_stylebox_override("panel", sb)
 	return p
 
@@ -854,15 +879,15 @@ func _create_academic_figure_frame() -> PanelContainer:
 	sb.border_width_top = 1
 	sb.border_width_right = 1
 	sb.border_width_bottom = 1
-	sb.border_color = Color(0.62, 0.68, 0.76, 1.0)
-	sb.corner_radius_top_left = 4
-	sb.corner_radius_top_right = 4
-	sb.corner_radius_bottom_left = 4
-	sb.corner_radius_bottom_right = 4
-	sb.content_margin_left = 8.0
-	sb.content_margin_right = 8.0
-	sb.content_margin_top = 6.0
-	sb.content_margin_bottom = 6.0
+	sb.border_color = Color(0.68, 0.74, 0.82, 1.0)
+	sb.corner_radius_top_left = 5
+	sb.corner_radius_top_right = 5
+	sb.corner_radius_bottom_left = 5
+	sb.corner_radius_bottom_right = 5
+	sb.content_margin_left = 10.0
+	sb.content_margin_right = 10.0
+	sb.content_margin_top = 8.0
+	sb.content_margin_bottom = 8.0
 	fig_panel.add_theme_stylebox_override("panel", sb)
 	return fig_panel
 
@@ -879,18 +904,18 @@ func _create_pastel_diagram_box(title_txt: String, body_txt: String, bg_col: Col
 	sb.corner_radius_top_right = 4
 	sb.corner_radius_bottom_left = 4
 	sb.corner_radius_bottom_right = 4
-	sb.content_margin_left = 4.0
-	sb.content_margin_right = 4.0
-	sb.content_margin_top = 4.0
-	sb.content_margin_bottom = 4.0
+	sb.content_margin_left = 6.0
+	sb.content_margin_right = 6.0
+	sb.content_margin_top = 5.0
+	sb.content_margin_bottom = 5.0
 	box.add_theme_stylebox_override("panel", sb)
 
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 2)
+	vb.add_theme_constant_override("separation", 3)
 	box.add_child(vb)
 
 	var title_hbox := HBoxContainer.new()
-	title_hbox.add_theme_constant_override("separation", 3)
+	title_hbox.add_theme_constant_override("separation", 4)
 	vb.add_child(title_hbox)
 
 	if icon_tex != null:
@@ -900,14 +925,6 @@ func _create_pastel_diagram_box(title_txt: String, body_txt: String, bg_col: Col
 		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon_rect.custom_minimum_size = Vector2(16, 16)
 		title_hbox.add_child(icon_rect)
-
-	var bullet_lbl := Label.new()
-	bullet_lbl.text = "•"
-	bullet_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	bullet_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
-	bullet_lbl.add_theme_font_size_override("font_size", 12)
-	bullet_lbl.add_theme_color_override("font_color", title_col)
-	title_hbox.add_child(bullet_lbl)
 
 	var t_lbl := Label.new()
 	t_lbl.text = title_txt
@@ -929,11 +946,11 @@ func _create_pastel_diagram_box(title_txt: String, body_txt: String, bg_col: Col
 
 func _create_diagram_arrow_label() -> Label:
 	var arr := Label.new()
-	arr.text = "➔"
+	arr.text = "→"
 	arr.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	arr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	arr.add_theme_font_override("font", FONT_THAI_BOLD)
-	arr.add_theme_font_size_override("font_size", 12)
+	arr.add_theme_font_size_override("font_size", 13)
 	arr.add_theme_color_override("font_color", Color(0.35, 0.42, 0.52, 1.0))
 	return arr
 
@@ -947,561 +964,102 @@ func _create_academic_caption_label(caption_text: String) -> Label:
 	cap.add_theme_color_override("font_color", Color(0.28, 0.34, 0.44, 1.0))
 	return cap
 
+# ---------------------------------------------------------------------------
+# Cutscene Word Report View (Scene 03 — fictional domain, no .locked)
+# ---------------------------------------------------------------------------
 func _build_cutscene_word_ui() -> void:
 	if _cutscene_scroll and is_instance_valid(_cutscene_scroll):
 		return
 
-	_cutscene_scroll = ScrollContainer.new()
+	_cutscene_scroll = WORD_ASSESSMENT_PAPER_SCROLL_SCENE.instantiate() as ScrollContainer
+	if not _cutscene_scroll:
+		return
 	_cutscene_scroll.name = "CutsceneScroll"
-	_cutscene_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_cutscene_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_cutscene_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	_cutscene_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	_cutscene_scroll.hide()
 	add_child(_cutscene_scroll)
 
-	# พื้นหลังโต๊ะทำงานโปรแกรม Word สีเทาอมฟ้าอ่อน (ขนาบข้างละ ~35px)
-	var desk_panel := PanelContainer.new()
-	desk_panel.name = "DeskBackgroundCutscene"
-	desk_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	desk_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var desk_style := StyleBoxFlat.new()
-	desk_style.bg_color = Color(0.86, 0.89, 0.93, 1.0)
-	desk_style.content_margin_left = 6.0
-	desk_style.content_margin_right = 6.0
-	desk_style.content_margin_top = 6.0
-	desk_style.content_margin_bottom = 10.0
-	desk_panel.add_theme_stylebox_override("panel", desk_style)
-	_cutscene_scroll.add_child(desk_panel)
+	var doc_vbox: VBoxContainer = _cutscene_scroll.get_node_or_null("%DocVBox") as VBoxContainer
+	if not doc_vbox:
+		return
 
-	# แผ่นกระดาษรายงานวิชาการ A4 สีขาว กว้าง 348px กึ่งกลางโต๊ะทำงาน พร้อมเงาตกกระทบ
-	var paper_panel := PanelContainer.new()
-	paper_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	paper_panel.custom_minimum_size = Vector2(640, 0)
-	var paper_style := StyleBoxFlat.new()
-	paper_style.bg_color = Color(1.0, 1.0, 1.0, 1.0)
-	paper_style.border_width_left = 1
-	paper_style.border_width_top = 1
-	paper_style.border_width_right = 1
-	paper_style.border_width_bottom = 1
-	paper_style.border_color = Color(0.72, 0.76, 0.82, 1.0)
-	paper_style.corner_radius_top_left = 4
-	paper_style.corner_radius_top_right = 4
-	paper_style.corner_radius_bottom_left = 4
-	paper_style.corner_radius_bottom_right = 4
-	paper_style.shadow_size = 6
-	paper_style.shadow_color = Color(0.04, 0.06, 0.12, 0.28)
-	paper_style.content_margin_left = 8.0
-	paper_style.content_margin_right = 8.0
-	paper_style.content_margin_top = 6.0
-	paper_style.content_margin_bottom = 6.0
-	paper_panel.add_theme_stylebox_override("panel", paper_style)
-	desk_panel.add_child(paper_panel)
-
-	var doc_vbox := VBoxContainer.new()
-	doc_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	doc_vbox.add_theme_constant_override("separation", 4)
-	paper_panel.add_child(doc_vbox)
-
-	# หัวกระดาษรายงานวิชาการฉบับเต็ม (Cutscene)
-	var header_vbox := VBoxContainer.new()
-	header_vbox.add_theme_constant_override("separation", 3)
-	doc_vbox.add_child(header_vbox)
-
-	var run_hbox := HBoxContainer.new()
-	header_vbox.add_child(run_hbox)
-	var run_l := Label.new()
-	run_l.text = "รายวิชา 2110xxx ความมั่นคงปลอดภัยไซเบอร์เบื้องต้น (ภาคการศึกษาต้น)"
-	run_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	run_l.add_theme_font_override("font", FONT_THAI_REG)
-	run_l.add_theme_font_size_override("font_size", 11)
-	run_l.add_theme_color_override("font_color", Color(0.42, 0.47, 0.55, 1.0))
-	run_hbox.add_child(run_l)
-
-	var run_r := Label.new()
-	run_r.text = "กลุ่มที่ 8 • รายงานฉบับสมบูรณ์"
-	run_r.add_theme_font_override("font", FONT_THAI_REG)
-	run_r.add_theme_font_size_override("font_size", 11)
-	run_r.add_theme_color_override("font_color", Color(0.42, 0.47, 0.55, 1.0))
-	run_hbox.add_child(run_r)
-
-	var top_rule := ColorRect.new()
-	top_rule.custom_minimum_size = Vector2(0, 1)
-	top_rule.color = Color(0.78, 0.82, 0.88, 1.0)
-	header_vbox.add_child(top_rule)
-
-	var title_box := PanelContainer.new()
-	var t_sb := StyleBoxFlat.new()
-	t_sb.bg_color = Color(0.98, 0.99, 1.0, 1.0)
-	t_sb.border_width_bottom = 1
-	t_sb.border_color = Color(0.12, 0.16, 0.23, 1.0)
-	t_sb.content_margin_left = 6.0
-	t_sb.content_margin_right = 6.0
-	t_sb.content_margin_top = 4.0
-	t_sb.content_margin_bottom = 6.0
-	title_box.add_theme_stylebox_override("panel", t_sb)
-	header_vbox.add_child(title_box)
-
-	var t_vbox := VBoxContainer.new()
-	t_vbox.add_theme_constant_override("separation", 2)
-	title_box.add_child(t_vbox)
-
-	var type_lbl := Label.new()
-	type_lbl.text = "รายงานการศึกษาค้นคว้าส่วนบุคคลและกลุ่ม (ACADEMIC TERM REPORT)"
-	type_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	type_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
-	type_lbl.add_theme_font_size_override("font_size", 12)
-	type_lbl.add_theme_color_override("font_color", Color(0.35, 0.42, 0.52, 1.0))
-	t_vbox.add_child(type_lbl)
-
-	var main_t := Label.new()
-	main_t.text = "การวิเคราะห์กลไกการแพร่กระจายของมัลแวร์ผ่านเอกสารอิเล็กทรอนิกส์\nและแนวปฏิบัติมาตรฐานในการตรวจพิสูจน์หลักฐานเพื่อกู้คืนระบบ"
-	main_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	main_t.add_theme_font_override("font", FONT_THAI_BOLD)
-	main_t.add_theme_font_size_override("font_size", 16)
-	main_t.add_theme_color_override("font_color", Color(0.06, 0.1, 0.18, 1.0))
-	main_t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t_vbox.add_child(main_t)
-
-	var auth_lbl := Label.new()
-	auth_lbl.text = "คณะผู้จัดทำ: นางสาวเมย์ และสมาชิกกลุ่มที่ 8  |  เสนอ: อาจารย์ประจำวิชาความมั่นคงปลอดภัยของระบบสารสนเทศ"
-	auth_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	auth_lbl.add_theme_font_override("font", FONT_THAI_REG)
-	auth_lbl.add_theme_font_size_override("font_size", 11)
-	auth_lbl.add_theme_color_override("font_color", Color(0.28, 0.34, 0.42, 1.0))
-	t_vbox.add_child(auth_lbl)
+	var header: VBoxContainer = WORD_DOC_HEADER_SCENE.instantiate() as VBoxContainer
+	if header:
+		doc_vbox.add_child(header)
+		if header.has_method("configure"):
+			header.call(
+				"configure",
+				"รายวิชาความมั่นคงปลอดภัยไซเบอร์เบื้องต้น (ภาคการศึกษาต้น)",
+				"กลุ่มที่ 8 • รายงานฉบับสมบูรณ์",
+				"รายงานการศึกษาค้นคว้ากลุ่ม (ACADEMIC TERM REPORT)",
+				"การวิเคราะห์กลไกการโจมตีด้วย Phishing และเอกสารแฝงสคริปต์\nพร้อมแนวทางการกู้คืนระบบอย่างปลอดภัย",
+				"คณะผู้จัดทำ: นางสาวเมย์ และสมาชิกกลุ่มที่ 8"
+			)
 
 	_cutscene_sections_ui.clear()
 
-	# --- ส่วนที่ 1 (19:30 น.): กลไกการหลอกลวง + ภาพที่ 1 ---
+	# Section 1
 	var sec1 := VBoxContainer.new()
 	sec1.add_theme_constant_override("separation", 4)
 	doc_vbox.add_child(sec1)
 	_cutscene_sections_ui.append(sec1)
-
-	var s1_title := Label.new()
-	s1_title.text = "1. กลไกการหลอกลวงทางวิศวกรรมสังคมและการฝังสคริปต์มาโครในเอกสาร"
-	s1_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	s1_title.add_theme_font_size_override("font_size", 14)
-	s1_title.add_theme_color_override("font_color", Color(0.08, 0.14, 0.24, 1.0))
-	sec1.add_child(s1_title)
-
+	sec1.add_child(_build_section_title("1. กลไกการหลอกลวงด้วย Phishing และโดเมนเลียนแบบ (Typosquatting)"))
 	var s1_rtl := _create_paragraph_rtl()
-	s1_rtl.text = "      จากการศึกษาพฤติกรรมการโจมตีทางไซเบอร์พบว่า ผู้โจมตีนิยมใช้เทคนิคจดชื่อโดเมนเลียนแบบหน่วยงานจริง หรือ [b][color=#0d5c9e]Domain Typosquatting[/color][/b] (เช่น เปลี่ยนรหัสจาก [b].ac.th[/b] เป็น [b][color=#b91c1c].ac.co[/color][/b]) ร่วมกับการเร่งรัดให้เปิดไฟล์แนบ เมื่อเหยื่อกดอนุญาต [b]Enable Content[/b] โมดูลมาโครแฝง ([b]word/vbaProject.bin[/b]) จะถอดรหัสสตริง [b]Base64[/b] และ [b]Hexadecimal[/b] เพื่อรันคำสั่งทำลายข้อมูลทันที"
+	s1_rtl.text = "      ผู้โจมตีมักใช้เทคนิคจดชื่อโดเมนเลียนแบบหน่วยงานจริง ([b][color=#0d5c9e]Domain Typosquatting[/color][/b] เช่น เปลี่ยนจาก [b]@university.example[/b] เป็น [b][color=#b91c1c]@universcity.example[/color][/b]) ร่วมกับอีเมลฟิชชิ่งเพื่อหลอกให้เปิดไฟล์แนบและกดอนุญาต [b]Enable Content[/b]"
 	sec1.add_child(s1_rtl)
 
 	var fig1_frame := _create_academic_figure_frame()
 	sec1.add_child(fig1_frame)
-	var fig1_vb := VBoxContainer.new()
-	fig1_vb.add_theme_constant_override("separation", 4)
-	fig1_frame.add_child(fig1_vb)
 	var fig1_hb := HBoxContainer.new()
 	fig1_hb.add_theme_constant_override("separation", 4)
-	fig1_vb.add_child(fig1_hb)
-
-	var f1_b1 := _create_pastel_diagram_box(
-		"1. อีเมลโดเมนเลียนแบบ",
-		"ของจริง: @chula.ac.th\nของปลอม: @chula.ac.co\n(หลอกให้ดาวน์โหลดไฟล์แนบ)",
-		Color(1.0, 0.98, 0.92, 1.0), Color(0.95, 0.76, 0.4, 1.0), Color(0.55, 0.28, 0.05, 1.0)
-	)
+	fig1_frame.add_child(fig1_hb)
+	var f1_b1 := _create_pastel_diagram_box("1. อีเมลโดเมนเลียนแบบ", "ของจริง: @university.example\nของปลอม: @universcity.example\n(หลอกให้ดาวน์โหลดไฟล์แนบ)", Color(1.0, 0.98, 0.92, 1.0), Color(0.95, 0.76, 0.4, 1.0), Color(0.55, 0.28, 0.05, 1.0))
 	f1_b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fig1_hb.add_child(f1_b1)
 	fig1_hb.add_child(_create_diagram_arrow_label())
-
-	var f1_b2 := _create_pastel_diagram_box(
-		"2. โครงสร้างไฟล์ .docx ต้องสงสัย",
-		"เอกสาร .docx ปกติจะไม่มีมาโคร\nแต่ตรวจพบ: word/vbaProject.bin\n(ทำงานทันทีที่กด Enable Content)",
-		Color(1.0, 0.95, 0.95, 1.0), Color(0.94, 0.6, 0.6, 1.0), Color(0.6, 0.12, 0.12, 1.0)
-	)
+	var f1_b2 := _create_pastel_diagram_box("2. เอกสารแฝงมาโคร", "ตรวจพบโมดูล: word/vbaProject.bin\nทำงานทันทีที่กด Enable Content", Color(1.0, 0.95, 0.95, 1.0), Color(0.94, 0.6, 0.6, 1.0), Color(0.6, 0.12, 0.12, 1.0))
 	f1_b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fig1_hb.add_child(f1_b2)
 	fig1_hb.add_child(_create_diagram_arrow_label())
-
-	var f1_b3 := _create_pastel_diagram_box(
-		"3. การพรางคำสั่งอันตราย",
-		"เข้ารหัสสตริงด้วย Base64 / Hex\nตัวช่วย: Office_Update_Helper.exe\nคำสั่งแฝง: FILE_WIPE (ทำลายไฟล์)",
-		Color(0.96, 0.95, 1.0, 1.0), Color(0.75, 0.66, 0.96, 1.0), Color(0.28, 0.16, 0.55, 1.0)
-	)
+	var f1_b3 := _create_pastel_diagram_box("3. คำสั่งทำลายไฟล์", "พรางโค้ดด้วย Base64 / Hex\nเขียนทับข้อมูลในโฟลเดอร์งาน", Color(0.96, 0.95, 1.0, 1.0), Color(0.75, 0.66, 0.96, 1.0), Color(0.28, 0.16, 0.55, 1.0))
 	f1_b3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fig1_hb.add_child(f1_b3)
-	fig1_vb.add_child(_create_academic_caption_label(
-		"ภาพที่ 1: แผนภาพลำดับการทำงานของภัยคุกคามตั้งแต่การปลอมแปลงโดเมนผู้ส่งจนถึงการรันโค้ดมาโครที่ถูกพรางด้วย Base64 และ Hex"
-	))
 
-	# --- ส่วนที่ 2 (20:15 น.): การจำกัดวงความเสียหาย + ภาพที่ 2 ---
+	# Section 2
 	var sec2 := VBoxContainer.new()
 	sec2.add_theme_constant_override("separation", 4)
 	doc_vbox.add_child(sec2)
 	_cutscene_sections_ui.append(sec2)
-
-	var s2_title := Label.new()
-	s2_title.text = "2. การจำกัดขอบเขตความเสียหาย (Containment) และผลกระทบต่อระบบซิงค์คลาวด์"
-	s2_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	s2_title.add_theme_font_size_override("font_size", 14)
-	s2_title.add_theme_color_override("font_color", Color(0.08, 0.14, 0.24, 1.0))
-	sec2.add_child(s2_title)
-
+	sec2.add_child(_build_section_title("2. การจำกัดขอบเขตความเสียหาย (Containment) และการป้องกัน Cloud Sync"))
 	var s2_rtl := _create_paragraph_rtl()
-	s2_rtl.text = "      เมื่อพบว่าเครื่องคอมพิวเตอร์มีอาการผิดปกติหรือสงสัยว่าติดมัลแวร์ มาตรการแรกที่สำคัญที่สุดคือ [b][color=#0d5c9e]การตัดการเชื่อมต่อเครือข่ายและระงับบริการซิงค์ข้อมูลอัตโนมัติ (Network & Cloud Sync Isolation)[/color][/b] ทันที เพราะหากปล่อยให้เชื่อมต่ออินเทอร์เน็ตต่อไป ระบบ Cloud Auto-Sync จะอัปโหลดไฟล์ที่ถูกล็อก ([b].locked[/b]) ขึ้นไปเขียนทับสำเนาที่ปลอดภัยบนคลาวด์โดยอัตโนมัติ"
+	s2_rtl.text = "      เมื่อพบความผิดปกติ มาตรการแรกคือ [b][color=#0d5c9e]การตัดการเชื่อมต่อเครือข่ายและระงับ Cloud Auto-Sync[/color][/b] ทันที เพื่อไม่ให้ระบบอัปโหลดไฟล์ที่เสียหายขึ้นไปเขียนทับสำเนาที่สมบูรณ์บนคลาวด์"
 	sec2.add_child(s2_rtl)
 
 	var fig2_frame := _create_academic_figure_frame()
 	sec2.add_child(fig2_frame)
-	var fig2_vb := VBoxContainer.new()
-	fig2_vb.add_theme_constant_override("separation", 4)
-	fig2_frame.add_child(fig2_vb)
 	var fig2_hb := HBoxContainer.new()
 	fig2_hb.add_theme_constant_override("separation", 4)
-	fig2_vb.add_child(fig2_hb)
-
-	var f2_b1 := _create_pastel_diagram_box(
-		"เครื่องคอมพิวเตอร์ที่ติดมัลแวร์",
-		"ไฟล์งานในเครื่องถูกเปลี่ยนเป็น .locked\nสถานะ: มัลแวร์กำลังทำงานเบื้องหลัง",
-		Color(1.0, 0.95, 0.95, 1.0), Color(0.94, 0.6, 0.6, 1.0), Color(0.6, 0.12, 0.12, 1.0)
-	)
+	fig2_frame.add_child(fig2_hb)
+	var f2_b1 := _create_pastel_diagram_box("เครื่องที่ได้รับผลกระทบ", "ไฟล์งานถูกเขียนทับจนเสียหาย\nสคริปต์แปลกปลอมทำงานเบื้องหลัง", Color(1.0, 0.95, 0.95, 1.0), Color(0.94, 0.6, 0.6, 1.0), Color(0.6, 0.12, 0.12, 1.0))
 	f2_b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fig2_hb.add_child(f2_b1)
 	fig2_hb.add_child(_create_diagram_arrow_label())
-
-	var f2_b2 := _create_pastel_diagram_box(
-		"จุดสกัดกั้น (ต้องตัดเน็ตทันที!)",
-		"ถอดสาย LAN / ปิด Wi-Fi\nและระงับบริการ Cloud Auto-Sync",
-		Color(1.0, 0.98, 0.92, 1.0), Color(0.95, 0.76, 0.4, 1.0), Color(0.55, 0.28, 0.05, 1.0)
-	)
+	var f2_b2 := _create_pastel_diagram_box("จุดสกัดกั้น (ตัดเน็ตทันที)", "ปิด Wi-Fi / ถอดสาย LAN\nและระงับ Cloud Auto-Sync", Color(1.0, 0.98, 0.92, 1.0), Color(0.95, 0.76, 0.4, 1.0), Color(0.55, 0.28, 0.05, 1.0))
 	f2_b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fig2_hb.add_child(f2_b2)
 	fig2_hb.add_child(_create_diagram_arrow_label())
-
-	var f2_b3 := _create_pastel_diagram_box(
-		"พื้นที่จัดเก็บข้อมูลบนคลาวด์ (Version History)",
-		"✓ เวอร์ชันก่อนเวลาเกิดเหตุ (16:30 น.) = ปลอดภัย\n✗ เวอร์ชันล่าสุดหลังติดเชื้อ (18:55 น.) = ไฟล์เสียทับ!",
-		Color(0.93, 0.99, 0.96, 1.0), Color(0.45, 0.84, 0.65, 1.0), Color(0.06, 0.38, 0.24, 1.0)
-	)
+	var f2_b3 := _create_pastel_diagram_box("สำเนาบนคลาวด์ (Version History)", "เวอร์ชันก่อนเกิดเหตุ = ปลอดภัย\nเวอร์ชันหลังเกิดเหตุ = ไฟล์เสียทับ!", Color(0.93, 0.99, 0.96, 1.0), Color(0.45, 0.84, 0.65, 1.0), Color(0.06, 0.38, 0.24, 1.0))
 	f2_b3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fig2_hb.add_child(f2_b3)
-	fig2_vb.add_child(_create_academic_caption_label(
-		"ภาพที่ 2: แผนภาพแสดงความสำคัญของการตัดเครือข่ายเพื่อป้องกันการซิงค์ไฟล์ที่เสียหายทับสำเนาข้อมูลบนคลาวด์"
-	))
 
-	# --- ส่วนที่ 3 (21:00 น.): มาตรฐานนิติวิทยาศาสตร์ดิจิทัล + ตารางที่ 1 ---
+	# Section 3
 	var sec3 := VBoxContainer.new()
 	sec3.add_theme_constant_override("separation", 4)
 	doc_vbox.add_child(sec3)
 	_cutscene_sections_ui.append(sec3)
-
-	var s3_title := Label.new()
-	s3_title.text = "3. มาตรฐานการตรวจพิสูจน์หลักฐานดิจิทัลบนเครื่องวิเคราะห์แยกส่วน (Digital Forensics)"
-	s3_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	s3_title.add_theme_font_size_override("font_size", 14)
-	s3_title.add_theme_color_override("font_color", Color(0.08, 0.14, 0.24, 1.0))
-	sec3.add_child(s3_title)
-
+	sec3.add_child(_build_section_title("3. การตรวจพิสูจน์หลักฐานดิจิทัลและการกู้คืนตามหลัก 3-2-1 Backup"))
 	var s3_rtl := _create_paragraph_rtl()
-	s3_rtl.text = "      ผู้ตรวจสอบจะต้องไม่เปิดหรือซ่อมไฟล์บนเครื่องที่เกิดเหตุโดยตรง แต่ต้องคัดลอกออกมาเป็น [b][color=#0d5c9e]สำเนาหลักฐานแบบอ่านอย่างเดียว (Read-Only Forensic Image)[/color][/b] เพื่อนำไปตรวจสอบในเครื่องคอมพิวเตอร์แยกส่วนที่ตัดการเชื่อมต่อเครือข่าย (Air-Gapped Lab) ตามตารางเครื่องมือมาตรฐานดังนี้"
+	s3_rtl.text = "      คัดลอกหลักฐานเป็นสำเนาแบบอ่านอย่างเดียว (Read-Only Image) เพื่อตรวจสอบบนเครื่องแยกส่วน ถอดรหัสและตัดวงจร Persistence ใน Safe Mode จากนั้นกู้คืนไฟล์จากจุดเวลาก่อนเกิดเหตุลงสื่อสำรองที่แยกต่างหาก"
 	sec3.add_child(s3_rtl)
-
-	var tbl_frame := _create_academic_figure_frame()
-	sec3.add_child(tbl_frame)
-	var tbl_vb := VBoxContainer.new()
-	tbl_vb.add_theme_constant_override("separation", 3)
-	tbl_frame.add_child(tbl_vb)
-
-	tbl_vb.add_child(_create_academic_caption_label(
-		"ตารางที่ 1: สรุปเครื่องมือและคำสั่งมาตรฐานสำหรับการตรวจพิสูจน์หลักฐานดิจิทัลในห้องปฏิบัติการแยกส่วน"
-	))
-
-	var rows_data: Array[Dictionary] = [
-		{"step": "1. ตรวจความสมบูรณ์ของไฟล์", "tool": "CMD: certutil -hashfile <ชื่อไฟล์> MD5", "desc": "คำนวณค่าแฮช MD5 เทียบกับตาราง Manifest เดิมเพื่อระบุไฟล์ที่ถูกดัดแปลง", "bg": Color(0.94, 0.97, 1.0, 1.0), "bd": Color(0.6, 0.78, 0.98, 1.0), "fg": Color(0.08, 0.28, 0.55, 1.0)},
-		{"step": "2. ตรวจโครงสร้างเอกสาร", "tool": "Archive Inspector & Cyber Decoder", "desc": "ตรวจสอบโมดูลแฝง word/vbaProject.bin และถอดรหัสสตริง Base64 / Hex", "bg": Color(0.96, 0.95, 1.0, 1.0), "bd": Color(0.75, 0.66, 0.96, 1.0), "fg": Color(0.28, 0.16, 0.55, 1.0)},
-		{"step": "3. ระบุเวลาเกิดเหตุจริง", "tool": "Windows System Event Logs", "desc": "ค้นหา Timestamp ที่มัลแวร์เริ่มทำงาน (เช่น 18:55 น.) เพื่อเลือกจุดกู้คืนข้อมูล", "bg": Color(0.93, 0.99, 0.96, 1.0), "bd": Color(0.45, 0.84, 0.65, 1.0), "fg": Color(0.06, 0.38, 0.24, 1.0)}
-	]
-	var tbl_hb := HBoxContainer.new()
-	tbl_hb.add_theme_constant_override("separation", 4)
-	tbl_vb.add_child(tbl_hb)
-	for r_info: Dictionary in rows_data:
-		var r_box := _create_pastel_diagram_box(
-			str(r_info["step"]) + "\n[" + str(r_info["tool"]) + "]",
-			str(r_info["desc"]),
-			r_info["bg"], r_info["bd"], r_info["fg"]
-		)
-		r_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tbl_hb.add_child(r_box)
-
-	# --- ส่วนที่ 4 (21:20 น.): ขั้นตอนการถอน Persistence & 3-2-1 Backup + ภาพที่ 3 ---
-	var sec4 := VBoxContainer.new()
-	sec4.add_theme_constant_override("separation", 4)
-	doc_vbox.add_child(sec4)
-	_cutscene_sections_ui.append(sec4)
-
-	var s4_title := Label.new()
-	s4_title.text = "4. ขั้นตอนการถอนการฝังตัวถาวร (Persistence) และการกู้คืนตามหลักการ 3-2-1 Backup"
-	s4_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	s4_title.add_theme_font_size_override("font_size", 14)
-	s4_title.add_theme_color_override("font_color", Color(0.08, 0.14, 0.24, 1.0))
-	sec4.add_child(s4_title)
-
-	var s4_rtl := _create_paragraph_rtl()
-	s4_rtl.text = "      ก่อนทำการกู้คืนข้อมูล ผู้ดูแลระบบต้องเข้าสู่ [b][color=#0d5c9e]Safe Mode[/color][/b] เพื่อระงับการทำงานของมัลแวร์เบื้องหลัง และถอนรายการที่ฝังตัวอยู่ใน [b][color=#b91c1c]Scheduled Task[/color][/b] ออกให้หมดสิ้น จากนั้นจึงกู้คืนไฟล์จากจุดเวลาที่ปลอดภัยก่อนเกิดเหตุ ([b]Clean Snapshot[/b]) ตามหลักการสำรองข้อมูล [b][color=#065f46]3-2-1 Backup Rule[/color][/b] (มีข้อมูล 3 ชุด เก็บในสื่อ 2 ประเภท และแยกเก็บนอกสถานที่หรือคลาวด์ 1 ชุด)"
-	sec4.add_child(s4_rtl)
-
-	var fig3_frame := _create_academic_figure_frame()
-	sec4.add_child(fig3_frame)
-	var fig3_vb := VBoxContainer.new()
-	fig3_vb.add_theme_constant_override("separation", 4)
-	fig3_frame.add_child(fig3_vb)
-	var fig3_hb := HBoxContainer.new()
-	fig3_hb.add_theme_constant_override("separation", 3)
-	fig3_vb.add_child(fig3_hb)
-
-	var f3_steps: Array[Dictionary] = [
-		{"t": "ขั้นที่ 1: ตรวจ Log & Hash", "d": "ระบุเวลาเกิดเหตุที่แน่ชัด", "bg": Color(0.94, 0.97, 1.0, 1.0), "bd": Color(0.6, 0.78, 0.98, 1.0), "fg": Color(0.08, 0.28, 0.55, 1.0)},
-		{"t": "ขั้นที่ 2: บูตเข้า Safe Mode", "d": "หยุดโปรเซสมัลแวร์เบื้องหลัง", "bg": Color(0.96, 0.95, 1.0, 1.0), "bd": Color(0.75, 0.66, 0.96, 1.0), "fg": Color(0.28, 0.16, 0.55, 1.0)},
-		{"t": "ขั้นที่ 3: ลบ Scheduled Task", "d": "ตัดวงจรการรันซ้ำอัตโนมัติ", "bg": Color(1.0, 0.98, 0.92, 1.0), "bd": Color(0.95, 0.76, 0.4, 1.0), "fg": Color(0.55, 0.28, 0.05, 1.0)},
-		{"t": "ขั้นที่ 4: กู้คืน 3-2-1 Backup", "d": "ดึง Snapshot ก่อนติดเชื้อ", "bg": Color(0.93, 0.99, 0.96, 1.0), "bd": Color(0.45, 0.84, 0.65, 1.0), "fg": Color(0.06, 0.38, 0.24, 1.0)}
-	]
-	for idx: int in range(f3_steps.size()):
-		var st_info: Dictionary = f3_steps[idx]
-		var st_box := _create_pastel_diagram_box(str(st_info["t"]), str(st_info["d"]), st_info["bg"], st_info["bd"], st_info["fg"])
-		st_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		fig3_hb.add_child(st_box)
-		if idx < f3_steps.size() - 1:
-			fig3_hb.add_child(_create_diagram_arrow_label())
-
-	fig3_vb.add_child(_create_academic_caption_label(
-		"ภาพที่ 3: แผนผังลำดับขั้นตอนมาตรฐานในการกำจัดกลไกการฝังตัวของมัลแวร์และการกู้คืนข้อมูลอย่างปลอดภัย"
-	))
-
-func _create_diagram_banner_style(bg: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.corner_radius_top_left = 4
-	sb.corner_radius_top_right = 4
-	sb.corner_radius_bottom_left = 4
-	sb.corner_radius_bottom_right = 4
-	sb.content_margin_left = 6.0
-	sb.content_margin_right = 6.0
-	sb.content_margin_top = 4.0
-	sb.content_margin_bottom = 4.0
-	return sb
-
-func _create_word_checkbox(text_label: String, meta_id: String, is_correct: bool = false) -> CheckBox:
-	var cb := CheckBox.new()
-	cb.text = text_label
-	cb.set_meta("option_id", meta_id)
-	cb.set_meta("is_correct", is_correct)
-	cb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	cb.add_theme_font_override("font", FONT_THAI_REG)
-	cb.add_theme_font_size_override("font_size", 12)
-	# บังคับสีฟอนต์เข้ม คมชัด ทุกสถานะป้องกันกลืนกับพื้นหลังขาว
-	cb.add_theme_color_override("font_color", Color(0.06, 0.09, 0.15, 1.0))
-	cb.add_theme_color_override("font_focus_color", Color(0.06, 0.09, 0.15, 1.0))
-	cb.add_theme_color_override("font_hover_color", Color(0.02, 0.25, 0.55, 1.0))
-	cb.add_theme_color_override("font_hover_pressed_color", Color(0.02, 0.25, 0.55, 1.0))
-	cb.add_theme_color_override("font_pressed_color", Color(0.05, 0.32, 0.68, 1.0))
-	cb.add_theme_color_override("font_disabled_color", Color(0.48, 0.52, 0.6, 1.0))
-	return cb
-
-# ---------------------------------------------------------------------------
-# การอัปเดตข้อความย่อหน้าแบบ Live เมื่อผู้เล่นเลือก Dropdown
-# ---------------------------------------------------------------------------
-func _format_blank_inline(blank_id: int) -> String:
-	var opt_btn: OptionButton = _dropdown_controls.get(blank_id, null) as OptionButton
-	if not opt_btn or opt_btn.selected <= 0:
-		return "[b][color=#c8321e]__(%d)__[/color][/b]" % blank_id
-	var full_text: String = opt_btn.get_item_text(opt_btn.selected)
-	return "[b][color=#0d5c9e][u] (%d) %s [/u][/color][/b]" % [blank_id, full_text]
-
-func _refresh_paragraph_texts() -> void:
-	if _para1_rtl:
-		_para1_rtl.text = (
-			"      ภัยคุกคามทางไซเบอร์ใกล้ตัวที่พบบ่อยมักเริ่มต้นจากการส่ง %s "
-			+ "เพื่อหลอกล่อให้เป้าหมายหลงเชื่อและดาวน์โหลดไฟล์แนบลงในเครื่อง "
-			+ "หากผู้ใช้เปิดไฟล์ดังกล่าวโดยไม่ตรวจสอบ อาจทำให้ %s "
-			+ "เริ่มทำงานเบื้องหลังและเข้าควบคุมหรือทำลายไฟล์ข้อมูลสำคัญในระบบทันที"
-		) % [_format_blank_inline(1), _format_blank_inline(2)]
-
-	if _para2_rtl:
-		_para2_rtl.text = (
-			"      เมื่อสังเกตเห็นว่าคอมพิวเตอร์เริ่มทำงานผิดปกติหรือสงสัยว่าติดมัลแวร์ สิ่งแรกที่ควรปฏิบัติทันทีคือ %s "
-			+ "เพื่อจำกัดขอบเขตความเสียหายไม่ให้ลุกลามไปยังระบบอื่น จากนั้นหากต้องการนำไฟล์ที่ต้องสงสัยมาตรวจสอบหาสาเหตุ เราควร %s "
-			+ "และตรวจสอบความถูกต้องของข้อมูลด้วยการเทียบ %s กับค่าอ้างอิงเดิมเพื่อพิสูจน์ว่าไฟล์ไม่ถูกแอบดัดแปลงแก้ไข"
-		) % [_format_blank_inline(3), _format_blank_inline(4), _format_blank_inline(5)]
-
-	if _para3_rtl:
-		_para3_rtl.text = (
-			"      เพื่อลดผลกระทบหากเกิดเหตุการณ์ข้อมูลสูญหายหรือถูกทำลาย ผู้ใช้งานทุกคนควรวางแผน %s "
-			+ "ไว้อย่างเป็นระบบ เพื่อให้สามารถนำข้อมูลที่ปลอดภัยกลับมาใช้งานได้โดยไม่ต้องเริ่มต้นทำงานใหม่ทั้งหมด"
-		) % [_format_blank_inline(6)]
-
-# ---------------------------------------------------------------------------
-# Logic สำหรับ Figure 1 (CheckBox ภาคละ 2 ข้อ)
-# ---------------------------------------------------------------------------
-func _on_fig1_checkbox_toggled(group: Array[CheckBox], changed_cb: CheckBox, pressed: bool) -> void:
-	_mark_first_interaction()
-	if pressed:
-		var checked_list: Array[CheckBox] = []
-		for cb: CheckBox in group:
-			if cb.button_pressed and cb != changed_cb:
-				checked_list.append(cb)
-		# หากติ๊กเกิน 2 ข้อ ให้เอาข้อแรกที่เคยติ๊กออกอัตโนมัติเพื่อให้เลือกได้พอดี 2 ข้อ
-		if checked_list.size() >= 2:
-			checked_list[0].set_pressed_no_signal(false)
-	_update_progress_status()
-
-# ---------------------------------------------------------------------------
-# Logic สำหรับ Figure 2 (Drag & Drop + Click เรียงลำดับ Flowchart 4 ขั้นตอน)
-# ---------------------------------------------------------------------------
-func _get_step_text_by_id(step_id: String) -> String:
-	for item: Dictionary in FIG2_STEP_ITEMS:
-		if str(item["id"]) == step_id:
-			return str(item["short"])
-	return ""
-
-func _on_flowchart_item_dropped(target_slot_idx: int, data: Dictionary) -> void:
-	_mark_first_interaction()
-	var step_id: String = str(data.get("step_id", ""))
-	var from_slot: int = int(data.get("from_slot", -1))
-	if step_id.is_empty() or target_slot_idx < 0 or target_slot_idx >= _fig2_slots.size():
-		return
-
-	var target_slot: FlowchartDropSlotButton = _fig2_slots[target_slot_idx]
-	var prev_target_id: String = target_slot.current_step_id
-
-	# หากลากมาจากช่องอื่น ให้สลับค่ากัน
-	if from_slot >= 0 and from_slot < _fig2_slots.size() and from_slot != target_slot_idx:
-		var source_slot: FlowchartDropSlotButton = _fig2_slots[from_slot]
-		source_slot.current_step_id = prev_target_id
-		source_slot.current_step_text = _get_step_text_by_id(prev_target_id)
-	else:
-		# หากstep_id เคยอยู่ในช่องอื่นมาก่อน ให้ล้างช่องเดิม
-		for i: int in range(_fig2_slots.size()):
-			if i != target_slot_idx and _fig2_slots[i].current_step_id == step_id:
-				_fig2_slots[i].current_step_id = ""
-				_fig2_slots[i].current_step_text = ""
-
-	target_slot.current_step_id = step_id
-	target_slot.current_step_text = _get_step_text_by_id(step_id)
-	_selected_pool_step_id = ""
-	_refresh_fig2_ui()
-	_update_progress_status()
-
-func _on_flowchart_pool_btn_clicked(step_id: String) -> void:
-	_mark_first_interaction()
-	# หาช่องว่างแรกใน Flowchart แล้วใส่ลงไปทันทีเพื่อความสะดวกทั้งเมาส์และทัชแพด
-	for slot: FlowchartDropSlotButton in _fig2_slots:
-		if slot.current_step_id.is_empty():
-			slot.current_step_id = step_id
-			slot.current_step_text = _get_step_text_by_id(step_id)
-			_selected_pool_step_id = ""
-			_refresh_fig2_ui()
-			_update_progress_status()
-			return
-	# หากเต็มทุกช่องแล้ว ให้จำไว้เพื่อรอสลับเมื่อคลิกช่องด้านบน
-	_selected_pool_step_id = step_id
-	_refresh_fig2_ui()
-
-func _on_flowchart_slot_clicked(slot_idx: int) -> void:
-	_mark_first_interaction()
-	if slot_idx < 0 or slot_idx >= _fig2_slots.size():
-		return
-	var slot: FlowchartDropSlotButton = _fig2_slots[slot_idx]
-	if not _selected_pool_step_id.is_empty():
-		_on_flowchart_item_dropped(slot_idx, {
-			"type": "pretest_flowchart_step",
-			"step_id": _selected_pool_step_id,
-			"from_slot": -1
-		})
-		return
-	if not slot.current_step_id.is_empty():
-		slot.current_step_id = ""
-		slot.current_step_text = ""
-		_refresh_fig2_ui()
-		_update_progress_status()
-
-func _on_fig2_reset_pressed() -> void:
-	_mark_first_interaction()
-	for slot: FlowchartDropSlotButton in _fig2_slots:
-		slot.current_step_id = ""
-		slot.current_step_text = ""
-	_selected_pool_step_id = ""
-	_refresh_fig2_ui()
-	_update_progress_status()
-
-func _refresh_fig2_ui() -> void:
-	var used_ids: Dictionary = {}
-	var filled_count: int = 0
-	for slot: FlowchartDropSlotButton in _fig2_slots:
-		var sid: String = slot.current_step_id
-		if sid.is_empty():
-			slot.text = "[ ลากบล็อกจากด้านล่างมาวาง หรือคลิกบล็อกเพื่อเติม ]"
-			var empty_sb := StyleBoxFlat.new()
-			empty_sb.bg_color = Color(0.96, 0.98, 1.0, 1.0)
-			empty_sb.border_width_left = 1
-			empty_sb.border_width_top = 1
-			empty_sb.border_width_right = 1
-			empty_sb.border_width_bottom = 1
-			empty_sb.border_color = Color(0.55, 0.65, 0.8, 1.0)
-			empty_sb.corner_radius_top_left = 4
-			empty_sb.corner_radius_top_right = 4
-			empty_sb.corner_radius_bottom_left = 4
-			empty_sb.corner_radius_bottom_right = 4
-			empty_sb.content_margin_left = 6.0
-			empty_sb.content_margin_right = 6.0
-			slot.add_theme_stylebox_override("normal", empty_sb)
-			var empty_hover := empty_sb.duplicate() as StyleBoxFlat
-			empty_hover.bg_color = Color(0.91, 0.95, 1.0, 1.0)
-			empty_hover.border_color = Color(0.25, 0.52, 0.85, 1.0)
-			slot.add_theme_stylebox_override("hover", empty_hover)
-			slot.add_theme_stylebox_override("focus", empty_hover)
-			slot.add_theme_color_override("font_color", Color(0.22, 0.32, 0.45, 1.0))
-			slot.add_theme_color_override("font_focus_color", Color(0.22, 0.32, 0.45, 1.0))
-			slot.add_theme_color_override("font_hover_color", Color(0.02, 0.25, 0.55, 1.0))
-			slot.add_theme_color_override("font_pressed_color", Color(0.02, 0.25, 0.55, 1.0))
-		else:
-			used_ids[sid] = true
-			filled_count += 1
-			slot.text = "" + slot.current_step_text + "  (คลิกเพื่อนำออก)"
-			var filled_sb := StyleBoxFlat.new()
-			filled_sb.bg_color = Color(0.9, 0.95, 1.0, 1.0)
-			filled_sb.border_width_left = 1
-			filled_sb.border_width_top = 1
-			filled_sb.border_width_right = 1
-			filled_sb.border_width_bottom = 1
-			filled_sb.border_color = Color(0.18, 0.48, 0.85, 1.0)
-			filled_sb.corner_radius_top_left = 4
-			filled_sb.corner_radius_top_right = 4
-			filled_sb.corner_radius_bottom_left = 4
-			filled_sb.corner_radius_bottom_right = 4
-			filled_sb.content_margin_left = 6.0
-			filled_sb.content_margin_right = 6.0
-			slot.add_theme_stylebox_override("normal", filled_sb)
-			var filled_hover := filled_sb.duplicate() as StyleBoxFlat
-			filled_hover.bg_color = Color(0.82, 0.91, 1.0, 1.0)
-			slot.add_theme_stylebox_override("hover", filled_hover)
-			slot.add_theme_stylebox_override("focus", filled_hover)
-			slot.add_theme_color_override("font_color", Color(0.06, 0.09, 0.15, 1.0))
-			slot.add_theme_color_override("font_focus_color", Color(0.06, 0.09, 0.15, 1.0))
-			slot.add_theme_color_override("font_hover_color", Color(0.02, 0.25, 0.55, 1.0))
-			slot.add_theme_color_override("font_pressed_color", Color(0.02, 0.25, 0.55, 1.0))
-
-	for sid: String in _fig2_pool_btns.keys():
-		var pbtn: FlowchartDragPoolButton = _fig2_pool_btns[sid]
-		var is_used: bool = used_ids.has(sid)
-		pbtn.visible = not is_used
-		pbtn.disabled = is_used
-		if is_used:
-			pbtn.text = "✓ (วางในแผนผังแล้ว) " + pbtn.step_text
-			pbtn.modulate = Color(1, 1, 1, 0.45)
-		else:
-			pbtn.text = "⠿  " + pbtn.step_text
-			pbtn.modulate = Color(1, 1, 1, 1.0)
-
-	var all_slots_filled: bool = (filled_count >= _fig2_slots.size()) and (_fig2_slots.size() > 0)
-	if _fig2_pool_title and is_instance_valid(_fig2_pool_title):
-		_fig2_pool_title.visible = not all_slots_filled
-	if _fig2_pool_container and is_instance_valid(_fig2_pool_container):
-		_fig2_pool_container.visible = not all_slots_filled
 
 # ---------------------------------------------------------------------------
 # การตรวจสอบความครบถ้วนและการคำนวณคะแนน Pre-test (เต็ม 10 คะแนน)
@@ -1514,78 +1072,72 @@ func _count_checked(group: Array[CheckBox]) -> int:
 	return c
 
 func _is_all_answered() -> bool:
-	for blank_id: int in _dropdown_controls.keys():
-		var opt_btn: OptionButton = _dropdown_controls[blank_id]
-		if not opt_btn or opt_btn.selected <= 0:
-			return false
-	if _count_checked(_fig1_part_a_checks) != 2:
+	if _count_checked(_part1_checks) != 3:
 		return false
-	if _count_checked(_fig1_part_b_checks) != 2:
-		return false
-	for slot: FlowchartDropSlotButton in _fig2_slots:
+	for slot: FlowchartDropSlotButton in _part2_slots:
 		if slot.current_step_id.is_empty():
 			return false
+	for blank_id: int in _part3_dropdowns.keys():
+		var opt_btn: OptionButton = _part3_dropdowns[blank_id]
+		if not opt_btn or opt_btn.selected <= 0:
+			return false
+	if _count_checked(_part3_checks) != 2:
+		return false
 	return true
 
 func _update_progress_status() -> void:
 	if not _progress_label:
 		return
-	var filled_dd: int = 0
-	for blank_id: int in _dropdown_controls.keys():
-		var opt_btn: OptionButton = _dropdown_controls[blank_id]
-		if opt_btn and opt_btn.selected > 0:
-			filled_dd += 1
-	var fig1_a_ok: int = 1 if _count_checked(_fig1_part_a_checks) == 2 else 0
-	var fig1_b_ok: int = 1 if _count_checked(_fig1_part_b_checks) == 2 else 0
-	var filled_slots: int = 0
-	for slot: FlowchartDropSlotButton in _fig2_slots:
+	var p1_cnt: int = _count_checked(_part1_checks)
+	var p2_cnt: int = 0
+	for slot: FlowchartDropSlotButton in _part2_slots:
 		if not slot.current_step_id.is_empty():
-			filled_slots += 1
+			p2_cnt += 1
+	var p3_dd: int = 0
+	for blank_id: int in _part3_dropdowns.keys():
+		var opt_btn: OptionButton = _part3_dropdowns[blank_id]
+		if opt_btn and opt_btn.selected > 0:
+			p3_dd += 1
+	var p3_cb: int = _count_checked(_part3_checks)
 
 	_progress_label.text = (
-		"สถานะการทำรายงาน: เติมคำ (%d/6) | Figure 1 ติ๊กเลือก (%d/2 ส่วน) | Figure 2 เรียงลำดับ (%d/4 ขั้นตอน)"
-		% [filled_dd, fig1_a_ok + fig1_b_ok, filled_slots]
+		"ความคืบหน้า: ส่วนที่ 1 ติ๊กเลือก (%d/3) | ส่วนที่ 2 จับคู่ (%d/3) | ส่วนที่ 3 Backup (%d/2 ข้อ + %d/2 ติ๊ก)"
+		% [p1_cnt, p2_cnt, p3_dd, p3_cb]
 	)
 	if _status_msg_label and _is_all_answered():
 		_status_msg_label.text = ""
 
 func _calculate_pretest_scores() -> void:
-	# 1. คะแนน Dropdown 6 ข้อ (6 คะแนน)
+	# ส่วนที่ 1: CheckBox สัญญาณมัลแวร์ (3 คะแนน)
+	var p1_score: int = 0
+	for cb: CheckBox in _part1_checks:
+		if cb.button_pressed and bool(cb.get_meta("is_correct", false)):
+			p1_score += 1
+
+	# ส่วนที่ 2: Drag & Drop จับคู่ 3 คำศัพท์ (3 คะแนน)
+	_last_dragdrop_score = 0
+	for i: int in range(mini(_part2_slots.size(), PART2_MATCH_SLOTS.size())):
+		if _part2_slots[i].current_step_id == str(PART2_MATCH_SLOTS[i]["expected_id"]):
+			_last_dragdrop_score += 1
+
+	# ส่วนที่ 3: Backup Dropdown (2 คะแนน) + CheckBox (2 คะแนน)
 	_last_dropdown_score = 0
-	for q: Dictionary in DROPDOWN_QUESTIONS:
-		var blank_id: int = int(q["blank_id"])
+	for q: Dictionary in PART3_DROPDOWN_QUESTIONS:
+		var bid: int = int(q["blank_id"])
 		var expected_id: String = str(q["correct_id"])
-		var opt_btn: OptionButton = _dropdown_controls.get(blank_id, null) as OptionButton
+		var opt_btn: OptionButton = _part3_dropdowns.get(bid, null) as OptionButton
 		if opt_btn and opt_btn.selected > 0:
 			var chosen_id: String = str(opt_btn.get_item_metadata(opt_btn.selected))
 			if chosen_id == expected_id:
 				_last_dropdown_score += 1
 
-	# 2. คะแนน Figure 1 CheckBox (2 คะแนน: ส่วนละ 1 คะแนนเมื่อติ๊กถูกครบ 2 ข้อ)
-	_last_checkbox_score = 0
-	var part_a_correct: int = 0
-	for cb: CheckBox in _fig1_part_a_checks:
+	var p3_cb_score: int = 0
+	for cb: CheckBox in _part3_checks:
 		if cb.button_pressed and bool(cb.get_meta("is_correct", false)):
-			part_a_correct += 1
-	if part_a_correct == 2 and _count_checked(_fig1_part_a_checks) == 2:
-		_last_checkbox_score += 1
+			p3_cb_score += 1
 
-	var part_b_correct: int = 0
-	for cb: CheckBox in _fig1_part_b_checks:
-		if cb.button_pressed and bool(cb.get_meta("is_correct", false)):
-			part_b_correct += 1
-	if part_b_correct == 2 and _count_checked(_fig1_part_b_checks) == 2:
-		_last_checkbox_score += 1
-
-	# 3. คะแนน Figure 2 Drag & Drop Flowchart (2 คะแนน: ครึ่งแรก 1 คะแนน + ครึ่งหลัง 1 คะแนน)
-	_last_dragdrop_score = 0
-	if _fig2_slots.size() == 4:
-		if _fig2_slots[0].current_step_id == FIG2_CORRECT_ORDER[0] and _fig2_slots[1].current_step_id == FIG2_CORRECT_ORDER[1]:
-			_last_dragdrop_score += 1
-		if _fig2_slots[2].current_step_id == FIG2_CORRECT_ORDER[2] and _fig2_slots[3].current_step_id == FIG2_CORRECT_ORDER[3]:
-			_last_dragdrop_score += 1
-
-	_last_pretest_score = _last_dropdown_score + _last_checkbox_score + _last_dragdrop_score
+	_last_checkbox_score = p1_score + p3_cb_score
+	_last_pretest_score = _last_checkbox_score + _last_dragdrop_score + _last_dropdown_score
 	_last_accuracy = float(_last_pretest_score) * 10.0
 
 	var elapsed_sec: float = maxf(1.0, float(Time.get_ticks_msec() - _started_at_msec) / 1000.0)
@@ -1596,7 +1148,7 @@ func _on_submit_pretest_pressed() -> void:
 		return
 	if not _is_all_answered():
 		if _status_msg_label:
-			_status_msg_label.text = "⚠️ กรุณาเลือก Dropdown ให้ครบทั้ง 6 ช่อง, ติ๊ก Figure 1 ภาคละ 2 ข้อ, และวางบล็อก Figure 2 ให้ครบ 4 ขั้นตอนก่อนส่ง"
+			_status_msg_label.text = "กรุณาตอบให้ครบทั้ง 3 ส่วน (ติ๊ก 3 ข้อ, จับคู่ 3 คำศัพท์, และ Backup 2 ตัวเลือก + 2 ติ๊ก) ก่อนส่ง"
 		return
 
 	_calculate_pretest_scores()
@@ -1636,9 +1188,9 @@ func on_solve_success() -> void:
 		_submit_btn.text = "✓ บันทึกผล Pre-test เรียบร้อย (%d / 10 คะแนน)" % _last_pretest_score
 	if _status_msg_label:
 		_status_msg_label.add_theme_color_override("font_color", Color(0.1, 0.45, 0.22, 1.0))
-		_status_msg_label.text = "บันทึกคำตอบลงในรายงานแล้ว กำลังประมวลผลเอกสาร..."
+		_status_msg_label.text = "บันทึกคำตอบเรียบร้อยแล้ว กำลังเข้าสู่เนื้อเรื่อง..."
 	scene_completion_requested.emit()
 
 func on_solve_failed() -> void:
 	if _status_msg_label:
-		_status_msg_label.text = "⚠️ กรุณาตอบคำถามในรายงานให้ครบทุกส่วนก่อนยืนยัน"
+		_status_msg_label.text = "กรุณาตอบคำถามให้ครบทั้ง 3 ส่วนก่อนยืนยัน"

@@ -81,3 +81,51 @@ func trigger_event(event_id: StringName) -> void:
 func _on_player_interacted(_player: BasePlayer) -> void:
 	# Override ฟังก์ชั่นนี้ในฉากย่อยเพื่อเช็กการโต้ตอบ
 	pass
+
+# ---------------------------------------------------------------------------
+# OOP Playground State Persistence Hooks
+# ---------------------------------------------------------------------------
+func get_world_state_id() -> String:
+	return scene_file_path if not scene_file_path.is_empty() else name
+
+func capture_world_state() -> Dictionary:
+	var data: Dictionary = {}
+	if is_instance_valid(player_node):
+		data["player_position"] = player_node.global_position
+		if "last_direction" in player_node:
+			data["player_facing"] = player_node.last_direction
+	var custom: Dictionary = _capture_custom_world_state()
+	for k in custom.keys():
+		data[k] = custom[k]
+	return data
+
+func apply_world_state(state: Dictionary) -> void:
+	if state.is_empty():
+		return
+	if is_instance_valid(player_node) and state.has("player_position"):
+		var saved_pos: Variant = state["player_position"]
+		if saved_pos is Vector2:
+			player_node.global_position = saved_pos
+	if is_instance_valid(player_node) and state.has("player_facing") and "last_direction" in player_node:
+		player_node.last_direction = state["player_facing"]
+	_apply_custom_world_state(state)
+
+func save_playground_state() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv and "playground_state" in inv and inv.playground_state:
+		inv.playground_state.save_world(get_world_state_id(), capture_world_state())
+
+func restore_playground_state() -> bool:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv and "playground_state" in inv and inv.playground_state:
+		var key: String = get_world_state_id()
+		if inv.playground_state.has_world(key):
+			apply_world_state(inv.playground_state.load_world(key))
+			return true
+	return false
+
+func _capture_custom_world_state() -> Dictionary:
+	return {}
+
+func _apply_custom_world_state(_state: Dictionary) -> void:
+	pass

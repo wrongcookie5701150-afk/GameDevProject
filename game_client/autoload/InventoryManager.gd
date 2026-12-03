@@ -22,6 +22,7 @@ const MAX_SLOTS: int = 3
 ## 3 = Recovery & Post-test in Scene 7
 var investigation_phase: int = 0
 var pinned_notes: Array[String] = []
+var playground_state: PlaygroundSessionState = PlaygroundSessionState.new()
 
 ## รายการ note_id ของโน้ตความรู้ที่ผู้เล่นถืออยู่ในกระเป๋าขณะนี้
 var knowledge_notes: Array[String]:
@@ -36,29 +37,34 @@ var knowledge_notes: Array[String]:
 
 const KNOWLEDGE_NOTES: Dictionary = {
 	"note_forensic_prep": {
-		"name": "📝 โน้ต #1: การเก็บสำเนาหลักฐาน",
+		"name": "โน้ต #1: การเก็บสำเนาหลักฐาน",
 		"short_title": "Forensic Image",
-		"description": "บันทึกการทำ Forensic Image แบบ Read-only ลงแฟลชไดรฟ์แยก (นำไปแปะที่ NoteBoard เพื่ออ่านสรุป)"
+		"description": "บันทึกการทำ Forensic Image แบบ Read-only ลงแฟลชไดรฟ์แยก",
+		"summary": "• คัดลอกไฟล์หลักฐานแบบ Read-Only ลงไดรฟ์แยก (EV-DRIVE)\n• ไม่แก้ไขหรือเปิดไฟล์ต้นฉบับบนเครื่องที่ติดเชื้อโดยตรง (Chain of Custody)"
 	},
 	"note_isolation_logs": {
-		"name": "📝 โน้ต #2: การแยกเครื่อง & ตรวจ Log",
+		"name": "โน้ต #2: การแยกเครื่องวิเคราะห์ (Isolation)",
 		"short_title": "Isolation & Logs",
-		"description": "บันทึกการ Isolate เต่าดำ, MD5 Hash, Event Log และ Typosquatting (นำไปแปะที่ NoteBoard เพื่ออ่านสรุป)"
+		"description": "บันทึกการตัดเน็ตและเตรียมเครื่องวิเคราะห์แยกส่วน (เต่าดำ)",
+		"summary": "• ตัดการเชื่อมต่อ Wi-Fi / LAN และระงับ Cloud Auto-Sync ทันที\n• ยืนยันว่าเครื่องวิเคราะห์ไม่ผูกบัญชีส่วนตัวและไม่มีไฟล์สำคัญตกค้าง"
 	},
 	"note_malware_payload": {
-		"name": "📝 โน้ต #3: โครงสร้างมาโคร & เพย์โหลด",
+		"name": "โน้ต #3: โครงสร้างมาโคร & เพย์โหลด",
 		"short_title": "Macro & Payload",
-		"description": "บันทึกโค้ด vbaProject.bin และการถอดรหัส Base64/Hex (นำไปแปะที่ NoteBoard เพื่ออ่านสรุป)"
+		"description": "บันทึกการตรวจ Hash, Log, Typosquatting และการถอดรหัส Base64/Hex",
+		"summary": "• เทียบ MD5 Hash + Event Log (19:02) + โดเมนปลอม @universcity.example\n• พบ word/vbaProject.bin และถอดรหัส Base64/Hex ได้ Office_Update_Helper (FILE_WIPE)"
 	},
 	"note_persistence_stop": {
-		"name": "📝 โน้ต #4: การตัดวงจรฝังตัว",
+		"name": "โน้ต #4: การตัดวงจรฝังตัว (Persistence)",
 		"short_title": "Persistence Stop",
-		"description": "บันทึกขั้นตอนหยุด Persistence 7 ขั้นตอนใน Safe Mode (นำไปแปะที่ NoteBoard เพื่ออ่านสรุป)"
+		"description": "บันทึกขั้นตอนหยุดการรันซ้ำ 7 ขั้นตอนใน Safe Mode",
+		"summary": "• บูตเข้า Safe Mode เพื่อหยุดโปรเซสแฝงก่อนลบ Scheduled Task & Helper\n• ตรวจสอบว่าหยุดทำงานสนิทและปิด Cloud Sync ก่อนกู้คืนไฟล์"
 	},
 	"note_backup_recovery": {
-		"name": "📝 โน้ต #5: กฎสำรองข้อมูล 3-2-1",
+		"name": "โน้ต #5: กฎสำรองข้อมูล 3-2-1",
 		"short_title": "3-2-1 Backup",
-		"description": "บันทึกกฎสำรองข้อมูล 3-2-1 และการปิด Cloud Sync (นำไปแปะที่ NoteBoard เพื่ออ่านสรุป)"
+		"description": "บันทึกกฎสำรองข้อมูล 3-2-1 และการเลือกจุดกู้คืนก่อนเกิดเหตุ",
+		"summary": "• เก็บสำเนา 3 ชุด บนสื่อ 2 ชนิด และแยกนอกสถานที่ 1 แห่ง\n• กู้คืนเวอร์ชันก่อนเวลาเกิดเหตุ (18:55) ลงไดรฟ์แยกโดยระงับ Auto-Sync"
 	}
 }
 
@@ -200,6 +206,8 @@ func clear() -> void:
 	deselect()
 	investigation_phase = 0
 	pinned_notes.clear()
+	if playground_state:
+		playground_state.reset()
 	inventory_updated.emit()
 
 func _init_pencil_sfx() -> void:
@@ -280,28 +288,175 @@ func play_paper_pin_sfx() -> void:
 	if _paper_pin_player and _paper_pin_player.stream:
 		_paper_pin_player.play()
 
-## แจกโน้ตองค์ความรู้เข้ากระเป๋า 3 ช่อง พร้อมเสียงดินสอและ Toast
+## แจกโน้ตองค์ความรู้ทีละ 1 แผ่น พร้อมการ์ดสรุปสั้นและปุ่มปักหมุดลง NoteBoard ทันที
 func award_knowledge_note(note_id: String, parent_context: Node = null) -> int:
 	if not KNOWLEDGE_NOTES.has(note_id):
 		push_warning("[InventoryManager] Unknown note_id: %s" % note_id)
 		return -1
-	
+
 	if pinned_notes.has(note_id):
 		return -1
 	for slot in slots:
 		if not slot.is_empty() and slot.get("id", "") == note_id:
 			return -1
-	
+
 	play_pencil_sfx()
-	
+
 	var note_info: Dictionary = KNOWLEDGE_NOTES[note_id]
-	var note_name: String = note_info.get("name", "📝 โน้ตความรู้")
+	var note_name: String = note_info.get("name", "โน้ตความรู้")
 	var note_desc: String = note_info.get("description", "")
+	var note_summary: String = note_info.get("summary", note_desc)
 	var note_icon: Texture2D = load("res://assets/Icon32x32/book.png")
-	
+
 	var slot_idx: int = add_item(note_id, note_name, note_icon, note_desc)
-	show_knowledge_toast("✏️ จดบันทึกองค์ความรู้ใหม่ลงกระเป๋าแล้ว!\n(นำไปแปะที่ NoteBoard เพื่ออ่านสรุป)", parent_context)
+	_show_quick_note_card(note_id, note_name, note_summary, parent_context)
 	return slot_idx
+
+func pin_note_by_id(note_id: String) -> bool:
+	if not KNOWLEDGE_NOTES.has(note_id):
+		return false
+	if not pinned_notes.has(note_id):
+		pinned_notes.append(note_id)
+	remove_item(note_id)
+	play_paper_pin_sfx()
+	return true
+
+func _show_quick_note_card(note_id: String, title_txt: String, summary_txt: String, parent_context: Node = null) -> void:
+	var target_parent: Node = parent_context
+	if not target_parent:
+		var tree: SceneTree = get_tree()
+		if tree and tree.root:
+			target_parent = tree.root
+	if not target_parent:
+		return
+
+	var layer := CanvasLayer.new()
+	layer.name = "QuickNoteCard_" + note_id
+	layer.layer = 95
+	target_parent.add_child(layer)
+
+	var card := PanelContainer.new()
+	card.anchor_left = 0.0
+	card.anchor_right = 0.0
+	card.anchor_top = 0.0
+	card.anchor_bottom = 0.0
+	card.offset_left = 96.0
+	card.offset_right = 596.0
+	card.offset_top = 12.0
+	card.offset_bottom = 136.0
+	card.grow_horizontal = Control.GROW_DIRECTION_END
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.09, 0.12, 0.18, 0.96)
+	sb.border_width_left = 1
+	sb.border_width_top = 1
+	sb.border_width_right = 1
+	sb.border_width_bottom = 1
+	sb.border_color = Color(0.32, 0.66, 0.96, 0.9)
+	sb.corner_radius_top_left = 6
+	sb.corner_radius_top_right = 6
+	sb.corner_radius_bottom_left = 6
+	sb.corner_radius_bottom_right = 6
+	sb.content_margin_left = 14.0
+	sb.content_margin_right = 14.0
+	sb.content_margin_top = 10.0
+	sb.content_margin_bottom = 10.0
+	sb.shadow_size = 10
+	sb.shadow_color = Color(0, 0, 0, 0.45)
+	card.add_theme_stylebox_override("panel", sb)
+	layer.add_child(card)
+
+	var thai_bold: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
+	var thai_reg: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf")
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	card.add_child(vb)
+
+	var t_lbl := Label.new()
+	t_lbl.text = "บันทึกความรู้ใหม่: " + title_txt
+	if thai_bold:
+		t_lbl.add_theme_font_override("font", thai_bold)
+	t_lbl.add_theme_font_size_override("font_size", 12)
+	t_lbl.add_theme_color_override("font_color", Color(0.45, 0.85, 1.0, 1.0))
+	vb.add_child(t_lbl)
+
+	var body_lbl := Label.new()
+	body_lbl.text = summary_txt
+	body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if thai_reg:
+		body_lbl.add_theme_font_override("font", thai_reg)
+	body_lbl.add_theme_font_size_override("font_size", 11)
+	body_lbl.add_theme_color_override("font_color", Color(0.92, 0.95, 0.99, 1.0))
+	vb.add_child(body_lbl)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_END
+	btn_row.add_theme_constant_override("separation", 8)
+	vb.add_child(btn_row)
+
+	var keep_btn := Button.new()
+	keep_btn.text = "เก็บใส่กระเป๋าไว้แปะเอง"
+	keep_btn.custom_minimum_size = Vector2(0, 26)
+	keep_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if thai_reg:
+		keep_btn.add_theme_font_override("font", thai_reg)
+	keep_btn.add_theme_font_size_override("font_size", 11)
+	var k_sb := StyleBoxFlat.new()
+	k_sb.bg_color = Color(0.20, 0.24, 0.32, 1.0)
+	k_sb.corner_radius_top_left = 4
+	k_sb.corner_radius_top_right = 4
+	k_sb.corner_radius_bottom_left = 4
+	k_sb.corner_radius_bottom_right = 4
+	k_sb.content_margin_left = 8.0
+	k_sb.content_margin_right = 8.0
+	keep_btn.add_theme_stylebox_override("normal", k_sb)
+	keep_btn.add_theme_stylebox_override("hover", k_sb)
+	keep_btn.add_theme_color_override("font_color", Color(0.92, 0.95, 1.0, 1.0))
+	keep_btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
+	keep_btn.pressed.connect(func() -> void:
+		if is_instance_valid(layer):
+			layer.queue_free()
+	)
+	btn_row.add_child(keep_btn)
+
+	var pin_btn := Button.new()
+	pin_btn.text = "อ่านแล้ว • ปักหมุดลงบอร์ดเลย"
+	pin_btn.custom_minimum_size = Vector2(0, 26)
+	pin_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if thai_bold:
+		pin_btn.add_theme_font_override("font", thai_bold)
+	pin_btn.add_theme_font_size_override("font_size", 11)
+	var p_sb := StyleBoxFlat.new()
+	p_sb.bg_color = Color(0.14, 0.48, 0.30, 1.0)
+	p_sb.corner_radius_top_left = 4
+	p_sb.corner_radius_top_right = 4
+	p_sb.corner_radius_bottom_left = 4
+	p_sb.corner_radius_bottom_right = 4
+	p_sb.content_margin_left = 10.0
+	p_sb.content_margin_right = 10.0
+	var p_sb_h := p_sb.duplicate() as StyleBoxFlat
+	p_sb_h.bg_color = Color(0.18, 0.60, 0.38, 1.0)
+	pin_btn.add_theme_stylebox_override("normal", p_sb)
+	pin_btn.add_theme_stylebox_override("hover", p_sb_h)
+	pin_btn.add_theme_stylebox_override("pressed", p_sb)
+	pin_btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	pin_btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
+	pin_btn.pressed.connect(func() -> void:
+		pin_note_by_id(note_id)
+		if is_instance_valid(layer):
+			layer.queue_free()
+	)
+	btn_row.add_child(pin_btn)
+
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_sfx"):
+		gs.call("play_sfx", "notify_info")
+
+	# Auto-dismiss after 9s if user ignores it (note stays safely in inventory)
+	get_tree().create_timer(9.0).timeout.connect(func() -> void:
+		if is_instance_valid(layer):
+			layer.queue_free()
+	)
 
 const KNOWLEDGE_TOAST_SCENE: PackedScene = preload("res://ui/overlays/knowledge_toast.tscn")
 

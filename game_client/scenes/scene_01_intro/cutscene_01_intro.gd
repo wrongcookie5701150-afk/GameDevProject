@@ -18,33 +18,38 @@ signal cutscene_completed
 const SCENE_02_TUTORIAL_PATH: String = "res://scenes/world_scenes/scene_02_tutorial/Scene_02_Tutorial.tscn"
 const INCOMING_CALL_MODAL_SCENE: PackedScene = preload("res://ui/overlays/incoming_call_modal.tscn")
 const CUTSCENE_DIALOGUE_BOX_SCENE: PackedScene = preload("res://ui/overlays/cutscene_dialogue_box.tscn")
+const EmotionAvatarClass = preload("res://ui/icon_emotion/character_emotion_avatar.gd")
 
 const DIALOGUE_SEQUENCE: Array[Dictionary] = [
 	{
 		"speaker": "เมษา (โทรศัพท์)",
 		"sub_name": "เมษา (โทรศัพท์)",
-		"portrait": "res://assets/images/portraits/portrait_mesa.png",
+		"character": "mesa",
+		"emotion": "normal",
 		"text": "เมย์ เธอยังไม่ได้ส่งงานเลยนะ พรุ่งนี้จะเดดไลน์แล้ว",
 		"expression": "serious"
 	},
 	{
 		"speaker": "เมย์",
 		"sub_name": "เมย์",
-		"portrait": "res://assets/images/portraits/portrait_may_surprised.png",
+		"character": "may",
+		"emotion": "shock",
 		"text": "โอ๊ะ !",
 		"expression": "surprised"
 	},
 	{
 		"speaker": "เมษา (โทรศัพท์)",
 		"sub_name": "เมษา (โทรศัพท์)",
-		"portrait": "res://assets/images/portraits/portrait_mesa.png",
+		"character": "mesa",
+		"emotion": "tired",
 		"text": "ฉันส่งข้อความไปบอกตั้งเยอะ เปิดอ่านด้วยละกัน",
 		"expression": "serious"
 	},
 	{
 		"speaker": "เมย์",
 		"sub_name": "เมย์",
-		"portrait": "res://assets/images/portraits/portrait_may_normal.png",
+		"character": "may",
+		"emotion": "tire",
 		"text": "เดี๋ยวส่งไป~",
 		"expression": "sigh"
 	}
@@ -129,9 +134,16 @@ func _setup_may_on_bed() -> void:
 	if not may_node:
 		may_node = Node2D.new()
 		may_node.name = "MayOnBed"
-		may_node.position = Vector2(58, 142)
 		may_node.z_index = 5  # Render above bed furniture tilemap (z_index = 1)
 		add_child(may_node)
+
+	# Align May directly on top of the 2x-scaled Bed in room.tscn!
+	var bed_node := get_node_or_null("Map/InteractObject/Bed") as Node2D
+	if bed_node:
+		may_node.global_position = bed_node.global_position + Vector2(2.0, -4.0)
+	else:
+		may_node.position = Vector2(98.0, 280.0)
+	may_node.scale = Vector2(2.0, 2.0)
 
 	may_sprite = may_node.get_node_or_null("Sprite") as Sprite2D
 	if not may_sprite:
@@ -405,9 +417,22 @@ func _show_dialogue_line(index: int) -> void:
 		speaker_name_label.text = speaker_name
 
 	if speaker_avatar_rect:
-		var port_path: String = item.get("portrait", "")
-		if ResourceLoader.exists(port_path):
-			speaker_avatar_rect.texture = load(port_path)
+		speaker_avatar_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		speaker_avatar_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		speaker_avatar_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		speaker_avatar_rect.custom_minimum_size = Vector2(68, 68)
+		var avatar_panel := speaker_avatar_rect.get_parent() as Control
+		if avatar_panel:
+			avatar_panel.custom_minimum_size = Vector2(74, 74)
+		var char_id: String = str(item.get("character", ""))
+		var emo: String = str(item.get("emotion", "normal"))
+		var tex: Texture2D = EmotionAvatarClass.get_emotion_texture(char_id, emo)
+		if tex:
+			speaker_avatar_rect.texture = tex
+		else:
+			var port_path: String = item.get("portrait", "")
+			if ResourceLoader.exists(port_path):
+				speaker_avatar_rect.texture = load(port_path)
 
 	# Typewriter effect
 	var text_content: String = item.get("text", "")

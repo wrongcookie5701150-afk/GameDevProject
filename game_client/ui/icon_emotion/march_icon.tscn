@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://fiw8v2ofxpya"]
+
+[ext_resource type="Texture2D" uid="uid://b8yrr6bh4qdd2" path="res://assets/sprite/March_Icon.png" id="1_4lyqg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qk63x"]
+atlas = ExtResource("1_4lyqg")
+region = Rect2(294, 12, 55, 79)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bapcu"]
+atlas = ExtResource("1_4lyqg")
+region = Rect2(34, 12, 55, 79)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xb75a"]
+atlas = ExtResource("1_4lyqg")
+region = Rect2(164, 140, 55, 79)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gp17s"]
+atlas = ExtResource("1_4lyqg")
+region = Rect2(34, 140, 55, 79)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jxqw6"]
+atlas = ExtResource("1_4lyqg")
+region = Rect2(164, 12, 55, 79)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_pqs4c"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qk63x")
+}],
+"loop": 1,
+"name": &"confuse",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bapcu")
+}],
+"loop": 1,
+"name": &"normal",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xb75a")
+}],
+"loop": 1,
+"name": &"shock",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gp17s")
+}],
+"loop": 1,
+"name": &"smile",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jxqw6")
+}],
+"loop": 1,
+"name": &"tire",
+"speed": 5.0
+}]
+
+[node name="march_icon" type="Control" unique_id=1012170222]
+layout_mode = 3
+anchors_preset = 0
+
+[node name="sprite" type="AnimatedSprite2D" parent="." unique_id=357232491]
+sprite_frames = SubResource("SpriteFrames_pqs4c")
+animation = &"confuse"

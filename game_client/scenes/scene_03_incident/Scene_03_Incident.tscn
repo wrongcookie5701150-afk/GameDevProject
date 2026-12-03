@@ -187,8 +187,8 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85, 0.1, 0.1, 1)
 theme_override_fonts/font = ExtResource("3_qar8n")
-theme_override_font_sizes/font_size = 10
-text = "=== YOUR FILES HAVE BEEN ENCRYPTED! ==="
+theme_override_font_sizes/font_size = 12
+text = "=== SAY GOODBYE TO YOUR FILES ==="
 horizontal_alignment = 1
 
 [node name="MessageText" type="Label" parent="RansomNote/VBox/Body/ContentVBox" index="1" unique_id=1847291830]
@@ -196,12 +196,12 @@ custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.12, 0.12, 0.15, 1)
 theme_override_fonts/font = ExtResource("3_qar8n")
-theme_override_font_sizes/font_size = 8
-text = "All project files, reports, and diagrams have been locked using military-grade encryption (.locked).
+theme_override_font_sizes/font_size = 11
+text = "Too late. Everything in this folder belongs to us now.
 
-DO NOT modify, rename, or delete files, as it will lead to PERMANENT DATA CORRUPTION.
+Try opening your precious report and slides — you won't get a single page back unless you follow our next message.
 
-Wait for further instructions."
+Don't bother trying to fix it yourself. Clock's ticking."
 vertical_alignment = 1
 autowrap_mode = 2
 
@@ -234,7 +234,7 @@ grow_horizontal = 0
 mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("3_qar8n")
 theme_override_font_sizes/font_size = 9
-text = "⏩ Skip Cutscene"
+text = ">> Skip Cutscene"
 
 [editable path="WindowContainer/MsWord"]
 [editable path="WindowContainer/MsWord/ColorRect/VBoxContainer/Workspace/MarginContainer/TypingPuzzle"]

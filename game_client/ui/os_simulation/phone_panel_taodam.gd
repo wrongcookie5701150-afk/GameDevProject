@@ -1,6 +1,13 @@
 class_name PhonePanelTaoDam
 extends PhonePanelController
 
+## Continuous OOP Chat/Task controller for Scene 6 (TaoDam Investigation).
+## - ZERO blue shortcut/submission boxes! All tasks (T08, T06, T07, T09, T10-11) trigger automatically
+##   from real in-app actions (CMD certutil, Inspector Flag Line, Decoder output).
+## - When T12 Persistence is asked by March, a dedicated reply button appears directly in the chat input bar
+##   (and clicking the Task 06 card also works as a fallback).
+## - Preserves continuous May <-> March chat timeline via InventoryManager.playground_state.
+
 signal march_chat_completed
 signal evidence_requested(task_id: String)
 
@@ -8,198 +15,162 @@ var march_chat_done: bool = false
 var is_march_typing: bool = false
 var _chat_queue: Array[Dictionary] = []
 var _is_streaming_queue: bool = false
-var _evidence_buttons: Dictionary = {}
-var _chat_evidence_btn: Button = null
+var _persistence_reply_btn: Button = null
+var _persistence_reply_active: bool = false
+var _persistence_btn_tween: Tween = null
 
 const TASK_T08_ID: String = "t08_hash"
-const TASK_T08_TEXT: String = "เปิด CMD ตรวจสอบ MD5 Hash ของ Report_Final.docx (T08)"
+const TASK_T08_TEXT: String = "เปิด CMD รัน certutil -hashfile Report_Final.docx MD5 เทียบกับ Evidence_Manifest.txt"
 
 const TASK_T06_ID: String = "t06_event_log"
-const TASK_T06_TEXT: String = "ตรวจ Windows_Event_Log.txt หาเวลาเกิดเหตุ (T06)"
+const TASK_T06_TEXT: String = "เปิด Windows_Event_Log.txt ใน Inspector แล้วปักหมุดบรรทัดเวลาที่เริ่มเกิดเหตุ"
 
 const TASK_T07_ID: String = "t07_drive_log"
-const TASK_T07_TEXT: String = "ตรวจ Drive_Activity.log หาโดเมนปลอม Typosquatting (T07)"
+const TASK_T07_TEXT: String = "เปิด Drive_Activity.log ใน Inspector แล้วปักหมุดบรรทัดโดเมนปลอม (Typosquatting)"
 
 const TASK_T09_ID: String = "t09_macro"
-const TASK_T09_TEXT: String = "ตรวจโครงสร้าง Macro ใน Report_Final.docx (T09)"
+const TASK_T09_TEXT: String = "เปิด Report_Final.docx ใน Inspector แล้วปักหมุดไฟล์มาโครแปลกปลอมในโครงสร้าง"
 
 const TASK_T10_ID: String = "t10_decoder"
-const TASK_T10_TEXT: String = "ใช้แอป Decoder ถอดรหัสเพย์โหลด Helper & Mode (T10-11)"
+const TASK_T10_TEXT: String = "นำโค้ด Base64 & Hex จาก vba_extracted_macro.vba ไปถอดรหัสในแอป Decoder"
 
 const TASK_T12_ID: String = "t12_persistence"
-const TASK_T12_TEXT: String = "วางแผนตัดวงจร Persistence 7 ขั้นตอนใน Safe Mode (T12)"
+const TASK_T12_TEXT: String = "วางแผนตัดวงจร Persistence 7 ขั้นตอนใน Safe Mode (กดปุ่มจัดลำดับใต้แชทพี่มาร์ชเพื่อส่งแผน)"
+
+const PERSISTENCE_SUMMARY_TEXT: String = "หนูสรุปแผนตัดวงจร Persistence 7 ขั้นตอนไว้กันลืมตอนกู้เครื่อง PC นะคะ:\n1. บูต Safe Mode\n2. ปิด Scheduled Task (Office_Update_Helper)\n3. กักกันไฟล์ Office_Update_Helper.dat\n4. ลบจุดฝังตัว (Persistence)\n5. ยืนยันว่าหยุดทำงานสนิท\n6. คง Auto-Sync ปิดไว้ก่อน\n7. กู้คืนไฟล์สะอาดก่อน 19:02 น. (v2: 18:55 น.) ตามกฎ 3-2-1"
 
 const INITIAL_CHAT_LINES: Array[Dictionary] = [
 	{
 		"sender": "March",
-		"text": "น้องเมย์ เปิดเต่าดำติดแล้วใช่มั้ย? อิมเมจ EV-01 อยู่ในไดรฟ์ E: นะ"
+		"time": "21:46",
+		"emotion": "confuse",
+		"text": "น้องเมย์ เสียบแฟลชไดรฟ์ EV-01 ติดแล้วใช่มั้ย? ไฟล์หลักฐานอยู่ในไดรฟ์ E: นะ"
 	},
 	{
 		"sender": "May",
-		"text": "เปิดติดแล้วค่ะพี่มาร์ช! ไดรฟ์ E: ขึ้นครบเลย ต้องเริ่มตรวจจากตรงไหนก่อนคะ?"
+		"time": "21:46",
+		"emotion": "smile",
+		"text": "ติดแล้วค่ะพี่มาร์ช! ไดรฟ์ E: ขึ้นครบเลย ต้องเริ่มตรวจจากตรงไหนก่อนคะ?"
 	},
 	{
 		"sender": "March",
-		"text": "ขั้นแรกเลยนะ ให้เปิดโฟลเดอร์ Incident_Notes ดูไฟล์ Evidence_Manifest.txt แล้วเปิด CMD พิมพ์ certutil -hashfile Report_Final.docx MD5 ตรวจว่าค่า Hash ตรงกับ Manifest มั้ย",
+		"time": "21:47",
+		"emotion": "normal",
+		"text": "ขั้นแรกเปิด Evidence_Manifest.txt ใน Inspector ดูค่า MD5 แล้วเปิด CMD พิมพ์ certutil -hashfile Report_Final.docx MD5 เช็กว่าตรงกันมั้ยนะ!",
 		"is_task": true,
 		"task_id": TASK_T08_ID,
 		"task_text": TASK_T08_TEXT
 	},
 	{
 		"sender": "May",
-		"text": "รับทราบค่ะ หนูจะรีบเปิด CMD คำนวณค่า MD5 เทียบกับ Manifest เดี๋ยวนี้!"
+		"time": "21:47",
+		"emotion": "smile",
+		"text": "รับทราบค่ะ เดี๋ยวหนูเปิด CMD คำนวณค่า MD5 เทียบกับ Manifest เดี๋ยวนี้!"
 	}
 ]
 
+func _get_pane_bottom_inset() -> float:
+	return 30.0
+
+func _default_chat_time() -> String:
+	return "21:48"
+
 func _ready() -> void:
+	_show_contact_switcher = false
 	current_contact = "march"
-	march_history = ""
 	super._ready()
 	switch_to_contact("march")
-	_setup_evidence_submission_ui()
-	update_evidence_ui()
+	_build_persistence_reply_button()
+	task_card_clicked.connect(func(tid: String) -> void:
+		if tid == TASK_T12_ID:
+			evidence_requested.emit(tid)
+	)
 	start_initial_chat()
 
-func _setup_evidence_submission_ui() -> void:
-	var thai_font: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
-	
-	# 1. In ChatContent/Content: Add quick active evidence button right above HBoxContainer (the send bar)
-	if chat_content:
-		var send_hbox: Control = chat_content.find_child("HBoxContainer", true, false) as Control
-		if send_hbox and not chat_content.has_node("ActiveEvidenceBtn"):
-			_chat_evidence_btn = Button.new()
-			_chat_evidence_btn.name = "ActiveEvidenceBtn"
-			_chat_evidence_btn.text = "ส่งผลตรวจ: ขั้นที่ 1 (MD5 Hash)"
-			_chat_evidence_btn.custom_minimum_size = Vector2(0, 28)
-			_chat_evidence_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			_apply_evidence_button_style(_chat_evidence_btn)
-			_chat_evidence_btn.pressed.connect(func() -> void:
-				var target_id := _get_current_active_task_id()
-				if not target_id.is_empty():
-					evidence_requested.emit(target_id)
-			)
-			chat_content.add_child(_chat_evidence_btn)
-			chat_content.move_child(_chat_evidence_btn, send_hbox.get_index())
-			
-	# 2. In TaskContent: Add shortcuts grid for all 6 tasks
-	if task_content and not task_content.has_node("EvidenceGrid"):
-		var grid := GridContainer.new()
-		grid.name = "EvidenceGrid"
-		grid.columns = 2
-		grid.add_theme_constant_override("h_separation", 4)
-		grid.add_theme_constant_override("v_separation", 4)
-		
-		var tasks_info: Array[Dictionary] = [
-			{"id": TASK_T08_ID, "label": "1.Hash(T08)"},
-			{"id": TASK_T06_ID, "label": "2.Event(T06)"},
-			{"id": TASK_T07_ID, "label": "3.Drive(T07)"},
-			{"id": TASK_T09_ID, "label": "4.Macro(T09)"},
-			{"id": TASK_T10_ID, "label": "5.Decode(T10)"},
-			{"id": TASK_T12_ID, "label": "6.Stop(T12)"}
-		]
-		
-		for t: Dictionary in tasks_info:
-			var btn := Button.new()
-			btn.text = t["label"]
-			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			btn.custom_minimum_size = Vector2(0, 24)
-			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			_apply_evidence_button_style(btn)
-			var tid: String = t["id"]
-			btn.pressed.connect(func() -> void:
-				evidence_requested.emit(tid)
-			)
-			grid.add_child(btn)
-			_evidence_buttons[tid] = btn
-			
-		var hint_lbl: Control = task_content.find_child("TaskHintLabel", true, false) as Control
-		task_content.add_child(grid)
-		if hint_lbl:
-			task_content.move_child(grid, hint_lbl.get_index())
-
-func _apply_evidence_button_style(btn: Button) -> void:
+func _build_persistence_reply_button() -> void:
+	if not _chat_input_row or _persistence_reply_btn:
+		return
+	var btn := Button.new()
+	btn.name = "PersistenceReplyButton"
+	btn.text = "จัดลำดับแผนตัดวงจร Persistence (ส่งพี่มาร์ช)"
+	btn.tooltip_text = "คลิกเพื่อจัดลำดับแผนตัดวงจร Persistence 7 ขั้นตอนและส่งให้พี่มาร์ช"
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.custom_minimum_size = Vector2(0, 34)
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.add_theme_font_override("font", FONT_THAI)
+	btn.add_theme_font_size_override("font_size", 11)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.12, 0.22, 0.35, 0.95)
-	sb.border_width_left = 0
-	sb.border_width_top = 0
-	sb.border_width_right = 0
-	sb.border_width_bottom = 0
-	sb.border_color = Color(0.3, 0.7, 1.0, 0.9)
-	sb.corner_radius_top_left = 0
-	sb.corner_radius_top_right = 0
-	sb.corner_radius_bottom_right = 0
-	sb.corner_radius_bottom_left = 0
-	sb.content_margin_left = 4.0
-	sb.content_margin_right = 4.0
-	sb.content_margin_top = 2.0
-	sb.content_margin_bottom = 2.0
-	btn.add_theme_stylebox_override("normal", sb)
-
+	sb.bg_color = Color(0.11, 0.44, 0.78, 0.98)
+	sb.border_width_left = 1
+	sb.border_width_top = 1
+	sb.border_width_right = 1
+	sb.border_width_bottom = 1
+	sb.border_color = Color(0.48, 0.86, 1.0, 1.0)
+	sb.corner_radius_top_left = 6
+	sb.corner_radius_top_right = 6
+	sb.corner_radius_bottom_left = 6
+	sb.corner_radius_bottom_right = 6
+	sb.content_margin_left = 10.0
+	sb.content_margin_right = 10.0
+	sb.content_margin_top = 4.0
+	sb.content_margin_bottom = 4.0
 	var sb_h := sb.duplicate() as StyleBoxFlat
-	sb_h.bg_color = Color(0.18, 0.32, 0.5, 1.0)
+	sb_h.bg_color = Color(0.16, 0.56, 0.92, 1.0)
+	sb_h.border_color = Color(0.70, 0.96, 1.0, 1.0)
+	var sb_p := sb.duplicate() as StyleBoxFlat
+	sb_p.bg_color = Color(0.08, 0.34, 0.62, 1.0)
+	btn.add_theme_stylebox_override("normal", sb)
 	btn.add_theme_stylebox_override("hover", sb_h)
+	btn.add_theme_stylebox_override("pressed", sb_p)
+	btn.add_theme_stylebox_override("focus", sb_h)
+	btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
+	btn.add_theme_color_override("font_pressed_color", Color(1, 1, 1, 1))
+	btn.pressed.connect(func() -> void:
+		evidence_requested.emit(TASK_T12_ID)
+	)
+	btn.hide()
+	_chat_input_row.add_child(btn)
+	_persistence_reply_btn = btn
 
-func _get_current_active_task_id() -> String:
-	if not _is_task_done(TASK_T08_ID):
-		return TASK_T08_ID
-	if not _is_task_done(TASK_T06_ID):
-		return TASK_T06_ID
-	if not _is_task_done(TASK_T07_ID):
-		return TASK_T07_ID
-	if not _is_task_done(TASK_T09_ID):
-		return TASK_T09_ID
-	if not _is_task_done(TASK_T10_ID):
-		return TASK_T10_ID
-	if not _is_task_done(TASK_T12_ID):
-		return TASK_T12_ID
-	return ""
+func set_persistence_reply_ready(ready: bool) -> void:
+	_persistence_reply_active = ready
+	if not _persistence_reply_btn:
+		_build_persistence_reply_button()
+	if _persistence_btn_tween and _persistence_btn_tween.is_valid():
+		_persistence_btn_tween.kill()
+	_persistence_btn_tween = null
+
+	if ready:
+		if line_edit:
+			line_edit.hide()
+		if send_btn:
+			send_btn.hide()
+		if _persistence_reply_btn:
+			_persistence_reply_btn.show()
+			_persistence_reply_btn.modulate = Color(1, 1, 1, 1)
+			_persistence_btn_tween = create_tween().set_loops()
+			_persistence_btn_tween.tween_property(_persistence_reply_btn, "modulate", Color(1.16, 1.24, 1.32, 1.0), 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			_persistence_btn_tween.tween_property(_persistence_reply_btn, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	else:
+		if _persistence_reply_btn:
+			_persistence_reply_btn.modulate = Color(1, 1, 1, 1)
+			_persistence_reply_btn.hide()
+		if line_edit:
+			line_edit.show()
+		if send_btn:
+			send_btn.show()
+
+func get_persistence_reply_button() -> Button:
+	return _persistence_reply_btn
 
 func update_evidence_ui() -> void:
-	var active_id: String = _get_current_active_task_id()
-	if _chat_evidence_btn:
-		_chat_evidence_btn.clip_text = true
-		_chat_evidence_btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		match active_id:
-			TASK_T08_ID:
-				_chat_evidence_btn.text = "ส่ง: 1.MD5 Hash"
-				_chat_evidence_btn.visible = true
-			TASK_T06_ID:
-				_chat_evidence_btn.text = "ส่ง: 2.Event Log"
-				_chat_evidence_btn.visible = true
-			TASK_T07_ID:
-				_chat_evidence_btn.text = "ส่ง: 3.Drive Log"
-				_chat_evidence_btn.visible = true
-			TASK_T09_ID:
-				_chat_evidence_btn.text = "ส่ง: 4.Macro"
-				_chat_evidence_btn.visible = true
-			TASK_T10_ID:
-				_chat_evidence_btn.text = "ส่ง: 5.Decoder"
-				_chat_evidence_btn.visible = true
-			TASK_T12_ID:
-				_chat_evidence_btn.text = "ส่ง: 6.Persistence"
-				_chat_evidence_btn.visible = true
-			_:
-				_chat_evidence_btn.text = "[✓] ครบ 6 ขั้นตอน"
-				_chat_evidence_btn.visible = true
-
-	for tid: String in _evidence_buttons:
-		var btn: Button = _evidence_buttons[tid]
-		if is_instance_valid(btn):
-			var done: bool = _is_task_done(tid)
-			var base_label: String = btn.text.replace("✓ ", "")
-			btn.text = ("✓ " if done else "") + base_label
-			if done:
-				btn.modulate = Color(0.6, 1.0, 0.75, 1.0)
-			else:
-				btn.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	# Kept as no-op for compatibility; all blue submission boxes are permanently removed.
+	pass
 
 func send_march_hint(hint_text: String) -> void:
 	play_task_chime()
-	var line_str: String = "March: %s\n\n" % hint_text
-	march_history += line_str
-	if current_contact == "march" and messages_label:
-		messages_label.text = march_history
-	_scroll_to_bottom()
+	append_chat_entry("march", "March", hint_text, _default_chat_time())
 
 func _unhandled_input(event: InputEvent) -> void:
 	var focused: Control = get_viewport().gui_get_focus_owner()
@@ -225,6 +196,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func start_initial_chat() -> void:
 	if march_chat_done or is_march_typing:
 		return
+	var st := _get_story_state()
+	if st and st.has_method("get_story_flag") and bool(st.call("get_story_flag", "scene06_intro_sent", false)):
+		march_chat_done = true
+		return
+	if st and st.has_method("set_story_flag"):
+		st.call("set_story_flag", "scene06_intro_sent", true)
 	queue_march_dialogue(INITIAL_CHAT_LINES)
 
 func queue_march_dialogue(lines: Array[Dictionary]) -> void:
@@ -246,33 +223,33 @@ func _process_chat_queue() -> void:
 	var item: Dictionary = _chat_queue.pop_front()
 	var sender: String = str(item.get("sender", "March"))
 	var text: String = str(item.get("text", ""))
+	var time_str: String = str(item.get("time", _default_chat_time()))
+	var emo: String = str(item.get("emotion", ""))
 	var is_task: bool = bool(item.get("is_task", false))
 	var task_id: String = str(item.get("task_id", ""))
 	var task_text: String = str(item.get("task_text", ""))
+	var is_clickable: bool = bool(item.get("clickable", false))
+	var activate_persistence_reply: bool = bool(item.get("activate_persistence_reply", false))
 
 	if chat_name_btn:
 		chat_name_btn.text = "%s (กำลังพิมพ์...)" % sender
 
-	# Typing delay
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.45).timeout
 	if not is_instance_valid(self):
 		return
 
-	var line_str: String = "%s: %s\n\n" % [sender, text]
-	march_history += line_str
-	if current_contact == "march" and messages_label:
-		messages_label.text = march_history
-	_scroll_to_bottom()
+	append_chat_entry("march", sender, text, time_str, emo)
 
 	if is_task:
 		play_task_chime()
-		add_task(task_id, task_text, false)
+		add_task(task_id, task_text, false, is_clickable)
+	if activate_persistence_reply:
+		set_persistence_reply_ready(true)
 
 	if chat_name_btn:
 		chat_name_btn.text = "March (พี่มาร์ช)"
 
-	# Brief pause between messages
-	await get_tree().create_timer(0.3).timeout
+	await get_tree().create_timer(0.22).timeout
 	if not is_instance_valid(self):
 		return
 
@@ -280,15 +257,18 @@ func _process_chat_queue() -> void:
 
 func on_hash_verified() -> void:
 	set_task_completed(TASK_T08_ID, true)
-	update_evidence_ui()
 	queue_march_dialogue([
 		{
-			"sender": "March",
-			"text": "ยอดเยี่ยมมากน้อง! ค่า MD5 ของ Report_Final.docx ตรงกับ Manifest เป๊ะ แสดงว่าหลักฐานสมบูรณ์ ไม่มีการถูกแก้ไข!"
+			"sender": "May",
+			"time": "21:50",
+			"emotion": "smile",
+			"text": "พี่มาร์ชคะ หนูรัน certutil เทียบค่า MD5 ของ Report_Final.docx กับ Manifest แล้ว ตรงกันเป๊ะเลย (7d4a2b6...) แปลว่าไฟล์หลักฐานไม่ถูกแก้ระหว่างก๊อปมาใช่มั้ยคะ?"
 		},
 		{
 			"sender": "March",
-			"text": "ขั้นต่อไป ให้เข้าไปดูในโฟลเดอร์ Logs เปิดไฟล์ Windows_Event_Log.txt ดูเวลาที่เครื่องเริ่มรันไฟล์ Word เพื่อหา Timeline เกิดเหตุนะน้อง",
+			"time": "21:50",
+			"emotion": "smile",
+			"text": "ใช่เลยน้องเมย์! Chain of Custody สมบูรณ์ 100% ต่อไปเปิด Windows_Event_Log.txt ใน Inspector แล้วคลิกปักหมุดบรรทัดเวลาที่เริ่มเปิดไฟล์ Word ให้พี่ดูหน่อย!",
 			"is_task": true,
 			"task_id": TASK_T06_ID,
 			"task_text": TASK_T06_TEXT
@@ -297,15 +277,18 @@ func on_hash_verified() -> void:
 
 func on_event_log_verified() -> void:
 	set_task_completed(TASK_T06_ID, true)
-	update_evidence_ui()
 	queue_march_dialogue([
 		{
-			"sender": "March",
-			"text": "ชัดเจนเลย! เวลา 19:02:10 คือตอนที่เปิดไฟล์รายงาน (ก่อนเกิดเหตุคือ 18:55)"
+			"sender": "May",
+			"time": "21:53",
+			"emotion": "confuse",
+			"text": "หนูเจอแล้วค่ะพี่! ตอน 19:02:10 น. มี WINWORD.EXE เปิดไฟล์ Report_Final.docx แบบนี้ต้นเหตุเริ่มตอน 19:02 น. (ก่อนเกิดเหตุคือ 18:55) ใช่มั้ยคะ?"
 		},
 		{
 			"sender": "March",
-			"text": "ต่อไปให้เปิด Drive_Activity.log ดูว่าใครแชร์ไฟล์นี้มา สังเกตตัวสะกดโดเมนอีเมลดีๆ นะ!",
+			"time": "21:53",
+			"emotion": "smile",
+			"text": "ใช่เลย! เป๊ะมาก 19:02 น. คือจุดเริ่มต้นเหตุการณ์ ต่อไปเปิด Drive_Activity.log ใน Inspector สังเกตโดเมนผู้ส่งดีๆ แล้วปักหมุดบรรทัดที่ผิดปกติเลย!",
 			"is_task": true,
 			"task_id": TASK_T07_ID,
 			"task_text": TASK_T07_TEXT
@@ -314,15 +297,18 @@ func on_event_log_verified() -> void:
 
 func on_drive_history_verified() -> void:
 	set_task_completed(TASK_T07_ID, true)
-	update_evidence_ui()
 	queue_march_dialogue([
 		{
-			"sender": "March",
-			"text": "จับโป๊ะได้แล้ว! @universcity.example เป็นโดเมนปลอม (Typosquatting) แน่ๆ!"
+			"sender": "May",
+			"time": "21:56",
+			"emotion": "shock",
+			"text": "อ้าว! บัญชีที่ส่งไฟล์ตอน 18:58 ไม่ใช่ของเมษาค่ะ มันสะกดว่า @universcity.example เกินตัว c มาตัวนึง แบบนี้คือการหลอกเลียนแบบโดเมน (Typosquatting) ใช่มั้ยคะ?"
 		},
 		{
 			"sender": "March",
-			"text": "ทีนี้ลองตรวจโครงสร้างไฟล์ Report_Final.docx ใน Inspector ดูว่ามีโฟลเดอร์ Macro ซ่อนอยู่ตรงไหน",
+			"time": "21:56",
+			"emotion": "smile",
+			"text": "ใช่แล้วน้องเมย์! ตาไวมาก ทีนี้ลองเปิดดูโครงสร้างข้างใน Report_Final.docx ใน Inspector แล้วปักหมุดไฟล์มาโครแปลกปลอมที่แอบซ่อนอยู่เลย",
 			"is_task": true,
 			"task_id": TASK_T09_ID,
 			"task_text": TASK_T09_TEXT
@@ -331,51 +317,91 @@ func on_drive_history_verified() -> void:
 
 func on_macro_inspected() -> void:
 	set_task_completed(TASK_T09_ID, true)
-	update_evidence_ui()
 	queue_march_dialogue([
 		{
-			"sender": "March",
-			"text": "เจอ word/vbaProject.bin กับโค้ดใน vba_extracted_macro.vba แล้ว!"
+			"sender": "May",
+			"time": "21:59",
+			"emotion": "shock",
+			"text": "เจอตัวการแล้วค่ะ! ใน Report_Final.docx มี word/vbaProject.bin ซ่อนอยู่ เป็น Macro ที่แอบรันตอนหนูกด Enable Content แน่ๆ เลย"
 		},
 		{
 			"sender": "March",
-			"text": "ในนั้นมีโค้ด Base64 กับ Hex ซ่อนอยู่ ให้เปิดแอป Decoder บน Desktop ไปถอดรหัสหาชื่อ Helper กับโหมดทำลายเลย!",
+			"time": "21:59",
+			"emotion": "normal",
+			"text": "จับได้คาหนังคาเขา! เปิดดูโค้ด Base64 และ Hex ใน vba_extracted_macro.vba แล้วเอาไปถอดรหัสในแอป Decoder ดูว่ามันแอบลงไฟล์ชื่ออะไรและโหมดทำลายแบบไหน!",
 			"is_task": true,
 			"task_id": TASK_T10_ID,
 			"task_text": TASK_T10_TEXT
 		}
 	])
 
-func on_decoding_complete() -> void:
-	set_task_completed(TASK_T10_ID, true)
-	update_evidence_ui()
+func on_helper_name_decoded() -> void:
 	queue_march_dialogue([
 		{
-			"sender": "March",
-			"text": "มัลแวร์คือ Office_Update_Helper โหมด FILE_WIPE สินะ ตัวร้ายที่สั่งลบไฟล์และฝังตัว!"
+			"sender": "May",
+			"time": "22:01",
+			"emotion": "shock",
+			"text": "พี่มาร์ชคะ! หนูถอดรหัส Base64 ได้แล้ว ชื่อตัวแฝงคือ Office_Update_Helper ค่ะ! เดี๋ยวหนูถอดรหัส Hex ของโหมดการทำงานต่อเลยนะคะ!"
 		},
 		{
 			"sender": "March",
-			"text": "ก่อนจะกู้ไฟล์ ต้องวางแผนตัดวงจร Persistence ทั้ง 7 ขั้นตอนใน Safe Mode ให้สนิทก่อน!",
+			"time": "22:01",
+			"emotion": "normal",
+			"text": "เยี่ยมมากน้อง! ลองถอดรหัส Hex (แล้วถ้าออกเป็น Base64 ให้ถอดซ้ำอีกชั้น) ดูซิว่าโหมดมันสั่งทำอะไร!"
+		}
+	])
+
+func on_mode_only_decoded() -> void:
+	queue_march_dialogue([
+		{
+			"sender": "May",
+			"time": "22:02",
+			"emotion": "shock",
+			"text": "แย่แล้วพี่! โหมดการทำงานที่ถอดได้คือ FILE_WIPE (ลบ/เขียนทับไฟล์) ค่ะ! เดี๋ยวหนูถอดรหัส Base64 หาชื่อไฟล์ตัวแฝงให้ครบด้วยนะคะ!"
+		}
+	])
+
+func on_decoding_complete() -> void:
+	set_task_completed(TASK_T10_ID, true)
+	queue_march_dialogue([
+		{
+			"sender": "May",
+			"time": "22:03",
+			"emotion": "shock",
+			"text": "ครบหมดแล้วค่ะพี่! มันฝัง Office_Update_Helper.dat กับ Scheduled Task ไว้ แถมโหมดเป็น FILE_WIPE ถ้าเรารีสตาร์ทหรือกู้ไฟล์เลยมันจะกลับมาทำลายซ้ำแน่ๆ!"
+		},
+		{
+			"sender": "March",
+			"time": "22:03",
+			"emotion": "normal",
+			"text": "ดีมากที่เจอทัน! งั้นก่อนกลับไปกู้เครื่อง PC เรามาวางแผนตัดวงจร Persistence 7 ขั้นตอนใน Safe Mode กันก่อน กดปุ่มจัดลำดับด้านล่างช่องแชทนี้เพื่อส่งแผนให้พี่ดูได้เลย!",
 			"is_task": true,
 			"task_id": TASK_T12_ID,
-			"task_text": TASK_T12_TEXT
+			"task_text": TASK_T12_TEXT,
+			"clickable": true,
+			"activate_persistence_reply": true
 		}
 	])
 
 func on_persistence_stopped() -> void:
+	set_persistence_reply_ready(false)
 	set_task_completed(TASK_T12_ID, true)
-	update_evidence_ui()
-	queue_march_dialogue([
-		{
-			"sender": "March",
-			"text": "สุดยอดมากน้องเมย์! ตัดวงจรมัลแวร์ได้สำเร็จ 100% แล้ว!"
-		},
-		{
-			"sender": "March",
-			"text": "ตอนนี้เราได้โน้ตความรู้ครบ 3 แผ่นแล้ว ลุกจากเต่าดำกลับไปห้องนอน แปะโน้ตลงบอร์ด แล้วเริ่มกู้คืน PC ได้เลย!"
-		}
-	])
+	var may_entry := {
+		"sender": "May",
+		"time": "22:08",
+		"emotion": "smile",
+		"text": PERSISTENCE_SUMMARY_TEXT
+	}
+	var march_entry := {
+		"sender": "March",
+		"time": "22:08",
+		"emotion": "smile",
+		"text": "แผนนี้รัดกุมมาก ตกลงตามนี้เลยน้องเมย์! พี่บันทึกสรุปนี้ไว้ในแชทให้แล้ว เปิดดูทวนตอนกลับไปกู้ไฟล์บนเครื่อง PC ได้ตลอดเลย ลุย!"
+	}
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv and "playground_state" in inv and inv.playground_state:
+		inv.playground_state.persistence_chat_summary = [may_entry.duplicate(true), march_entry.duplicate(true)]
+	queue_march_dialogue([may_entry, march_entry])
 
 func _march_auto_reply() -> void:
 	await get_tree().create_timer(0.8).timeout
@@ -384,24 +410,21 @@ func _march_auto_reply() -> void:
 
 	var advice: String = ""
 	if not _is_task_done(TASK_T08_ID):
-		advice = "ตรวจค่า MD5 ใน CMD ด้วยคำสั่ง certutil -hashfile Report_Final.docx MD5 แล้วเทียบกับ Manifest ใน Incident_Notes นะน้อง!"
+		advice = "เปิด CMD พิมพ์ certutil -hashfile Report_Final.docx MD5 แล้วเทียบกับ Evidence_Manifest.txt ได้เลย!"
 	elif not _is_task_done(TASK_T06_ID):
-		advice = "ลองเปิด Windows_Event_Log.txt ใน Inspector ดูช่วงเวลา 19:02:10 นะน้อง!"
+		advice = "เปิด Windows_Event_Log.txt ใน Inspector แล้วดับเบิลคลิกหรือกดปักหมุดบรรทัดที่ WINWORD.EXE เริ่มทำงานนะ!"
 	elif not _is_task_done(TASK_T07_ID):
-		advice = "ดู Drive_Activity.log เช็คตัวสะกดอีเมลคนส่ง @universcity.example ดูนะ!"
+		advice = "เปิด Drive_Activity.log ใน Inspector แล้วปักหมุดบรรทัดที่โดเมนอีเมลสะกดผิดเพี้ยนดูนะ!"
 	elif not _is_task_done(TASK_T09_ID):
-		advice = "ตรวจไฟล์ Report_Final.docx ใน Inspector ดูว่ามี word/vbaProject.bin มั้ย!"
+		advice = "เปิด Report_Final.docx ใน Inspector แล้วปักหมุดไฟล์มาโครแปลกปลอมในโครงสร้างไฟล์!"
 	elif not _is_task_done(TASK_T10_ID):
-		advice = "เอาโค้ด Base64 และ Hex ใน vba_extracted_macro.vba ไปถอดในแอป Decoder บน Desktop เลย!"
+		advice = "คัดลอก Base64 และ Hex จาก vba_extracted_macro.vba ไปถอดรหัสในแอป Decoder บน Desktop เลย!"
 	elif not _is_task_done(TASK_T12_ID):
-		advice = "วางแผนตัดวงจร 7 ขั้นตอน เริ่มจาก Safe Mode -> ปิด Task -> กักกัน Helper -> ลบ Persistence -> ยืนยันหยุด -> ปิด CloudSync -> แล้วกู้ไฟล์!"
+		advice = "กดปุ่ม 'จัดลำดับแผนตัดวงจร Persistence' ด้านล่างช่องแชทนี้เพื่อเรียงและส่งแผน 7 ขั้นตอนให้พี่ได้เลย!"
 	else:
-		advice = "ได้โน้ตความรู้ครบ 3 แผ่นแล้ว ลุกกลับห้องนอนไปแปะ NoteBoard ได้เลยน้อง!"
+		advice = "สืบสวนครบแล้ว ลุกจากเต่าดำกลับห้องนอนไปกู้คืนไฟล์บน PC ได้เลยน้อง!"
 
-	march_history += "March: %s\n\n" % advice
-	if current_contact == "march" and messages_label:
-		messages_label.text = march_history
-		_scroll_to_bottom()
+	append_chat_entry("march", "March", advice, _default_chat_time(), "normal")
 
 func _is_task_done(task_id: String) -> bool:
 	for t: Dictionary in current_tasks:

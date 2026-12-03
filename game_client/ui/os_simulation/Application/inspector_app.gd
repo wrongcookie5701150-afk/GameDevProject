@@ -6,8 +6,13 @@ class_name InspectorApp extends Control
 signal minimized()
 signal closed()
 signal puzzle_shortcut_requested(task_key: String)
+signal file_inspected(file_key: String)
+signal evidence_line_flagged(file_key: String, line_index: int, line_text: String)
 
 const FONT_MONO: FontFile = preload("res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf")
+const FONT_THAI: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
+const FONT_THAI_REG: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf")
+const INTERACTIVE_EVIDENCE_KEYS: Array[String] = ["event_log", "drive_log", "report_docx"]
 
 @onready var file_tree: Tree = find_child("Tree", true, false) as Tree
 @onready var file_content: TextEdit = find_child("TextEdit", true, false) as TextEdit
@@ -79,27 +84,23 @@ Key Objectives for Forensic Analysis on TaoDam:
 	"report_docx": {
 		"title": "Report_Final.docx",
 		"text": """============================================================
-DOCUMENT PROPERTIES & METADATA
+DOCUMENT PROPERTIES & PACKAGE STRUCTURE
 ============================================================
 Filename       : Report_Final.docx
 File Size      : 48,210 bytes
 Format         : Microsoft Word Document (Office Open XML)
-Author         : mesasohot.sukj@universcity.example
 Original Title : Annual Security Research Report
 
-[PACKAGE STRUCTURE]
-- [Content_Types].xml
-- _rels/.rels
-- word/
-  |-- document.xml
-  |-- fontTable.xml
-  |-- settings.xml
-  |-- styles.xml
-  |-- vbaProject.bin    <-- [ALERT: EMBEDDED VBA PROJECT FOUND]
-
-Analysis Note:
-The file contains an embedded macro binary stream 'word/vbaProject.bin'.
-When opened in Word, it prompts the user to 'Enable Content'.
+[PACKAGE CONTENTS]
+[Content_Types].xml
+_rels/.rels
+docProps/app.xml
+docProps/core.xml
+word/document.xml
+word/fontTable.xml
+word/settings.xml
+word/styles.xml
+word/vbaProject.bin
 """
 	},
 	"vba_macro": {
@@ -118,14 +119,18 @@ Sub AutoOpen()
 End Sub
 
 Private Sub TriggerStaging()
+    Dim rawTarget As String
+    Dim rawMode As String
+    Dim helperName As String
     Dim cmd As String
-    Dim helperPath As String
-    
-    ' Encoded target name: T2ZmaWNlX1VwZGF0ZV9IZWxwZXI=
-	helperPath = Environ("APPDATA") & "\\Microsoft\\Office_Update_Helper.dat"
-    
-    ' Scheduled task execution at user logon
-	cmd = "schtasks /create /tn \\"Office_Update_Helper\\" /tr " & helperPath & " /sc onidle /i 5 /f"
+
+    ' Encoded payload strings (inspect with Decoder tool)
+    rawTarget = "T2ZmaWNlX1VwZGF0ZV9IZWxwZXI="
+    rawMode = "526B6c4D5256395853564246"
+
+    helperName = DecodeBase64(rawTarget)
+    actionMode = DecodeBase64(DecodeHex(rawMode))
+    cmd = "schtasks /create /tn " & Chr(34) & helperName & Chr(34) & " /tr %APPDATA%\\Microsoft\\" & helperName & ".dat --mode=" & actionMode & " /sc onidle /i 5 /f"
     Shell cmd, vbHide
 End Sub
 """
@@ -135,49 +140,40 @@ End Sub
 		"text": """============================================================
 SYSTEM & APPLICATION EVENT LOGS (TIMELINE EXTRACT)
 ============================================================
-TimeCreated          EventID  Source        Description
--------------------  -------  ------------  --------------------------------------------------
-18:58:07             11       FileCreated   Report_Final.docx created in Downloads folder
-19:02:10             1        WINWORD.EXE   Process start: WINWORD.EXE "Report_Final.docx"
-19:03:16             4104     PowerShell    Active content allowed by user (Enable Content)
-19:03:22             106      TaskScheduler Task Registered: "Office_Update_Helper"
-21:21:50             1        ProcessStart  Office_Update_Helper process launched by trigger
-21:21:55             11       FileModify    Multiple project directory files modified
+TimeCreated | EventID | Source        | Description
+18:54:12    | 11      | FileCreated   | Network_Diagram.png saved to project folder
+18:58:07    | 11      | FileCreated   | Report_Final.docx created in Downloads folder
+19:02:10    | 1       | WINWORD.EXE   | Process start: WINWORD.EXE "Report_Final.docx"
+19:03:16    | 4104    | PowerShell    | Active content script allowed by user
+19:03:22    | 106     | TaskScheduler | Scheduled task registered by background script
+21:21:55    | 11      | FileModify    | Multiple project directory files modified
 """
 	},
 	"drive_log": {
 		"title": "Drive_Activity.log",
-		"text": """============================================================
+		"text": """==================================================
 CLOUD DRIVE ACTIVITY & AUDIT LOG
-============================================================
-Timestamp   File Name             Sender / Shared By                    Domain Status
-----------  --------------------  ------------------------------------  -------------------
-18:54:12    Network_Diagram.png   mesa.sukj@university.example          Legitimate / Verified
-18:56:45    Research_Data.xlsx    mesa.sukj@university.example          Legitimate / Verified
-18:58:02    Report_Final.docx     mesasohot.sukj@universcity.example    SPOOFED (Typo: 'universcity')
-
-Forensic Finding:
-The legitimate domain is 'university.example'.
-The sender email 'mesasohot.sukj@universcity.example' is a typosquatted domain used for delivery.
+==================================================
+Time  | File                | Account
+18:54 | Network_Diagram.png | mesa.sukj@university.example
+18:56 | Presentation.pptx   | mesa.sukj@university.example
+18:58 | Report_Final.docx   | mesasohot.sukj@universcity.example
+19:10 | Report_Final.docx   | Auto-Sync (May's PC)
 """
 	},
 	"helper_dat": {
 		"title": "Office_Update_Helper.dat",
 		"text": """============================================================
-ARTIFACT ANALYSIS: Office_Update_Helper.dat
+ARTIFACT BINARY DUMP: Malware Dropper Configuration
 ============================================================
-Location : %APPDATA%\\Microsoft\\Office_Update_Helper.dat
-File Type: Encoded configuration / dropper payload
+Location : %APPDATA%\\Microsoft\\<helper>.dat
+File Type: Obfuscated configuration payload
 
-[ENCODED STRINGS & DECODER FINDINGS]
-Encoded Helper Name (Base64) : T2ZmaWNlX1VwZGF0ZV9IZWxwZXI=
-Decoded Value                : Office_Update_Helper
+[RAW ENCODED STRINGS — USE DECODER APP TO INSPECT]
+Target Helper (Base64)       : T2ZmaWNlX1VwZGF0ZV9IZWxwZXI=
+Operational Mode (Hex->B64)  : 526B6c4D5256395853564246
 
-Operational Mode (Hex)       : 526B6c4D5256395853564246
-Intermediate Base64          : RklMRV9XSVBF
-Decoded Operational Mode     : FILE_WIPE
-
-Target Target Scope          : User Project & Document directories
+Target Scope                 : User Project & Document directories
 Trigger                      : Scheduled Task on logon / system idle
 """
 	},
@@ -780,6 +776,7 @@ func _create_file_item(parent: TreeItem, display_name: String, key: String) -> T
 
 func select_file(key: String) -> void:
 	_display_content(key)
+	file_inspected.emit(key)
 
 func _on_tree_item_selected() -> void:
 	if not file_tree:
@@ -791,6 +788,7 @@ func _on_tree_item_selected() -> void:
 	var metadata = selected.get_metadata(0)
 	if metadata is String:
 		_display_content(metadata)
+		file_inspected.emit(metadata)
 
 func _display_content(key: String) -> void:
 	if not file_content:
@@ -816,44 +814,200 @@ func _display_content(key: String) -> void:
 	_update_shortcuts_for_key(key)
 
 var _shortcut_bar: HBoxContainer = null
+var _current_file_key: String = ""
+var _evidence_mounted: bool = true
+var _interactive_pane: VBoxContainer = null
+var _interactive_list: ItemList = null
+var _forensic_status_lbl: Label = null
+var _flag_line_btn: Button = null
+var _flagged_lines: Dictionary = {} # file_key -> Array[int]
 
-func _ensure_shortcut_bar() -> HBoxContainer:
-	if _shortcut_bar and is_instance_valid(_shortcut_bar):
-		return _shortcut_bar
-	_shortcut_bar = HBoxContainer.new()
-	_shortcut_bar.name = "InspectorShortcutBar"
-	_shortcut_bar.custom_minimum_size = Vector2(0, 20)
-	_shortcut_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_shortcut_bar.offset_top = -22.0
-	_shortcut_bar.offset_left = 6.0
-	_shortcut_bar.offset_right = -14.0
-	_shortcut_bar.offset_bottom = -2.0
-	_shortcut_bar.add_theme_constant_override("separation", 6)
-	_shortcut_bar.z_index = 5
-	var parent_panel: Node = file_content.get_parent() if file_content else self
-	if parent_panel:
-		parent_panel.add_child(_shortcut_bar)
-	return _shortcut_bar
+func _ensure_interactive_pane() -> void:
+	if _interactive_pane and is_instance_valid(_interactive_pane):
+		return
+	var parent_panel: Control = file_content.get_parent() as Control if file_content else null
+	if not parent_panel:
+		return
+
+	_interactive_pane = VBoxContainer.new()
+	_interactive_pane.name = "InteractiveEvidencePane"
+	_interactive_pane.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_interactive_pane.offset_left = 4.0
+	_interactive_pane.offset_top = 4.0
+	_interactive_pane.offset_right = -14.0
+	_interactive_pane.offset_bottom = -4.0
+	_interactive_pane.add_theme_constant_override("separation", 6)
+	_interactive_pane.visible = false
+	parent_panel.add_child(_interactive_pane)
+
+	_interactive_list = ItemList.new()
+	_interactive_list.name = "InteractiveLineList"
+	_interactive_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_interactive_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_interactive_list.allow_reselect = true
+	_interactive_list.add_theme_font_override("font", FONT_MONO)
+	_interactive_list.add_theme_font_size_override("font_size", 11)
+	_interactive_list.add_theme_color_override("font_color", Color(0.84, 0.90, 0.96, 1.0))
+	_interactive_list.add_theme_color_override("font_selected_color", Color(1.0, 1.0, 1.0, 1.0))
+	var list_sb := StyleBoxFlat.new()
+	list_sb.bg_color = Color(0.08, 0.06, 0.13, 0.98)
+	list_sb.content_margin_left = 6.0
+	list_sb.content_margin_right = 6.0
+	list_sb.content_margin_top = 6.0
+	list_sb.content_margin_bottom = 6.0
+	var sel_sb := StyleBoxFlat.new()
+	sel_sb.bg_color = Color(0.22, 0.34, 0.52, 0.95)
+	sel_sb.corner_radius_top_left = 3
+	sel_sb.corner_radius_top_right = 3
+	sel_sb.corner_radius_bottom_left = 3
+	sel_sb.corner_radius_bottom_right = 3
+	_interactive_list.add_theme_stylebox_override("panel", list_sb)
+	_interactive_list.add_theme_stylebox_override("selected", sel_sb)
+	_interactive_list.add_theme_stylebox_override("selected_focus", sel_sb)
+	_interactive_list.item_activated.connect(func(idx: int) -> void:
+		_emit_flag_for_index(idx)
+	)
+	_interactive_pane.add_child(_interactive_list)
+
+	var bar := HBoxContainer.new()
+	bar.name = "ForensicFlagBar"
+	bar.add_theme_constant_override("separation", 8)
+	_interactive_pane.add_child(bar)
+
+	_forensic_status_lbl = Label.new()
+	_forensic_status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_forensic_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_forensic_status_lbl.add_theme_font_override("font", FONT_THAI_REG)
+	_forensic_status_lbl.add_theme_font_size_override("font_size", 10)
+	_forensic_status_lbl.add_theme_color_override("font_color", Color(0.76, 0.84, 0.94, 0.92))
+	_forensic_status_lbl.text = "คลิกเลือกบรรทัดที่ผิดปกติ แล้วดับเบิลคลิก หรือกด 'ปักหมุดเบาะแส'"
+	bar.add_child(_forensic_status_lbl)
+
+	_flag_line_btn = Button.new()
+	_flag_line_btn.name = "FlagLineButton"
+	_flag_line_btn.text = "ปักหมุดเบาะแส (Flag Line)"
+	_flag_line_btn.custom_minimum_size = Vector2(150, 26)
+	_flag_line_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_flag_line_btn.add_theme_font_override("font", FONT_THAI)
+	_flag_line_btn.add_theme_font_size_override("font_size", 10)
+	var f_sb := StyleBoxFlat.new()
+	f_sb.bg_color = Color(0.18, 0.21, 0.28, 0.98)
+	f_sb.border_width_left = 1
+	f_sb.border_width_top = 1
+	f_sb.border_width_right = 1
+	f_sb.border_width_bottom = 1
+	f_sb.border_color = Color(0.45, 0.52, 0.65, 0.9)
+	f_sb.corner_radius_top_left = 4
+	f_sb.corner_radius_top_right = 4
+	f_sb.corner_radius_bottom_left = 4
+	f_sb.corner_radius_bottom_right = 4
+	f_sb.content_margin_left = 8.0
+	f_sb.content_margin_right = 8.0
+	var f_sb_h := f_sb.duplicate() as StyleBoxFlat
+	f_sb_h.bg_color = Color(0.26, 0.30, 0.40, 1.0)
+	f_sb_h.border_color = Color(0.70, 0.80, 0.96, 1.0)
+	_flag_line_btn.add_theme_stylebox_override("normal", f_sb)
+	_flag_line_btn.add_theme_stylebox_override("hover", f_sb_h)
+	_flag_line_btn.add_theme_stylebox_override("pressed", f_sb_h)
+	_flag_line_btn.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 1.0))
+	_flag_line_btn.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
+	_flag_line_btn.pressed.connect(func() -> void:
+		if not _interactive_list:
+			return
+		var sel := _interactive_list.get_selected_items()
+		if sel.is_empty():
+			show_forensic_status("กรุณาคลิกเลือกบรรทัดที่ต้องการตรวจสอบก่อน", false)
+			return
+		_emit_flag_for_index(sel[0])
+	)
+	bar.add_child(_flag_line_btn)
+
+func _emit_flag_for_index(idx: int) -> void:
+	if not _interactive_list or idx < 0 or idx >= _interactive_list.item_count:
+		return
+	var raw_line: String = str(_interactive_list.get_item_metadata(idx))
+	evidence_line_flagged.emit(_current_file_key, idx, raw_line)
+
+func mark_line_flagged(file_key: String, line_index: int) -> void:
+	if not _flagged_lines.has(file_key):
+		_flagged_lines[file_key] = []
+	var arr: Array = _flagged_lines[file_key]
+	if not arr.has(line_index):
+		arr.append(line_index)
+	if _current_file_key == file_key and _interactive_list and line_index >= 0 and line_index < _interactive_list.item_count:
+		var raw_line: String = str(_interactive_list.get_item_metadata(line_index))
+		_interactive_list.set_item_text(line_index, "[FLAGGED] " + raw_line)
+		_interactive_list.set_item_custom_fg_color(line_index, Color(0.42, 0.96, 0.60, 1.0))
+		_interactive_list.set_item_custom_bg_color(line_index, Color(0.10, 0.28, 0.18, 0.92))
+
+func show_forensic_status(msg: String, is_success: bool) -> void:
+	if _forensic_status_lbl:
+		_forensic_status_lbl.text = msg
+		_forensic_status_lbl.add_theme_color_override(
+			"font_color",
+			Color(0.45, 0.96, 0.60, 1.0) if is_success else Color(1.0, 0.62, 0.48, 1.0)
+		)
 
 func _update_shortcuts_for_key(key: String) -> void:
-	var bar := _ensure_shortcut_bar()
-	for child in bar.get_children():
-		child.queue_free()
+	_current_file_key = key
+	if is_instance_valid(_shortcut_bar):
+		_shortcut_bar.hide()
 
-	match key:
-		"manifest":
-			_add_shortcut_btn(bar, "[CMD] เปิด CMD เช็ค Hash & ยืนยันความสมบูรณ์ (T08)", "T08")
-		"event_log":
-			_add_shortcut_btn(bar, "[Log] ระบุเวลาที่โปรเซสเริ่มทำงานจาก Log นี้ (T06)", "T06")
-		"drive_log":
-			_add_shortcut_btn(bar, "[Mail] ระบุอีเมลผู้ส่งที่ปลอมแปลงโดเมนจาก Log นี้ (T07)", "T07")
-		"report_docx", "vba_macro":
-			_add_shortcut_btn(bar, "[Inspect] ระบุส่วนประกอบไฟล์ที่ฝัง Macro (T09)", "T09")
-			_add_shortcut_btn(bar, "[Decode] เปิด Decoder ถอดรหัสเพย์โหลด (T10-T11)", "T10")
-		"scheduled_task", "helper_dat":
-			_add_shortcut_btn(bar, "[Plan] วางแผนลำดับหยุด Persistence 7 ขั้นตอน (T12)", "T12")
-			if key == "helper_dat":
-				_add_shortcut_btn(bar, "[Decode] เปิด Decoder ถอดรหัส Helper (T10-T11)", "T10")
+	var use_interactive: bool = _evidence_mounted and INTERACTIVE_EVIDENCE_KEYS.has(key) and EVIDENCE_DATA.has(key)
+	if use_interactive:
+		_ensure_interactive_pane()
+		if _interactive_pane and _interactive_list:
+			if file_content:
+				file_content.hide()
+			if content_scroll_bar:
+				content_scroll_bar.hide()
+			_interactive_pane.show()
+			_interactive_list.clear()
+			var raw_text: String = str(EVIDENCE_DATA[key]["text"])
+			var flagged_arr: Array = _flagged_lines.get(key, [])
+			var line_idx: int = 0
+			for ln: String in raw_text.split("\n"):
+				var trimmed: String = ln.strip_edges()
+				if trimmed.is_empty():
+					continue
+				var is_flagged: bool = flagged_arr.has(line_idx)
+				var disp: String = ("[FLAGGED] " + ln) if is_flagged else ln
+				var idx: int = _interactive_list.add_item(disp)
+				_interactive_list.set_item_metadata(idx, ln)
+				if is_flagged:
+					_interactive_list.set_item_custom_fg_color(idx, Color(0.42, 0.96, 0.60, 1.0))
+					_interactive_list.set_item_custom_bg_color(idx, Color(0.10, 0.28, 0.18, 0.92))
+				elif trimmed.begins_with("===") or trimmed.begins_with("[") or trimmed.begins_with("TimeCreated") or trimmed.begins_with("Timestamp"):
+					_interactive_list.set_item_custom_fg_color(idx, Color(0.62, 0.78, 0.96, 0.85))
+				line_idx += 1
+			if _forensic_status_lbl:
+				_forensic_status_lbl.text = "คลิกเลือกบรรทัดที่ผิดปกติ แล้วดับเบิลคลิก หรือกด 'ปักหมุดเบาะแส'"
+				_forensic_status_lbl.add_theme_color_override("font_color", Color(0.76, 0.84, 0.94, 0.92))
+			return
+
+	if _interactive_pane and is_instance_valid(_interactive_pane):
+		_interactive_pane.hide()
+	if file_content:
+		file_content.show()
+	if content_scroll_bar:
+		content_scroll_bar.show()
+
+func set_evidence_mounted(mounted: bool) -> void:
+	_evidence_mounted = mounted
+	if mounted:
+		return
+	if _interactive_pane and is_instance_valid(_interactive_pane):
+		_interactive_pane.hide()
+	if file_content:
+		file_content.show()
+	if is_instance_valid(file_tree):
+		file_tree.clear()
+		var root_item := file_tree.create_item()
+		root_item.set_text(0, "Local PC (TaoDam-Lab)")
+		var empty_item := file_tree.create_item(root_item)
+		empty_item.set_text(0, "(No Forensic USB Mounted)")
+	if is_instance_valid(file_content):
+		file_content.text = "============================================================\nTAODAM FORENSIC INSPECTOR — STANDBY\n============================================================\nStatus : No external evidence drive (EV-01) mounted.\n\nกรุณาเตรียมเครื่องเต่าดำ (Isolation) ให้ครบทั้ง 3 ขั้นตอนใน Settings\nก่อนเสียบแฟลชไดรฟ์หลักฐาน EV-01 เข้าสู่เครื่องนี้"
 
 func _add_shortcut_btn(bar: HBoxContainer, text: String, task_key: String) -> void:
 	var btn := Button.new()

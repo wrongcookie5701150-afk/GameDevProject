@@ -303,7 +303,7 @@ func _build_figure_1_checkbox_visual(parent: VBoxContainer) -> void:
 
 	var box_a1 := _create_pastel_diagram_box(
 		"(ก) โครงสร้างภายในไฟล์ Report_Final.docx (ZIP Tree)",
-		"├── [Content_Types].xml & _rels/.rels\n├── word/document.xml & word/styles.xml\n└── 🚨 word/vbaProject.bin [พบโมดูลมาโครแฝง!]",
+		"├── [Content_Types].xml & _rels/.rels\n├── word/document.xml & word/styles.xml\n└── [!] word/vbaProject.bin [พบโมดูลมาโครแฝง!]",
 		Color(1.0, 0.95, 0.95, 1.0),
 		Color(0.94, 0.6, 0.6, 1.0),
 		Color(0.6, 0.12, 0.12, 1.0),

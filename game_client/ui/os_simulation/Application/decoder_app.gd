@@ -305,6 +305,33 @@ func _setup_mode_controls() -> void:
 	if btn_copy and not btn_copy.pressed.is_connected(_on_copy_pressed):
 		btn_copy.pressed.connect(_on_copy_pressed)
 
+	# Add a 1-click "↑ Use Output" chain button right next to Copy/Clear for multi-layer decoding (Hex -> Base64)
+	if btn_decode and btn_decode.get_parent() is HBoxContainer:
+		var action_bar := btn_decode.get_parent() as HBoxContainer
+		if not action_bar.has_node("BtnChainOutput"):
+			var chain_btn := Button.new()
+			chain_btn.name = "BtnChainOutput"
+			chain_btn.text = "↑ Use Output"
+			chain_btn.tooltip_text = "นำผลลัพธ์ด้านล่างส่งขึ้นไปเป็น Input ด้านบนเพื่อถอดรหัสชั้นถัดไป (เช่น Hex -> Base64)"
+			chain_btn.custom_minimum_size = Vector2(78, 22)
+			chain_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			var csb := StyleBoxFlat.new()
+			csb.bg_color = Color(0.18, 0.28, 0.42, 0.95)
+			csb.content_margin_left = 6.0
+			csb.content_margin_right = 6.0
+			csb.content_margin_top = 2.0
+			csb.content_margin_bottom = 2.0
+			var csb_h := csb.duplicate() as StyleBoxFlat
+			csb_h.bg_color = Color(0.24, 0.40, 0.60, 1.0)
+			chain_btn.add_theme_stylebox_override("normal", csb)
+			chain_btn.add_theme_stylebox_override("hover", csb_h)
+			chain_btn.add_theme_stylebox_override("pressed", csb_h)
+			chain_btn.add_theme_color_override("font_color", Color(0.95, 0.98, 1.0, 1.0))
+			chain_btn.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
+			chain_btn.add_theme_font_size_override("font_size", 10)
+			chain_btn.pressed.connect(_on_use_output_as_input_pressed)
+			action_bar.add_child(chain_btn)
+
 	call_deferred("_post_init_scrollbars")
 
 func _apply_modern_styling() -> void:
@@ -653,10 +680,27 @@ func _on_copy_pressed() -> void:
 		if status_label:
 			status_label.text = "Copied to clipboard! (%d chars)" % text_to_copy.length()
 
+func _on_use_output_as_input_pressed() -> void:
+	if not input_edit or not output_edit:
+		return
+	var out_txt: String = output_edit.text.strip_edges()
+	if out_txt.is_empty() or out_txt.begins_with("[!]"):
+		return
+	input_edit.text = out_txt
+	output_edit.text = ""
+	if status_label:
+		status_label.text = "Moved Output -> Input! Select next mode & click ▶ Decode"
+
+func _strip_surrounding_quotes(raw: String) -> String:
+	var s: String = raw.strip_edges()
+	while s.length() >= 2 and ((s.begins_with("\"") and s.ends_with("\"")) or (s.begins_with("'") and s.ends_with("'")) or (s.begins_with("`") and s.ends_with("`"))):
+		s = s.substr(1, s.length() - 2).strip_edges()
+	return s
+
 # ----------------- Decoder & Cipher Implementations -----------------
 
 func _decode_hex(raw: String) -> String:
-	var clean: String = raw.strip_edges()
+	var clean: String = _strip_surrounding_quotes(raw)
 	clean = clean.replace("0x", "").replace("0X", "").replace("\\x", "").replace("\\X", "")
 	clean = clean.replace(" ", "").replace("\n", "").replace("\r", "").replace("\t", "").replace(":", "").replace("-", "").replace(",", "")
 	
@@ -689,7 +733,10 @@ func _decode_hex(raw: String) -> String:
 			
 		if not decoded.is_empty():
 			if status_label:
-				status_label.text = "HexCode Decoded (%d bytes)" % bytes.size()
+				if decoded == "RklMRV9XSVBF":
+					status_label.text = "HexCode Decoded (%d bytes) — ลองกด '↑ Use Output' แล้วถอดด้วย Base64 ต่อ!" % bytes.size()
+				else:
+					status_label.text = "HexCode Decoded (%d bytes)" % bytes.size()
 			return decoded
 			
 	# If input is text or odd hex, ENCODE text -> HexCode
@@ -705,7 +752,7 @@ func _decode_hex(raw: String) -> String:
 	return hex_out
 
 func _decode_base64(raw: String) -> String:
-	var clean: String = raw.strip_edges()
+	var clean: String = _strip_surrounding_quotes(raw)
 	clean = clean.replace(" ", "").replace("\n", "").replace("\r", "").replace("\t", "")
 	clean = clean.replace("-", "+").replace("_", "/")
 	

@@ -89,7 +89,7 @@ grow_horizontal = 2
 theme_override_colors/font_color = Color(0.2, 0.12, 0.05, 1)
 theme_override_fonts/font = ExtResource("2_thai_font")
 theme_override_font_sizes/font_size = 12
-text = "📌 กระดานเบาะแส & องค์ความรู้ (Knowledge & Clues NoteBoard)"
+text = "กระดานเบาะแส & องค์ความรู้ (Knowledge & Clues NoteBoard)"
 vertical_alignment = 1
 
 [node name="PinNotesButton" type="Button" parent="BoardArea" unique_id=44332210]
@@ -106,7 +106,7 @@ focus_mode = 0
 theme_override_fonts/font = ExtResource("2_thai_font")
 theme_override_font_sizes/font_size = 9
 theme_override_styles/normal = SubResource("StyleBoxFlat_pin_btn")
-text = "📌 แปะโน้ตจากกระเป๋า"
+text = "แปะโน้ตจากกระเป๋า"
 
 [node name="CloseButton" type="Button" parent="BoardArea" unique_id=44332211]
 layout_mode = 1
@@ -372,7 +372,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
 theme_override_fonts/font = ExtResource("2_thai_font")
 theme_override_font_sizes/font_size = 10
-text = "📌 หัวข้อองค์ความรู้"
+text = "หัวข้อองค์ความรู้"
 
 [node name="ModalCloseTopBtn" type="Button" parent="InspectModal/ModalVBox/ModalHeader" unique_id=314159269]
 layout_mode = 2

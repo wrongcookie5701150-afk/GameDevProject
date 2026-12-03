@@ -1,6 +1,10 @@
 extends BaseWorldScene
 
 const SCENE_05_PATH: String = "res://scenes/scene_05_taodam_desktop/Scene_05_TaoDam_Desktop.tscn"
+const SCENE_06_PATH: String = "res://scenes/scene_06_taodam_investigation/Scene_06_TaoDam_Investigation.tscn"
+const DESKTOP_SCREEN_SCENE: PackedScene = preload("res://ui/os_simulation/desktop_screen.tscn")
+const FONT_THAI: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
+const FONT_THAI_REG: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf")
 
 @onready var player: BasePlayer = $Playground/Player
 @onready var status_label: Label = find_child("TaskObjective", true, false) as Label
@@ -19,6 +23,9 @@ var object_detail: Label
 var _nearby_object: InteractObject
 
 var _chat_with_march_completed: bool = false
+var _pc_wifi_cut: bool = false
+var _pc_backup_paused: bool = false
+var _pc_containment_done: bool = false
 var _taodam_ready_on_desk: bool = false
 var _bookshelf_inspected: bool = false
 var _ev_drive_collected: bool = false
@@ -26,6 +33,14 @@ var _forensic_image_created: bool = false
 var _last_interact_frame: int = -1
 var _last_interact_obj: InteractObject = null
 var _ev_panel_opened_frame: int = -1
+
+var _pc_overlay_layer: CanvasLayer = null
+var _pc_desktop: Control = null
+var _pc_status_banner: Label = null
+var _pc_sync_popup: PanelContainer = null
+var _pc_sync_status_lbl: Label = null
+var _pc_sync_pause_btn: Button = null
+var _pc_phone_tab_btn: Button = null
 
 func _ready() -> void:
 	super._ready()
@@ -60,6 +75,8 @@ func _ready() -> void:
 			phone_panel.current_contact = "march"
 		if phone_panel.has_signal("march_chat_completed"):
 			phone_panel.march_chat_completed.connect(_on_march_chat_completed)
+		if phone_panel.has_signal("taodam_phase_unlocked"):
+			phone_panel.connect("taodam_phase_unlocked", _on_taodam_phase_unlocked)
 		if phone_panel.has_signal("closed"):
 			phone_panel.closed.connect(_on_phone_closed)
 	if has_node("/root/GlobalSettings"):
@@ -68,6 +85,8 @@ func _ready() -> void:
 	if phone_toggle_button:
 		phone_toggle_button.focus_mode = Control.FOCUS_NONE
 		phone_toggle_button.pressed.connect(_toggle_phone)
+		if phone_panel and phone_panel.has_method("attach_unread_dot_to_button"):
+			phone_panel.attach_unread_dot_to_button(phone_toggle_button)
 	
 	var ev_close_btn: Button = get_node_or_null("CanvasLayer/EVDrivePanel/Content/CloseButton") as Button
 	if ev_close_btn:
@@ -79,6 +98,9 @@ func _ready() -> void:
 	if inv and "investigation_phase" in inv and inv.investigation_phase == 2:
 		# ผู้เล่นสืบสวนบนเต่าดำเสร็จแล้ว กลับมาห้องนอนเพื่อแปะโน้ตและไปเครื่อง PC
 		_chat_with_march_completed = true
+		_pc_wifi_cut = true
+		_pc_backup_paused = true
+		_pc_containment_done = true
 		_bookshelf_inspected = true
 		_ev_drive_collected = true
 		_forensic_image_created = true
@@ -106,6 +128,10 @@ func _ready() -> void:
 				phone_panel.add_task("recover_pc", "เดินไปที่เครื่อง PC ของเมย์ [Spacebar] เพื่อกู้คืนข้อมูล", false)
 		_refresh_objective_text()
 	elif inv and inv.has_method("has_item") and inv.has_item("ev_drive"):
+		_chat_with_march_completed = true
+		_pc_wifi_cut = true
+		_pc_backup_paused = true
+		_pc_containment_done = true
 		_ev_drive_collected = true
 		_bookshelf_inspected = true
 		_taodam_ready_on_desk = true
@@ -135,6 +161,70 @@ func _ready() -> void:
 
 	if player:
 		player.set_movement_enabled(true)
+
+	# Restore saved Playground state (player position, facing, and interaction flags) if returning from TaoDam
+	if restore_playground_state():
+		_sync_world_object_states()
+		_refresh_objective_text()
+
+func _capture_custom_world_state() -> Dictionary:
+	return {
+		"chat_with_march_completed": _chat_with_march_completed,
+		"pc_wifi_cut": _pc_wifi_cut,
+		"pc_backup_paused": _pc_backup_paused,
+		"pc_containment_done": _pc_containment_done,
+		"taodam_ready_on_desk": _taodam_ready_on_desk,
+		"bookshelf_inspected": _bookshelf_inspected,
+		"ev_drive_collected": _ev_drive_collected,
+		"forensic_image_created": _forensic_image_created
+	}
+
+func _apply_custom_world_state(state: Dictionary) -> void:
+	_chat_with_march_completed = bool(state.get("chat_with_march_completed", _chat_with_march_completed))
+	_pc_wifi_cut = bool(state.get("pc_wifi_cut", _pc_wifi_cut))
+	_pc_backup_paused = bool(state.get("pc_backup_paused", _pc_backup_paused))
+	_pc_containment_done = bool(state.get("pc_containment_done", _pc_containment_done))
+	_taodam_ready_on_desk = bool(state.get("taodam_ready_on_desk", _taodam_ready_on_desk))
+	_bookshelf_inspected = bool(state.get("bookshelf_inspected", _bookshelf_inspected))
+	_ev_drive_collected = bool(state.get("ev_drive_collected", _ev_drive_collected))
+	_forensic_image_created = bool(state.get("forensic_image_created", _forensic_image_created))
+	if phone_panel:
+		if _chat_with_march_completed and phone_panel.has_method("finish_march_chat"):
+			phone_panel.call("finish_march_chat")
+		if _pc_containment_done and phone_panel.has_method("trigger_pc_contained_reply"):
+			phone_panel.call("trigger_pc_contained_reply", true)
+		if phone_panel.has_method("set_task_completed"):
+			if _pc_containment_done:
+				phone_panel.set_task_completed("isolate_network", true)
+			if _bookshelf_inspected:
+				phone_panel.set_task_completed("prepare_taodam", true)
+			if _forensic_image_created:
+				phone_panel.set_task_completed("make_image", true)
+
+func _sync_world_object_states() -> void:
+	if ev_drive_object:
+		if _ev_drive_collected:
+			ev_drive_object.hide()
+			ev_drive_object.collision_layer = 0
+			if ev_drive_object.interaction_area:
+				ev_drive_object.interaction_area.collision_layer = 0
+		else:
+			ev_drive_object.show()
+	if tao_dam_object:
+		if _taodam_ready_on_desk or _bookshelf_inspected:
+			tao_dam_object.show()
+			tao_dam_object.collision_layer = 1
+			if tao_dam_object.interaction_area:
+				tao_dam_object.interaction_area.collision_layer = 2
+				tao_dam_object.interaction_area.monitoring = true
+				tao_dam_object.interaction_area.monitorable = true
+		else:
+			tao_dam_object.hide()
+			tao_dam_object.collision_layer = 0
+			if tao_dam_object.interaction_area:
+				tao_dam_object.interaction_area.collision_layer = 0
+				tao_dam_object.interaction_area.monitoring = false
+				tao_dam_object.interaction_area.monitorable = false
 
 func _connect_all_interact_objects() -> void:
 	var objects = find_children("*", "InteractObject", true, false)
@@ -191,14 +281,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 func _close_active_overlay() -> bool:
+	if _pc_sync_popup and _pc_sync_popup.visible:
+		_pc_sync_popup.hide()
+		return true
+	if phone_panel and phone_panel.visible:
+		_toggle_phone()
+		return true
+	if _pc_desktop and _pc_desktop.visible:
+		_on_pc_containment_closed()
+		return true
 	if note_board_ui and note_board_ui.visible:
 		if note_board_ui.has_method("close_board"):
 			note_board_ui.close_board()
 		else:
 			note_board_ui.hide()
-		return true
-	if phone_panel and phone_panel.visible:
-		_toggle_phone()
 		return true
 	if ev_drive_panel and ev_drive_panel.visible:
 		ev_drive_panel.hide()
@@ -233,14 +329,17 @@ func _toggle_phone(target_mode: String = "") -> void:
 
 func _on_march_chat_completed() -> void:
 	_chat_with_march_completed = true
-	if is_instance_valid(player):
+	if is_instance_valid(player) and not (_pc_desktop and _pc_desktop.visible):
 		player.set_movement_enabled(true)
+	_refresh_objective_text()
+
+func _on_taodam_phase_unlocked() -> void:
 	_refresh_objective_text()
 
 func _on_phone_closed() -> void:
 	if not _chat_with_march_completed:
 		_on_march_chat_completed()
-	if is_instance_valid(player):
+	if is_instance_valid(player) and not (_pc_desktop and _pc_desktop.visible):
 		player.set_movement_enabled(true)
 
 func _on_player_interacted(_p: BasePlayer) -> void:
@@ -267,18 +366,24 @@ func _on_interactable_approached(object: InteractObject, _p: Node2D) -> void:
 				else:
 					object_detail.text = "TaoDam: กด [Spacebar] เพื่อเปิดเครื่องเต่าดำ"
 			"bookshelf":
-				if not _bookshelf_inspected:
+				if not _pc_containment_done:
+					object_detail.text = "Bookshelf: ไปที่เครื่อง PC ตัด Wi-Fi และหยุด Auto-Sync ก่อน!"
+				elif not _bookshelf_inspected:
 					object_detail.text = "Bookshelf: กด [Spacebar] เพื่อค้นหาเต่าดำและ Flashdrive"
 				else:
 					object_detail.text = "Bookshelf: หยิบเต่าดำและ Flashdrive (EV-DRIVE) มาแล้ว"
 			"ev_drive":
-				if not _ev_drive_collected:
+				if not _pc_containment_done:
+					object_detail.text = "Bookshelf: ไปที่เครื่อง PC ตัด Wi-Fi และหยุด Auto-Sync ก่อน!"
+				elif not _ev_drive_collected:
 					object_detail.text = "Flashdrive (EV-DRIVE): กด [Spacebar] เพื่อหยิบแฟลชไดรฟ์"
 				else:
 					object_detail.text = "Bookshelf: เก็บแฟลชไดรฟ์ EV-DRIVE มาแล้ว"
 			"computer", "desktop":
 				if inv_chk and "investigation_phase" in inv_chk and inv_chk.investigation_phase == 2:
 					object_detail.text = "PC ของเมย์: กด [Spacebar] เพื่อเริ่มขั้นตอนกู้คืนข้อมูล (Scene 7)"
+				elif not _pc_containment_done:
+					object_detail.text = "PC ของเมย์: กด [Spacebar] เพื่อตัด Wi-Fi และหยุด Auto-Sync ใน GG Disk"
 				elif not _bookshelf_inspected or not _ev_drive_collected:
 					object_detail.text = "PC ของเมย์: ไปหยิบเต่าดำและแฟลชไดรฟ์จากชั้นหนังสือมาก่อน"
 				elif not _forensic_image_created:
@@ -352,6 +457,11 @@ func _on_interactable_requested(interact_object: InteractObject) -> void:
 				_enter_taodam_isolation_scene()
 
 		"bookshelf", "ev_drive":
+			if not _pc_containment_done:
+				if object_detail:
+					object_detail.text = "เมย์: ต้องรีบไปที่เครื่อง PC ตัด Wi-Fi และหยุด Auto-Sync ใน GG Disk ตามที่พี่มาร์ชบอกก่อน!"
+					object_detail.show()
+				return
 			if not _bookshelf_inspected or not _ev_drive_collected:
 				_inspect_bookshelf()
 			else:
@@ -382,6 +492,10 @@ func _on_interactable_requested(interact_object: InteractObject) -> void:
 					push_error("Unable to load Scene 7 recovery: %s (error %d)" % ["res://scenes/scene_07_recovery/Scene_07_Recovery.tscn", result])
 				return
 
+			if not _pc_containment_done:
+				_open_pc_containment_overlay()
+				return
+
 			if not _bookshelf_inspected or not _ev_drive_collected:
 				if object_detail:
 					object_detail.text = "เมย์: ต้องไปหยิบเต่าดำและ Flashdrive จากชั้นหนังสือมาก่อน!"
@@ -393,6 +507,258 @@ func _on_interactable_requested(interact_object: InteractObject) -> void:
 				if object_detail:
 					object_detail.text = "เมย์: คัดลอก Forensic Image ลง Flashdrive แล้ว ไปเปิดเต่าดำได้เลย!"
 					object_detail.show()
+
+func _open_pc_containment_overlay() -> void:
+	if player:
+		player.set_movement_enabled(false)
+	if not _pc_overlay_layer:
+		_pc_overlay_layer = CanvasLayer.new()
+		_pc_overlay_layer.name = "PCContainmentLayer"
+		_pc_overlay_layer.layer = 8
+		add_child(_pc_overlay_layer)
+
+		_pc_desktop = DESKTOP_SCREEN_SCENE.instantiate() as Control
+		_pc_desktop.name = "ContainmentDesktop"
+		_pc_overlay_layer.add_child(_pc_desktop)
+
+		# Keep PhonePanel's CanvasLayer above PC overlay so [C]/[T] works seamlessly on Desktop!
+		if phone_panel and phone_panel.get_parent() is CanvasLayer:
+			(phone_panel.get_parent() as CanvasLayer).layer = 12
+
+		if _pc_desktop.has_method("set_wifi_connected"):
+			_pc_desktop.call("set_wifi_connected", not _pc_wifi_cut)
+		if _pc_desktop.has_signal("wifi_toggled"):
+			_pc_desktop.connect("wifi_toggled", _on_pc_wifi_toggled)
+		if _pc_desktop.has_signal("closed"):
+			_pc_desktop.connect("closed", _on_pc_containment_closed)
+
+		var clock_lbl := _pc_desktop.find_child("ClockLabel", true, false) as Label
+		if clock_lbl:
+			clock_lbl.text = "19:20"
+
+		var gg_win := _pc_desktop.find_child("GgDisk", true, false) as Control
+		if gg_win and gg_win.has_signal("backup_requested"):
+			if not gg_win.is_connected("backup_requested", _open_gg_disk_sync_popup):
+				gg_win.connect("backup_requested", _open_gg_disk_sync_popup)
+
+		# Add Taskbar button for Task/Chat pane on DesktopScreen
+		var tabs := _pc_desktop.find_child("TaskbarTabsContainer", true, false) as HBoxContainer
+		if tabs and not tabs.has_node("PCPhonePaneTab"):
+			var pbtn := Button.new()
+			pbtn.name = "PCPhonePaneTab"
+			pbtn.theme_type_variation = &"TaskbarButton"
+			pbtn.text = "แชท / ภารกิจ"
+			pbtn.icon = preload("res://assets/Icon32x32/dialogue_page.png")
+			pbtn.expand_icon = true
+			pbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			pbtn.custom_minimum_size = Vector2(114, 24)
+			pbtn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			pbtn.pressed.connect(func() -> void: _toggle_phone(""))
+			tabs.add_child(pbtn)
+			_pc_phone_tab_btn = pbtn
+			if phone_panel and phone_panel.has_method("attach_unread_dot_to_button"):
+				phone_panel.attach_unread_dot_to_button(pbtn)
+
+		# Compact top status strip
+		var strip := PanelContainer.new()
+		strip.name = "ContainmentBanner"
+		strip.anchor_left = 0.5
+		strip.anchor_right = 0.5
+		strip.anchor_top = 0.0
+		strip.anchor_bottom = 0.0
+		strip.offset_left = -310.0
+		strip.offset_right = 310.0
+		strip.offset_top = 6.0
+		strip.offset_bottom = 34.0
+		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.08, 0.12, 0.19, 0.94)
+		sb.content_margin_left = 12.0
+		sb.content_margin_right = 12.0
+		sb.content_margin_top = 4.0
+		sb.content_margin_bottom = 4.0
+		strip.add_theme_stylebox_override("panel", sb)
+		_pc_overlay_layer.add_child(strip)
+
+		_pc_status_banner = Label.new()
+		_pc_status_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_pc_status_banner.add_theme_font_override("font", FONT_THAI)
+		_pc_status_banner.add_theme_font_size_override("font_size", 11)
+		_pc_status_banner.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 1.0))
+		strip.add_child(_pc_status_banner)
+
+		_build_pc_sync_popup()
+
+	_pc_overlay_layer.show()
+	if _pc_desktop:
+		_pc_desktop.show()
+	if status_label:
+		status_label.hide()
+	if phone_toggle_button:
+		phone_toggle_button.hide()
+	if phone_panel and phone_panel.has_method("set_bottom_inset"):
+		phone_panel.set_bottom_inset(32.0)
+	_refresh_pc_containment_banner()
+
+func _build_pc_sync_popup() -> void:
+	_pc_sync_popup = PanelContainer.new()
+	_pc_sync_popup.name = "GGDiskSyncPopup"
+	_pc_sync_popup.anchor_left = 0.5
+	_pc_sync_popup.anchor_right = 0.5
+	_pc_sync_popup.anchor_top = 0.5
+	_pc_sync_popup.anchor_bottom = 0.5
+	_pc_sync_popup.offset_left = -220.0
+	_pc_sync_popup.offset_right = 220.0
+	_pc_sync_popup.offset_top = -105.0
+	_pc_sync_popup.offset_bottom = 105.0
+	_pc_sync_popup.visible = false
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.09, 0.13, 0.20, 0.98)
+	sb.border_width_left = 1
+	sb.border_width_top = 1
+	sb.border_width_right = 1
+	sb.border_width_bottom = 1
+	sb.border_color = Color(0.28, 0.62, 0.94, 0.95)
+	sb.corner_radius_top_left = 8
+	sb.corner_radius_top_right = 8
+	sb.corner_radius_bottom_left = 8
+	sb.corner_radius_bottom_right = 8
+	sb.content_margin_left = 16.0
+	sb.content_margin_right = 16.0
+	sb.content_margin_top = 12.0
+	sb.content_margin_bottom = 12.0
+	sb.shadow_size = 12
+	sb.shadow_color = Color(0, 0, 0, 0.45)
+	_pc_sync_popup.add_theme_stylebox_override("panel", sb)
+	_pc_overlay_layer.add_child(_pc_sync_popup)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	_pc_sync_popup.add_child(vb)
+
+	var hdr := HBoxContainer.new()
+	vb.add_child(hdr)
+	var ttl := Label.new()
+	ttl.text = "GG Disk — Backup & Auto-Sync Control"
+	ttl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ttl.add_theme_font_override("font", FONT_THAI)
+	ttl.add_theme_font_size_override("font_size", 13)
+	ttl.add_theme_color_override("font_color", Color(0.55, 0.85, 1.0, 1.0))
+	hdr.add_child(ttl)
+
+	var xbtn := Button.new()
+	xbtn.text = "✕"
+	xbtn.flat = true
+	xbtn.custom_minimum_size = Vector2(26, 24)
+	xbtn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	xbtn.add_theme_color_override("font_color", Color(0.92, 0.95, 1.0, 1.0))
+	xbtn.pressed.connect(func() -> void: _pc_sync_popup.hide())
+	hdr.add_child(xbtn)
+
+	_pc_sync_status_lbl = Label.new()
+	_pc_sync_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_pc_sync_status_lbl.add_theme_font_override("font", FONT_THAI)
+	_pc_sync_status_lbl.add_theme_font_size_override("font_size", 12)
+	vb.add_child(_pc_sync_status_lbl)
+
+	var note_lbl := Label.new()
+	note_lbl.text = "หมายเหตุ: สามารถกู้คืนเวอร์ชันไฟล์สำรองได้หลังจากตรวจสอบและกำจัดมัลแวร์บนเครื่องเต่าดำเรียบร้อยแล้ว"
+	note_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_lbl.add_theme_font_override("font", FONT_THAI_REG)
+	note_lbl.add_theme_font_size_override("font_size", 11)
+	note_lbl.add_theme_color_override("font_color", Color(0.74, 0.80, 0.88, 1.0))
+	vb.add_child(note_lbl)
+
+	_pc_sync_pause_btn = Button.new()
+	_pc_sync_pause_btn.custom_minimum_size = Vector2(0, 32)
+	_pc_sync_pause_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_pc_sync_pause_btn.add_theme_font_override("font", FONT_THAI)
+	_pc_sync_pause_btn.add_theme_font_size_override("font_size", 12)
+	_pc_sync_pause_btn.pressed.connect(_on_pc_pause_sync_pressed)
+	vb.add_child(_pc_sync_pause_btn)
+	_refresh_pc_sync_popup_ui()
+
+func _open_gg_disk_sync_popup() -> void:
+	if _pc_sync_popup:
+		_refresh_pc_sync_popup_ui()
+		_pc_sync_popup.show()
+		_pc_sync_popup.move_to_front()
+
+func _on_pc_pause_sync_pressed() -> void:
+	_pc_backup_paused = true
+	if has_node("/root/GlobalSettings"):
+		GlobalSettings.play_sfx("notify_info")
+	_refresh_pc_sync_popup_ui()
+	_refresh_pc_containment_banner()
+
+func _refresh_pc_sync_popup_ui() -> void:
+	if not _pc_sync_status_lbl or not _pc_sync_pause_btn:
+		return
+	var bsb := StyleBoxFlat.new()
+	bsb.corner_radius_top_left = 5
+	bsb.corner_radius_top_right = 5
+	bsb.corner_radius_bottom_left = 5
+	bsb.corner_radius_bottom_right = 5
+	if _pc_backup_paused:
+		_pc_sync_status_lbl.text = "สถานะ Cloud Auto-Sync: ระงับชั่วคราวแล้ว (PAUSED — ปลอดภัย)"
+		_pc_sync_status_lbl.add_theme_color_override("font_color", Color(0.42, 0.95, 0.58, 1.0))
+		_pc_sync_pause_btn.text = "✓ ระงับ Auto-Sync เรียบร้อยแล้ว"
+		_pc_sync_pause_btn.disabled = true
+		bsb.bg_color = Color(0.14, 0.45, 0.28, 1.0)
+	else:
+		_pc_sync_status_lbl.text = "สถานะ Cloud Auto-Sync: กำลังทำงาน (ACTIVE — เสี่ยงซิงค์ไฟล์เสียทับคลาวด์!)"
+		_pc_sync_status_lbl.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45, 1.0))
+		_pc_sync_pause_btn.text = "ระงับ Auto-Sync / หยุดการซิงค์อัตโนมัติ"
+		_pc_sync_pause_btn.disabled = false
+		bsb.bg_color = Color(0.78, 0.20, 0.22, 1.0)
+	_pc_sync_pause_btn.add_theme_stylebox_override("normal", bsb)
+	_pc_sync_pause_btn.add_theme_stylebox_override("hover", bsb)
+	_pc_sync_pause_btn.add_theme_stylebox_override("pressed", bsb)
+	_pc_sync_pause_btn.add_theme_stylebox_override("disabled", bsb)
+	_pc_sync_pause_btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	_pc_sync_pause_btn.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.95))
+
+func _on_pc_wifi_toggled(is_connected: bool) -> void:
+	_pc_wifi_cut = not is_connected
+	_refresh_pc_containment_banner()
+
+func _refresh_pc_containment_banner() -> void:
+	if not _pc_status_banner:
+		return
+	var w_txt: String = "[✓] ตัด Wi-Fi แล้ว" if _pc_wifi_cut else "[ ] ตัด Wi-Fi (มุมขวาล่าง)"
+	var b_txt: String = "[✓] หยุด Auto-Sync แล้ว" if _pc_backup_paused else "[ ] หยุด Auto-Sync (GG Disk > นาฬิกา)"
+	if _pc_wifi_cut and _pc_backup_paused:
+		_pc_status_banner.text = "%s  |  %s  — กด 'ออก' มุมขวาล่างเพื่อทักบอกพี่มาร์ช!" % [w_txt, b_txt]
+		_pc_status_banner.add_theme_color_override("font_color", Color(0.45, 0.96, 0.60, 1.0))
+	else:
+		_pc_status_banner.text = "ฉุกเฉิน: %s  |  %s" % [w_txt, b_txt]
+		_pc_status_banner.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 1.0))
+
+func _on_pc_containment_closed() -> void:
+	if _pc_sync_popup:
+		_pc_sync_popup.hide()
+	if _pc_desktop:
+		_pc_desktop.hide()
+	if _pc_overlay_layer:
+		_pc_overlay_layer.hide()
+	if status_label:
+		status_label.show()
+	if phone_toggle_button:
+		phone_toggle_button.show()
+	if phone_panel and phone_panel.has_method("set_bottom_inset"):
+		phone_panel.set_bottom_inset(0.0)
+	if player:
+		player.set_movement_enabled(true)
+
+	if _pc_wifi_cut and _pc_backup_paused and not _pc_containment_done:
+		_pc_containment_done = true
+		save_playground_state()
+		if phone_panel and phone_panel.has_method("trigger_pc_contained_reply"):
+			phone_panel.call("trigger_pc_contained_reply")
+		if object_detail:
+			object_detail.text = "เมย์: ตัดเน็ตกับหยุด Auto-Sync เสร็จแล้ว! กำลังส่งแชทบอกพี่มาร์ช..."
+			object_detail.show()
+	_refresh_objective_text()
 
 func _inspect_bookshelf() -> void:
 	_bookshelf_inspected = true
@@ -480,6 +846,8 @@ func _refresh_objective_text() -> void:
 
 	if not _chat_with_march_completed:
 		status_label.text = "     ภารกิจ: กด [C] เพื่อเปิดมือถือ\n           - คุยขอคำปรึกษาจากพี่มาร์ช (March)"
+	elif not _pc_containment_done:
+		status_label.text = "     ภารกิจ: ไปที่เครื่อง PC ของเมย์ [Spacebar]\n           - ตัด Wi-Fi และกดปุ่มนาฬิกาใน GG Disk เพื่อหยุด Auto-Sync"
 	elif not _bookshelf_inspected or not _ev_drive_collected:
 		status_label.text = "     ภารกิจ: เดินไปที่ชั้นหนังสือ (Bookshelf)\n           - กด [Spacebar] หาเต่าดำและ Flashdrive"
 	elif not _forensic_image_created:
@@ -497,17 +865,22 @@ func _refresh_objective_text() -> void:
 			status_label.text = "     ภารกิจ: ไปที่โน้ตบุ๊ก 'เต่าดำ' บนโต๊ะ\n           - กด [Spacebar] เพื่อตรวจเช็คการ Isolate"
 
 func _enter_taodam_isolation_scene() -> void:
+	save_playground_state()
 	if phone_panel and phone_panel.has_method("set_task_completed"):
 		phone_panel.set_task_completed("open_taodam", true)
 	
 	# นำ EV-DRIVE ออกจากกระเป๋า (เสียบคาไว้ที่เต่าดำแล้ว คืนช่องว่าง 3 ช่องให้พร้อมรับโน้ตใน Scene 6)
 	var inv = get_node_or_null("/root/InventoryManager")
+	var target_scene: String = SCENE_05_PATH
 	if inv:
 		if inv.has_method("remove_item"):
 			inv.remove_item("ev_drive")
 		inv.investigation_phase = 1
+		if "playground_state" in inv and inv.playground_state:
+			if inv.playground_state.get_taodam_resume_scene() == "scene_06":
+				target_scene = SCENE_06_PATH
 
-	var result: Error = GlobalSettings.change_scene_preloaded(get_tree(), SCENE_05_PATH) if has_node("/root/GlobalSettings") else get_tree().change_scene_to_file(SCENE_05_PATH)
+	var result: Error = GlobalSettings.change_scene_preloaded(get_tree(), target_scene) if has_node("/root/GlobalSettings") else get_tree().change_scene_to_file(target_scene)
 	if result != OK:
-		push_error("Unable to load Scene 5: %s (error %d)" % [SCENE_05_PATH, result])
+		push_error("Unable to load TaoDam scene: %s (error %d)" % [target_scene, result])
 

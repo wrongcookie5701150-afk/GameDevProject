@@ -3,8 +3,15 @@
 [ext_resource type="Script" uid="uid://cj3ukrsiiqucy" path="res://scenes/world_scenes/scene_04_investigation_intro/scene_04_investigation_intro.gd" id="1_scene_script"]
 [ext_resource type="PackedScene" uid="uid://cahpqs4fo3l42" path="res://scenes/initial/playground.tscn" id="2_playground"]
 [ext_resource type="PackedScene" uid="uid://dg08a3teibug1" path="res://ui/os_simulation/phone_panel_investigation.tscn" id="9_phone_panel"]
-[ext_resource type="FontFile" uid="uid://clkm7j1liksi4" path="res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf" id="10_font_mono"]
-[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="11_font_thai"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.1, 0.13, 0.19, 0.98)
+border_color = Color(0.35, 0.55, 0.8, 0.9)
+shadow_size = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxTexture_f1kp7"]
 content_margin_left = 10.0
@@ -19,15 +26,6 @@ content_margin_top = 4.0
 content_margin_right = 8.0
 content_margin_bottom = 4.0
 bg_color = Color(0, 0, 0, 0.45)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window"]
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-bg_color = Color(0.1, 0.13, 0.19, 0.98)
-border_color = Color(0.35, 0.55, 0.8, 0.9)
-shadow_size = 6
 
 [node name="Scene_04_Investigation_Intro" type="Node2D" unique_id=869697032]
 script = ExtResource("1_scene_script")
@@ -93,8 +91,6 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -380.0
-offset_top = 0.0
-offset_right = 0.0
 offset_bottom = 58.0
 grow_horizontal = 0
 theme_override_styles/normal = SubResource("StyleBoxTexture_f1kp7")
@@ -109,10 +105,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -196.0
-offset_top = -54.0
-offset_right = 0.0
-offset_bottom = -28.0
+offset_left = -197.0
+offset_top = -189.0
+offset_right = -1.0
+offset_bottom = -162.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_x1j8a")
@@ -124,10 +120,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -196.0
-offset_top = -26.0
-offset_right = 0.0
-offset_bottom = 0.0
+offset_left = -197.0
+offset_top = -160.0
+offset_right = -1.0
+offset_bottom = -133.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_x1j8a")
@@ -139,7 +135,5 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -178.0
-offset_top = 74.0
 offset_right = -12.0
-offset_bottom = 424.0
 grow_horizontal = 0

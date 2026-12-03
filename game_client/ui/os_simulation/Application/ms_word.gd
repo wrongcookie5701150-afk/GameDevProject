@@ -580,7 +580,7 @@ func open_document() -> void:
 	else:
 		if macro_banner:
 			macro_banner.hide()
-		if typing_puzzle:
+		if typing_puzzle and not typing_puzzle.is_resolved:
 			typing_puzzle.show()
 
 func _on_enable_content_pressed() -> void:

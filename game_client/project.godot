@@ -42,7 +42,7 @@ project/assembly_name="CyberSecurityGame"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godot_mcp_toolkit/plugin.cfg")
+enabled=PackedStringArray()
 
 [gui]
 
