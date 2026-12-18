@@ -3,6 +3,8 @@ class_name GGDiskApp extends Control
 signal folder_downloaded
 signal backup_requested
 signal wrong_recovery_action(message: String)
+signal triage_activity_opened
+signal autosync_paused_toggled(is_paused: bool)
 signal minimize_requested
 signal close_requested
 
@@ -21,6 +23,13 @@ var maximize_button: Button = null
 
 var _is_downloaded: bool = false
 var _is_recovery_mode: bool = false
+var _is_flashback_triage_mode: bool = false
+var _autosync_paused: bool = false
+var _triage_bar: PanelContainer = null
+var _triage_activity_btn: Button = null
+var _autosync_btn: Button = null
+var _autosync_status_lbl: Label = null
+var _triage_activity_drawer: PanelContainer = null
 var _is_maximized: bool = false
 var _pre_maximize_pos: Vector2 = Vector2(90, 45)
 var _pre_maximize_size: Vector2 = Vector2(300, 180)
@@ -204,6 +213,11 @@ func _set_mouse_filter_recursive(node: Node, filter_mode: Control.MouseFilter) -
 
 func set_recovery_mode(enabled: bool) -> void:
 	_is_recovery_mode = enabled
+	_is_flashback_triage_mode = false
+	if is_instance_valid(_triage_bar):
+		_triage_bar.hide()
+	if is_instance_valid(_triage_activity_drawer):
+		_triage_activity_drawer.hide()
 	_setup_utility_icon_buttons()
 	if not enabled:
 		return
@@ -217,22 +231,213 @@ func set_recovery_mode(enabled: bool) -> void:
 		history_button.show()
 		history_button.tooltip_text = "ประวัติเวอร์ชันและการสำรองข้อมูล (Backup & Version History)"
 
+
+func set_flashback_triage_mode(enabled: bool, initial_autosync_paused: bool = false) -> void:
+	_is_flashback_triage_mode = enabled
+	_is_recovery_mode = false
+	_autosync_paused = initial_autosync_paused
+	_setup_utility_icon_buttons()
+	if not enabled:
+		if is_instance_valid(_triage_bar):
+			_triage_bar.hide()
+		if is_instance_valid(_triage_activity_drawer):
+			_triage_activity_drawer.hide()
+		return
+	_is_downloaded = true
+	if title_label:
+		title_label.text = "(GG Disk) งานกลุ่ม — Drive Activity & Sync"
+	if download_button:
+		download_button.disabled = true
+		download_button.tooltip_text = "ดาวน์โหลดโฟลเดอร์งานกลุ่มแล้วเมื่อ 18:55 น."
+	if history_button:
+		history_button.show()
+		history_button.tooltip_text = "ดู Activity การซิงค์และผู้ส่งไฟล์ (Drive Activity)"
+	_ensure_flashback_triage_controls()
+	_update_triage_autosync_ui()
+
+
+func _ensure_flashback_triage_controls() -> void:
+	var vbox := get_node_or_null("ColorRect/VBoxContainer") as VBoxContainer
+	if not vbox:
+		return
+	if not is_instance_valid(_triage_bar):
+		_triage_bar = PanelContainer.new()
+		_triage_bar.name = "FlashbackTriageBar"
+		var bar_sb := StyleBoxFlat.new()
+		bar_sb.bg_color = Color(0.92, 0.95, 0.99, 1.0)
+		bar_sb.border_width_bottom = 1
+		bar_sb.border_color = Color(0.76, 0.82, 0.92, 1.0)
+		bar_sb.content_margin_left = 8.0
+		bar_sb.content_margin_right = 8.0
+		bar_sb.content_margin_top = 5.0
+		bar_sb.content_margin_bottom = 5.0
+		_triage_bar.add_theme_stylebox_override("panel", bar_sb)
+
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		_triage_bar.add_child(row)
+
+		_triage_activity_btn = Button.new()
+		_triage_activity_btn.name = "DriveActivityBtn"
+		_triage_activity_btn.text = "ดู Activity (18:58)"
+		_triage_activity_btn.focus_mode = Control.FOCUS_NONE
+		_triage_activity_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		_triage_activity_btn.add_theme_font_override("font", FONT_THAI)
+		_triage_activity_btn.add_theme_font_size_override("font_size", 11)
+		var act_sb := StyleBoxFlat.new()
+		act_sb.bg_color = Color(0.86, 0.92, 0.99, 1.0)
+		act_sb.border_width_left = 1
+		act_sb.border_width_top = 1
+		act_sb.border_width_right = 1
+		act_sb.border_width_bottom = 1
+		act_sb.border_color = Color(0.45, 0.68, 0.92, 1.0)
+		act_sb.corner_radius_top_left = 4
+		act_sb.corner_radius_top_right = 4
+		act_sb.corner_radius_bottom_left = 4
+		act_sb.corner_radius_bottom_right = 4
+		act_sb.content_margin_left = 8.0
+		act_sb.content_margin_right = 8.0
+		act_sb.content_margin_top = 3.0
+		act_sb.content_margin_bottom = 3.0
+		var act_hov := act_sb.duplicate() as StyleBoxFlat
+		act_hov.bg_color = Color(0.76, 0.87, 0.98, 1.0)
+		_triage_activity_btn.add_theme_stylebox_override("normal", act_sb)
+		_triage_activity_btn.add_theme_stylebox_override("hover", act_hov)
+		_triage_activity_btn.add_theme_stylebox_override("pressed", act_hov)
+		_triage_activity_btn.add_theme_color_override("font_color", Color(0.06, 0.32, 0.68, 1.0))
+		_triage_activity_btn.add_theme_color_override("font_hover_color", Color(0.04, 0.24, 0.56, 1.0))
+		_triage_activity_btn.pressed.connect(_open_triage_activity_drawer)
+		row.add_child(_triage_activity_btn)
+
+		_autosync_status_lbl = Label.new()
+		_autosync_status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_autosync_status_lbl.add_theme_font_override("font", FONT_THAI)
+		_autosync_status_lbl.add_theme_font_size_override("font_size", 10)
+		row.add_child(_autosync_status_lbl)
+
+		_autosync_btn = Button.new()
+		_autosync_btn.name = "PauseAutoSyncBtn"
+		_autosync_btn.focus_mode = Control.FOCUS_NONE
+		_autosync_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		_autosync_btn.add_theme_font_override("font", FONT_THAI)
+		_autosync_btn.add_theme_font_size_override("font_size", 11)
+		_autosync_btn.pressed.connect(_on_triage_autosync_toggled)
+		row.add_child(_autosync_btn)
+
+		vbox.add_child(_triage_bar)
+		var util_node := get_node_or_null("ColorRect/VBoxContainer/Utility")
+		if util_node:
+			vbox.move_child(_triage_bar, util_node.get_index() + 1)
+
+		_triage_activity_drawer = PanelContainer.new()
+		_triage_activity_drawer.name = "FlashbackActivityDrawer"
+		var draw_sb := StyleBoxFlat.new()
+		draw_sb.bg_color = Color(0.99, 0.96, 0.90, 1.0)
+		draw_sb.border_width_left = 1
+		draw_sb.border_width_top = 1
+		draw_sb.border_width_right = 1
+		draw_sb.border_width_bottom = 1
+		draw_sb.border_color = Color(0.86, 0.68, 0.34, 1.0)
+		draw_sb.content_margin_left = 8.0
+		draw_sb.content_margin_right = 8.0
+		draw_sb.content_margin_top = 6.0
+		draw_sb.content_margin_bottom = 6.0
+		_triage_activity_drawer.add_theme_stylebox_override("panel", draw_sb)
+		_triage_activity_drawer.hide()
+
+		var draw_lbl := Label.new()
+		draw_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		draw_lbl.add_theme_font_override("font", FONT_THAI)
+		draw_lbl.add_theme_font_size_override("font_size", 10)
+		draw_lbl.add_theme_color_override("font_color", Color(0.24, 0.16, 0.04, 1.0))
+		draw_lbl.text = "Drive Activity Log:\n• 18:58 น. รับไฟล์ 'Report_Final.docx' จากผู้ส่ง: mesasohot.sukj@universcity.example\n• 19:03 น. Cloud Auto-Sync เตรียมอัปโหลดเวอร์ชันล่าสุดในเครื่องทับไฟล์บนคลาวด์!"
+		_triage_activity_drawer.add_child(draw_lbl)
+
+		vbox.add_child(_triage_activity_drawer)
+		vbox.move_child(_triage_activity_drawer, _triage_bar.get_index() + 1)
+
+		var win := get_node_or_null("ColorRect") as Control
+		if win and win.size.y < 290.0:
+			win.size.y = 300.0
+
+	_triage_bar.show()
+
+
+func _open_triage_activity_drawer() -> void:
+	if is_instance_valid(_triage_activity_drawer):
+		_triage_activity_drawer.visible = true
+	var win := get_node_or_null("ColorRect") as Control
+	if win and win.size.y < 360.0:
+		win.size.y = 360.0
+	triage_activity_opened.emit()
+
+
+func _on_triage_autosync_toggled() -> void:
+	_autosync_paused = not _autosync_paused
+	_update_triage_autosync_ui()
+	autosync_paused_toggled.emit(_autosync_paused)
+
+
+func _update_triage_autosync_ui() -> void:
+	if is_instance_valid(_autosync_status_lbl):
+		if _autosync_paused:
+			_autosync_status_lbl.text = "Auto-Sync: หยุดชั่วคราวแล้ว"
+			_autosync_status_lbl.add_theme_color_override("font_color", Color(0.06, 0.48, 0.24, 1.0))
+		else:
+			_autosync_status_lbl.text = "Auto-Sync: กำลังทำงาน"
+			_autosync_status_lbl.add_theme_color_override("font_color", Color(0.75, 0.18, 0.14, 1.0))
+	if is_instance_valid(_autosync_btn):
+		var sb := StyleBoxFlat.new()
+		sb.corner_radius_top_left = 4
+		sb.corner_radius_top_right = 4
+		sb.corner_radius_bottom_left = 4
+		sb.corner_radius_bottom_right = 4
+		sb.content_margin_left = 8.0
+		sb.content_margin_right = 8.0
+		sb.content_margin_top = 3.0
+		sb.content_margin_bottom = 3.0
+		if _autosync_paused:
+			_autosync_btn.text = "เปิด Auto-Sync คืน"
+			sb.bg_color = Color(0.84, 0.94, 0.88, 1.0)
+			_autosync_btn.add_theme_color_override("font_color", Color(0.06, 0.42, 0.20, 1.0))
+		else:
+			_autosync_btn.text = "หยุด Auto-Sync ชั่วคราว"
+			sb.bg_color = Color(0.96, 0.82, 0.82, 1.0)
+			_autosync_btn.add_theme_color_override("font_color", Color(0.66, 0.10, 0.10, 1.0))
+		_autosync_btn.add_theme_stylebox_override("normal", sb)
+		var hov := sb.duplicate() as StyleBoxFlat
+		hov.bg_color = sb.bg_color.darkened(0.08)
+		_autosync_btn.add_theme_stylebox_override("hover", hov)
+		_autosync_btn.add_theme_stylebox_override("pressed", hov)
+
+
 func _on_backup_button_pressed() -> void:
+	if _is_flashback_triage_mode:
+		_open_triage_activity_drawer()
+		return
 	backup_requested.emit()
+
 
 func _on_file_card_gui_input(event: InputEvent, is_report: bool) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if _is_recovery_mode:
 			wrong_recovery_action.emit("ไม่ถูกต้อง! กดที่ตัวไฟล์โดยตรงจะไม่ได้เวอร์ชันสำรอง กรุณากดปุ่มไอคอนที่ถูกต้องด้านบนของ GG Disk")
+		elif _is_flashback_triage_mode:
+			_open_triage_activity_drawer()
 		elif is_report:
 			_trigger_download()
+
 
 func _on_report_item_gui_input(event: InputEvent) -> void:
 	_on_file_card_gui_input(event, true)
 
+
 func _on_download_pressed() -> void:
 	if _is_recovery_mode:
 		wrong_recovery_action.emit("ไม่ถูกต้อง! ปุ่มนี้คือดาวน์โหลดไฟล์ล่าสุด (ซึ่งเป็นไฟล์ที่เสียหาย) กรุณาเลือกปุ่มประวัติเวอร์ชันสำรองแทน")
+		return
+	if _is_flashback_triage_mode:
+		_open_triage_activity_drawer()
 		return
 	_trigger_download()
 
