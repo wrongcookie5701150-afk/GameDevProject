@@ -38,19 +38,34 @@ func interact() -> void:
 	if not is_instance_valid(_interaction_area):
 		return
 
-	var interacted_targets: Array[Node] = []
+	var candidates: Array[Node] = []
 
-	# Check for overlapping interactable objects (Area2D from InteractObject)
+	# Collect overlapping interactable objects (Area2D from InteractObject)
 	for target: Area2D in _interaction_area.get_overlapping_areas():
 		var parent_node: Node = target.get_parent()
-		if parent_node and parent_node.has_method("interact") and not interacted_targets.has(parent_node):
-			interacted_targets.append(parent_node)
-			parent_node.call("interact")
-			interacted_with.emit(parent_node)
+		if parent_node and parent_node.has_method("interact") and not candidates.has(parent_node):
+			candidates.append(parent_node)
 
-	# Also check for overlapping bodies (fallback)
+	# Also collect overlapping bodies (fallback)
 	for target: Node2D in _interaction_area.get_overlapping_bodies():
-		if target.has_method("interact") and not interacted_targets.has(target):
-			interacted_targets.append(target)
-			target.call("interact")
-			interacted_with.emit(target)
+		if target.has_method("interact") and not candidates.has(target):
+			candidates.append(target)
+
+	if candidates.is_empty():
+		return
+
+	var ref_pos: Vector2 = _interaction_area.global_position
+	var best_target: Node = candidates[0]
+	var best_dist_sq: float = INF
+	for c: Node in candidates:
+		if c is Node2D:
+			var c2d := c as Node2D
+			if "visible" in c2d and not c2d.visible:
+				continue
+			var d_sq: float = ref_pos.distance_squared_to(c2d.global_position)
+			if d_sq < best_dist_sq:
+				best_dist_sq = d_sq
+				best_target = c
+
+	best_target.call("interact")
+	interacted_with.emit(best_target)

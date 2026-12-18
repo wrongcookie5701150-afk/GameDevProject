@@ -57,15 +57,15 @@ func _ready() -> void:
 						btn.disabled = false
 						btn.mouse_filter = Control.MOUSE_FILTER_STOP
 						btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-						if not btn.pressed.is_connected(_open_gg_disk_for_backup):
-							btn.pressed.connect(_open_gg_disk_for_backup)
+						_clear_pressed_connections(btn)
+						btn.pressed.connect(_open_gg_disk_for_backup)
 					elif btn.name == "MSword":
 						_ms_word_icon_btn = btn
 						btn.disabled = true
 						btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 						btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-						if not btn.pressed.is_connected(_open_ms_word_posttest):
-							btn.pressed.connect(_open_ms_word_posttest)
+						_clear_pressed_connections(btn)
+						btn.pressed.connect(_open_ms_word_posttest)
 					else:
 						btn.disabled = true
 						btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -81,10 +81,12 @@ func _ready() -> void:
 				_gg_disk_window.connect("wrong_recovery_action", _on_gg_disk_wrong_action)
 
 		var menu_gg := desktop_screen.find_child("MenuGGDisk", true, false) as Button
-		if menu_gg and not menu_gg.pressed.is_connected(_open_gg_disk_for_backup):
+		if menu_gg:
+			_clear_pressed_connections(menu_gg)
 			menu_gg.pressed.connect(_open_gg_disk_for_backup)
 		var menu_word := desktop_screen.find_child("MenuWord", true, false) as Button
-		if menu_word and not menu_word.pressed.is_connected(_open_ms_word_posttest):
+		if menu_word:
+			_clear_pressed_connections(menu_word)
 			menu_word.pressed.connect(_open_ms_word_posttest)
 
 	_setup_desktop_task_chat_pane()
@@ -483,9 +485,13 @@ func _show_warning_toast(message: String) -> void:
 	_warning_toast.move_to_front()
 	_warning_toast_id += 1
 	var cur_id: int = _warning_toast_id
+	var scene_ref: WeakRef = weakref(self)
+	var toast_ref: WeakRef = weakref(_warning_toast)
 	get_tree().create_timer(3.2).timeout.connect(func() -> void:
-		if is_instance_valid(_warning_toast) and _warning_toast_id == cur_id:
-			_warning_toast.hide()
+		var s := scene_ref.get_ref() as Node
+		var t := toast_ref.get_ref() as Control
+		if is_instance_valid(s) and is_instance_valid(t) and s.get("_warning_toast_id") == cur_id:
+			t.hide()
 	)
 
 func _on_gg_disk_backup_requested() -> void:
@@ -562,6 +568,14 @@ func _on_report_submitted() -> void:
 	evaluation_ui.show()
 	evaluation_ui.move_to_front()
 	evaluation_ui.start_puzzle()
+
+func _clear_pressed_connections(btn: Button) -> void:
+	if not btn:
+		return
+	for conn in btn.pressed.get_connections():
+		var cb: Callable = conn.get("callable", Callable())
+		if cb.is_valid() and btn.pressed.is_connected(cb):
+			btn.pressed.disconnect(cb)
 
 func _on_evaluation_acknowledged() -> void:
 	TelemetryManager.active_timers.clear()
