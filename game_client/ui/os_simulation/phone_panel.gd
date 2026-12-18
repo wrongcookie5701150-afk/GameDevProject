@@ -1,22 +1,27 @@
 class_name PhonePanelController
 extends Panel
 
-## Right-side 1/3 Gradient Pane for Task [T] & Chat [C] across World Scenes & TaoDam.
+## Right-side 1/3 Gradient Pane for Task, Chat & Items [Tab] across World Scenes & TaoDam.
 ## Matches the gradient sidebar layout (darkest at top-right, fading down-left)
-## with character Emotion Sprite avatars and structured Chat / Task cards.
+## with character Emotion Sprite avatars, structured Task cards, and Items/Manual tab.
 
+signal opened
 signal closed
 signal messages_read(contact: String)
 signal message_sent(contact: String, text: String)
 signal unread_state_changed(has_unread_task: bool, has_unread_chat: bool)
+signal items_unread_changed(has_unread_items: bool)
 signal task_card_clicked(task_id: String)
+signal hint_requested
+signal footer_action_pressed(action_id: String)
+signal panel_item_selected(item_id: String)
 
 const FONT_THAI: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
 const FONT_THAI_REG: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf")
 const EmotionAvatarClass = preload("res://ui/icon_emotion/character_emotion_avatar.gd")
 
 static var saved_view_mode: String = "chat" # Persists across scene changes
-var current_view_mode: String = "chat" # "chat" or "task"
+var current_view_mode: String = "chat" # "task", "chat", or "items"
 var current_tasks: Array = [] # [{ "id": String, "text": String, "completed": bool }]
 
 # Legacy compatibility references (rebound to the new Gradient Pane widgets)
@@ -32,24 +37,40 @@ var send_btn: Button = null
 
 var chat_content: VBoxContainer = null
 var task_content: VBoxContainer = null
+var items_content: VBoxContainer = null
 var task_list_label: Label = null
 var task_scroll_container: ScrollContainer = null
+var items_scroll_container: ScrollContainer = null
 
 # Gradient Pane UI nodes
 var _pane_root: VBoxContainer = null
 var _tab_task_btn: Button = null
 var _tab_chat_btn: Button = null
+var _tab_items_btn: Button = null
 var _task_unread_dot: Panel = null
 var _chat_unread_dot: Panel = null
+var _items_unread_dot: Panel = null
 var _external_unread_dots: Array[Control] = []
 var _has_unread_task: bool = false
 var _has_unread_chat: bool = false
+var _has_unread_items: bool = false
 var _close_pane_btn: Button = null
 var _contact_bar: HBoxContainer = null
 var _status_label: Label = null
 var _chat_list_vbox: VBoxContainer = null
 var _task_list_vbox: VBoxContainer = null
+var _items_list_vbox: VBoxContainer = null
+var _expanded_item_id: String = ""
 var _chat_input_row: HBoxContainer = null
+var _hint_btn: Button = null
+var _footer_action_btn: Button = null
+var _footer_action_id: String = ""
+var _pending_hint_enabled: bool = false
+var _pending_hint_label: String = "ขอคำใบ้พี่มาร์ช"
+var _pending_hint_tooltip: String = ""
+var _pending_footer_enabled: bool = false
+var _pending_footer_label: String = ""
+var _pending_footer_id: String = ""
 
 var current_contact: String = "mesa" # "mesa" or "march"
 var mesa_read: bool = false
@@ -90,15 +111,40 @@ func _ready() -> void:
 	_hydrate_from_story_state()
 	_build_gradient_pane_ui()
 	_setup_scrollbar()
+	_connect_inventory_signals()
 
 	# Apply persisted view mode
 	switch_view_mode(saved_view_mode)
 
 	# Initial contact view (update UI without consuming mesa_read while hidden)
 	_refresh_contact_view(current_contact)
+	refresh_items_view()
 	if visible and current_contact == "mesa" and current_view_mode == "chat":
 		mesa_read = true
 		messages_read.emit("mesa")
+
+func _exit_tree() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv:
+		if inv.has_signal("panel_items_updated") and inv.panel_items_updated.is_connected(_on_panel_items_updated):
+			inv.panel_items_updated.disconnect(_on_panel_items_updated)
+		if inv.has_signal("panel_item_added") and inv.panel_item_added.is_connected(_on_panel_item_added):
+			inv.panel_item_added.disconnect(_on_panel_item_added)
+
+func has_items_tab() -> bool:
+	return true
+
+func _connect_inventory_signals() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if not inv:
+		return
+	if inv.has_signal("panel_items_updated") and not inv.panel_items_updated.is_connected(_on_panel_items_updated):
+		inv.panel_items_updated.connect(_on_panel_items_updated)
+	if inv.has_signal("panel_item_added") and not inv.panel_item_added.is_connected(_on_panel_item_added):
+		inv.panel_item_added.connect(_on_panel_item_added)
+	if inv.has_method("has_unread_panel_items") and inv.has_unread_panel_items():
+		_has_unread_items = true
+		_refresh_unread_dots()
 
 func _get_story_state() -> Object:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -189,25 +235,21 @@ func _build_gradient_pane_ui() -> void:
 	_pane_root.add_theme_constant_override("separation", 8)
 	margin.add_child(_pane_root)
 
-	# 3. Top Tab Bar: [ Task ] | [ Chat ] + subtle close [✕]
+	# 3. Top Tab Bar: [ Task ] | [ Chat ] | [ Items ] + subtle close [✕]
 	var top_bar := HBoxContainer.new()
 	top_bar.add_theme_constant_override("separation", 4)
 	_pane_root.add_child(top_bar)
 
-	var left_spacer := Control.new()
-	left_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_spacer.size_flags_stretch_ratio = 0.25
-	top_bar.add_child(left_spacer)
-
 	_tab_task_btn = Button.new()
 	_tab_task_btn.name = "TaskTabButton"
 	_tab_task_btn.text = "Task"
-	_tab_task_btn.tooltip_text = "ภารกิจ [T]"
-	_tab_task_btn.custom_minimum_size = Vector2(92, 30)
+	_tab_task_btn.tooltip_text = "ภารกิจ [Tab]"
+	_tab_task_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tab_task_btn.custom_minimum_size = Vector2(68, 30)
 	_tab_task_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_tab_task_btn.focus_mode = Control.FOCUS_NONE
 	_tab_task_btn.add_theme_font_override("font", FONT_THAI)
-	_tab_task_btn.add_theme_font_size_override("font_size", 15)
+	_tab_task_btn.add_theme_font_size_override("font_size", 14)
 	_tab_task_btn.pressed.connect(func() -> void: switch_view_mode("task"))
 	top_bar.add_child(_tab_task_btn)
 	_task_unread_dot = _create_unread_dot(_tab_task_btn)
@@ -215,25 +257,35 @@ func _build_gradient_pane_ui() -> void:
 	_tab_chat_btn = Button.new()
 	_tab_chat_btn.name = "ChatTabButton"
 	_tab_chat_btn.text = "Chat"
-	_tab_chat_btn.tooltip_text = "แชท [C]"
-	_tab_chat_btn.custom_minimum_size = Vector2(92, 30)
+	_tab_chat_btn.tooltip_text = "แชท [Tab]"
+	_tab_chat_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tab_chat_btn.custom_minimum_size = Vector2(68, 30)
 	_tab_chat_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_tab_chat_btn.focus_mode = Control.FOCUS_NONE
 	_tab_chat_btn.add_theme_font_override("font", FONT_THAI)
-	_tab_chat_btn.add_theme_font_size_override("font_size", 15)
+	_tab_chat_btn.add_theme_font_size_override("font_size", 14)
 	_tab_chat_btn.pressed.connect(func() -> void: switch_view_mode("chat"))
 	top_bar.add_child(_tab_chat_btn)
 	_chat_unread_dot = _create_unread_dot(_tab_chat_btn)
 
-	var right_spacer := Control.new()
-	right_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_spacer.size_flags_stretch_ratio = 0.25
-	top_bar.add_child(right_spacer)
+	_tab_items_btn = Button.new()
+	_tab_items_btn.name = "ItemsTabButton"
+	_tab_items_btn.text = "Items"
+	_tab_items_btn.tooltip_text = "คลังไอเทม & คู่มือภาคสนาม [Tab]"
+	_tab_items_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tab_items_btn.custom_minimum_size = Vector2(68, 30)
+	_tab_items_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_tab_items_btn.focus_mode = Control.FOCUS_NONE
+	_tab_items_btn.add_theme_font_override("font", FONT_THAI)
+	_tab_items_btn.add_theme_font_size_override("font_size", 14)
+	_tab_items_btn.pressed.connect(func() -> void: switch_view_mode("items"))
+	top_bar.add_child(_tab_items_btn)
+	_items_unread_dot = _create_unread_dot(_tab_items_btn)
 
 	_close_pane_btn = Button.new()
 	_close_pane_btn.name = "ClosePaneButton"
 	_close_pane_btn.text = "✕"
-	_close_pane_btn.tooltip_text = "ปิดแผง [Q / Esc]"
+	_close_pane_btn.tooltip_text = "ปิดแผง [Tab]"
 	_close_pane_btn.custom_minimum_size = Vector2(26, 26)
 	_close_pane_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_close_pane_btn.focus_mode = Control.FOCUS_NONE
@@ -305,6 +357,36 @@ func _build_gradient_pane_ui() -> void:
 	_chat_list_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_chat_list_vbox.add_theme_constant_override("separation", 10)
 	scroll_container.add_child(_chat_list_vbox)
+
+	# On-Demand Hint Button (hidden unless enabled via set_hint_button_enabled)
+	_hint_btn = Button.new()
+	_hint_btn.name = "OnDemandHintButton"
+	_hint_btn.text = "ขอคำใบ้พี่มาร์ช"
+	_hint_btn.custom_minimum_size = Vector2(0, 30)
+	_hint_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_hint_btn.focus_mode = Control.FOCUS_NONE
+	_hint_btn.add_theme_font_override("font", FONT_THAI)
+	_hint_btn.add_theme_font_size_override("font_size", 12)
+	var hint_sb := StyleBoxFlat.new()
+	hint_sb.bg_color = Color(0.18, 0.28, 0.44, 0.94)
+	hint_sb.border_width_left = 1
+	hint_sb.border_width_top = 1
+	hint_sb.border_width_right = 1
+	hint_sb.border_width_bottom = 1
+	hint_sb.border_color = Color(0.45, 0.78, 1.0, 0.85)
+	hint_sb.corner_radius_top_left = 6
+	hint_sb.corner_radius_top_right = 6
+	hint_sb.corner_radius_bottom_left = 6
+	hint_sb.corner_radius_bottom_right = 6
+	var hint_sb_h := hint_sb.duplicate() as StyleBoxFlat
+	hint_sb_h.bg_color = Color(0.24, 0.38, 0.58, 1.0)
+	_hint_btn.add_theme_stylebox_override("normal", hint_sb)
+	_hint_btn.add_theme_stylebox_override("hover", hint_sb_h)
+	_hint_btn.add_theme_stylebox_override("pressed", hint_sb)
+	_hint_btn.add_theme_color_override("font_color", Color(0.95, 0.98, 1.0, 1.0))
+	_hint_btn.pressed.connect(func() -> void: hint_requested.emit())
+	_hint_btn.hide()
+	chat_content.add_child(_hint_btn)
 
 	# Bottom Input Row (named HBoxContainer for subclass compatibility with PhonePanelTaoDam)
 	_chat_input_row = HBoxContainer.new()
@@ -378,12 +460,77 @@ func _build_gradient_pane_ui() -> void:
 
 	var hint_lbl := Label.new()
 	hint_lbl.name = "TaskHintLabel"
-	hint_lbl.text = "กด [T] สลับดูภารกิจ  |  กด [C] สลับดูแชท"
+	hint_lbl.text = "กด [Tab] เปิด/ปิดแผง  |  คลิกแท็บด้านบนเพื่อสลับมุมมอง"
 	hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint_lbl.add_theme_font_override("font", FONT_THAI_REG)
 	hint_lbl.add_theme_font_size_override("font_size", 10)
 	hint_lbl.add_theme_color_override("font_color", Color(0.85, 0.88, 0.92, 0.78))
 	task_content.add_child(hint_lbl)
+
+	# 6. Items & Field Manual Content Container (3rd Tab)
+	items_content = VBoxContainer.new()
+	items_content.name = "ItemsContent"
+	items_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	items_content.add_theme_constant_override("separation", 8)
+	items_content.visible = false
+	_pane_root.add_child(items_content)
+
+	items_scroll_container = ScrollContainer.new()
+	items_scroll_container.name = "ItemsScrollContainer"
+	items_scroll_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	items_scroll_container.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	items_content.add_child(items_scroll_container)
+
+	_items_list_vbox = VBoxContainer.new()
+	_items_list_vbox.name = "ItemsListVBox"
+	_items_list_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_items_list_vbox.add_theme_constant_override("separation", 8)
+	items_scroll_container.add_child(_items_list_vbox)
+
+	var items_hint_lbl := Label.new()
+	items_hint_lbl.name = "ItemsHintLabel"
+	items_hint_lbl.text = "คลิกการ์ดเพื่ออ่านรายละเอียด  |  กด [Tab] ปิดแผง"
+	items_hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	items_hint_lbl.add_theme_font_override("font", FONT_THAI_REG)
+	items_hint_lbl.add_theme_font_size_override("font_size", 10)
+	items_hint_lbl.add_theme_color_override("font_color", Color(0.85, 0.88, 0.92, 0.78))
+	items_content.add_child(items_hint_lbl)
+
+	# 7. Shared Footer Action Button (hidden unless enabled via set_footer_action_button)
+	_footer_action_btn = Button.new()
+	_footer_action_btn.name = "FooterActionButton"
+	_footer_action_btn.custom_minimum_size = Vector2(0, 34)
+	_footer_action_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_footer_action_btn.focus_mode = Control.FOCUS_NONE
+	_footer_action_btn.add_theme_font_override("font", FONT_THAI)
+	_footer_action_btn.add_theme_font_size_override("font_size", 13)
+	var foot_sb := StyleBoxFlat.new()
+	foot_sb.bg_color = Color(0.14, 0.48, 0.34, 0.96)
+	foot_sb.border_width_left = 1
+	foot_sb.border_width_top = 1
+	foot_sb.border_width_right = 1
+	foot_sb.border_width_bottom = 1
+	foot_sb.border_color = Color(0.45, 0.92, 0.68, 0.92)
+	foot_sb.corner_radius_top_left = 6
+	foot_sb.corner_radius_top_right = 6
+	foot_sb.corner_radius_bottom_left = 6
+	foot_sb.corner_radius_bottom_right = 6
+	var foot_sb_h := foot_sb.duplicate() as StyleBoxFlat
+	foot_sb_h.bg_color = Color(0.18, 0.58, 0.42, 1.0)
+	_footer_action_btn.add_theme_stylebox_override("normal", foot_sb)
+	_footer_action_btn.add_theme_stylebox_override("hover", foot_sb_h)
+	_footer_action_btn.add_theme_stylebox_override("pressed", foot_sb)
+	_footer_action_btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	_footer_action_btn.pressed.connect(func() -> void:
+		footer_action_pressed.emit(_footer_action_id)
+	)
+	_footer_action_btn.hide()
+	_pane_root.add_child(_footer_action_btn)
+
+	if _pending_hint_enabled:
+		set_hint_button_enabled(true, _pending_hint_label, _pending_hint_tooltip)
+	if _pending_footer_enabled:
+		set_footer_action_button(true, _pending_footer_label, _pending_footer_id)
 
 func _create_contact_pill(label_text: String) -> Button:
 	var btn := Button.new()
@@ -420,6 +567,12 @@ func _update_tab_styles() -> void:
 		_tab_chat_btn.add_theme_stylebox_override("hover", active_sb if is_c else hover_sb)
 		_tab_chat_btn.add_theme_stylebox_override("pressed", active_sb)
 		_tab_chat_btn.add_theme_color_override("font_color", Color(1, 1, 1, 1) if is_c else Color(0.92, 0.94, 0.98, 0.85))
+	if _tab_items_btn:
+		var is_i: bool = current_view_mode == "items"
+		_tab_items_btn.add_theme_stylebox_override("normal", active_sb if is_i else inactive_sb)
+		_tab_items_btn.add_theme_stylebox_override("hover", active_sb if is_i else hover_sb)
+		_tab_items_btn.add_theme_stylebox_override("pressed", active_sb)
+		_tab_items_btn.add_theme_color_override("font_color", Color(1, 1, 1, 1) if is_i else Color(0.92, 0.94, 0.98, 0.85))
 
 func _update_contact_pill_styles() -> void:
 	if _contact_bar:
@@ -486,6 +639,29 @@ func play_task_chime() -> void:
 	if _chime_player and _chime_player.stream:
 		_chime_player.play()
 
+func _input(event: InputEvent) -> void:
+	if get_tree().paused:
+		return
+	var p_node: Node = get_parent()
+	if p_node:
+		var eval_node := p_node.get_node_or_null("KSA_Evaluation_UI") as CanvasItem
+		if eval_node and eval_node.visible:
+			return
+	var cur_scene := get_tree().current_scene
+	if cur_scene:
+		var nb := cur_scene.find_child("NoteBoard", true, false) as Control
+		if nb and nb.visible:
+			return
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	if focused is LineEdit or focused is TextEdit:
+		return
+
+	if event is InputEventKey and event.pressed and not event.echo:
+		var kev := event as InputEventKey
+		if not kev.alt_pressed and not kev.ctrl_pressed and (event.is_action_pressed("toggle_panel") or kev.keycode == KEY_TAB):
+			toggle_phone("")
+			get_viewport().set_input_as_handled()
+
 func _unhandled_input(event: InputEvent) -> void:
 	var focused: Control = get_viewport().gui_get_focus_owner()
 	if focused is LineEdit or focused is TextEdit:
@@ -508,7 +684,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 func switch_view_mode(mode: String) -> void:
-	if mode != "task" and mode != "chat":
+	if mode != "task" and mode != "chat" and mode != "items":
 		mode = "chat"
 	current_view_mode = mode
 	saved_view_mode = mode
@@ -517,14 +693,28 @@ func switch_view_mode(mode: String) -> void:
 	if mode == "task":
 		if chat_content:
 			chat_content.hide()
+		if items_content:
+			items_content.hide()
 		if task_content:
 			task_content.show()
 		refresh_task_view()
 		if visible:
 			mark_task_unread(false)
+	elif mode == "items":
+		if chat_content:
+			chat_content.hide()
+		if task_content:
+			task_content.hide()
+		if items_content:
+			items_content.show()
+		refresh_items_view()
+		if visible:
+			mark_items_unread(false)
 	else:
 		if task_content:
 			task_content.hide()
+		if items_content:
+			items_content.hide()
 		if chat_content:
 			chat_content.show()
 		_rebuild_chat_cards()
@@ -576,7 +766,7 @@ func attach_unread_dot_to_button(target_btn: Control) -> Panel:
 	return dot
 
 func has_any_unread() -> bool:
-	return _has_unread_task or _has_unread_chat
+	return _has_unread_task or _has_unread_chat or _has_unread_items
 
 func mark_task_unread(unread: bool = true) -> void:
 	if unread and visible and current_view_mode == "task":
@@ -590,11 +780,19 @@ func mark_chat_unread(unread: bool = true) -> void:
 	_has_unread_chat = unread
 	_refresh_unread_dots()
 
+func mark_items_unread(unread: bool = true) -> void:
+	if unread and visible and current_view_mode == "items":
+		unread = false
+	_has_unread_items = unread
+	_refresh_unread_dots()
+
 func _refresh_unread_dots() -> void:
 	if is_instance_valid(_task_unread_dot):
 		_task_unread_dot.visible = _has_unread_task
 	if is_instance_valid(_chat_unread_dot):
 		_chat_unread_dot.visible = _has_unread_chat
+	if is_instance_valid(_items_unread_dot):
+		_items_unread_dot.visible = _has_unread_items
 	var any_u: bool = has_any_unread()
 	var alive: Array[Control] = []
 	for d in _external_unread_dots:
@@ -603,6 +801,183 @@ func _refresh_unread_dots() -> void:
 			alive.append(d)
 	_external_unread_dots = alive
 	unread_state_changed.emit(_has_unread_task, _has_unread_chat)
+	items_unread_changed.emit(_has_unread_items)
+
+# ---------------------------------------------------------------------------
+# On-Demand Hint & Footer Action API (Issue #26 / V2-02)
+# ---------------------------------------------------------------------------
+func set_hint_button_enabled(enabled: bool, label_text: String = "ขอคำใบ้พี่มาร์ช", tooltip_msg: String = "") -> void:
+	_pending_hint_enabled = enabled
+	if not label_text.is_empty():
+		_pending_hint_label = label_text
+	if not tooltip_msg.is_empty():
+		_pending_hint_tooltip = tooltip_msg
+	if not is_instance_valid(_hint_btn):
+		return
+	if not label_text.is_empty():
+		_hint_btn.text = label_text
+	if not tooltip_msg.is_empty():
+		_hint_btn.tooltip_text = tooltip_msg
+	_hint_btn.visible = enabled
+
+func set_footer_action_button(enabled: bool, label_text: String = "", action_id: String = "") -> void:
+	_pending_footer_enabled = enabled
+	_pending_footer_label = label_text
+	_pending_footer_id = action_id
+	if not is_instance_valid(_footer_action_btn):
+		return
+	_footer_action_id = action_id
+	if not label_text.is_empty():
+		_footer_action_btn.text = label_text
+	_footer_action_btn.visible = enabled
+
+# ---------------------------------------------------------------------------
+# Items Tab & Forensic Field Manual Rendering (Issue #26 / V2-02)
+# ---------------------------------------------------------------------------
+func _on_panel_items_updated() -> void:
+	refresh_items_view()
+
+func _on_panel_item_added(_item_data: Dictionary) -> void:
+	if not visible or current_view_mode != "items":
+		mark_items_unread(true)
+	refresh_items_view()
+
+func refresh_items_view() -> void:
+	if not is_instance_valid(_items_list_vbox):
+		return
+	for child in _items_list_vbox.get_children():
+		_items_list_vbox.remove_child(child)
+		child.queue_free()
+
+	var inv = get_node_or_null("/root/InventoryManager")
+	var items: Array[Dictionary] = []
+	if inv and inv.has_method("get_panel_items"):
+		items = inv.get_panel_items()
+
+	if items.is_empty():
+		var empty_lbl := Label.new()
+		empty_lbl.text = "ยังไม่มีไอเทมหรือหลักฐาน"
+		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		empty_lbl.add_theme_font_override("font", FONT_THAI_REG)
+		empty_lbl.add_theme_font_size_override("font_size", 12)
+		empty_lbl.add_theme_color_override("font_color", Color(0.78, 0.82, 0.88, 0.8))
+		_items_list_vbox.add_child(empty_lbl)
+		return
+
+	for item: Dictionary in items:
+		_items_list_vbox.add_child(_create_item_card(item))
+
+func _create_item_card(item: Dictionary) -> Control:
+	var item_id: String = str(item.get("id", ""))
+	var title: String = str(item.get("title", item_id))
+	var category: String = str(item.get("category", "หลักฐาน"))
+	var body: String = str(item.get("body", ""))
+	var icon_path: String = str(item.get("icon_path", ""))
+	var is_unread: bool = bool(item.get("unread", false))
+	var is_expanded: bool = (_expanded_item_id == item_id)
+
+	var card := PanelContainer.new()
+	card.name = "ItemCard_" + item_id
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.16, 0.22, 0.30, 0.96) if is_expanded else Color(0.14, 0.15, 0.18, 0.94)
+	sb.border_width_left = 1
+	sb.border_width_top = 1
+	sb.border_width_right = 1
+	sb.border_width_bottom = 1
+	sb.border_color = Color(0.45, 0.82, 1.0, 0.92) if is_expanded else (Color(0.96, 0.42, 0.42, 0.85) if is_unread else Color(1.0, 1.0, 1.0, 0.16))
+	sb.corner_radius_top_left = 8
+	sb.corner_radius_top_right = 8
+	sb.corner_radius_bottom_left = 8
+	sb.corner_radius_bottom_right = 8
+	sb.content_margin_left = 10.0
+	sb.content_margin_right = 10.0
+	sb.content_margin_top = 8.0
+	sb.content_margin_bottom = 8.0
+	card.add_theme_stylebox_override("panel", sb)
+
+	card.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_on_item_card_clicked(item_id)
+	)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 6)
+	card.add_child(vbox)
+
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", 8)
+	vbox.add_child(hdr)
+
+	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
+		var icon_tex := load(icon_path) as Texture2D
+		if icon_tex:
+			var icon_rect := TextureRect.new()
+			icon_rect.texture = icon_tex
+			icon_rect.custom_minimum_size = Vector2(20, 20)
+			icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			hdr.add_child(icon_rect)
+
+	var title_box := VBoxContainer.new()
+	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_box.add_theme_constant_override("separation", 1)
+	hdr.add_child(title_box)
+
+	var title_lbl := Label.new()
+	title_lbl.text = title
+	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_lbl.add_theme_font_override("font", FONT_THAI)
+	title_lbl.add_theme_font_size_override("font_size", 12)
+	title_lbl.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0, 1.0))
+	title_box.add_child(title_lbl)
+
+	var cat_lbl := Label.new()
+	cat_lbl.text = ("• ใหม่ | " + category) if is_unread else category
+	cat_lbl.add_theme_font_override("font", FONT_THAI_REG)
+	cat_lbl.add_theme_font_size_override("font_size", 10)
+	cat_lbl.add_theme_color_override("font_color", Color(1.0, 0.58, 0.58, 0.98) if is_unread else Color(0.68, 0.80, 0.94, 0.86))
+	title_box.add_child(cat_lbl)
+
+	var chevron := Label.new()
+	chevron.text = "▼" if is_expanded else "▶"
+	chevron.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	chevron.add_theme_font_override("font", FONT_THAI_REG)
+	chevron.add_theme_font_size_override("font_size", 10)
+	chevron.add_theme_color_override("font_color", Color(0.75, 0.84, 0.96, 0.85))
+	hdr.add_child(chevron)
+
+	if is_expanded and not body.is_empty():
+		var sep := ColorRect.new()
+		sep.custom_minimum_size = Vector2(0, 1)
+		sep.color = Color(1.0, 1.0, 1.0, 0.16)
+		vbox.add_child(sep)
+
+		var body_lbl := Label.new()
+		body_lbl.text = body
+		body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body_lbl.add_theme_font_override("font", FONT_THAI_REG)
+		body_lbl.add_theme_font_size_override("font_size", 11)
+		body_lbl.add_theme_color_override("font_color", Color(0.92, 0.94, 0.98, 0.96))
+		vbox.add_child(body_lbl)
+
+	return card
+
+func _on_item_card_clicked(item_id: String) -> void:
+	if _expanded_item_id == item_id:
+		_expanded_item_id = ""
+	else:
+		_expanded_item_id = item_id
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv and inv.has_method("mark_panel_item_read"):
+		inv.mark_panel_item_read(item_id)
+	if inv and inv.has_method("has_unread_panel_items") and not inv.has_unread_panel_items():
+		_has_unread_items = false
+		_refresh_unread_dots()
+	panel_item_selected.emit(item_id)
+	refresh_items_view()
 
 func _on_toggle_pressed() -> void:
 	if current_view_mode == "chat":
@@ -659,6 +1034,7 @@ func _rebuild_chat_cards() -> void:
 	if not _chat_list_vbox:
 		return
 	for child in _chat_list_vbox.get_children():
+		_chat_list_vbox.remove_child(child)
 		child.queue_free()
 	var entries: Array[Dictionary] = mesa_chat_entries if current_contact == "mesa" else march_chat_entries
 	for entry: Dictionary in entries:
@@ -782,6 +1158,7 @@ func refresh_task_view() -> void:
 	if not _task_list_vbox:
 		return
 	for child in _task_list_vbox.get_children():
+		_task_list_vbox.remove_child(child)
 		child.queue_free()
 
 	if current_tasks.is_empty():
@@ -954,6 +1331,7 @@ func open_phone(target_mode: String = "") -> void:
 	if target_mode.is_empty():
 		target_mode = saved_view_mode
 	switch_view_mode(target_mode)
+	opened.emit()
 
 func close_phone() -> void:
 	hide()
@@ -1025,6 +1403,7 @@ func _scroll_to_bottom() -> void:
 func _setup_scrollbar() -> void:
 	_style_scroll_container(scroll_container)
 	_style_scroll_container(task_scroll_container)
+	_style_scroll_container(items_scroll_container)
 
 func _style_scroll_container(sc: ScrollContainer) -> void:
 	if not sc:

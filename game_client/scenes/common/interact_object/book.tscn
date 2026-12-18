@@ -27,6 +27,11 @@ height = 60.0
 
 [node name="Book" type="StaticBody2D" unique_id=1389066907]
 script = ExtResource("1_1u6us")
+object_id = "book"
+prompt_message = "กด [Space] พลิกดูหนังสือเล่มโปรด"
+is_breather_prop = true
+breather_kind = "book"
+bark_lines = PackedStringArray("หนังสือไซเบอร์เล่มโปรด... พี่มาร์ชเคยแนะนำให้อ่านตอนปี 1", "หน้าที่คั่นไว้เขียนว่า 'อย่าไว้ใจไฟล์แนบก่อนตรวจแหล่งที่มา'", "พักสายตาจากหน้าจอสักนิด แล้วค่อยคิดต่อ!")
 metadata/_custom_type_script = "uid://cwxxhmrowhlrq"
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1635507682]

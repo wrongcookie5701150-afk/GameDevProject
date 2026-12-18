@@ -12,8 +12,38 @@ signal item_added(slot_index: int, item_data: Dictionary)
 signal item_removed(slot_index: int, item_data: Dictionary)
 signal inventory_updated()
 signal visibility_changed(is_visible: bool)
+signal panel_items_updated()
+signal panel_item_added(item_data: Dictionary)
 
 const MAX_SLOTS: int = 3
+const FIELD_MANUAL_ID: String = "field_manual"
+
+const PANEL_ITEM_CATALOG: Dictionary = {
+	"field_manual": {
+		"title": "คู่มือภาคสนาม (Forensic Field Manual)",
+		"category": "คู่มืออ้างอิง",
+		"icon_path": "res://assets/Icon32x32/book.png",
+		"body": "สรุปหลักการตรวจพิสูจน์หลักฐานดิจิทัลสำหรับเมย์:\n• Chain of Custody & MD5: ใช้คำสั่ง certutil -hashfile <ชื่อไฟล์> MD5 เพื่อเทียบลายนิ้วมือดิจิทัลกับ Manifest ว่าไม่ถูกดัดแปลง\n• วิเคราะห์ไทม์ไลน์ (Event Log): หาเวลาเริ่มต้นที่โปรเซสผิดปกติ (เช่น WINWORD.EXE) ถูกเปิดและรันสคริปต์\n• โดเมนปลอม (Typosquatting): ตรวจตัวสะกดอีเมลผู้ส่งทีละตัวอักษร ระวังตัวอักษรเกินหรือคล้ายกัน\n• โครงสร้าง .docx & การถอดรหัส: ไฟล์ .docx เป็นแพ็กเกจ ZIP (โฟลเดอร์ word/ อาจซ่อนไฟล์ Macro เช่น vbaProject.bin) และโค้ดพรางตัวมักใช้ Base64 (ลงท้าย =) หรือ Hex (0-9 A-F เป็นคู่)\n• กักกัน & กู้คืน 3-2-1: หากลบจุดฝังตัวไม่ได้ในโหมดปกติให้เข้า Safe Mode, ปิด Scheduled Task ก่อนลบไฟล์, และกู้เวอร์ชันสะอาดก่อนเวลาเกิดเหตุโดยปิด Cloud Auto-Sync"
+	},
+	"march_card": {
+		"title": "นามบัตรพี่มาร์ช (Incident Response)",
+		"category": "ข้อมูลติดต่อ",
+		"icon_path": "res://assets/Icon32x32/dialogue_page.png",
+		"body": "พี่มาร์ช (Senior Incident Responder)\n• หลักแรกเมื่อสงสัยว่าติดมัลแวร์: ตัดเน็ต (Wi-Fi) และระงับ Cloud Auto-Sync ทันทีเพื่อกันไฟล์เสียซิงค์ทับบนคลาวด์\n• ห้ามแก้ไฟล์ต้นฉบับบนเครื่องที่ติดเชื้อ ให้ทำสำเนา Read-Only ไปตรวจบนเครื่องแยกส่วน"
+	},
+	"room_note": {
+		"title": "โน้ตเตือนความจำข้างโต๊ะ",
+		"category": "โน้ตส่วนตัว",
+		"icon_path": "res://assets/Icon32x32/doc.png",
+		"body": "เช็กลิสต์ส่งงานกลุ่ม:\n1. ปั่น Report_Final.docx ให้เสร็จก่อน 19:00 น.\n2. ถ้าคอมมีอาการแปลกๆ ให้เช็ก Event Viewer และประวัติซิงค์ GG Disk\n3. โน้ตบุ๊กเต่าดำ + แฟลชไดรฟ์ EV-01 เก็บไว้ที่ชั้นหนังสือเผื่อใช้ตรวจไฟล์แบบออฟไลน์"
+	},
+	"ev_drive": {
+		"title": "แฟลชไดรฟ์หลักฐาน EV-01 (Read-Only)",
+		"category": "อุปกรณ์หลักฐาน",
+		"icon_path": "res://assets/Icon32x32/disk.png",
+		"body": "EV-DRIVE (E:) สำหรับเก็บ Forensic Image แบบอ่านอย่างเดียว เพื่อนำไปตรวจสอบในโน้ตบุ๊กแยกส่วน 'เต่าดำ'"
+	}
+}
 
 ## One-way investigation progression phase
 ## 0 = Before TaoDam (Scene 4 initial)
@@ -94,6 +124,7 @@ var is_visible: bool = true:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_init_slots()
+	ensure_field_manual()
 
 func _init_slots() -> void:
 	slots.clear()
@@ -133,6 +164,7 @@ func add_item(item_id: String, item_name: String = "", icon: Texture2D = null, d
 			slots[i] = data
 			item_added.emit(i, data)
 			inventory_updated.emit()
+			add_panel_item(item_id, str(data["name"]), "ไอเทมหลักฐาน", description, "", true)
 			print("[InventoryManager] Item added: %s at slot %d" % [item_id, i + 1])
 			return i
 
@@ -208,7 +240,100 @@ func clear() -> void:
 	pinned_notes.clear()
 	if playground_state:
 		playground_state.reset()
+	ensure_field_manual()
 	inventory_updated.emit()
+	panel_items_updated.emit()
+
+# ---------------------------------------------------------------------------
+# Unified 3-Tab Panel Items API (Issue #25 / V2-01)
+# ---------------------------------------------------------------------------
+func ensure_field_manual() -> void:
+	if not playground_state:
+		return
+	if not playground_state.has_panel_item(FIELD_MANUAL_ID):
+		add_panel_item(FIELD_MANUAL_ID, "", "", "", "", false)
+
+func add_panel_item(
+	item_id: String,
+	title: String = "",
+	category: String = "หลักฐาน",
+	body_text: String = "",
+	icon_path: String = "",
+	mark_unread: bool = true
+) -> Dictionary:
+	if item_id.is_empty() or not playground_state:
+		return {}
+
+	var resolved_title: String = title
+	var resolved_cat: String = category
+	var resolved_body: String = body_text
+	var resolved_icon: String = icon_path
+
+	if PANEL_ITEM_CATALOG.has(item_id):
+		var cat_entry: Dictionary = PANEL_ITEM_CATALOG[item_id]
+		if resolved_title.is_empty():
+			resolved_title = str(cat_entry.get("title", item_id))
+		if resolved_cat.is_empty() or resolved_cat == "หลักฐาน":
+			resolved_cat = str(cat_entry.get("category", "คู่มืออ้างอิง"))
+		if resolved_body.is_empty():
+			resolved_body = str(cat_entry.get("body", ""))
+		if resolved_icon.is_empty():
+			resolved_icon = str(cat_entry.get("icon_path", ""))
+	elif KNOWLEDGE_NOTES.has(item_id):
+		var kn: Dictionary = KNOWLEDGE_NOTES[item_id]
+		if resolved_title.is_empty():
+			resolved_title = str(kn.get("name", item_id))
+		resolved_cat = "โน้ตความรู้"
+		if resolved_body.is_empty():
+			resolved_body = "%s\n\n%s" % [str(kn.get("description", "")), str(kn.get("summary", ""))]
+		if resolved_icon.is_empty():
+			resolved_icon = "res://assets/Icon32x32/book.png"
+
+	if resolved_title.is_empty():
+		resolved_title = item_id.capitalize()
+	if resolved_icon.is_empty():
+		if "disk" in item_id or "drive" in item_id or "usb" in item_id:
+			resolved_icon = "res://assets/Icon32x32/disk.png"
+		elif "note" in item_id or "manual" in item_id or "book" in item_id:
+			resolved_icon = "res://assets/Icon32x32/book.png"
+		else:
+			resolved_icon = "res://assets/Icon32x32/doc.png"
+
+	var entry: Dictionary = {
+		"id": item_id,
+		"title": resolved_title,
+		"category": resolved_cat,
+		"body": resolved_body,
+		"icon_path": resolved_icon,
+		"unread": mark_unread
+	}
+	var added: bool = playground_state.add_panel_item(entry)
+	if added:
+		panel_item_added.emit(entry.duplicate(true))
+		panel_items_updated.emit()
+	return entry
+
+func get_panel_items() -> Array[Dictionary]:
+	ensure_field_manual()
+	if not playground_state:
+		return []
+	return playground_state.get_panel_items()
+
+func has_panel_item(item_id: String) -> bool:
+	if not playground_state:
+		return false
+	return playground_state.has_panel_item(item_id)
+
+func mark_panel_item_read(item_id: String) -> void:
+	if not playground_state:
+		return
+	if playground_state.mark_panel_item_read(item_id):
+		panel_items_updated.emit()
+
+func has_unread_panel_items() -> bool:
+	if not playground_state:
+		return false
+	return playground_state.has_unread_panel_items()
 
 func _init_pencil_sfx() -> void:
 	if _pencil_sfx_player:
@@ -309,6 +434,7 @@ func award_knowledge_note(note_id: String, parent_context: Node = null) -> int:
 	var note_icon: Texture2D = load("res://assets/Icon32x32/book.png")
 
 	var slot_idx: int = add_item(note_id, note_name, note_icon, note_desc)
+	add_panel_item(note_id, note_name, "โน้ตความรู้", "%s\n\n%s" % [note_desc, note_summary], "res://assets/Icon32x32/book.png", true)
 	_show_quick_note_card(note_id, note_name, note_summary, parent_context)
 	return slot_idx
 
@@ -453,9 +579,11 @@ func _show_quick_note_card(note_id: String, title_txt: String, summary_txt: Stri
 		gs.call("play_sfx", "notify_info")
 
 	# Auto-dismiss after 9s if user ignores it (note stays safely in inventory)
+	var layer_ref: WeakRef = weakref(layer)
 	get_tree().create_timer(9.0).timeout.connect(func() -> void:
-		if is_instance_valid(layer):
-			layer.queue_free()
+		var target_layer := layer_ref.get_ref() as Node
+		if is_instance_valid(target_layer):
+			target_layer.queue_free()
 	)
 
 const KNOWLEDGE_TOAST_SCENE: PackedScene = preload("res://ui/overlays/knowledge_toast.tscn")
