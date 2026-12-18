@@ -332,7 +332,45 @@ func _setup_mode_controls() -> void:
 			chain_btn.pressed.connect(_on_use_output_as_input_pressed)
 			action_bar.add_child(chain_btn)
 
+	# Ensure a visible StatusLabel exists at the bottom of the right VBoxContainer
+	if not status_label:
+		var right_vbox := get_node_or_null("ColorRect/HBoxContainer/VBoxContainer") as VBoxContainer
+		if right_vbox:
+			var status_bar := PanelContainer.new()
+			status_bar.name = "StatusFooter"
+			var ssb := StyleBoxFlat.new()
+			ssb.bg_color = Color(0.08, 0.10, 0.15, 0.96)
+			ssb.border_width_top = 1
+			ssb.border_color = Color(0.22, 0.30, 0.44, 0.85)
+			ssb.content_margin_left = 8.0
+			ssb.content_margin_right = 8.0
+			ssb.content_margin_top = 3.0
+			ssb.content_margin_bottom = 3.0
+			status_bar.add_theme_stylebox_override("panel", ssb)
+			var slbl := Label.new()
+			slbl.name = "StatusLabel"
+			slbl.clip_text = true
+			slbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			var thai_font: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf")
+			if thai_font:
+				slbl.add_theme_font_override("font", thai_font)
+			slbl.add_theme_font_size_override("font_size", 10)
+			slbl.add_theme_color_override("font_color", Color(0.76, 0.88, 1.0, 0.95))
+			slbl.text = "เลือกโหมดด้านซ้าย -> วางโค้ดด้านบน -> กด ▶ Decode"
+			status_bar.add_child(slbl)
+			right_vbox.add_child(status_bar)
+			status_label = slbl
+
 	call_deferred("_post_init_scrollbars")
+
+func show_forensic_status(msg: String, is_success: bool = true) -> void:
+	if not status_label:
+		return
+	status_label.text = msg
+	status_label.add_theme_color_override(
+		"font_color",
+		Color(0.45, 0.98, 0.64, 1.0) if is_success else Color(1.0, 0.82, 0.42, 1.0)
+	)
 
 func _apply_modern_styling() -> void:
 	var window_box: Control = get_node_or_null("ColorRect") as Control
@@ -693,6 +731,13 @@ func _on_use_output_as_input_pressed() -> void:
 
 func _strip_surrounding_quotes(raw: String) -> String:
 	var s: String = raw.strip_edges()
+	# If player copied a full VBA assignment line (e.g. rawMode = "526B6c..."), extract the quoted value!
+	var eq_idx: int = s.find("=")
+	if eq_idx != -1 and s.find("\"") > eq_idx:
+		var q1: int = s.find("\"", eq_idx)
+		var q2: int = s.find("\"", q1 + 1)
+		if q1 != -1 and q2 > q1 + 1:
+			s = s.substr(q1 + 1, q2 - q1 - 1).strip_edges()
 	while s.length() >= 2 and ((s.begins_with("\"") and s.ends_with("\"")) or (s.begins_with("'") and s.ends_with("'")) or (s.begins_with("`") and s.ends_with("`"))):
 		s = s.substr(1, s.length() - 2).strip_edges()
 	return s

@@ -336,6 +336,7 @@ func on_macro_inspected() -> void:
 	])
 
 func on_helper_name_decoded() -> void:
+	play_task_chime()
 	queue_march_dialogue([
 		{
 			"sender": "May",
@@ -347,21 +348,29 @@ func on_helper_name_decoded() -> void:
 			"sender": "March",
 			"time": "22:01",
 			"emotion": "normal",
-			"text": "เยี่ยมมากน้อง! ลองถอดรหัส Hex (แล้วถ้าออกเป็น Base64 ให้ถอดซ้ำอีกชั้น) ดูซิว่าโหมดมันสั่งทำอะไร!"
+			"text": "เยี่ยมมากน้อง! ลองถอดรหัส Hex (แล้วกด '↑ Use Output' ถอด Base64 ซ้ำอีกชั้น) ดูซิว่าโหมดมันสั่งทำอะไร!"
 		}
 	])
 
 func on_mode_only_decoded() -> void:
+	play_task_chime()
 	queue_march_dialogue([
 		{
 			"sender": "May",
 			"time": "22:02",
 			"emotion": "shock",
 			"text": "แย่แล้วพี่! โหมดการทำงานที่ถอดได้คือ FILE_WIPE (ลบ/เขียนทับไฟล์) ค่ะ! เดี๋ยวหนูถอดรหัส Base64 หาชื่อไฟล์ตัวแฝงให้ครบด้วยนะคะ!"
+		},
+		{
+			"sender": "March",
+			"time": "22:02",
+			"emotion": "shock",
+			"text": "FILE_WIPE เลยเหรอ?! รีบเอาโค้ด Base64 ของ rawTarget ไปถอดรหัสหาชื่อไฟล์ตัวแฝงให้ครบด้วยนะน้องเมย์ จะได้รู้ว่ามันฝังตัวไว้ชื่ออะไร!"
 		}
 	])
 
 func on_decoding_complete() -> void:
+	play_task_chime()
 	set_task_completed(TASK_T10_ID, true)
 	queue_march_dialogue([
 		{

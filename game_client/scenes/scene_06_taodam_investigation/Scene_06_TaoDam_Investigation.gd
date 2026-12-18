@@ -60,6 +60,8 @@ var _drive_history_verified: bool = false
 var _macro_inspected: bool = false
 var _helper_decoded: bool = false
 var _mode_decoded: bool = false
+var _early_helper_decoded: bool = false
+var _early_mode_decoded: bool = false
 var _decoding_complete: bool = false
 var _persistence_stopped: bool = false
 
@@ -517,6 +519,9 @@ func _on_hash_verified() -> void:
 	_refresh_tool_availability()
 	_refresh_phone_ui()
 	_check_knowledge_notes_and_completion()
+	# If player already decoded Helper or FILE_WIPE earlier before finishing Step 4, apply now!
+	if _early_helper_decoded or _early_mode_decoded:
+		call_deferred("_flush_early_decoded_findings")
 
 func _on_event_log_verified() -> void:
 	_event_log_verified = true
@@ -529,6 +534,9 @@ func _on_event_log_verified() -> void:
 	_refresh_tool_availability()
 	_refresh_phone_ui()
 	_check_knowledge_notes_and_completion()
+	# If player already decoded Helper or FILE_WIPE earlier before finishing Step 4, apply now!
+	if _early_helper_decoded or _early_mode_decoded:
+		call_deferred("_flush_early_decoded_findings")
 
 func _on_drive_history_verified() -> void:
 	_drive_history_verified = true
@@ -541,6 +549,9 @@ func _on_drive_history_verified() -> void:
 	_refresh_tool_availability()
 	_refresh_phone_ui()
 	_check_knowledge_notes_and_completion()
+	# If player already decoded Helper or FILE_WIPE earlier before finishing Step 4, apply now!
+	if _early_helper_decoded or _early_mode_decoded:
+		call_deferred("_flush_early_decoded_findings")
 
 func _on_macro_inspected() -> void:
 	_macro_inspected = true
@@ -553,6 +564,9 @@ func _on_macro_inspected() -> void:
 	_refresh_tool_availability()
 	_refresh_phone_ui()
 	_check_knowledge_notes_and_completion()
+	# If player already decoded Helper or FILE_WIPE earlier before finishing Step 4, apply now!
+	if _early_helper_decoded or _early_mode_decoded:
+		call_deferred("_flush_early_decoded_findings")
 
 func _on_decoding_complete() -> void:
 	_decoding_complete = true
@@ -565,6 +579,9 @@ func _on_decoding_complete() -> void:
 	_refresh_tool_availability()
 	_refresh_phone_ui()
 	_check_knowledge_notes_and_completion()
+	# If player already decoded Helper or FILE_WIPE earlier before finishing Step 4, apply now!
+	if _early_helper_decoded or _early_mode_decoded:
+		call_deferred("_flush_early_decoded_findings")
 
 func _on_persistence_stopped() -> void:
 	_persistence_stopped = true
@@ -577,6 +594,9 @@ func _on_persistence_stopped() -> void:
 	_refresh_tool_availability()
 	_refresh_phone_ui()
 	_check_knowledge_notes_and_completion()
+	# If player already decoded Helper or FILE_WIPE earlier before finishing Step 4, apply now!
+	if _early_helper_decoded or _early_mode_decoded:
+		call_deferred("_flush_early_decoded_findings")
 
 func _notify_phone_message() -> void:
 	if is_instance_valid(_phone_taskbar_btn):
@@ -741,28 +761,88 @@ func _on_inspector_line_flagged(file_key: String, line_index: int, line_text: St
 
 func _on_decoder_app_executed(_mode_name: String, _input_text: String, output_text: String) -> void:
 	_reset_idle_timer()
+	if _decoding_complete:
+		return
+	var out_clean: String = output_text.strip_edges().replace("\"", "").replace("'", "").to_lower()
+	var is_helper: bool = (out_clean == "office_update_helper" or "office_update_helper" in out_clean)
+	var is_mode: bool = (out_clean == "file_wipe" or "file_wipe" in out_clean)
+	if not is_helper and not is_mode:
+		return
+
+	if _get_current_step() < 5:
+		if is_helper:
+			_early_helper_decoded = true
+			if decoder_app and decoder_app.has_method("show_forensic_status"):
+				decoder_app.call("show_forensic_status", "พบ Office_Update_Helper แล้ว! ปักหมุดหลักฐานก่อนหน้าใน Inspector ให้ครบแล้วระบบจะส่งแชทให้อัตโนมัติ", false)
+		if is_mode:
+			_early_mode_decoded = true
+			if decoder_app and decoder_app.has_method("show_forensic_status"):
+				decoder_app.call("show_forensic_status", "พบโหมด FILE_WIPE แล้ว! ปักหมุดหลักฐานก่อนหน้าใน Inspector ให้ครบแล้วระบบจะส่งแชทให้อัตโนมัติ", false)
+		return
+
+	_process_decoded_finding(is_helper, is_mode)
+
+func _flush_early_decoded_findings() -> void:
 	if _decoding_complete or _get_current_step() < 5:
 		return
-	var out_clean: String = output_text.strip_edges().to_lower()
-	if not _helper_decoded and out_clean == "office_update_helper":
-		_helper_decoded = true
-		if decoder_puzzle and decoder_puzzle.decode_stage == 0:
-			decoder_puzzle.start_puzzle()
-			decoder_puzzle.submit_puzzle("Office_Update_Helper")
-		_save_investigation_state()
-		if _mode_decoded:
-			_finish_direct_decoding()
-		elif phone_panel and phone_panel.has_method("on_helper_name_decoded"):
-			phone_panel.call("on_helper_name_decoded")
-			_notify_phone_message()
-	elif not _mode_decoded and out_clean == "file_wipe":
-		_mode_decoded = true
-		_save_investigation_state()
+	var h: bool = _early_helper_decoded
+	var m: bool = _early_mode_decoded
+	_early_helper_decoded = false
+	_early_mode_decoded = false
+	if h or m:
+		_process_decoded_finding(h, m)
+
+func _process_decoded_finding(is_helper: bool, is_mode: bool) -> void:
+	if is_helper:
 		if _helper_decoded:
-			_finish_direct_decoding()
-		elif phone_panel and phone_panel.has_method("on_mode_only_decoded"):
-			phone_panel.call("on_mode_only_decoded")
-			_notify_phone_message()
+			if not _mode_decoded and decoder_app and decoder_app.has_method("show_forensic_status"):
+				decoder_app.call("show_forensic_status", "ส่งชื่อ Office_Update_Helper แล้ว — เหลือถอด rawMode (Hex -> Base64) หาโหมดการทำงาน", true)
+		else:
+			_helper_decoded = true
+			if decoder_puzzle and decoder_puzzle.decode_stage == 0:
+				decoder_puzzle.start_puzzle()
+				decoder_puzzle.submit_puzzle("Office_Update_Helper")
+			_save_investigation_state()
+			if _mode_decoded or is_mode:
+				_mode_decoded = true
+				_save_investigation_state()
+				if decoder_app and decoder_app.has_method("show_forensic_status"):
+					decoder_app.call("show_forensic_status", "✓ ถอดรหัสครบทั้ง Office_Update_Helper และ FILE_WIPE แล้ว! ส่งรายงานลงแชทพี่มาร์ชแล้ว", true)
+				if phone_panel and phone_panel.has_method("open_phone"):
+					phone_panel.open_phone("chat")
+				_finish_direct_decoding()
+				return
+			if decoder_app and decoder_app.has_method("show_forensic_status"):
+				decoder_app.call("show_forensic_status", "✓ พบ Office_Update_Helper! ส่งแชทแจ้งพี่มาร์ชแล้ว (เหลือถอด rawMode ด้วย Hex -> Base64)", true)
+			if phone_panel:
+				if phone_panel.has_method("open_phone"):
+					phone_panel.open_phone("chat")
+				if phone_panel.has_method("on_helper_name_decoded"):
+					phone_panel.call("on_helper_name_decoded")
+				_notify_phone_message()
+
+	if is_mode:
+		if _mode_decoded:
+			if not _helper_decoded and decoder_app and decoder_app.has_method("show_forensic_status"):
+				decoder_app.call("show_forensic_status", "ส่งโหมด FILE_WIPE แล้ว — เหลือถอด Base64 ของ rawTarget เพื่อหาชื่อตัวแฝง", true)
+		else:
+			_mode_decoded = true
+			_save_investigation_state()
+			if _helper_decoded:
+				if decoder_app and decoder_app.has_method("show_forensic_status"):
+					decoder_app.call("show_forensic_status", "✓ ถอดรหัสครบทั้ง Office_Update_Helper และ FILE_WIPE แล้ว! ส่งรายงานลงแชทพี่มาร์ชแล้ว", true)
+				if phone_panel and phone_panel.has_method("open_phone"):
+					phone_panel.open_phone("chat")
+				_finish_direct_decoding()
+			else:
+				if decoder_app and decoder_app.has_method("show_forensic_status"):
+					decoder_app.call("show_forensic_status", "✓ พบโหมด FILE_WIPE! ส่งแชทแจ้งพี่มาร์ชแล้ว (เหลือถอด rawTarget ด้วย Base64)", true)
+				if phone_panel:
+					if phone_panel.has_method("open_phone"):
+						phone_panel.open_phone("chat")
+					if phone_panel.has_method("on_mode_only_decoded"):
+						phone_panel.call("on_mode_only_decoded")
+					_notify_phone_message()
 
 func _finish_direct_decoding() -> void:
 	if _decoding_complete:

@@ -1,119 +1,236 @@
-# Cybersecurity Story Game - MVP Master Plan
+# Cybersecurity Story Game — เอกสารออกแบบและสถาปัตยกรรมระบบ (v2.0)
 
-## Project Overview
+## 1. ภาพรวมโปรเจกต์ (Project Overview)
 
-A 2D, story-driven cybersecurity learning game built in Godot 4.x (`game_client/`). The story follows May, a university student whose group project files are encrypted/wiped after she enables macros in a suspicious document from a spoofed sender. With guidance from her senior March, the player prepares an isolated forensic laptop ("TaoDam"), creates a forensic image on an external flashdrive (`EV-DRIVE`), verifies hashes, analyzes Windows Event Logs, GG Disk activity logs, and VBA macros, decodes Base64/Hex payloads, stops persistence, restores clean backups using the 3-2-1 rule, and completes the final incident report.
+เกมแนวสืบสวน 2D มุมมองด้านบนเพื่อการเรียนรู้ด้านความมั่นคงปลอดภัยไซเบอร์ พัฒนาด้วย **Godot 4.x** (`game_client/`) พร้อมระบบหลังบ้านเก็บ Telemetry ด้วย FastAPI (`backend_api/`) และชุดทดสอบ Contract (`tests/test_analytics_contract.py`)
 
-The repository also contains a FastAPI analytics backend (`backend_api/`) and contract tests (`tests/test_analytics_contract.py`).
+เวอร์ชัน **v2.0** ปรับโครงสร้างเกมใหม่โดยยึดหลัก **การเรียนรู้เชิงรุก (Active Detective Learning)**, **การเล่าเรื่องแบบย้อนอดีต (Flashback Framing / In Medias Res)**, **ปุ่มควบคุมที่เรียบง่ายที่สุด**, **บรรยากาศแสงเงาและเสียงประกอบฉาก 2D**, และ **การวัดผลแบบซ่อนเร้น (Stealth Assessment)** — เพื่อลดอาการล้าจากการอ่านตัวหนังสือยาว ตัดระบบใบ้/ไฟกระพริบอัตโนมัติที่ทำให้ผู้เล่นไม่ได้คิด และเปลี่ยนทุกแนวคิดไซเบอร์ให้เป็นการลงมือทำที่เห็นเหตุและผลจริง
 
-## Learning Outcomes (K-S-A)
+### เสาหลักการออกแบบ (Core Design Pillars v2.0)
+1. **การเล่าเรื่องแบบ Flashback และจังหวะบทสนทนา (Paced Dialogue Beats):** เปิดเรื่องทันทีที่วิกฤตเวลา **21:30** (คุยสั้น 3–4 บรรทัดกับพี่มาร์ช) → ย้อนอดีตไป **18:50** ให้ดูคัตซีนติดไวรัสและเล่นสำรวจ/ลองแก้เองอย่างอิสระโดยไม่มีแชทเด้งรบกวน → ตัดกลับปัจจุบัน **21:30** ด้วยระบบ **Adaptive Convergence** ที่เมย์จะเล่าเฉพาะสิ่งที่ผู้เล่นทำจริง
+2. **ปุ่มควบคุมขั้นต่ำ 3 ชุด (`W A S D` + `Space` + `Tab`):**
+   - `W A S D`: เดินสำรวจในห้อง
+   - `Space`: สำรวจ/โต้ตอบกับวัตถุ (Interact), กดอ่านต่อ, ใช้งานของพักสมองในห้อง
+   - `Tab`: เปิด/ปิด Panel ด้านขวาแบบรวมศูนย์ 3 แท็บ (**`Task`** | **`Chat`** | **`Items`**)
+3. **บรรยากาศแสงเงา เสียง และของพักสมองในห้อง (Atmosphere & Breathers):** ระบบแสงกลางคืน/ตอนเย็น (`CanvasModulate` + `PointLight2D` จากจอคอม โคมไฟ และหน้าต่าง), เสียงเดินและเสียงบรรยากาศกลางคืน พร้อมวัตถุตกแต่งที่โต้ตอบได้โดยไม่ต้องเก็บ (ของเล่นเก่า หนังสือเล่มโปรด เครื่องเล่นเทป/ลำโพง โคมไฟ) ให้ฟองคำพูดสั้น 1 บรรทัด หรือกดเปิด/ปิดไฟและเปลี่ยนเพลงได้จริง
+4. **สืบสวนด้วยตัวเอง ไม่จับมือทำ (On-Demand Scaffolding):** ตัดระบบใบ้อัตโนมัติเมื่ออยู่นิ่ง (Idle Auto-Hint) และไฟกระพริบอัตโนมัติออกทั้งหมด ผู้เล่นใช้ **คู่มือภาคสนาม (Forensic Field Manual)** ในแท็บ `Items`, คำสั่ง `help` ใน CMD และปุ่ม **ขอคำใบ้พี่มาร์ช 3 ระดับ** (ระดับ 1 แนวคิด → ระดับ 2 ชี้แหล่งข้อมูล → ระดับ 3 ชี้วิธีทำ) เฉพาะเมื่อกดขอเองเท่านั้น
+5. **การเรียนรู้จากรูปธรรมสู่นามธรรมและการวัดผลแบบซ่อนเร้น (Concrete → Abstract & Stealth Assessment):**
+   - **ก่อนเรียน (Baseline แทน Pre-test):** วัดจากสิ่งที่ผู้เล่นคิดทำเองในช่วง Flashback ก่อนได้รับคำแนะนำจากพี่มาร์ช
+   - **ระหว่างเรียน (Learning Process):** การไขคดีแบบอิสระใน `Scene 6` + **การลงมือเข้า Safe Mode ลบจุดฝังตัวจริงใน `Scene 7A`** ที่มัลแวร์บล็อกการลบเมื่ออยู่ในโหมดปกติ
+   - **หลังเรียน (Transfer แทน Post-test ข้อสอบยาว):** ด่าน **Visual Circuit Breaker (`Scene 7C`)** — แผนผังวงจรไฟ 4–5 โหนด ให้ผู้เล่นใช้เหตุผลตัดวงจรด้วยตัวเองภายใน ~1 นาที ไม่เหนื่อยล้าและวัดการถ่ายโอนความรู้ได้จริง
 
-| Area | Intended outcome |
-| --- | --- |
-| Knowledge | Explain how a spoofed sender/domain and macro-enabled document can introduce malware; interpret event timelines, persistence triggers, file changes, and cloud-sync effects; distinguish destructive file wiping from recoverable encryption; describe safe recovery and backup practices. |
-| Skills | Inspect sender and file metadata; identify suspicious event-log entries; connect a macro payload to a created helper; decode provided Base64/hex values; isolate a device, preserve evidence, stop persistence/sync, select a clean recovery point, and report findings. |
-| Attitudes | Verify sources before trusting attachments; do not enable unexpected active content; contain incidents before attempting recovery; preserve evidence; choose cautious, verified recovery actions. |
+---
 
-## 7-Scene Linear Story & Gameplay Flow
+## 2. ผลลัพธ์การเรียนรู้ที่คาดหวัง (Learning Outcomes: K-S-A)
 
-The game alternates cleanly between **Bedroom & Phone (`BaseWorldScene`)**, **May's Desktop PC (`DesktopScreen`)**, and **TaoDam Forensic Notebook (`NotebookScreen`)** across 7 distinct scenes:
+| ด้าน | ผลลัพธ์การเรียนรู้ |
+| :--- | :--- |
+| **Knowledge (ความรู้)** | อธิบายได้ว่าอีเมล/โดเมนปลอม (Typosquatting) และไฟล์เอกสารที่มี Macro แฝงนำพามัลแวร์เข้าสู่เครื่องได้อย่างไร; ตีความไทม์ไลน์เหตุการณ์ กลไกการฝังตัว (`Scheduled Tasks`) ความต่างระหว่างการลบทำลายไฟล์ (`FILE_WIPE`) กับการเข้ารหัส ผลกระทบของ Cloud Auto-Sync รวมถึงหลักการกู้คืนอย่างปลอดภัยใน Safe Mode และกฎ 3-2-1 |
+| **Skills (ทักษะ)** | กักกันเหตุเบื้องต้น (ตัดเน็ต/หยุด Cloud Auto-Sync) ก่อนกู้คืน; ตรวจความสมบูรณ์หลักฐานด้วยค่า MD5 (`certutil`); วิเคราะห์ Event Log, Drive Log และโครงสร้างไฟล์ `.docx`; ถอดรหัส Base64/Hex; บูตเข้า Safe Mode ปิดและลบ Scheduled Task กักกันไฟล์มัลแวร์ และเลือกจุดกู้คืนสะอาดก่อนเวลาเกิดเหตุ |
+| **Attitudes (เจตคติ)** | ตรวจสอบแหล่งที่มาของไฟล์ก่อนเปิดใช้งานเนื้อหาแอกทีฟ (Enable Content); กักกันเหตุและเก็บรักษาหลักฐานก่อนพยายามกู้คืน; คิดวิเคราะห์ตามเหตุและผลแทนการเดาสุ่ม |
 
-| Scene | Scene File (`res://scenes/...`) | Environment | Story & Player Flow | Tasks / Puzzles |
-| --- | --- | --- | --- | --- |
-| **Scene 1** | `scene_01_intro/Scene_01_Intro.tscn` | Bedroom Cutscene | At 19:02, May receives a phone call from Mesa reminding her to finish the group report. | Narrative Intro |
-| **Scene 2** | `world_scenes/scene_02_tutorial/Scene_02_Tutorial.tscn` | Bedroom & Phone | May walks in the bedroom (`WASD`), presses `[P]` to read Mesa's chat messages on her phone, then walks to her Desktop PC and presses `[Spacebar]`. | `T01` (Read Messages), `T02` (PC Interaction) |
-| **Scene 3** | `scene_03_incident/Scene_03_Incident.tscn` | May's PC (`DesktopScreen`) | **Phase A (Interactive)**: Open `GG Disk`, download `งานกลุ่ม`, open `Report.docx` in `MsWord`, click `Enable` on the Macro banner, and complete `Puzzle_Typing_Game`.<br>**Phase B (Incident Cutscene)**: Timelapse (`19:30` -> `21:23`) streams the report text and notifications, prompts player to click `Save`, triggers the glitch + `.locked` files + `RansomNote`, shows March's Discord toast, and unlocks `ออก (Exit)`. | `T03` (Download & Macro Enable), `T04` / `P00` (`Puzzle_Typing_Game`), Incident Cutscene |
-| **Scene 4** | `world_scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn` | Bedroom & Phone | Press `[P]` to chat with March for incident response advice -> Place **TaoDam** notebook on the desk & pick up **Flashdrive (`EV-DRIVE`)** from the bookshelf -> Bring `EV-DRIVE` to May's PC to create a **Forensic Image** copy -> Interact with TaoDam on the desk. | March Chat, Collect `EV-DRIVE`, Create Forensic Image |
-| **Scene 5** | `scene_05_taodam_desktop/Scene_05_TaoDam_Desktop.tscn` | TaoDam Notebook (`NotebookScreen`) | Verify TaoDam's **Isolated Environment** before plugging in evidence: (1) Disconnect Wi-Fi & LAN via tray icon, (2) Check `Start > Discord / GG Disk` to confirm no personal accounts are logged in (`AppLoginWindow`), (3) Check `Start > Files` to confirm no important local files exist (`FileExplorerWindow`). | `T05` (`Checklist_UI`) |
-| **Scene 6** | `scene_06_taodam_investigation/Scene_06_TaoDam_Investigation.tscn` | TaoDam Notebook (`NotebookScreen` + `ForensicToolbar`) | Plug in `EV-DRIVE (E:)` and perform the 6-step forensic investigation on TaoDam:<br>1. Verify MD5 Hash (`Puzzle_Hash_Verify`)<br>2. Inspect `Windows_Event_Log.txt` (`Puzzle_Event_Log`)<br>3. Inspect `Drive_Activity.log` typosquatting (`Puzzle_Drive_History`)<br>4. Inspect `.docx` macro structure (`Puzzle_File_Structure`)<br>5. Decode helper name & `FILE_WIPE` mode (`Puzzle_Decoder`)<br>6. Order the 7 persistence containment steps (`Puzzle_Persistence_Order`)<br>*(Also includes interactive `EvFolder`, `InspectorApp`, and `DecoderApp` windows)* | `T08` (`P03`), `T06` (`P01`), `T07` (`P02`), `T09` (`P04`), `T10` (`P05`), `T11` (`P06`), `T12` (`P07`) |
-| **Scene 7** | `scene_07_recovery/Scene_07_Recovery.tscn` | May's PC (`DesktopScreen`) | Return to May's PC to: (1) Configure safe **3-2-1 Backup Recovery** from before `19:02` (`18:55` clean point, separate external drive, cloud sync disabled), (2) Complete the **Final Incident Report**, and (3) Review the **K-S-A Assessment Summary** before returning to `MainMenu.tscn`. | `T13` (`P08` - `Puzzle_321_Backup`), `T14` (`P09` - `Puzzle_Last_Boss_Summary`), `T15` (`P10` - `KSA_Evaluation_UI`) |
+---
 
-> **Note on `SplashScreen.tscn`**: `res://scenes/splash/SplashScreen.tscn` is intentionally skipped on startup (`run/main_scene` is `res://ui/menus/MainMenu.tscn`) and reserved only for pre-game loading when needed.
+## 3. แผนผังเนื้อเรื่องและลำดับการเล่นหลัก (Master Story Flow)
 
-## Canonical Task and Puzzle IDs
+```mermaid
+flowchart TD
+    A["Act 0: Cold Open (ปัจจุบัน 21:30)<br/>เมย์ตกใจทักพี่มาร์ช 3-4 บรรทัด -> พี่มาร์ชให้เล่าตั้งแต่ต้น"]
+    B["Act 1A: Flashback Cutscene (18:50)<br/>นอนบนเตียง -> เมษาโทร -> ทำรายงาน/กด Save -> เปิดไฟล์ขู่ -> ไฟล์ล็อก (ค้าง 3 วิ)"]
+    C["Act 1B: Playable Flashback — ห้องนอน & PC ของเมย์<br/>สอน WASD / Space / Tab แบบค่อยเป็นค่อยไป<br/>สำรวจของพักสมอง + เก็บหลักฐานเข้าแท็บ Items & ลองตรวจ/กักกันบน PC เอง"]
+    D{"Act 2: กลับสู่ปัจจุบัน (21:30)<br/>Adaptive Convergence กับพี่มาร์ช"}
+    D1["ยังขาดกักกัน/เบาะแส<br/>พี่มาร์ชทักเฉพาะข้อที่ขาด -> กลับไปทำเพิ่มบน PC"]
+    D2["กักกันและตรวจเบื้องต้นครบแล้ว<br/>หยิบเต่าดำ + แฟลชไดรฟ์ EV-01"]
+    E["Act 3A (Scene 5): TaoDam Isolation<br/>เตรียมเครื่องแยกส่วน (ปิดเน็ต / เช็กบัญชี / เช็กไดรฟ์ C:)"]
+    F["Act 3B (Scene 6): TaoDam Case Board<br/>ไข 3 คำถามคดีอิสระ (Q1 Hash | Q2 Logs | Q3 Macro & Decode)<br/>ใช้คู่มือใน Items + ปุ่มขอคำใบ้ 3 ระดับ"]
+    G["Act 4A (Scene 7A): Hands-on Safe Mode Cleanup (PC ของเมย์)<br/>ลบใน Normal Mode โดนบล็อก -> รีบูต Safe Mode -> ลบ Scheduled Task -> กักกัน Helper.dat"]
+    H["Act 4B (Scene 7B): GG Disk 3-2-1 Recovery<br/>State-Aware Hint -> กู้เวอร์ชันสะอาด v2 (18:55) -> เปิดโฟลเดอร์ -> เปิด MS Word"]
+    I["Act 4C (Post-test ใหม่): Visual Circuit Breaker<br/>แผนผังวงจรมัลแวร์ 4-5 โหนด ตัดวงจรด้วยเหตุผลจริง"]
+    J["Epilogue: End Credit (เช้าวันถัดไป)<br/>แชทเมย์-เมษาฝั่งขวาตามพัฒนาการจริง (ไม่โชว์ตัวเลขคะแนน) + เครดิตฝั่งซ้าย"]
 
-*(Note: Telemetry `scene_id` values on puzzle nodes remain aligned with the backend contract in `tests/test_analytics_contract.py`)*
+    A --> B --> C --> D
+    D --> D1 --> D2
+    D --> D2 --> E --> F --> G --> H --> I --> J
+```
 
-| Task | Puzzle | Active Scene | Telemetry `scene_id` | Canonical Activity |
-| --- | --- | --- | --- | --- |
-| T01 | - | Scene 2 | `Scene_02` | Read Mesa's Messages on Phone |
-| T02 | - | Scene 2 | `Scene_02` | Bedroom PC Interaction |
-| T03 | - | Scene 3 | `Scene_02` | Download Cloud Folder & Enable Macro |
-| T04 | P00 | Scene 3 | `Scene_02` | Typing Minigame (`Puzzle_Typing_Game`) |
-| T05 | - | Scene 5 | `Scene_04` | Isolated Environment Checklist (`Checklist_UI`) |
-| T08 | P03 | Scene 6 | `Scene_05` | MD5 Hash Verification (`Puzzle_Hash_Verify`) |
-| T06 | P01 | Scene 6 | `Scene_04` | Event Log Timeline Selection (`Puzzle_Event_Log`) |
-| T07 | P02 | Scene 6 | `Scene_04` | Drive History / Typosquatting (`Puzzle_Drive_History`) |
-| T09 | P04 | Scene 6 | `Scene_05` | Macro Structure Inspection (`Puzzle_File_Structure`) |
-| T10 | P05 | Scene 6 | `Scene_05` | Base64 Decode (`Office_Update_Helper`) |
-| T11 | P06 | Scene 6 | `Scene_05` | Hex -> Base64 Decode (`FILE_WIPE`) |
-| T12 | P07 | Scene 6 | `Scene_05` | Stop Persistence 7-Step Sequence (`Puzzle_Persistence_Order`) |
-| T13 | P08 | Scene 7 | `Scene_06` | 3-2-1 Backup & Recovery Configuration (`Puzzle_321_Backup`) |
-| T14 | P09 | Scene 7 | `Scene_06` | Final Incident Report (`Puzzle_Last_Boss_Summary`) |
-| T15 | P10 | Scene 7 | `Scene_06` | K-S-A Evaluation Summary (`KSA_Evaluation_UI`) |
+---
 
-## Current `res://` Directory Structure (`game_client/`)
+## 4. รายละเอียดแต่ละ Scene, Task และจุด Trigger ที่ทำให้เกมดำเนินต่อ
+
+ส่วนนี้ระบุ **ทุกซีน ทุกภารกิจ เงื่อนไขจุด Trigger ภายในฉาก และเงื่อนไขการเปลี่ยนฉาก** เพื่อให้ระบบและเนื้อเรื่องไหลต่อกันอย่างสมบูรณ์
+
+### Act 0 & Act 1A — Cold Open และคัตซีนย้อนอดีต (`Scene_01_Intro.tscn`)
+- **ช่วงเวลาและบรรยากาศ:** เปิดฉากใน **ปัจจุบัน (`21:30`)** ห้องมืดโทนเย็นตึงเครียด → ขึ้นป้ายย้อนเวลา **`3 ชั่วโมงก่อนหน้า — 18:50`** เปลี่ยนเป็นแสงเย็นอบอุ่น → เปลี่ยนเป็นโทนเย็น/แดงทันทีตอนไวรัสทำงาน
+- **การควบคุม:** เป็นคัตซีนต่อเนื่อง (กด `Space` เลื่อนประโยคสั้นๆ ได้) ไม่มี Pre-test มาคั่นอารมณ์
+
+| ช่วง / เหตุการณ์ | เงื่อนไขจุด Trigger | การตอบสนองของระบบและสถานะถัดไป |
+| :--- | :--- | :--- |
+| **Cold Open (`21:30`)** | ผู้เล่นกด `New Game` ที่หน้า `MainMenu.tscn` | แสดงบทสนทนาสั้น 3–4 บรรทัดระหว่างเมย์กับพี่มาร์ช (*"ไฟล์งานโดนล็อกหมดเลย!"* → *"ตั้งสติแล้วเล่าตั้งแต่ต้นว่าเกิดอะไรขึ้น และลองทำอะไรไปแล้วบ้าง"*) |
+| **ย้อนอดีต (`18:50`)** | บทสนทนา Cold Open จบบรรทัดสุดท้าย | ขึ้นป้ายเวลา `3 ชั่วโมงก่อนหน้า — 18:50` แล้วตัดเข้าภาพเมย์นอนหลับบนเตียง |
+| **คัตซีนเกิดเหตุติดไวรัส** | ดำเนินเรื่องอัตโนมัติ (กด `Space` เร่งบทพูดได้) | เมษาโทรตามงาน → เมย์ลุกไปทำงานที่โต๊ะคอมจนเสร็จและกด Save → หน้าโฟลเดอร์มีไฟล์ปริศนา → เปิดดูเจอข้อความขู่ → ไฟล์งานค่อยๆ ถูกล็อกทีละไฟล์ → **ค้างจังหวะอึ้ง 3 วินาที** |
+| **เปลี่ยนฉาก → Act 1B** | ครบ 3 วินาทีหลังไฟล์ถูกล็อกทั้งหมด | ตัดเข้าซีนห้องนอนที่บังคับได้ (Playable Flashback) โดยเมย์ยืนอยู่หน้าโต๊ะคอม |
+
+---
+
+### Act 1B — Playable Flashback: สำรวจห้องและตรวจอาการ PC เบื้องต้น (ห้องนอน + PC ของเมย์)
+- **ช่วงเวลาและบรรยากาศ:** **อดีต (`19:05–21:30`)** บรรยากาศเงียบ มีเสียงกลางคืนและเสียงเดิน มีโคมไฟเปิด/ปิดแสงได้จริง และเทป/ลำโพงเปลี่ยนเพลงได้ **ไม่มีแชทพี่มาร์ชเด้งรบกวน**
+- **บทบาทการวัดผล:** สอนควบคุมแบบเป็นธรรมชาติ + เก็บ **Stealth Baseline (แทน Pre-test)** ดูว่าผู้เล่นคิดทำอะไรเองก่อนมีคนบอก
+
+| Task / ขั้นตอนย่อย | เงื่อนไขจุด Trigger | การตอบสนองของระบบและการดำเนินต่อ | Telemetry / สถานะ |
+| :--- | :--- | :--- | :--- |
+| **สอนเดิน (`WASD`)** | เริ่มซีน Act 1B (เมย์ยืนหน้าโต๊ะคอม) | ขึ้นป้าย `[W A S D]` จางๆ รอบตัวเมย์ และ **จางหายเอง** เมื่อเดินครบ >0.5 วินาที | `tut_walk_done` |
+| **สอนสำรวจ (`Space`)** | เดินเข้าใกล้ระยะวัตถุที่โต้ตอบได้ชิ้นแรก | ขึ้นป้าย `[Space]` เหนือวัตถุ และ **ปิดคำสอน** หลังกด `Space` ครั้งแรก | `tut_interact_done` |
+| **ของพักสมองในห้อง (ไม่เข้ากระเป๋า)** | กด `[Space]` ที่ของเล่นเก่า, หนังสือเล่มโปรด, เครื่องเล่นเทป/ลำโพง, หรือโคมไฟ | ขึ้นฟองคำพูดสั้น 1 บรรทัดเหนือหัวเมย์ (ไม่หยุดเกม); โคมไฟสลับแสง `PointLight2D` ในห้องได้จริง; เทป/ลำโพงสลับหรือปิดเพลง BGM เบาๆ ได้จริง | จุดพักสมอง / เพิ่มชีวิตชีวา |
+| **เก็บหลักฐาน & สอนเปิด Panel (`Tab`)** | กด `[Space]` เก็บของสำคัญชิ้นแรก (เช่น โน้ตความรู้, เอกสาร, นามบัตร) | เก็บของเข้าแท็บ **`Items`** ใน Panel ขวา พร้อมขึ้นป้าย `[Tab]` และจุดแดง จนกว่าผู้เล่นจะกด `Tab` เปิดดูครั้งแรก | `tut_tab_done`, อัปเดตแท็บ `Items` |
+| **เข้าหน้าจอ PC ของเมย์ (Self-Triage)** | เดินไปที่โต๊ะคอมแล้วกด `[Space]` *(เข้าออกได้อิสระ ไม่บังคับตัดภาพ)* | เปิด `DesktopScreen` ของเมย์ (โหมดตรวจอาการเบื้องต้น); หากเก็บเบาะแสในห้องพอแล้ว เมย์พึมพำสั้นๆ 1 ประโยคชวนไปตรวจดูคอม | `T02` (โต้ตอบ PC) |
+| **การตรวจและกักกันเองบน PC (ทำสลับลำดับได้อิสระ)** | 1. ปิด **Wi-Fi** ที่มุมขวาล่าง/Settings<br>2. เปิด **GG Disk → ปุ่มนาฬิกา → หยุด Auto-Sync**<br>3. เปิด **Event Viewer (แบบย่อ)** ดูช่วงเวลาผิดปกติ `19:02`<br>4. เปิด **Drive Activity** ดูไฟล์ `Report_Final.docx` ตอน `18:58` และสถานะซิงค์ | แต่ละจุดให้คำพึมพำสั้น 1 บรรทัดของเมย์และบันทึกสถานะลง `PlaygroundSessionState` เงียบๆ | บันทึก `self_initiated_actions` (Stealth Baseline) |
+| **เปลี่ยนฉาก → Act 2 (กลับสู่ `21:30`)** | ผู้เล่นกดปุ่ม **`เล่าต่อให้พี่มาร์ชฟัง`** ใน Panel *(ปลดล็อกเมื่อสำรวจอย่างน้อย 1 จุด หรือเปิดแชทพี่มาร์ชเมื่อพร้อม)* | ขึ้นป้ายเวลา **`ปัจจุบัน — 21:30`** แล้วเข้าสู่ช่วง Adaptive Convergence โดย **คงสถานะของที่เก็บและค่าที่ตั้งไว้บน PC 100%** | `flashback_completed = true` |
+
+---
+
+### Act 2 — กลับสู่ปัจจุบัน (`21:30`): Adaptive Convergence และเตรียมหลักฐาน (`Scene_04_Investigation_Intro.tscn`)
+- **ช่วงเวลาและบรรยากาศ:** **ปัจจุบัน (`21:30`)** แสงห้องมืดโทนเย็นตึงเครียด
+- **กติกาบทสนทนา:** คุยสั้น 2–4 บรรทัดต่อรอบ และ **เนื้อหาปรับเปลี่ยนอัตโนมัติ** ตามสิ่งที่ผู้เล่นทำจริงใน Flashback
+
+| ช่วง / เงื่อนไขสาขา | เงื่อนไขจุด Trigger | การตอบสนองของระบบและการดำเนินต่อ | Telemetry / สถานะ |
+| :--- | :--- | :--- | :--- |
+| **เมย์สรุปเหตุการณ์ที่ทำจริง** | เริ่ม Act 2 หลังป้าย `ปัจจุบัน — 21:30` จางลง | เมย์เล่าสรุปเฉพาะสิ่งที่ผู้เล่นทำไปแล้วจริงใน Flashback (`wifi_off`, `autosync_paused`, `triage_logs_checked`) | บันทึก `baseline_score` (ทำเอง vs ลืมทำ) |
+| **กรณี A: ยังกักกันไม่ครบ (`wifi_off == false` หรือ `autosync_paused == false`)** | ผู้เล่นลืมปิด Wi-Fi และ/หรือ ลืมหยุด Auto-Sync ในช่วง Flashback | พี่มาร์ชทัก **เฉพาะข้อที่ยังขาด** (2–3 บรรทัด) และเพิ่มเฉพาะข้อนั้นลง `Task` → ผู้เล่นเข้า PC ปิดให้ครบแล้วกดออก → เมย์ตอบกลับว่าปิดแล้ว → เข้าสู่กรณี B ทันที | บันทึก `guided_containment_actions` |
+| **กรณี B: กักกันเบื้องต้นครบแล้ว** | `wifi_off == true` **และ** `autosync_paused == true` | พี่มาร์ชชม/ยืนยันความพร้อม แล้วแนะให้หยิบ **โน้ตบุ๊กเต่าดำ** กับ **แฟลชไดรฟ์ `EV-01`** มาทำสำเนาหลักฐานแบบอ่านอย่างเดียว (2–3 บรรทัด) → ปลดล็อกชั้นหนังสือและโต๊ะเต่าดำ | ยืนยัน `T03` Containment |
+| **หยิบ EV-01 และทำ Read-Only Forensic Image** | 1. กด `[Space]` ที่ชั้นหนังสือ → รับ **เต่าดำ** และ **`EV-01`** (เข้าแท็บ `Items`)<br>2. กด `[Space]` ที่โต๊ะ PC ของเมย์ → สั่งสร้าง **Forensic Image** ลง `EV-01` | แสดงสถานะคัดลอกสำเร็จ และอัปเดตสถานะ `EV-01` เป็น `Read-Only Image Ready` | `ev_image_created = true` |
+| **เปลี่ยนฉาก → Scene 5** | กด `[Space]` ที่ **โน้ตบุ๊กเต่าดำ** บนโต๊ะ *(เมื่อ `ev_image_created == true`)* | เปลี่ยนฉากเข้า `Scene_05_TaoDam_Desktop.tscn` | Scene 4 → Scene 5 |
+
+---
+
+### Act 3A — Scene 5: เตรียมเครื่องแยกส่วนเต่าดำ (`Scene_05_TaoDam_Desktop.tscn`)
+- **สภาพแวดล้อม:** โน้ตบุ๊กเต่าดำออฟไลน์ (`NotebookScreen`) ไม่มีไอคอน `Phone` บนเดสก์ท็อป และไม่มีแท็บแชทบน Taskbar (กด `[Tab]` เพื่อดู Panel มือถือเมย์แทน) ปุ่มออกจากเครื่องเขียนว่า **`Exit`**
+
+| ภารกิจ (`T05`) | เงื่อนไขจุด Trigger | การตอบสนองของระบบและการดำเนินต่อ |
+| :--- | :--- | :--- |
+| **1. ตัด Wi-Fi เครื่องเต่าดำ** | กดปิด Wi-Fi ใน `ตั้งค่าระบบ > Network & Internet` หรือปุ่ม Wi-Fi มุมขวาล่าง | มุมขวาล่างเปลี่ยนเป็น `No Net` และติ๊กถูกภารกิจข้อ 1 |
+| **2. ยืนยันไม่มีบัญชีส่วนตัวผูกค้าง** | เปิด `ตั้งค่าระบบ > Accounts` แล้วกดยืนยัน | ติ๊กถูกภารกิจข้อ 2 |
+| **3. ยืนยันไม่มีไฟล์สำคัญในไดรฟ์ C:** | เปิด `ตั้งค่าระบบ > Storage (C:)` แล้วกดยืนยัน | ติ๊กถูกภารกิจข้อ 3 |
+| **เปลี่ยนฉาก → Scene 6** | ครบทั้ง 3 เงื่อนไข (`T05` สำเร็จ) | พี่มาร์ชคุยยืนยันสั้นๆ 2 บรรทัด + มอบ **โน้ต #2 (`Isolation`)** เข้าแท็บ `Items` → ปลดล็อกและเข้าสู่ `Scene_06_TaoDam_Investigation.tscn` |
+
+---
+
+### Act 3B — Scene 6: กระดานไขคดีบนเต่าดำ (`Scene_06_TaoDam_Investigation.tscn`)
+- **สภาพแวดล้อม:** โน้ตบุ๊กเต่าดำที่ **ล็อกการตั้งค่าและ Wi-Fi ถาวร (`[Forensic Lock: ACTIVE]`)** ห้ามปรับกลับเป็นออนไลน์
+- **กติกาการเรียนรู้เชิงรุก:**
+  - พี่มาร์ช Brief เปิดฉากแค่ **3 บรรทัดแล้วเงียบ**
+  - **ไม่มี Auto-Hint และไม่มีไฟกระพริบอัตโนมัติ**
+  - ผู้เล่นเปิดดู **คู่มือภาคสนาม (Forensic Field Manual)** ในแท็บ `Items`, พิมพ์ `help` ใน CMD หรือกดปุ่ม **ขอคำใบ้พี่มาร์ช 3 ระดับ** ในแท็บ `Chat` เองเมื่อติดขัด
+  - **คำถามคดี Q1, Q2, Q3 ทำสลับลำดับได้อย่างอิสระ (Non-Linear)**
+
+| คำถามคดี (Case Board) | Task ID | เงื่อนไขจุด Trigger ในแอปจริง | การตอบสนองเมื่อทำถูก / ทำผิด |
+| :--- | :--- | :--- | :--- |
+| **Q1: หลักฐานเชื่อถือได้ไหม?**<br>*(Chain of Custody)* | `T08` (`P03`) | รัน `certutil -hashfile Report_Final.docx MD5` ใน **`CMD`** ได้ค่าตรงกับ `7d4a2b6e1f0c3a8e9d5b7a1c4e2f6a8b` ใน `Evidence_Manifest.txt` | การ์ด **Q1 พลิกเป็น ✓**; หากผู้เล่นไข Q2–Q3 ครบแต่ลืม Q1 เมย์จะเตือนให้ยืนยัน Hash ก่อนเชื่อถือหลักฐาน |
+| **Q2A: เวลาที่เริ่มเกิดเหตุ** | `T06` (`P01`) | เปิด `Windows_Event_Log.txt` ใน **`Inspector`** → เลือกและกด **ปักหมุด (Flag Line)** บรรทัด `19:02:10` / `WINWORD.EXE` *(+ ช้อยส์ยืนยันเหตุผล 1 คลิก)* | ปักผิดบรรทัด → อธิบายเหตุผลสั้นๆ โดยไม่เฉลย; ถูก → บันทึกเวลาจุดเกิดเหตุ |
+| **Q2B: บัญชีผู้ส่งปลอม** | `T07` (`P02`) | เปิด `Drive_Activity.log` ใน **`Inspector`** → **Flag Line** บรรทัด `@universcity.example` / `mesasohot` *(+ ช้อยส์ยืนยัน: Typosquatting)* | ปักผิดบรรทัด → แนะให้สังเกตตัวสะกดโดเมนทีละตัว; ถูก → การ์ด **Q2 พลิกเป็น ✓** |
+| **Q3A: โครงสร้าง Macro แฝง** | `T09` (`P04`) | เปิดโครงสร้าง `Report_Final.docx` ใน **`Inspector`** → **Flag Line** บรรทัด `word/vbaProject.bin` | ปักผิด → อธิบายว่าเป็นไฟล์โครงสร้าง Word ปกติ; ถูก → ปลดล็อกเบาะแส Macro |
+| **Q3B: ถอดรหัสตัวแฝงและโหมดทำลาย** | `T10` (`P05`) & `T11` (`P06`) | ใน **`DecoderApp`**:<br>• ถอด `T2ZmaWNlX1VwZGF0ZV9IZWxwZXI=` ด้วย **Base64** → `Office_Update_Helper`<br>• ถอด `526B6c4D5256395853564246` ด้วย **HexCode** → `RklMRV9XSVBF` → กด **`↑ Use Output`** → **Base64** → `FILE_WIPE` | รองรับการก๊อปปี้ติดฟันหนูหรือทั้งบรรทัด VBA; แสดงแถบสถานะสีเขียวชัดเจน; ครบทั้งสองค่า → การ์ด **Q3 พลิกเป็น ✓** และเก็บ **โน้ต #3 (`Malware Payload`)** เข้าแท็บ `Items` |
+| **เปลี่ยนฉาก → Scene 7** | ไข Q1 + Q2 + Q3 ครบ | มี **ช่วงพักสั้นๆ 2–3 บรรทัด** เมย์และพี่มาร์ชสรุปผลคดี (`Office_Update_Helper`, `schtasks`, `FILE_WIPE`, จุดสะอาดก่อน `19:02`) → กด **`กลับห้องนอนไปกู้เครื่อง PC`** (หรือปุ่ม `Exit` → เดินไปกด `Space` ที่โต๊ะ PC) เพื่อเข้า **Scene 7** |
+
+---
+
+### Act 4A & 4B — Scene 7: ลงมือตัดวงจรใน Safe Mode และกู้คืนข้อมูล 3-2-1 (`Scene_07_Recovery.tscn`)
+- **สภาพแวดล้อม:** เครื่อง PC ของเมย์ (`DesktopScreen`) พร้อมระบบ **State-Aware Hint** (คำใบ้ปรับตามขั้นตอนย่อยที่ผู้เล่นติดอยู่จริง) และคงสถานะ Cloud Auto-Sync ปิดไว้จาก Act 2
+
+| ช่วงและ Task | เงื่อนไขจุด Trigger | เหตุและผลโต้กลับจริง & การดำเนินต่อ |
+| :--- | :--- | :--- |
+| **ช่วง 7A — Hands-on Safe Mode Cleanup (`T12` / `P07`)** | 1. **รีบูตเข้า Safe Mode:** สลับระบบเข้า **Safe Mode** (หน้าจอเปลี่ยนเป็นกรอบมืดพร้อมลายน้ำ `Safe Mode` มุมจอ)<br>2. **ปิดและลบ Scheduled Task:** เปิด **Task Scheduler** → หา `Office_Update_Helper` → กด Disable & Delete<br>3. **กักกันไฟล์มัลแวร์:** เปิดตำแหน่ง `%APPDATA%\Microsoft\Office_Update_Helper.dat` → กด Quarantine / Remove | **เห็นมัลแวร์โต้กลับจริง (Productive Failure):**<br>• ลองลบ `Helper.dat` ใน **Normal Mode** → โดนบล็อก (`Access Denied — โปรเซสกำลังทำงานอยู่!`)<br>• ลบไฟล์แต่ไม่ลบ Scheduled Task → เตือนว่า Task จะปลุกให้ทำงานซ้ำเมื่อเปิดเครื่องปกติ<br>• ลองกู้ไฟล์ GG Disk ทั้งที่ยังไม่ได้ตัดวงจร → เตือนว่าโหมด `FILE_WIPE` จะลบไฟล์ที่กู้มาซ้ำทันที<br>• ทำครบ 3 ขั้น → วงจรสีแดงดับสนิท บันทึก Telemetry `T12` และปลดล็อกช่วง 7B! |
+| **ช่วง 7B — กู้คืนไฟล์ 3-2-1 บน GG Disk (`T13` / `P08`)** | 1. เปิดแอป **`GG Disk`**<br>2. กดที่ **ไอคอนนาฬิกา (Backup / Version History)** *(กดปุ่มอื่นจะมี Toast เตือนไม่ให้สับสน)*<br>3. ตรวจสอบว่า Auto-Sync ยัง **PAUSED** → เลือกเวอร์ชันสะอาดก่อน `19:02` (**`v2: 18:55`**) → ยืนยันปลายทางกู้คืนปลอดภัยตามกฎ 3-2-1 | กู้คืนโฟลเดอร์ `งานกลุ่ม` กลับมาบน Desktop → กดเปิดโฟลเดอร์เห็นไฟล์ `Network_Diagram.png` และ `Presentation.pptx` กลับมาครบ แต่ยังขาด `Report.docx` → ปลดล็อกแอป **`MS Word`** |
+| **เปลี่ยนฉาก → ช่วง 7C (Post-test)** | ผู้เล่นเปิด **`MS Word`** หลังตรวจสอบโฟลเดอร์ที่กู้คืนแล้ว | เปิดด่าน **Visual Circuit Breaker** |
+
+---
+
+### Act 4C — Post-test แบบใหม่: Visual Circuit Breaker (`T14` / `P09` & `T15` / `P10`)
+- **รูปแบบ:** แผนผังวงจรมัลแวร์ 4–5 โหนดที่มีเส้นไฟสีแดง/เขียววิ่งเชื่อมกันแบบเห็นภาพชัดเจน (ไร้ตัวหนังสือยาว แทนที่ข้อสอบ Post-test เดิม)
+
+| ขั้นตอน / โหนด | เงื่อนไขจุด Trigger | การประเมินผลและการดำเนินต่อ |
+| :--- | :--- | :--- |
+| **ตัดวงจรมัลแวร์ทั้งระบบด้วยตัวเอง** | ผู้เล่นคลิกจัดการโหนดบนแผนผังตามลำดับเหตุและผลที่ถูกต้องโดยไม่มีพี่มาร์ชช่วย:<br>1. ตัดจุดต้นทาง (**Entry Vector:** `@universcity.example` / Macro)<br>2. สลับโหมดระบบ (**Normal Boot → Safe Mode**)<br>3. ตัดเส้น **Scheduled Task (`Office_Update_Helper`)**<br>4. กักกัน **Payload (`FILE_WIPE`)** และยืนยัน **Auto-Sync OFF**<br>5. สั่ง **Clean Restore (`< 19:02`)** | กดผิดลำดับ → เส้นไฟดีดกลับพร้อมเหตุผลสั้น 1 บรรทัดและบันทึกจุดเข้าใจผิด<br>ตัดวงจรสำเร็จ → คำนวณ **Transfer Mastery Score (`posttest_score`)** จากความแม่นยำครั้งแรก รูปแบบความผิดพลาด และเวลาคิดวิเคราะห์ → บันทึก Telemetry `T14` / `T15` → ตัดเข้า **End Credit** |
+
+---
+
+### Epilogue — End Credit (เช้าวันถัดไปหลังนำเสนองาน)
+- **จุด Trigger:** ผ่านด่าน Visual Circuit Breaker (`T14`/`T15`)
+- **การนำเสนอ:** ฝั่งซ้าย 2/3 เป็นพื้นหลังสีดำ Cinema (เครดิตจะ **เริ่มเลื่อนหลังบทสนทนาจบ**); ฝั่งขวา 1/3 เป็น Gradient Chat Pane ขอบซ้ายเบลนด์นุ่ม แสดงแชทเมย์ ↔ เมษาเช้าวันถัดไปที่เลือกบทพูดอัตโนมัติตามพัฒนาการจากตาราง **3×3 (Baseline vs. Transfer Mastery)** โดย **ไม่แสดงตัวเลขคะแนนให้ผู้เล่นเห็น**
+- **จุด Trigger จบเกม:** เครดิตเลื่อนจบ หรือผู้เล่นกดกลับ `MainMenu.tscn`
+
+---
+
+## 5. ตารางผูก Telemetry Contract และ Stealth Assessment
+
+เหตุการณ์ทั้งหมดยังคงสอดคล้องกับ Schema ใน `tests/test_analytics_contract.py` (`TelemetryManager.gd`) เพื่อไม่ให้กระทบระบบหลังบ้าน:
+
+| Task ID | Puzzle ID | ช่วงที่ทำงาน (v2.0) | Telemetry `scene_id` | ตัวชี้วัดการเรียนรู้ (Stealth Assessment) |
+| :--- | :--- | :--- | :--- | :--- |
+| `T01` | - | Act 1B (Flashback) | `Scene_02` | การสำรวจห้องและการเปิดแท็บ `Items` (`Tab`) |
+| `T02` | - | Act 1B (Flashback) | `Scene_02` | การเข้าตรวจอาการบน PC ด้วยตัวเอง (`self_initiated_actions`) |
+| `T03` | - | Act 1B / Act 2 | `Scene_02` | การกักกันก่อน vs หลังพี่มาร์ชทัก (**Baseline**) |
+| `T04` | `P00` | Act 1B Baseline | `Scene_02` | แปลงคะแนน Baseline เข้า `pretest_score` เพื่อความเข้ากันได้ |
+| `T05` | - | Scene 5 (เต่าดำ) | `Scene_04` | การตรวจสอบสภาพแวดล้อมแยกส่วน (Isolation) |
+| `T08` | `P03` | Scene 6 (Q1) | `Scene_05` | การตรวจค่า MD5 (`certutil`) + `hint_tier_reached` |
+| `T06` | `P01` | Scene 6 (Q2A) | `Scene_04` | การระบุเวลาเกิดเหตุ `19:02:10` + จำนวนครั้งที่ปักผิด |
+| `T07` | `P02` | Scene 6 (Q2B) | `Scene_04` | การจับโดเมนปลอม `@universcity.example` + จำนวนครั้งที่ปักผิด |
+| `T09` | `P04` | Scene 6 (Q3A) | `Scene_05` | การตรวจพบมาโคร `word/vbaProject.bin` |
+| `T10` | `P05` | Scene 6 (Q3B) | `Scene_05` | การถอดรหัส Base64 (`Office_Update_Helper`) |
+| `T11` | `P06` | Scene 6 (Q3B) | `Scene_05` | การถอดรหัสซ้อน 2 ชั้น Hex → Base64 (`FILE_WIPE`) |
+| `T12` | `P07` | Scene 7A (PC) | `Scene_05` | การลงมือตัดวงจร Persistence ใน Safe Mode และรูปแบบการลองผิด |
+| `T13` | `P08` | Scene 7B (PC) | `Scene_06` | การกู้คืน 3-2-1 Backup (`v2: 18:55`, Auto-Sync ปิดอยู่) |
+| `T14` | `P09` | Scene 7C (Post-test) | `Scene_06` | ความแม่นยำและลำดับเหตุผลใน Visual Circuit Breaker |
+| `T15` | `P10` | Epilogue / End Credit | `Scene_06` | สรุปความก้าวหน้า K-S-A (`posttest_score`) |
+
+---
+
+## 6. โครงสร้างโฟลเดอร์หลัก (`game_client/`)
 
 ```text
-res://
+game_client/
 |-- project.godot
 |-- autoload/
-|   |-- GlobalSettings.gd
-|   |-- InventoryManager.gd
-|   |-- TelemetryManager.gd
+|   |-- GlobalSettings.gd           # การตั้งค่าจอ เสียง SFX การลากหน้าต่าง และ OSWindowStack
+|   |-- InventoryManager.gd         # จัดการแท็บ Items/โน้ต และ PlaygroundSessionState
+|   |-- TelemetryManager.gd         # จัดการ Stealth Assessment และส่ง Telemetry
 |   `-- TelemetryNetworkAdapter.gd
-|-- analytics/
-|   |-- BaseTelemetryParam.gd
-|   |-- PuzzleTelemetryParam.gd
-|   |-- TypingTelemetryParam.gd
-|   |-- ForensicAnalysisTelemetryParam.gd
-|   |-- SequenceTelemetryParam.gd
-|   |-- OSTelemetryParam.gd
-|   |-- IncidentTelemetryParam.gd
-|   |-- RecoveryTelemetryParam.gd
-|   |-- GameplayTelemetryParam.gd
-|   |-- NarrativeTelemetryParam.gd
-|   `-- AssessmentTelemetryParam.gd
+|-- scripts/core/
+|   |-- os_window_stack.gd          # จัดการลำดับ Z-order และแท็บ Taskbar แบบ OOP
+|   `-- playground_session_state.gd # Single Source of Truth สำหรับแชท สถานะเนื้อเรื่อง และห้อง
 |-- scenes/
-|   |-- splash/SplashScreen.tscn (+ splash_screen.gd)
-|   |-- common/
-|   |   |-- player/{BasePlayer.gd, Player.gd, Player.tscn}
-|   |   `-- interact_object/{interact_object.gd, bed, bookshelf, desktop, ev_drive, lamp, note_board, notebook, plant_pot, speaker}.tscn
-|   |-- initial/{playground.tscn, playground.gd, room.tscn, note_board.tscn, note_board.gd}
-|   |-- scene_01_intro/{Scene_01_Intro.tscn, cutscene_01_intro.gd}
+|   |-- scene_01_intro/             # Cold Open + คัตซีน Flashback ติดไวรัส
 |   |-- world_scenes/
 |   |   |-- BaseWorldScene.gd
-|   |   |-- scene_02_tutorial/{Scene_02_Tutorial.tscn, scene_02_tutorial.gd}
-|   |   `-- scene_04_investigation_intro/{Scene_04_Investigation_Intro.tscn, scene_04_investigation_intro.gd}
-|   |-- scene_03_incident/{Scene_03_Incident.tscn, Scene_03_Incident.gd, background.gd}
-|   |-- scene_05_taodam_desktop/{Scene_05_TaoDam_Desktop.tscn, Scene_05_TaoDam_Desktop.gd}
-|   |-- scene_06_taodam_investigation/{Scene_06_TaoDam_Investigation.tscn, Scene_06_TaoDam_Investigation.gd}
-|   `-- scene_07_recovery/{Scene_07_Recovery.tscn, Scene_07_Recovery.gd}
+|   |   |-- scene_02_tutorial/      # ห้องนอน Playable Flashback (WASD / Space / Tab)
+|   |   `-- scene_04_investigation_intro/ # ปัจจุบัน (21:30) Adaptive Convergence
+|   |-- scene_03_incident/          # หน้าจอ PC ของเมย์ช่วง Triage / Incident
+|   |-- scene_05_taodam_desktop/    # เตรียมเครื่องแยกส่วนเต่าดำ
+|   |-- scene_06_taodam_investigation/ # กระดานไขคดีบนเต่าดำ (Non-Linear + On-Demand Hint)
+|   `-- scene_07_recovery/          # Safe Mode Cleanup + กู้ไฟล์ 3-2-1 + Visual Circuit Breaker
 |-- ui/
-|   |-- menus/{MainMenu, FloatMenu, SettingsModal, ContinueModal}.tscn (+ .gd)
-|   |-- base_classes/{BaseOverlayUI.gd, BaseOSWindow.gd, BasePuzzleUI.gd}
-|   |-- overlays/{Checklist_UI, KSA_Evaluation_UI, inventory_bar}.tscn (+ .gd)
+|   |-- icon_emotion/               # สไปรท์อารมณ์ตัวละคร (เมย์, พี่มาร์ช, เมษา)
 |   |-- os_simulation/
-|   |   |-- desktop_screen.tscn (+ desktop_screen.gd, desktop_icon.gd, desktop_window.gd)
-|   |   |-- notebook_screen.tscn [STRICTLY LOCKED]
-|   |   |-- phone_panel.tscn (+ phone_panel.gd)
-|   |   |-- phone_panel_investigation.tscn (+ phone_panel_investigation.gd)
-|   |   `-- Application/{gg_disk, downloaded_folder, ms_word, discord_app, ev_folder, inspector_app, decoder_app}.tscn (+ .gd)
-|   `-- puzzles/
-|       |-- {BaseClickSelectPuzzle, BaseDecoderPuzzle, BaseSequencePuzzle, BaseFormPuzzle}.gd
-|       |-- Puzzle_Typing_Game.tscn (+ typing_game.gd)
-|       |-- Puzzle_Hash_Verify.tscn (+ hash_verify_puzzle.gd)
-|       |-- Puzzle_Event_Log.tscn (+ event_log_puzzle.gd)
-|       |-- Puzzle_Drive_History.tscn (+ drive_history_puzzle.gd)
-|       |-- Puzzle_File_Structure.tscn (+ macro_structure_puzzle.gd)
-|       |-- Puzzle_Decoder.tscn (+ decoder_puzzle.gd)
-|       |-- Puzzle_Persistence_Order.tscn (+ persistence_order_puzzle.gd)
-|       |-- Puzzle_321_Backup.tscn (+ backup_recovery_puzzle.gd)
-|       `-- Puzzle_Last_Boss_Summary.tscn (+ incident_report_puzzle.gd)
+|   |   |-- desktop_screen.tscn (+ desktop_screen.gd)
+|   |   |-- notebook_screen.tscn    # [ห้ามแก้โครงสร้างโหนด — แก้เฉพาะสไตล์/ขนาดแบบจำกัด]
+|   |   |-- phone_panel.gd / phone_panel_investigation.gd / phone_panel_taodam.gd
+|   |   `-- Application/{gg_disk, downloaded_folder, ms_word, discord_app, ev_folder, inspector_app, decoder_app, terminal, taodam_settings_app}
+|   `-- puzzles/                    # คลาส Puzzle และคอมโพเนนต์ Drag & Drop
 `-- assets/
 ```
 
-## Source Documents
+---
+
+## 7. ข้อบังคับการพัฒนาและการทดสอบ (Guardrails & Verification)
+
+1. **ไฟล์อ่อนไหว (`notebook_screen.tscn`):** อนุญาตให้ปรับแก้เฉพาะสไตล์ ขนาด และ `theme_type_variation` เท่านั้น ห้ามรื้อโครงสร้างโหนด เปลี่ยนชื่อโหนด เปลี่ยน `unique_id` หรือตัด Signal เดิม
+2. **Path แบบ Case-Sensitive:** ใช้ชื่อโฟลเดอร์ตัวพิมพ์เล็กเสมอใน `res://` (เช่น `res://scenes/...` ห้ามใช้ `res://Scenes/...`)
+3. **การทดสอบ Telemetry Contract:** ก่อนจบงานทุกครั้งต้องรันคำสั่งทดสอบให้ผ่านครบ:
+
+```bash
+PYTHONPATH=. .venv/bin/pytest tests/test_analytics_contract.py -v
+```
+
+## 8. เอกสารอ้างอิงในโปรเจกต์
 
 - [Abstract Alignment Plan](docs/Abstract_Alignment_Plan.md)
 - [Telemetry & Assessment Metrics Analysis](docs/Telemetry_Metrics_Analysis.md)
