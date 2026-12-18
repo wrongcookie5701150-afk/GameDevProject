@@ -299,7 +299,7 @@ func preload_scene_async(scene_path: String) -> void:
 	if _preloaded_scene_requests.has(scene_path):
 		return
 	if ResourceLoader.exists(scene_path):
-		var err: Error = ResourceLoader.load_threaded_request(scene_path, "", true)
+		var err: Error = ResourceLoader.load_threaded_request(scene_path, "", false)
 		if err == OK:
 			_preloaded_scene_requests[scene_path] = true
 
@@ -314,12 +314,7 @@ func change_scene_preloaded(tree: SceneTree, scene_path: String) -> Error:
 			_preloaded_scene_requests.erase(scene_path)
 			if packed:
 				return tree.change_scene_to_packed(packed)
-		elif status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			var packed := ResourceLoader.load_threaded_get(scene_path) as PackedScene
-			_preloaded_scene_requests.erase(scene_path)
-			if packed:
-				return tree.change_scene_to_packed(packed)
-		else:
+		elif status != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			_preloaded_scene_requests.erase(scene_path)
 	return tree.change_scene_to_file(scene_path)
 

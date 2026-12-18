@@ -24,7 +24,10 @@ radius = 16.0
 [node name="LampOn" type="StaticBody2D" unique_id=905537924]
 script = ExtResource("1_yxsak")
 object_id = "lamp"
-prompt_message = "Press Space to toggle the lamp"
+prompt_message = "กด [Space] เปิด/ปิดโคมไฟ"
+is_breather_prop = true
+breather_kind = "lamp"
+bark_lines = PackedStringArray("เปิดโคมไฟแล้ว แสงอุ่นขึ้นเยอะเลย", "ปิดโคมไฟพักสายตาสักแป๊บดีกว่า")
 metadata/_custom_type_script = "uid://cwxxhmrowhlrq"
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1964538242]

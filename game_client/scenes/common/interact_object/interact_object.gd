@@ -17,10 +17,17 @@ signal player_left(object: InteractObject, player: Node2D)
 @export var item_description: String = ""
 @export var hide_on_pickup: bool = false
 
+@export_group("Breather Prop (v2.0)")
+@export var is_breather_prop: bool = false
+@export var breather_kind: String = ""
+@export var bark_lines: PackedStringArray = PackedStringArray()
+@export var locks_movement: bool = false
+
 @onready var interaction_area: Area2D = $InteractionArea
 
 var _is_player_nearby: bool = false
 var _nearby_players: Dictionary = {}
+var _bark_index: int = 0
 
 func _ready() -> void:
 	# Connect both body and area detection for maximum compatibility
@@ -49,6 +56,21 @@ func interact() -> void:
 					interaction_area.collision_layer = 0
 
 	interaction_requested.emit(self)
+
+func get_next_bark() -> String:
+	if bark_lines.is_empty():
+		return ""
+	var line: String = bark_lines[_bark_index % bark_lines.size()]
+	_bark_index = (_bark_index + 1) % bark_lines.size()
+	return line
+
+func set_lamp_visual(lit: bool) -> void:
+	if has_node("Sprite2D"):
+		$Sprite2D.modulate = Color(1.06, 0.94, 0.58, 1.0) if lit else Color(0.52, 0.56, 0.64, 1.0)
+
+func set_speaker_visual(playing: bool) -> void:
+	if has_node("Sprite2D"):
+		$Sprite2D.modulate = Color(0.94, 1.02, 1.06, 1.0) if playing else Color(0.74, 0.78, 0.84, 1.0)
 
 func _on_body_entered(body: Node2D) -> void:
 	if body is BasePlayer or body is CharacterBody2D:

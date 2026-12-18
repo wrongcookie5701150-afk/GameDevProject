@@ -25,6 +25,11 @@ size = Vector2(14, 16)
 
 [node name="PlantPot" type="StaticBody2D" unique_id=2070715804]
 script = ExtResource("1_yyncv")
+object_id = "plant_pot"
+prompt_message = "กด [Space] ดูต้นไม้เล็กๆ ข้างห้อง"
+is_breather_prop = true
+breather_kind = "plant_pot"
+bark_lines = PackedStringArray("เจ้าต้นไม้มุมห้องยังเขียวสดใสอยู่เลย", "พักหายใจลึกๆ แล้วค่อยคิดทีละขั้นนะเมย์", "โชคดีที่รดน้ำไว้เมื่อเช้า อย่างน้อยต้นไม้ก็ยังสบายดี")
 metadata/_custom_type_script = "uid://cwxxhmrowhlrq"
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=521891757]

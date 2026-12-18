@@ -2509,6 +2509,28 @@ physics_layer_0/collision_layer = 1
 sources/1 = SubResource("TileSetAtlasSource_nfrpb")
 sources/0 = SubResource("TileSetAtlasSource_gkney")
 
+[sub_resource type="Gradient" id="Gradient_room_light"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_room_light"]
+gradient = SubResource("Gradient_room_light")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_room_shadow"]
+colors = PackedColorArray(0.02, 0.03, 0.06, 0.48, 0.02, 0.03, 0.06, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_room_shadow"]
+gradient = SubResource("Gradient_room_shadow")
+width = 64
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
 [node name="Room" type="Node2D" unique_id=1668373968]
 scale = Vector2(2, 2)
 
@@ -2565,3 +2587,65 @@ position = Vector2(302, 91)
 [node name="Book" parent="InteractObject" unique_id=1389066907 instance=ExtResource("12_5ah48")]
 position = Vector2(352, 133)
 scale = Vector2(0.5, 0.5)
+
+[node name="RoomMoodModulate" type="CanvasModulate" parent="." unique_id=911000101]
+color = Color(0.84, 0.78, 0.72, 1)
+
+[node name="RoomShadows" type="Node2D" parent="." unique_id=911000102]
+z_index = 1
+
+[node name="BedShadow" type="Sprite2D" parent="RoomShadows" unique_id=911000103]
+position = Vector2(48, 186)
+scale = Vector2(1.4, 0.75)
+texture = SubResource("GradientTexture2D_room_shadow")
+
+[node name="DesktopShadow" type="Sprite2D" parent="RoomShadows" unique_id=911000104]
+position = Vector2(204, 124)
+scale = Vector2(0.95, 0.45)
+texture = SubResource("GradientTexture2D_room_shadow")
+
+[node name="BookShelfShadow" type="Sprite2D" parent="RoomShadows" unique_id=911000105]
+position = Vector2(400, 136)
+scale = Vector2(1.15, 0.55)
+texture = SubResource("GradientTexture2D_room_shadow")
+
+[node name="PlantPotShadow" type="Sprite2D" parent="RoomShadows" unique_id=911000106]
+position = Vector2(433, 246)
+scale = Vector2(0.5, 0.35)
+texture = SubResource("GradientTexture2D_room_shadow")
+
+[node name="LampShadow" type="Sprite2D" parent="RoomShadows" unique_id=911000107]
+position = Vector2(120, 121)
+scale = Vector2(0.4, 0.25)
+texture = SubResource("GradientTexture2D_room_shadow")
+
+[node name="SpeakerShadow" type="Sprite2D" parent="RoomShadows" unique_id=911000108]
+position = Vector2(163, 118)
+scale = Vector2(0.35, 0.22)
+texture = SubResource("GradientTexture2D_room_shadow")
+
+[node name="Lighting" type="Node2D" parent="." unique_id=911000109]
+
+[node name="DesktopLight" type="PointLight2D" parent="Lighting" unique_id=911000110]
+position = Vector2(204, 96)
+color = Color(0.56, 0.84, 1, 1)
+energy = 0.78
+range_item_cull_mask = 31
+texture = SubResource("GradientTexture2D_room_light")
+texture_scale = 1.6
+
+[node name="LampLight" type="PointLight2D" parent="Lighting" unique_id=911000111]
+position = Vector2(120, 108)
+color = Color(1, 0.78, 0.44, 1)
+energy = 1.05
+range_item_cull_mask = 31
+texture = SubResource("GradientTexture2D_room_light")
+texture_scale = 2.0
+
+[node name="WindowLight" type="PointLight2D" parent="Lighting" unique_id=911000112]
+position = Vector2(334, 76)
+color = Color(1, 0.75, 0.48, 1)
+energy = 0.55
+range_item_cull_mask = 31
+texture = SubResource("GradientTexture2D_room_light")
+texture_scale = 2.2
