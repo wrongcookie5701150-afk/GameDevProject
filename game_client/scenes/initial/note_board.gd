@@ -105,6 +105,14 @@ func _ready() -> void:
 	if modal_confirm_btn and not modal_confirm_btn.pressed.is_connected(close_inspect_modal):
 		modal_confirm_btn.pressed.connect(close_inspect_modal)
 	
+	if title_label:
+		title_label.text = "กระดานเบาะแส & องค์ความรู้ (NoteBoard)"
+		title_label.grow_horizontal = Control.GROW_DIRECTION_END
+		title_label.offset_left = 10.0
+		title_label.offset_right = -168.0
+		title_label.clip_text = true
+		title_label.add_theme_font_size_override("font_size", 11)
+	
 	_collect_postit_nodes()
 	_connect_postits()
 	refresh_board_notes()

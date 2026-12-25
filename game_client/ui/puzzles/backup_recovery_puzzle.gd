@@ -59,6 +59,7 @@ func _ready() -> void:
 	hint_tier_1 = "ก่อนกู้คืน ต้องกดระงับ Auto-Sync เพื่อไม่ให้ระบบคลาวด์ซิงค์ไฟล์เสียหายมาทับไฟล์ดี"
 	hint_tier_2 = "เลือกจุดเวลาสะอาด v2 (18:55 น.) ก่อนเปิดไฟล์ปลอม (19:02) และกู้คืนลง External Drive แยกต่างหากตามกฎ 3-2-1"
 	hint_tier_3 = "กดปุ่ม 'ระงับ Auto-Sync' -> เลือกเวอร์ชัน v2 (18:55) -> เลือกปลายทาง Separate external recovery drive -> ติ๊กถูกกฎ 3-2-1 แล้วเริ่มกู้คืน"
+	idle_highlight_seconds = 0.0
 	super._ready()
 
 	_setup_version_list()
@@ -74,8 +75,24 @@ func _ready() -> void:
 			_update_321_badges()
 		)
 
+	_sync_auto_sync_from_session_state()
 	_update_auto_sync_ui()
 	_update_321_badges()
+
+
+func start_puzzle() -> void:
+	super.start_puzzle()
+	_sync_auto_sync_from_session_state()
+	_update_auto_sync_ui()
+
+
+func _sync_auto_sync_from_session_state() -> void:
+	var inv := get_node_or_null("/root/InventoryManager")
+	if inv and "playground_state" in inv and inv.playground_state:
+		var st: Object = inv.playground_state
+		var paused_self: bool = st.has_method("has_self_initiated_action") and st.call("has_self_initiated_action", "autosync_paused") == true
+		var paused_guided: bool = "guided_containment_actions" in st and st.guided_containment_actions.get("autosync_paused", false) == true
+		_is_auto_sync_active = not (paused_self or paused_guided)
 
 	# Defer fit-content sizing until after container width settles (prevents wrapped labels inflating height)
 	call_deferred("_fit_window_to_content")

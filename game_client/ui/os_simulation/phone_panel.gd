@@ -639,19 +639,25 @@ func play_task_chime() -> void:
 	if _chime_player and _chime_player.stream:
 		_chime_player.play()
 
-func _input(event: InputEvent) -> void:
+func _is_blocked_by_modal() -> bool:
 	if get_tree().paused:
-		return
+		return true
 	var p_node: Node = get_parent()
 	if p_node:
-		var eval_node := p_node.get_node_or_null("KSA_Evaluation_UI") as CanvasItem
-		if eval_node and eval_node.visible:
-			return
+		for modal_name: String in ["KSA_Evaluation_UI", "VisualCircuitBreakerPuzzle", "Puzzle_Last_Boss_Summary"]:
+			var modal_node := p_node.get_node_or_null(modal_name) as CanvasItem
+			if modal_node and modal_node.visible:
+				return true
 	var cur_scene := get_tree().current_scene
 	if cur_scene:
 		var nb := cur_scene.find_child("NoteBoard", true, false) as Control
 		if nb and nb.visible:
-			return
+			return true
+	return false
+
+func _input(event: InputEvent) -> void:
+	if _is_blocked_by_modal():
+		return
 	var focused: Control = get_viewport().gui_get_focus_owner()
 	if focused is LineEdit or focused is TextEdit:
 		return
@@ -663,6 +669,8 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _is_blocked_by_modal():
+		return
 	var focused: Control = get_viewport().gui_get_focus_owner()
 	if focused is LineEdit or focused is TextEdit:
 		return

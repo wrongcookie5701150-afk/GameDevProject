@@ -53,6 +53,17 @@ func _ready() -> void:
 	_network_adapter.request_completed.connect(_on_request_completed)
 	_network_adapter.request_failed.connect(_on_request_failed)
 
+func reset_session() -> void:
+	session_id = _generate_uuid()
+	current_player_cluster = "Beginner"
+	is_adaptive_hint_enabled = false
+	current_difficulty_multiplier = 1.0
+	active_timers.clear()
+	puzzle_submission_history.clear()
+	pretest_score = -1
+	posttest_score = -1
+	session_task_records.clear()
+
 func start_task_timer(task_id: String) -> void:
 	active_timers[task_id] = Time.get_ticks_msec()
 

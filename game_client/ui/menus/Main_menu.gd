@@ -43,7 +43,14 @@ func _connect_signals() -> void:
 		settings_modal.language_changed.connect(_on_language_changed)
 
 func _on_start_button_pressed() -> void:
-	# Reset game session state and launch Scene 1 Cutscene
+	# Reset game session state cleanly so replay / New Game starts fresh
+	var inv := get_node_or_null("/root/InventoryManager")
+	if inv and inv.has_method("clear"):
+		inv.call("clear")
+	var tm := get_node_or_null("/root/TelemetryManager")
+	if tm and tm.has_method("reset_session"):
+		tm.call("reset_session")
+	PhonePanelController.saved_view_mode = "chat"
 	if ResourceLoader.exists(INTRO_SCENE_PATH):
 		var change_result: Error = get_tree().change_scene_to_file(INTRO_SCENE_PATH)
 		if change_result != OK:

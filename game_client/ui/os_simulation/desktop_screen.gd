@@ -12,6 +12,7 @@ const FONT_PIXEL: FontFile = preload("res://assets/fonts/Press_Start_2P/PressSta
 
 signal wifi_toggled(is_connected: bool)
 signal closed()
+signal safe_mode_changed(enabled: bool)
 
 # Desktop & window containers
 var icons_container: MarginContainer
@@ -60,8 +61,10 @@ var _toast_id: int = 0
 # State
 var is_wifi_connected: bool = true
 var is_ransomware_triggered: bool = false
+var is_safe_mode: bool = false
 var story_time_string: String = "19:02"
 var is_folder_downloaded: bool = false
+var _safe_mode_watermark: Label = null
 
 # Taskbar tab styles
 var _tab_style_active: StyleBoxFlat
@@ -570,6 +573,37 @@ func _input(event: InputEvent) -> void:
 func _update_clock() -> void:
 	if clock_label:
 		clock_label.text = story_time_string
+
+
+func set_safe_mode(enabled: bool) -> void:
+	is_safe_mode = enabled
+	var wp := get_node_or_null("Wallpaper") as CanvasItem
+	if wp:
+		wp.modulate = Color(0.20, 0.24, 0.34, 1.0) if enabled else Color(1.0, 1.0, 1.0, 1.0)
+	if enabled:
+		if not is_instance_valid(_safe_mode_watermark):
+			_safe_mode_watermark = Label.new()
+			_safe_mode_watermark.name = "SafeModeWatermark"
+			_safe_mode_watermark.text = "SAFE MODE — Diagnostic Services Only (Malware Helper Stopped)"
+			_safe_mode_watermark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_safe_mode_watermark.z_index = 2
+			_safe_mode_watermark.anchor_left = 1.0
+			_safe_mode_watermark.anchor_right = 1.0
+			_safe_mode_watermark.anchor_top = 1.0
+			_safe_mode_watermark.anchor_bottom = 1.0
+			_safe_mode_watermark.offset_left = -470.0
+			_safe_mode_watermark.offset_right = -14.0
+			_safe_mode_watermark.offset_top = -64.0
+			_safe_mode_watermark.offset_bottom = -42.0
+			_safe_mode_watermark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			_safe_mode_watermark.add_theme_font_override("font", FONT_MONO)
+			_safe_mode_watermark.add_theme_font_size_override("font_size", 11)
+			_safe_mode_watermark.add_theme_color_override("font_color", Color(0.95, 0.84, 0.42, 0.90))
+			add_child(_safe_mode_watermark)
+		_safe_mode_watermark.show()
+	elif is_instance_valid(_safe_mode_watermark):
+		_safe_mode_watermark.hide()
+	safe_mode_changed.emit(enabled)
 
 func _toggle_start_menu() -> void:
 	if start_menu_popup:

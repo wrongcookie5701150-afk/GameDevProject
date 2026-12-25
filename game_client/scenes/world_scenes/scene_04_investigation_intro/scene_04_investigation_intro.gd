@@ -127,7 +127,7 @@ func _ready() -> void:
 				phone_panel.set_task_completed("make_image", true)
 				phone_panel.set_task_completed("open_taodam", true)
 			if phone_panel.has_method("add_task"):
-				phone_panel.add_task("pin_notes", "นำโน้ตความรู้ทั้ง 3 แผ่นไปแปะที่ NoteBoard [Spacebar]", false)
+				phone_panel.add_task("pin_notes", "นำโน้ตความรู้ในกระเป๋าไปแปะที่ NoteBoard [Spacebar]", false)
 				phone_panel.add_task("recover_pc", "เดินไปที่เครื่อง PC ของเมย์ [Spacebar] เพื่อกู้คืนข้อมูล", false)
 		_refresh_objective_text()
 	elif inv and inv.has_method("has_item") and inv.has_item("ev_drive"):
@@ -485,7 +485,7 @@ func _on_interactable_approached(object: InteractObject, _p: Node2D) -> void:
 					object_detail.text = "PC ของเมย์: ทำ Forensic Image เสร็จแล้ว ไปที่เต่าดำได้เลย"
 			"note_board":
 				if inv_chk and "investigation_phase" in inv_chk and inv_chk.investigation_phase == 2:
-					object_detail.text = "NoteBoard: กด [Spacebar] เพื่อแปะโน้ตทั้ง 3 แผ่นและทบทวนความรู้"
+					object_detail.text = "NoteBoard: กด [Spacebar] เพื่อแปะโน้ตความรู้และทบทวนเบาะแส"
 				else:
 					object_detail.text = "NoteBoard: กระดานสรุปเบาะแส & องค์ความรู้"
 			_:
@@ -939,7 +939,7 @@ func _refresh_objective_text() -> void:
 				has_notes = true
 				break
 		if has_notes:
-			status_label.text = "     ภารกิจ: นำโน้ตความรู้ทั้ง 3 แผ่นในกระเป๋าไปแปะที่ NoteBoard [Spacebar]\n           - จากนั้นไปที่เครื่อง PC ของเมย์ เพื่อทำการกู้คืนข้อมูล"
+			status_label.text = "     ภารกิจ: นำโน้ตความรู้ในกระเป๋าไปแปะที่ NoteBoard [Spacebar]\n           - จากนั้นไปที่เครื่อง PC ของเมย์ เพื่อทำการกู้คืนข้อมูล"
 		else:
 			status_label.text = "     ภารกิจ: เดินไปที่เครื่อง PC ของเมย์ [Spacebar]\n           - เพื่อทำการกู้คืนข้อมูลและจัดทำรายงาน (Scene 7)"
 		return

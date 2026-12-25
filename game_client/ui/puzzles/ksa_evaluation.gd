@@ -99,7 +99,23 @@ func _process(delta: float) -> void:
 func validate_answer(answer: Variant) -> bool:
 	return bool(answer)
 
+func _sync_scores_from_session_state() -> void:
+	var inv: Node = get_node_or_null("/root/InventoryManager")
+	var st: Object = inv.playground_state if (inv and "playground_state" in inv) else null
+	if st == null:
+		return
+	if TelemetryManager.pretest_score < 0:
+		var base_val: int = 0
+		if st.has_method("get_baseline_score"):
+			base_val = int(st.call("get_baseline_score"))
+		elif "pretest_score" in st:
+			base_val = int(st.pretest_score)
+		TelemetryManager.pretest_score = clampi(base_val, 0, 10)
+	if TelemetryManager.posttest_score < 0 and "posttest_score" in st:
+		TelemetryManager.posttest_score = clampi(int(st.posttest_score), 0, 10)
+
 func get_submission_metrics() -> Dictionary:
+	_sync_scores_from_session_state()
 	var summary: Dictionary = TelemetryManager.get_assessment_summary()
 	return {
 		"knowledge_score": int(summary.get("knowledge_score", 0)),
@@ -717,6 +733,7 @@ func _reset_cinema_sequence() -> void:
 		_credit_scroll.scroll_vertical = 0
 
 func _refresh_results() -> void:
+	_sync_scores_from_session_state()
 	var summary: Dictionary = TelemetryManager.get_assessment_summary()
 	var pre_score: int = int(summary.get("pretest_score", 0))
 	var post_score: int = int(summary.get("posttest_score", 0))

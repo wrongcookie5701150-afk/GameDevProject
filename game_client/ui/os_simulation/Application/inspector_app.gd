@@ -8,6 +8,7 @@ signal closed()
 signal puzzle_shortcut_requested(task_key: String)
 signal file_inspected(file_key: String)
 signal evidence_line_flagged(file_key: String, line_index: int, line_text: String)
+signal reason_choice_selected(choice_key: String, selected_id: String)
 
 const FONT_MONO: FontFile = preload("res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf")
 const FONT_THAI: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
@@ -821,6 +822,10 @@ var _interactive_list: ItemList = null
 var _forensic_status_lbl: Label = null
 var _flag_line_btn: Button = null
 var _flagged_lines: Dictionary = {} # file_key -> Array[int]
+var _reason_panel: PanelContainer = null
+var _reason_question_lbl: Label = null
+var _reason_btns_box: VBoxContainer = null
+var _active_reason_key: String = ""
 
 func _ensure_interactive_pane() -> void:
 	if _interactive_pane and is_instance_valid(_interactive_pane):
@@ -873,6 +878,40 @@ func _ensure_interactive_pane() -> void:
 	bar.name = "ForensicFlagBar"
 	bar.add_theme_constant_override("separation", 8)
 	_interactive_pane.add_child(bar)
+
+	_reason_panel = PanelContainer.new()
+	_reason_panel.name = "ReasonConfirmationPanel"
+	_reason_panel.visible = false
+	var rp_sb := StyleBoxFlat.new()
+	rp_sb.bg_color = Color(0.08, 0.12, 0.20, 0.98)
+	rp_sb.border_width_left = 1
+	rp_sb.border_width_top = 1
+	rp_sb.border_width_right = 1
+	rp_sb.border_width_bottom = 1
+	rp_sb.border_color = Color(0.32, 0.66, 0.96, 0.92)
+	rp_sb.corner_radius_top_left = 5
+	rp_sb.corner_radius_top_right = 5
+	rp_sb.corner_radius_bottom_left = 5
+	rp_sb.corner_radius_bottom_right = 5
+	rp_sb.content_margin_left = 8.0
+	rp_sb.content_margin_right = 8.0
+	rp_sb.content_margin_top = 6.0
+	rp_sb.content_margin_bottom = 6.0
+	_reason_panel.add_theme_stylebox_override("panel", rp_sb)
+	var rp_vb := VBoxContainer.new()
+	rp_vb.add_theme_constant_override("separation", 4)
+	_reason_panel.add_child(rp_vb)
+	_reason_question_lbl = Label.new()
+	_reason_question_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_reason_question_lbl.add_theme_font_override("font", FONT_THAI)
+	_reason_question_lbl.add_theme_font_size_override("font_size", 10)
+	_reason_question_lbl.add_theme_color_override("font_color", Color(0.56, 0.86, 1.0, 1.0))
+	rp_vb.add_child(_reason_question_lbl)
+	_reason_btns_box = VBoxContainer.new()
+	_reason_btns_box.add_theme_constant_override("separation", 3)
+	rp_vb.add_child(_reason_btns_box)
+	_interactive_pane.add_child(_reason_panel)
+	_interactive_pane.move_child(_reason_panel, bar.get_index())
 
 	_forensic_status_lbl = Label.new()
 	_forensic_status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -948,8 +987,79 @@ func show_forensic_status(msg: String, is_success: bool) -> void:
 			Color(0.45, 0.96, 0.60, 1.0) if is_success else Color(1.0, 0.62, 0.48, 1.0)
 		)
 
+
+func show_reason_choice(choice_key: String, question_text: String, options: Array) -> void:
+	_ensure_interactive_pane()
+	if not is_instance_valid(_reason_panel) or not is_instance_valid(_reason_btns_box):
+		return
+	_active_reason_key = choice_key
+	if is_instance_valid(_reason_question_lbl):
+		_reason_question_lbl.text = question_text
+	for ch in _reason_btns_box.get_children():
+		_reason_btns_box.remove_child(ch)
+		ch.queue_free()
+	var opt_sb := StyleBoxFlat.new()
+	opt_sb.bg_color = Color(0.14, 0.20, 0.30, 1.0)
+	opt_sb.border_width_left = 1
+	opt_sb.border_width_top = 1
+	opt_sb.border_width_right = 1
+	opt_sb.border_width_bottom = 1
+	opt_sb.border_color = Color(0.32, 0.46, 0.68, 0.9)
+	opt_sb.corner_radius_top_left = 4
+	opt_sb.corner_radius_top_right = 4
+	opt_sb.corner_radius_bottom_left = 4
+	opt_sb.corner_radius_bottom_right = 4
+	opt_sb.content_margin_left = 8.0
+	opt_sb.content_margin_right = 8.0
+	opt_sb.content_margin_top = 3.0
+	opt_sb.content_margin_bottom = 3.0
+	var opt_hov := opt_sb.duplicate() as StyleBoxFlat
+	opt_hov.bg_color = Color(0.20, 0.32, 0.50, 1.0)
+	opt_hov.border_color = Color(0.55, 0.85, 1.0, 1.0)
+	for opt: Dictionary in options:
+		var oid: String = str(opt.get("id", ""))
+		var olabel: String = str(opt.get("label", oid))
+		var b := Button.new()
+		b.name = "ReasonOpt_" + oid
+		b.text = olabel
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.add_theme_font_override("font", FONT_THAI_REG)
+		b.add_theme_font_size_override("font_size", 10)
+		b.add_theme_stylebox_override("normal", opt_sb)
+		b.add_theme_stylebox_override("hover", opt_hov)
+		b.add_theme_stylebox_override("pressed", opt_hov)
+		b.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0, 1.0))
+		b.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
+		var captured_key: String = choice_key
+		var captured_id: String = oid
+		b.pressed.connect(func() -> void:
+			reason_choice_selected.emit(captured_key, captured_id)
+		)
+		_reason_btns_box.add_child(b)
+	_reason_panel.show()
+
+
+func hide_reason_choice() -> void:
+	_active_reason_key = ""
+	if is_instance_valid(_reason_panel):
+		_reason_panel.hide()
+
+
+func is_reason_choice_active(choice_key: String = "") -> bool:
+	if not is_instance_valid(_reason_panel) or not _reason_panel.visible:
+		return false
+	return choice_key.is_empty() or _active_reason_key == choice_key
+
+
+func get_active_file_key() -> String:
+	return _current_file_key
+
 func _update_shortcuts_for_key(key: String) -> void:
 	_current_file_key = key
+	hide_reason_choice()
 	if is_instance_valid(_shortcut_bar):
 		_shortcut_bar.hide()
 

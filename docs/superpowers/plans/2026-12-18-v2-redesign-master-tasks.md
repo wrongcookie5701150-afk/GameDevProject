@@ -91,7 +91,7 @@
 
 ## Phase 3 — Scene 6: Active Detective Case Board & On-Demand Hints
 
-### [ ] `V2-09` เปลี่ยน Scene 6 เป็น Non-Linear Case Board 3 คำถาม (Q1–Q3) + ย้าย T12 ออก
+### [x] `V2-09` เปลี่ยน Scene 6 เป็น Non-Linear Case Board 3 คำถาม (Q1–Q3) + ย้าย T12 ออก
 - **เป้าหมาย:** ให้ผู้เล่นสืบสวน Q1 (Hash), Q2 (Event + Drive Log), Q3 (Macro + Decoder) สลับลำดับได้อย่างอิสระ และจบ Scene 6 ด้วยช่วงพักสั้นๆ 2–3 บรรทัดก่อนไป Scene 7
 - **ไฟล์เป้าหมาย:** `game_client/scenes/scene_06_taodam_investigation/Scene_06_TaoDam_Investigation.gd`, `game_client/ui/os_simulation/phone_panel_taodam.gd`, `game_client/ui/os_simulation/Application/inspector_app.gd`
 - **จุด Trigger & เงื่อนไขผ่าน:**
@@ -101,7 +101,7 @@
   - หากทำ Q2–Q3 ครบแต่ข้าม Q1 → เมย์เตือนเรื่อง Chain of Custody ให้เช็ก Hash ก่อนปิดคดี
   - ครบทั้ง 3 คำถาม → แสดง Case Progress 3/3 + ช่วงคุยพักสั้น 2–3 บรรทัด → ปลดล็อกกลับห้องนอนไป Scene 7
 
-### [ ] `V2-10` ตัด Auto-Hint/ไฟกระพริบ + เพิ่ม Forensic Field Manual & ปุ่มขอคำใบ้ 3 ระดับ
+### [x] `V2-10` ตัด Auto-Hint/ไฟกระพริบ + เพิ่ม Forensic Field Manual & ปุ่มขอคำใบ้ 3 ระดับ
 - **เป้าหมาย:** หยุดการจับมือทำ ให้ผู้เล่นอ่านคู่มือประยุกต์เอง หรือกดขอคำใบ้เองพร้อมเก็บ `hint_tier_reached`
 - **ไฟล์เป้าหมาย:** `game_client/scenes/scene_06_taodam_investigation/Scene_06_TaoDam_Investigation.gd`, `game_client/ui/os_simulation/phone_panel_taodam.gd`, `game_client/autoload/InventoryManager.gd`
 - **จุด Trigger & เงื่อนไขผ่าน:**
@@ -113,7 +113,7 @@
 
 ## Phase 4 — Scene 7A Safe Mode Cleanup + State-Aware Hint + Visual Circuit Breaker
 
-### [ ] `V2-11` สร้าง Scene 7A: Hands-on Safe Mode Persistence Cleanup (`T12`)
+### [x] `V2-11` สร้าง Scene 7A: Hands-on Safe Mode Persistence Cleanup (`T12`)
 - **เป้าหมาย:** เปลี่ยน Persistence จากการเรียงข้อความ 7 ข้อ เป็นการลงมือจัดการจริงบน PC ของเมย์ที่เห็นมัลแวร์โต้กลับเมื่อทำผิดลำดับ
 - **ไฟล์เป้าหมาย:** `game_client/scenes/scene_07_recovery/Scene_07_Recovery.gd`, แอปย่อยใหม่ `game_client/ui/os_simulation/Application/task_scheduler_app.gd` และระบบ Safe Mode บน `desktop_screen.gd`
 - **จุด Trigger & เงื่อนไขผ่าน:**
@@ -123,14 +123,14 @@
   - เปิด **Task Scheduler** → Disable & Delete `Office_Update_Helper`
   - กักกัน/ลบ `Office_Update_Helper.dat` → วงจรสีแดงดับสนิท → บันทึก Telemetry `T12` และปลดล็อก Scene 7B (GG Disk Restore)
 
-### [ ] `V2-12` ปรับปรุง Scene 7B: State-Aware On-Demand Hint สำหรับ GG Disk 3-2-1 Recovery (`T13`)
+### [x] `V2-12` ปรับปรุง Scene 7B: State-Aware On-Demand Hint สำหรับ GG Disk 3-2-1 Recovery (`T13`)
 - **เป้าหมาย:** แก้ปัญหา Feedback ที่คำใบ้ใน Scene 7 ไม่ตอบสนองตามความก้าวหน้าจริง
 - **ไฟล์เป้าหมาย:** `game_client/scenes/scene_07_recovery/Scene_07_Recovery.gd`, `game_client/ui/os_simulation/Application/gg_disk.gd`
 - **จุด Trigger & เงื่อนไขผ่าน:**
   - ปุ่มขอคำใบ้ตรวจสถานะย่อยจริง: (1) ยังไม่ได้จบ Safe Mode Cleanup → (2) ยังไม่ได้เปิด GG Disk → (3) เปิด GG Disk แล้วแต่ยังไม่กดไอคอนนาฬิกา → (4) อยู่หน้า Backup แต่ยังไม่เลือกเวอร์ชัน `v2: 18:55` → (5) กู้คืนแล้วแต่ยังไม่เปิดโฟลเดอร์/MS Word
   - คำใบ้ตอบตรงจุดที่ติดอยู่ 100%
 
-### [ ] `V2-13` สร้าง Post-test ใหม่: Visual Circuit Breaker (`T14` / `T15`)
+### [x] `V2-13` สร้าง Post-test ใหม่: Visual Circuit Breaker (`T14` / `T15`)
 - **เป้าหมาย:** แทนที่ข้อสอบ Post-test ยาวๆ ด้วยด่านแผนผังวงจรมัลแวร์ 4–5 โหนดแบบโต้ตอบเพื่อวัด Transfer of Learning โดยไม่ล้า
 - **ไฟล์เป้าหมาย:** `game_client/ui/puzzles/visual_circuit_breaker_puzzle.gd` (+ `.tscn`), `game_client/scenes/scene_07_recovery/Scene_07_Recovery.gd`, `game_client/ui/puzzles/ksa_evaluation.gd`
 - **จุด Trigger & เงื่อนไขผ่าน:**
@@ -139,7 +139,7 @@
   - คลิกผิดลำดับ → เส้นไฟดีดกลับพร้อมเหตุผลสั้น 1 บรรทัดและบันทึกความเข้าใจผิด
   - ตัดวงจรครบ → คำนวณ `posttest_score` (0–10) จากความแม่นยำครั้งแรก + ส่ง Telemetry `T14`/`T15` → เข้า End Credit (ไม่โชว์ตัวเลขคะแนน)
 
-### [ ] `V2-14` ทดสอบครบวงจร (End-to-End Verification & Analytics Contract)
+### [x] `V2-14` ทดสอบครบวงจร (End-to-End Verification & Analytics Contract)
 - **เป้าหมาย:** ยืนยันว่าทั้งเกมไหลลื่นตั้งแต่ `New Game` → `End Credit` โดยไม่หลุด Contract ของ Backend
 - **คำสั่งและเกณฑ์ตรวจสอบ:**
   - รัน `PYTHONPATH=. .venv/bin/pytest tests/test_analytics_contract.py -v` → **ผ่าน 100%**

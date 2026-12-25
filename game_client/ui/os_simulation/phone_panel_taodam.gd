@@ -1,12 +1,10 @@
 class_name PhonePanelTaoDam
 extends PhonePanelController
 
-## Continuous OOP Chat/Task controller for Scene 6 (TaoDam Investigation).
-## - ZERO blue shortcut/submission boxes! All tasks (T08, T06, T07, T09, T10-11) trigger automatically
-##   from real in-app actions (CMD certutil, Inspector Flag Line, Decoder output).
-## - When T12 Persistence is asked by March, a dedicated reply button appears directly in the chat input bar
-##   (and clicking the Task 06 card also works as a fallback).
-## - Preserves continuous May <-> March chat timeline via InventoryManager.playground_state.
+## Non-Linear Case Board & On-Demand Hint controller for Scene 6 (TaoDam Lab — Issue #32 / V2-09 & V2-10).
+## - Brief 3-line March opening then silence; NO auto-hints and NO auto-blinking.
+## - Displays 3 non-linear Case Board cards (Q1 Hash | Q2 Timeline & Phishing | Q3 Macro & Payload).
+## - Wires On-Demand 3-Tier Hint button ("ขอคำใบ้พี่มาร์ช") and removes T12 from Scene 6.
 
 signal march_chat_completed
 signal evidence_requested(task_id: String)
@@ -15,162 +13,121 @@ var march_chat_done: bool = false
 var is_march_typing: bool = false
 var _chat_queue: Array[Dictionary] = []
 var _is_streaming_queue: bool = false
-var _persistence_reply_btn: Button = null
-var _persistence_reply_active: bool = false
-var _persistence_btn_tween: Tween = null
 
-const TASK_T08_ID: String = "t08_hash"
-const TASK_T08_TEXT: String = "เปิด CMD รัน certutil -hashfile Report_Final.docx MD5 เทียบกับ Evidence_Manifest.txt"
+const TASK_Q1_ID: String = "q1_hash"
+const TASK_Q2_ID: String = "q2_logs"
+const TASK_Q3_ID: String = "q3_payload"
+const TASK_RETURN_ID: String = "s6_return_bedroom"
 
-const TASK_T06_ID: String = "t06_event_log"
-const TASK_T06_TEXT: String = "เปิด Windows_Event_Log.txt ใน Inspector แล้วปักหมุดบรรทัดเวลาที่เริ่มเกิดเหตุ"
+const TASK_Q1_TEXT: String = "Q1 (Chain of Custody): รัน certutil ตรวจ MD5 ของ Report_Final.docx ใน CMD เทียบ Manifest"
+const TASK_Q2_BASE: String = "Q2 (Timeline & Phishing): ปักหมุดเวลา 19:02 ใน Event Log และโดเมนปลอมใน Drive Log"
+const TASK_Q3_BASE: String = "Q3 (Macro & Payload): ปักหมุด vbaProject.bin และถอดรหัส Base64/Hex ใน Decoder"
+const TASK_RETURN_TEXT: String = "ลุกจากเต่าดำกลับห้องนอน ไปกู้เครื่อง PC ของเมย์ที่ห้อง (Scene 7)"
 
-const TASK_T07_ID: String = "t07_drive_log"
-const TASK_T07_TEXT: String = "เปิด Drive_Activity.log ใน Inspector แล้วปักหมุดบรรทัดโดเมนปลอม (Typosquatting)"
-
-const TASK_T09_ID: String = "t09_macro"
-const TASK_T09_TEXT: String = "เปิด Report_Final.docx ใน Inspector แล้วปักหมุดไฟล์มาโครแปลกปลอมในโครงสร้าง"
-
-const TASK_T10_ID: String = "t10_decoder"
-const TASK_T10_TEXT: String = "นำโค้ด Base64 & Hex จาก vba_extracted_macro.vba ไปถอดรหัสในแอป Decoder"
-
-const TASK_T12_ID: String = "t12_persistence"
-const TASK_T12_TEXT: String = "วางแผนตัดวงจร Persistence 7 ขั้นตอนใน Safe Mode (กดปุ่มจัดลำดับใต้แชทพี่มาร์ชเพื่อส่งแผน)"
-
-const PERSISTENCE_SUMMARY_TEXT: String = "หนูสรุปแผนตัดวงจร Persistence 7 ขั้นตอนไว้กันลืมตอนกู้เครื่อง PC นะคะ:\n1. บูต Safe Mode\n2. ปิด Scheduled Task (Office_Update_Helper)\n3. กักกันไฟล์ Office_Update_Helper.dat\n4. ลบจุดฝังตัว (Persistence)\n5. ยืนยันว่าหยุดทำงานสนิท\n6. คง Auto-Sync ปิดไว้ก่อน\n7. กู้คืนไฟล์สะอาดก่อน 19:02 น. (v2: 18:55 น.) ตามกฎ 3-2-1"
+# Legacy constants preserved cleanly if anything reads them
+const TASK_T08_ID: String = TASK_Q1_ID
+const TASK_T06_ID: String = TASK_Q2_ID
+const TASK_T07_ID: String = TASK_Q2_ID
+const TASK_T09_ID: String = TASK_Q3_ID
+const TASK_T10_ID: String = TASK_Q3_ID
 
 const INITIAL_CHAT_LINES: Array[Dictionary] = [
 	{
 		"sender": "March",
 		"time": "21:46",
 		"emotion": "confuse",
-		"text": "น้องเมย์ เสียบแฟลชไดรฟ์ EV-01 ติดแล้วใช่มั้ย? ไฟล์หลักฐานอยู่ในไดรฟ์ E: นะ"
+		"text": "เสียบ EV-01 ติดครบแล้วใช่มั้ยเมย์? ไฟล์หลักฐานทั้งหมดอยู่ในไดรฟ์ E:"
 	},
 	{
 		"sender": "May",
 		"time": "21:46",
 		"emotion": "smile",
-		"text": "ติดแล้วค่ะพี่มาร์ช! ไดรฟ์ E: ขึ้นครบเลย ต้องเริ่มตรวจจากตรงไหนก่อนคะ?"
+		"text": "ติดแล้วค่ะพี่มาร์ช! หนูต้องสืบหาความจริงจากจุดไหนบ้างคะ?"
 	},
 	{
 		"sender": "March",
 		"time": "21:47",
 		"emotion": "normal",
-		"text": "ขั้นแรกเปิด Evidence_Manifest.txt ใน Inspector ดูค่า MD5 แล้วเปิด CMD พิมพ์ certutil -hashfile Report_Final.docx MD5 เช็กว่าตรงกันมั้ยนะ!",
-		"is_task": true,
-		"task_id": TASK_T08_ID,
-		"task_text": TASK_T08_TEXT
-	},
-	{
-		"sender": "May",
-		"time": "21:47",
-		"emotion": "smile",
-		"text": "รับทราบค่ะ เดี๋ยวหนูเปิด CMD คำนวณค่า MD5 เทียบกับ Manifest เดี๋ยวนี้!"
+		"text": "บน Case Board มี 3 คำถามหลัก: (1) ยืนยัน MD5 Hash, (2) หาเวลาและผู้ส่งปลอมใน Log, (3) แกะ Macro & ตัวแฝง ลุยสลับข้อได้ตามถนัดเลยนะ! ถ้าติดให้กดเปิด 'คู่มือภาคสนาม' ในแท็บ Items หรือกดปุ่ม 'ขอคำใบ้พี่มาร์ช' ได้"
 	}
 ]
+
 
 func _get_pane_bottom_inset() -> float:
 	return 30.0
 
+
 func _default_chat_time() -> String:
 	return "21:48"
+
 
 func _ready() -> void:
 	_show_contact_switcher = false
 	current_contact = "march"
 	super._ready()
 	switch_to_contact("march")
-	_build_persistence_reply_button()
-	task_card_clicked.connect(func(tid: String) -> void:
-		if tid == TASK_T12_ID:
-			evidence_requested.emit(tid)
-	)
+	set_hint_button_enabled(true, "ขอคำใบ้พี่มาร์ช", "กดเมื่อติดขัดเพื่อรับคำใบ้แบบไล่ระดับ 3 ขั้น")
 	start_initial_chat()
 
-func _build_persistence_reply_button() -> void:
-	if not _chat_input_row or _persistence_reply_btn:
-		return
-	var btn := Button.new()
-	btn.name = "PersistenceReplyButton"
-	btn.text = "จัดลำดับแผนตัดวงจร Persistence (ส่งพี่มาร์ช)"
-	btn.tooltip_text = "คลิกเพื่อจัดลำดับแผนตัดวงจร Persistence 7 ขั้นตอนและส่งให้พี่มาร์ช"
-	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn.custom_minimum_size = Vector2(0, 34)
-	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	btn.add_theme_font_override("font", FONT_THAI)
-	btn.add_theme_font_size_override("font_size", 11)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.11, 0.44, 0.78, 0.98)
-	sb.border_width_left = 1
-	sb.border_width_top = 1
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
-	sb.border_color = Color(0.48, 0.86, 1.0, 1.0)
-	sb.corner_radius_top_left = 6
-	sb.corner_radius_top_right = 6
-	sb.corner_radius_bottom_left = 6
-	sb.corner_radius_bottom_right = 6
-	sb.content_margin_left = 10.0
-	sb.content_margin_right = 10.0
-	sb.content_margin_top = 4.0
-	sb.content_margin_bottom = 4.0
-	var sb_h := sb.duplicate() as StyleBoxFlat
-	sb_h.bg_color = Color(0.16, 0.56, 0.92, 1.0)
-	sb_h.border_color = Color(0.70, 0.96, 1.0, 1.0)
-	var sb_p := sb.duplicate() as StyleBoxFlat
-	sb_p.bg_color = Color(0.08, 0.34, 0.62, 1.0)
-	btn.add_theme_stylebox_override("normal", sb)
-	btn.add_theme_stylebox_override("hover", sb_h)
-	btn.add_theme_stylebox_override("pressed", sb_p)
-	btn.add_theme_stylebox_override("focus", sb_h)
-	btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-	btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
-	btn.add_theme_color_override("font_pressed_color", Color(1, 1, 1, 1))
-	btn.pressed.connect(func() -> void:
-		evidence_requested.emit(TASK_T12_ID)
-	)
-	btn.hide()
-	_chat_input_row.add_child(btn)
-	_persistence_reply_btn = btn
 
-func set_persistence_reply_ready(ready: bool) -> void:
-	_persistence_reply_active = ready
-	if not _persistence_reply_btn:
-		_build_persistence_reply_button()
-	if _persistence_btn_tween and _persistence_btn_tween.is_valid():
-		_persistence_btn_tween.kill()
-	_persistence_btn_tween = null
+func set_persistence_reply_ready(_ready: bool) -> void:
+	# T12 moved to Scene 7A Safe Mode Cleanup (Issue #32/#33). Keep method no-op for safe compatibility.
+	pass
 
-	if ready:
-		if line_edit:
-			line_edit.hide()
-		if send_btn:
-			send_btn.hide()
-		if _persistence_reply_btn:
-			_persistence_reply_btn.show()
-			_persistence_reply_btn.modulate = Color(1, 1, 1, 1)
-			_persistence_btn_tween = create_tween().set_loops()
-			_persistence_btn_tween.tween_property(_persistence_reply_btn, "modulate", Color(1.16, 1.24, 1.32, 1.0), 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-			_persistence_btn_tween.tween_property(_persistence_reply_btn, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	else:
-		if _persistence_reply_btn:
-			_persistence_reply_btn.modulate = Color(1, 1, 1, 1)
-			_persistence_reply_btn.hide()
-		if line_edit:
-			line_edit.show()
-		if send_btn:
-			send_btn.show()
 
 func get_persistence_reply_button() -> Button:
-	return _persistence_reply_btn
+	return null
+
 
 func update_evidence_ui() -> void:
-	# Kept as no-op for compatibility; all blue submission boxes are permanently removed.
 	pass
+
 
 func send_march_hint(hint_text: String) -> void:
 	play_task_chime()
-	append_chat_entry("march", "March", hint_text, _default_chat_time())
+	append_chat_entry("march", "March", hint_text, _default_chat_time(), "confuse")
+
+
+func update_case_board_progress(
+	hash_done: bool,
+	event_done: bool,
+	drive_done: bool,
+	macro_done: bool,
+	helper_done: bool,
+	mode_done: bool
+) -> void:
+	var q1_done: bool = hash_done
+	var q2_done: bool = event_done and drive_done
+	var q2_cnt: int = int(event_done) + int(drive_done)
+	var q3_done: bool = macro_done and helper_done and mode_done
+	var q3_cnt: int = int(macro_done) + int(helper_done) + int(mode_done)
+	var total_done: int = int(q1_done) + int(q2_done) + int(q3_done)
+
+	var tasks: Array[Dictionary] = [
+		{
+			"id": TASK_Q1_ID,
+			"text": "[Case %d/3] %s" % [total_done, TASK_Q1_TEXT],
+			"completed": q1_done
+		},
+		{
+			"id": TASK_Q2_ID,
+			"text": "[%d/2] %s" % [q2_cnt, TASK_Q2_BASE],
+			"completed": q2_done
+		},
+		{
+			"id": TASK_Q3_ID,
+			"text": "[%d/3] %s" % [q3_cnt, TASK_Q3_BASE],
+			"completed": q3_done
+		}
+	]
+	if total_done == 3:
+		tasks.append({
+			"id": TASK_RETURN_ID,
+			"text": TASK_RETURN_TEXT,
+			"completed": false
+		})
+	set_tasks(tasks)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	var focused: Control = get_viewport().gui_get_focus_owner()
@@ -193,16 +150,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
+
 func start_initial_chat() -> void:
 	if march_chat_done or is_march_typing:
 		return
-	var st := _get_story_state()
-	if st and st.has_method("get_story_flag") and bool(st.call("get_story_flag", "scene06_intro_sent", false)):
+	var st: Object = _get_story_state()
+	if st and st.has_method("get_story_flag") and st.call("get_story_flag", "scene06_intro_sent", false) == true:
 		march_chat_done = true
 		return
 	if st and st.has_method("set_story_flag"):
 		st.call("set_story_flag", "scene06_intro_sent", true)
 	queue_march_dialogue(INITIAL_CHAT_LINES)
+
 
 func queue_march_dialogue(lines: Array[Dictionary]) -> void:
 	for line: Dictionary in lines:
@@ -210,12 +169,15 @@ func queue_march_dialogue(lines: Array[Dictionary]) -> void:
 	if not _is_streaming_queue:
 		_process_chat_queue()
 
+
 func _process_chat_queue() -> void:
 	if _chat_queue.is_empty():
 		_is_streaming_queue = false
 		is_march_typing = false
+		march_chat_done = true
 		if chat_name_btn:
 			chat_name_btn.text = "March (พี่มาร์ช)"
+		march_chat_completed.emit()
 		return
 
 	_is_streaming_queue = true
@@ -225,218 +187,154 @@ func _process_chat_queue() -> void:
 	var text: String = str(item.get("text", ""))
 	var time_str: String = str(item.get("time", _default_chat_time()))
 	var emo: String = str(item.get("emotion", ""))
-	var is_task: bool = bool(item.get("is_task", false))
-	var task_id: String = str(item.get("task_id", ""))
-	var task_text: String = str(item.get("task_text", ""))
-	var is_clickable: bool = bool(item.get("clickable", false))
-	var activate_persistence_reply: bool = bool(item.get("activate_persistence_reply", false))
 
 	if chat_name_btn:
 		chat_name_btn.text = "%s (กำลังพิมพ์...)" % sender
 
-	await get_tree().create_timer(0.45).timeout
+	await get_tree().create_timer(0.35).timeout
 	if not is_instance_valid(self):
 		return
 
 	append_chat_entry("march", sender, text, time_str, emo)
 
-	if is_task:
-		play_task_chime()
-		add_task(task_id, task_text, false, is_clickable)
-	if activate_persistence_reply:
-		set_persistence_reply_ready(true)
-
 	if chat_name_btn:
 		chat_name_btn.text = "March (พี่มาร์ช)"
 
-	await get_tree().create_timer(0.22).timeout
+	await get_tree().create_timer(0.20).timeout
 	if not is_instance_valid(self):
 		return
 
 	_process_chat_queue()
 
-func on_hash_verified() -> void:
-	set_task_completed(TASK_T08_ID, true)
-	queue_march_dialogue([
-		{
-			"sender": "May",
-			"time": "21:50",
-			"emotion": "smile",
-			"text": "พี่มาร์ชคะ หนูรัน certutil เทียบค่า MD5 ของ Report_Final.docx กับ Manifest แล้ว ตรงกันเป๊ะเลย (7d4a2b6...) แปลว่าไฟล์หลักฐานไม่ถูกแก้ระหว่างก๊อปมาใช่มั้ยคะ?"
-		},
-		{
-			"sender": "March",
-			"time": "21:50",
-			"emotion": "smile",
-			"text": "ใช่เลยน้องเมย์! Chain of Custody สมบูรณ์ 100% ต่อไปเปิด Windows_Event_Log.txt ใน Inspector แล้วคลิกปักหมุดบรรทัดเวลาที่เริ่มเปิดไฟล์ Word ให้พี่ดูหน่อย!",
-			"is_task": true,
-			"task_id": TASK_T06_ID,
-			"task_text": TASK_T06_TEXT
-		}
-	])
 
-func on_event_log_verified() -> void:
-	set_task_completed(TASK_T06_ID, true)
+func on_hash_verified(is_all_done: bool) -> void:
+	play_task_chime()
+	if not is_all_done:
+		queue_march_dialogue([
+			{
+				"sender": "May",
+				"time": "21:50",
+				"emotion": "smile",
+				"text": "Q1: หนูเทียบค่า MD5 กับ Evidence_Manifest.txt แล้ว ตรงกันเป๊ะ (7d4a2b6...) ยืนยันได้ว่าหลักฐานสมบูรณ์ค่ะ!"
+			},
+			{
+				"sender": "March",
+				"time": "21:50",
+				"emotion": "smile",
+				"text": "ยอดเยี่ยม Chain of Custody ผ่าน! ลุยคำถามที่เหลือต่อได้เลย"
+			}
+		])
+
+
+func on_q2_partial(which: String) -> void:
+	play_task_chime()
+	var msg: String = "Q2A: ปักหมุดเวลา 19:02:10 น. (WINWORD.EXE เริ่มทำงาน) แล้วค่ะ!" if which == "event" else "Q2B: พบโดเมนปลอม @universcity.example (Typosquatting) ใน Drive Activity แล้วค่ะ!"
+	append_chat_entry("march", "May", msg, "21:54", "confuse")
+
+
+func on_q2_completed(is_all_done: bool) -> void:
+	play_task_chime()
+	if not is_all_done:
+		queue_march_dialogue([
+			{
+				"sender": "May",
+				"time": "21:56",
+				"emotion": "shock",
+				"text": "Q2 ครบแล้วค่ะ! คนส่งปลอมโดเมน @universcity.example มาตอน 18:58 แล้วมัลแวร์เริ่มรันตอน 19:02:10 (จุดสะอาดคือก่อน 19:02)"
+			},
+			{
+				"sender": "March",
+				"time": "21:56",
+				"emotion": "smile",
+				"text": "จับจุดเกิดเหตุและผู้ร้ายได้แม่นมาก! ไปไขข้ออื่นต่อให้ครบ 3/3 เลย"
+			}
+		])
+
+
+func on_macro_inspected(q3_all_done: bool, is_all_done: bool) -> void:
+	play_task_chime()
+	if q3_all_done:
+		on_q3_completed(is_all_done)
+	else:
+		append_chat_entry("march", "May", "Q3A: เจอ word/vbaProject.bin ซ่อนอยู่ใน Report_Final.docx แล้วค่ะ! เดี๋ยวเอาโค้ด Base64 & Hex ไปถอดรหัสต่อ", "21:58", "shock")
+
+
+func on_helper_name_decoded(q3_all_done: bool, is_all_done: bool) -> void:
+	play_task_chime()
+	if q3_all_done:
+		on_q3_completed(is_all_done)
+	else:
+		append_chat_entry("march", "May", "ถอดรหัส Base64 ได้ตัวแฝงชื่อ Office_Update_Helper แล้วค่ะ! เหลือเช็กโหมดทำลาย (Hex -> Base64) กับโครงสร้าง Macro ให้ครบ", "22:00", "shock")
+
+
+func on_mode_only_decoded(q3_all_done: bool, is_all_done: bool) -> void:
+	play_task_chime()
+	if q3_all_done:
+		on_q3_completed(is_all_done)
+	else:
+		append_chat_entry("march", "May", "ถอดรหัสโหมดได้ FILE_WIPE (สั่งลบ/เขียนทับไฟล์) แล้วค่ะ! ต้องเช็กชื่อตัวแฝงและ vbaProject.bin ให้ครบ", "22:01", "shock")
+
+
+func on_q3_completed(is_all_done: bool) -> void:
+	play_task_chime()
+	if not is_all_done:
+		queue_march_dialogue([
+			{
+				"sender": "May",
+				"time": "22:02",
+				"emotion": "shock",
+				"text": "Q3 ครบแล้วค่ะพี่! มันฝังผ่าน word/vbaProject.bin ชื่อตัวแฝง Office_Update_Helper (โหมด FILE_WIPE + ตั้ง Scheduled Task)!"
+			},
+			{
+				"sender": "March",
+				"time": "22:02",
+				"emotion": "normal",
+				"text": "แกะโครงสร้างเพย์โหลดครบหมดแล้ว! ตรวจข้อที่เหลือบน Case Board ให้ครบ 3/3 นะ"
+			}
+		])
+
+
+func warn_chain_of_custody_missing() -> void:
+	play_task_chime()
 	queue_march_dialogue([
 		{
 			"sender": "May",
-			"time": "21:53",
+			"time": "22:04",
 			"emotion": "confuse",
-			"text": "หนูเจอแล้วค่ะพี่! ตอน 19:02:10 น. มี WINWORD.EXE เปิดไฟล์ Report_Final.docx แบบนี้ต้นเหตุเริ่มตอน 19:02 น. (ก่อนเกิดเหตุคือ 18:55) ใช่มั้ยคะ?"
-		},
-		{
-			"sender": "March",
-			"time": "21:53",
-			"emotion": "smile",
-			"text": "ใช่เลย! เป๊ะมาก 19:02 น. คือจุดเริ่มต้นเหตุการณ์ ต่อไปเปิด Drive_Activity.log ใน Inspector สังเกตโดเมนผู้ส่งดีๆ แล้วปักหมุดบรรทัดที่ผิดปกติเลย!",
-			"is_task": true,
-			"task_id": TASK_T07_ID,
-			"task_text": TASK_T07_TEXT
+			"text": "เดี๋ยวก่อนค่ะ! เราวิเคราะห์ Log กับแกะ Macro (Q2–Q3) ครบแล้ว แต่ยังไม่ได้ยืนยัน MD5 Hash (Q1) เลย — ถ้าไม่ตรวจ Chain of Custody หลักฐานอาจใช้อ้างอิงไม่ได้ รีบเปิด CMD รัน certutil ให้ครบก่อนนะคะ!"
 		}
 	])
 
-func on_drive_history_verified() -> void:
-	set_task_completed(TASK_T07_ID, true)
-	queue_march_dialogue([
-		{
-			"sender": "May",
-			"time": "21:56",
-			"emotion": "shock",
-			"text": "อ้าว! บัญชีที่ส่งไฟล์ตอน 18:58 ไม่ใช่ของเมษาค่ะ มันสะกดว่า @universcity.example เกินตัว c มาตัวนึง แบบนี้คือการหลอกเลียนแบบโดเมน (Typosquatting) ใช่มั้ยคะ?"
-		},
-		{
-			"sender": "March",
-			"time": "21:56",
-			"emotion": "smile",
-			"text": "ใช่แล้วน้องเมย์! ตาไวมาก ทีนี้ลองเปิดดูโครงสร้างข้างใน Report_Final.docx ใน Inspector แล้วปักหมุดไฟล์มาโครแปลกปลอมที่แอบซ่อนอยู่เลย",
-			"is_task": true,
-			"task_id": TASK_T09_ID,
-			"task_text": TASK_T09_TEXT
-		}
-	])
 
-func on_macro_inspected() -> void:
-	set_task_completed(TASK_T09_ID, true)
-	queue_march_dialogue([
-		{
-			"sender": "May",
-			"time": "21:59",
-			"emotion": "shock",
-			"text": "เจอตัวการแล้วค่ะ! ใน Report_Final.docx มี word/vbaProject.bin ซ่อนอยู่ เป็น Macro ที่แอบรันตอนหนูกด Enable Content แน่ๆ เลย"
-		},
-		{
-			"sender": "March",
-			"time": "21:59",
-			"emotion": "normal",
-			"text": "จับได้คาหนังคาเขา! เปิดดูโค้ด Base64 และ Hex ใน vba_extracted_macro.vba แล้วเอาไปถอดรหัสในแอป Decoder ดูว่ามันแอบลงไฟล์ชื่ออะไรและโหมดทำลายแบบไหน!",
-			"is_task": true,
-			"task_id": TASK_T10_ID,
-			"task_text": TASK_T10_TEXT
-		}
-	])
-
-func on_helper_name_decoded() -> void:
+func on_case_board_completed() -> void:
 	play_task_chime()
-	queue_march_dialogue([
-		{
-			"sender": "May",
-			"time": "22:01",
-			"emotion": "shock",
-			"text": "พี่มาร์ชคะ! หนูถอดรหัส Base64 ได้แล้ว ชื่อตัวแฝงคือ Office_Update_Helper ค่ะ! เดี๋ยวหนูถอดรหัส Hex ของโหมดการทำงานต่อเลยนะคะ!"
-		},
-		{
-			"sender": "March",
-			"time": "22:01",
-			"emotion": "normal",
-			"text": "เยี่ยมมากน้อง! ลองถอดรหัส Hex (แล้วกด '↑ Use Output' ถอด Base64 ซ้ำอีกชั้น) ดูซิว่าโหมดมันสั่งทำอะไร!"
-		}
-	])
-
-func on_mode_only_decoded() -> void:
-	play_task_chime()
-	queue_march_dialogue([
-		{
-			"sender": "May",
-			"time": "22:02",
-			"emotion": "shock",
-			"text": "แย่แล้วพี่! โหมดการทำงานที่ถอดได้คือ FILE_WIPE (ลบ/เขียนทับไฟล์) ค่ะ! เดี๋ยวหนูถอดรหัส Base64 หาชื่อไฟล์ตัวแฝงให้ครบด้วยนะคะ!"
-		},
-		{
-			"sender": "March",
-			"time": "22:02",
-			"emotion": "shock",
-			"text": "FILE_WIPE เลยเหรอ?! รีบเอาโค้ด Base64 ของ rawTarget ไปถอดรหัสหาชื่อไฟล์ตัวแฝงให้ครบด้วยนะน้องเมย์ จะได้รู้ว่ามันฝังตัวไว้ชื่ออะไร!"
-		}
-	])
-
-func on_decoding_complete() -> void:
-	play_task_chime()
-	set_task_completed(TASK_T10_ID, true)
-	queue_march_dialogue([
-		{
-			"sender": "May",
-			"time": "22:03",
-			"emotion": "shock",
-			"text": "ครบหมดแล้วค่ะพี่! มันฝัง Office_Update_Helper.dat กับ Scheduled Task ไว้ แถมโหมดเป็น FILE_WIPE ถ้าเรารีสตาร์ทหรือกู้ไฟล์เลยมันจะกลับมาทำลายซ้ำแน่ๆ!"
-		},
-		{
-			"sender": "March",
-			"time": "22:03",
-			"emotion": "normal",
-			"text": "ดีมากที่เจอทัน! งั้นก่อนกลับไปกู้เครื่อง PC เรามาวางแผนตัดวงจร Persistence 7 ขั้นตอนใน Safe Mode กันก่อน กดปุ่มจัดลำดับด้านล่างช่องแชทนี้เพื่อส่งแผนให้พี่ดูได้เลย!",
-			"is_task": true,
-			"task_id": TASK_T12_ID,
-			"task_text": TASK_T12_TEXT,
-			"clickable": true,
-			"activate_persistence_reply": true
-		}
-	])
-
-func on_persistence_stopped() -> void:
-	set_persistence_reply_ready(false)
-	set_task_completed(TASK_T12_ID, true)
-	var may_entry := {
+	set_hint_button_enabled(false)
+	var summary_may := {
 		"sender": "May",
-		"time": "22:08",
+		"time": "22:06",
 		"emotion": "smile",
-		"text": PERSISTENCE_SUMMARY_TEXT
+		"text": "สรุปคดีครบทั้ง 3 ข้อแล้วค่ะ! หลักฐานแท้จริง ถูกส่งจากโดเมนปลอม @universcity.example เริ่มรัน 19:02:10 via vbaProject.bin ฝังตัว Office_Update_Helper (Scheduled Task) โหมด FILE_WIPE"
 	}
-	var march_entry := {
+	var summary_march := {
 		"sender": "March",
-		"time": "22:08",
+		"time": "22:06",
 		"emotion": "smile",
-		"text": "แผนนี้รัดกุมมาก ตกลงตามนี้เลยน้องเมย์! พี่บันทึกสรุปนี้ไว้ในแชทให้แล้ว เปิดดูทวนตอนกลับไปกู้ไฟล์บนเครื่อง PC ได้ตลอดเลย ลุย!"
+		"text": "ปิดคดีบนเต่าดำสมบูรณ์ 3/3 แล้วน้องเมย์! พักหายใจแป๊บ แล้วลุกกลับไปที่เครื่อง PC ของเมย์ — จำไว้ว่าต้องบูต Safe Mode ถอน Scheduled Task และกักกันไฟล์ให้จบก่อนค่อยกู้เวอร์ชันก่อน 19:02 น. (v2: 18:55) ลุยเลย!"
 	}
-	var inv = get_node_or_null("/root/InventoryManager")
+	var inv: Node = get_node_or_null("/root/InventoryManager")
 	if inv and "playground_state" in inv and inv.playground_state:
-		inv.playground_state.persistence_chat_summary = [may_entry.duplicate(true), march_entry.duplicate(true)]
-	queue_march_dialogue([may_entry, march_entry])
+		inv.playground_state.persistence_chat_summary = [summary_may.duplicate(true), summary_march.duplicate(true)]
+	queue_march_dialogue([summary_may, summary_march])
+
 
 func _march_auto_reply() -> void:
-	await get_tree().create_timer(0.8).timeout
+	await get_tree().create_timer(0.45).timeout
 	if not is_instance_valid(self):
 		return
-
-	var advice: String = ""
-	if not _is_task_done(TASK_T08_ID):
-		advice = "เปิด CMD พิมพ์ certutil -hashfile Report_Final.docx MD5 แล้วเทียบกับ Evidence_Manifest.txt ได้เลย!"
-	elif not _is_task_done(TASK_T06_ID):
-		advice = "เปิด Windows_Event_Log.txt ใน Inspector แล้วดับเบิลคลิกหรือกดปักหมุดบรรทัดที่ WINWORD.EXE เริ่มทำงานนะ!"
-	elif not _is_task_done(TASK_T07_ID):
-		advice = "เปิด Drive_Activity.log ใน Inspector แล้วปักหมุดบรรทัดที่โดเมนอีเมลสะกดผิดเพี้ยนดูนะ!"
-	elif not _is_task_done(TASK_T09_ID):
-		advice = "เปิด Report_Final.docx ใน Inspector แล้วปักหมุดไฟล์มาโครแปลกปลอมในโครงสร้างไฟล์!"
-	elif not _is_task_done(TASK_T10_ID):
-		advice = "คัดลอก Base64 และ Hex จาก vba_extracted_macro.vba ไปถอดรหัสในแอป Decoder บน Desktop เลย!"
-	elif not _is_task_done(TASK_T12_ID):
-		advice = "กดปุ่ม 'จัดลำดับแผนตัดวงจร Persistence' ด้านล่างช่องแชทนี้เพื่อเรียงและส่งแผน 7 ขั้นตอนให้พี่ได้เลย!"
-	else:
-		advice = "สืบสวนครบแล้ว ลุกจากเต่าดำกลับห้องนอนไปกู้คืนไฟล์บน PC ได้เลยน้อง!"
-
-	append_chat_entry("march", "March", advice, _default_chat_time(), "normal")
-
-func _is_task_done(task_id: String) -> bool:
-	for t: Dictionary in current_tasks:
-		if t.get("id", "") == task_id:
-			return bool(t.get("completed", false))
-	return false
+	append_chat_entry(
+		"march",
+		"March",
+		"ลองสลับทำ Q1 (CMD Hash), Q2 (Event + Drive Log) หรือ Q3 (Macro + Decoder) ข้อไหนก่อนก็ได้นะ ถ้าอยากได้คำใบ้แบบไม่เฉลยตรงๆ ให้กดปุ่ม 'ขอคำใบ้พี่มาร์ช' ด้านบนได้เลย!",
+		_default_chat_time(),
+		"normal"
+	)
