@@ -866,6 +866,9 @@ func _ensure_interactive_pane() -> void:
 	_interactive_list.add_theme_stylebox_override("panel", list_sb)
 	_interactive_list.add_theme_stylebox_override("selected", sel_sb)
 	_interactive_list.add_theme_stylebox_override("selected_focus", sel_sb)
+	_interactive_list.item_selected.connect(func(_idx: int) -> void:
+		show_forensic_status("เลือกบรรทัดแล้ว — กด 'ปักหมุดเบาะแส (Flag Line)' หรือดับเบิลคลิกเพื่อตรวจสอบ", true)
+	)
 	_interactive_list.item_activated.connect(func(idx: int) -> void:
 		_emit_flag_for_index(idx)
 	)
@@ -923,6 +926,33 @@ func _ensure_interactive_pane() -> void:
 		_emit_flag_for_index(sel[0])
 	)
 	bar.add_child(_flag_line_btn)
+
+func get_current_file_key() -> String:
+	return _current_file_key
+
+func mark_line_flagged_by_pattern(file_key: String, pattern: String) -> void:
+	if not EVIDENCE_DATA.has(file_key) or pattern.is_empty():
+		return
+	var raw_text: String = str(EVIDENCE_DATA[file_key]["text"])
+	var line_idx: int = 0
+	for ln: String in raw_text.split("\n"):
+		if ln.strip_edges().is_empty():
+			continue
+		if pattern in ln:
+			mark_line_flagged(file_key, line_idx)
+		line_idx += 1
+
+func flag_matching_line(file_key: String, pattern: String) -> bool:
+	select_file(file_key)
+	if not _interactive_list:
+		return false
+	for idx: int in range(_interactive_list.item_count):
+		var raw_line: String = str(_interactive_list.get_item_metadata(idx))
+		if pattern in raw_line:
+			_interactive_list.select(idx)
+			_emit_flag_for_index(idx)
+			return true
+	return false
 
 func _emit_flag_for_index(idx: int) -> void:
 	if not _interactive_list or idx < 0 or idx >= _interactive_list.item_count:

@@ -100,6 +100,7 @@ func validate_answer(answer: Variant) -> bool:
 	return bool(answer)
 
 func get_submission_metrics() -> Dictionary:
+	_sync_stealth_baseline_if_needed()
 	var summary: Dictionary = TelemetryManager.get_assessment_summary()
 	return {
 		"knowledge_score": int(summary.get("knowledge_score", 0)),
@@ -114,6 +115,13 @@ func get_submission_metrics() -> Dictionary:
 		"attempt_count": int(summary.get("attempt_count", 0)),
 		"hints_used": int(summary.get("hints_used", 0))
 	}
+
+func _sync_stealth_baseline_if_needed() -> void:
+	if TelemetryManager.pretest_score >= 0:
+		return
+	var inv := get_node_or_null("/root/InventoryManager")
+	if inv and "playground_state" in inv and inv.playground_state and inv.playground_state.has_method("get_baseline_score"):
+		TelemetryManager.pretest_score = int(inv.playground_state.call("get_baseline_score"))
 
 func _build_telemetry_param(
 	is_correct: bool,
@@ -717,6 +725,7 @@ func _reset_cinema_sequence() -> void:
 		_credit_scroll.scroll_vertical = 0
 
 func _refresh_results() -> void:
+	_sync_stealth_baseline_if_needed()
 	var summary: Dictionary = TelemetryManager.get_assessment_summary()
 	var pre_score: int = int(summary.get("pretest_score", 0))
 	var post_score: int = int(summary.get("posttest_score", 0))

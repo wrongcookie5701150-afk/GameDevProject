@@ -1,0 +1,202 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/overlays/forensic_case_board.gd" id="1_board_script"]
+[ext_resource type="FontFile" uid="uid://clkm7j1liksi4" path="res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf" id="2_font_mono"]
+[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="3_font_thai"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_board_panel"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.06, 0.09, 0.14, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.56, 0.84, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_pending"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.11, 0.14, 0.2, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.4, 0.54, 0.72)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toggle_btn"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+bg_color = Color(0.15, 0.22, 0.32, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.65, 0.92, 0.8)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="ForensicCaseBoard" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_board_script")
+
+[node name="BoardPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 84.0
+offset_top = 6.0
+offset_right = 616.0
+offset_bottom = 72.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_board_panel")
+
+[node name="BoardVBox" type="VBoxContainer" parent="BoardPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="HeaderRow" type="HBoxContainer" parent="BoardPanel/BoardVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderLabel" type="Label" parent="BoardPanel/BoardVBox/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.72, 0.88, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_thai")
+theme_override_font_sizes/font_size = 11
+text = "CASE BOARD — ประเด็นสืบสวนหลักฐานเต่าดำ"
+
+[node name="ProgressLabel" type="Label" parent="BoardPanel/BoardVBox/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.86, 0.45, 1)
+theme_override_fonts/font = ExtResource("3_font_thai")
+theme_override_font_sizes/font_size = 11
+text = "สรุปคดี 0 / 3"
+
+[node name="BtnToggleCollapse" type="Button" parent="BoardPanel/BoardVBox/HeaderRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(54, 20)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_thai")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_toggle_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_toggle_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_toggle_btn")
+text = "▲ ย่อ"
+
+[node name="CardsRow" type="HBoxContainer" parent="BoardPanel/BoardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CardQ1Hash" type="PanelContainer" parent="BoardPanel/BoardVBox/CardsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_pending")
+
+[node name="CardVBox" type="VBoxContainer" parent="BoardPanel/BoardVBox/CardsRow/CardQ1Hash"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Q1TitleLabel" type="Label" parent="BoardPanel/BoardVBox/CardsRow/CardQ1Hash/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_thai")
+theme_override_font_sizes/font_size = 10
+text = "Q1: ความสมบูรณ์หลักฐาน (MD5)"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Q1StatusLabel" type="Label" parent="BoardPanel/BoardVBox/CardsRow/CardQ1Hash/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.78, 0.88, 1)
+theme_override_fonts/font = ExtResource("3_font_thai")
+theme_override_font_sizes/font_size = 10
+text = "? รอตรวจสอบ"
+
+[node name="CardQ2TimelinePhishing" type="PanelContainer" parent="BoardPanel/BoardVBox/CardsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_pending")
+
+[node name="CardVBox" type="VBoxContainer" parent="BoardPanel/BoardVBox/CardsRow/CardQ2TimelinePhishing"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Q2TitleLabel" type="Label" parent="BoardPanel/BoardVBox/CardsRow/CardQ2TimelinePhishing/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_thai")
+theme_override_font_sizes/font_size = 10
+text = "Q2: เวลาเกิดเหตุ & อีเมลปลอม"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Q2StatusLabel" type="Label" parent="BoardPanel/BoardVBox/CardsRow/CardQ2TimelinePhishing/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.78, 0.88, 1)
+theme_override_fonts/font = ExtResource("3_font_thai")
+theme_override_font_sizes/font_size = 10
+text = "? รอตรวจสอบ"
+
+[node name="CardQ3MacroPayload" type="PanelContainer" parent="BoardPanel/BoardVBox/CardsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_pending")
+
+[node name="CardVBox" type="VBoxContainer" parent="BoardPanel/BoardVBox/CardsRow/CardQ3MacroPayload"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Q3TitleLabel" type="Label" parent="BoardPanel/BoardVBox/CardsRow/CardQ3MacroPayload/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_thai")
+theme_override_font_sizes/font_size = 10
+text = "Q3: พาหะ Macro & คำสั่งร้าย"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Q3StatusLabel" type="Label" parent="BoardPanel/BoardVBox/CardsRow/CardQ3MacroPayload/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.78, 0.88, 1)
+theme_override_fonts/font = ExtResource("3_font_thai")
+theme_override_font_sizes/font_size = 10
+text = "? รอตรวจสอบ"

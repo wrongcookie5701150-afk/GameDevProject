@@ -89,6 +89,7 @@ func _ready() -> void:
 	if typing_puzzle and report_editor:
 		typing_puzzle.configure_input(report_editor)
 		typing_puzzle.hide()
+		typing_puzzle.process_mode = Node.PROCESS_MODE_DISABLED
 	
 	if macro_banner:
 		macro_banner.show()
@@ -595,6 +596,7 @@ func _on_enable_content_pressed() -> void:
 	
 	# Trigger pretest / typing puzzle
 	if typing_puzzle:
+		typing_puzzle.process_mode = Node.PROCESS_MODE_INHERIT
 		typing_puzzle.show()
 		if typing_puzzle.has_method("start_puzzle"):
 			typing_puzzle.start_puzzle()

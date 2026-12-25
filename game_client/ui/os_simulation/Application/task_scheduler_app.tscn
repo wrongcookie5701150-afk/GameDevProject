@@ -1,0 +1,319 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/os_simulation/Application/task_scheduler_app.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="2_font_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="3_font_reg"]
+[ext_resource type="FontFile" path="res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf" id="4_font_mono"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_win"]
+bg_color = Color(0.09, 0.12, 0.17, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.36, 0.56, 0.82, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hdr"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.12, 0.28, 0.52, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_col_hdr"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.14, 0.19, 0.27, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row_normal"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.13, 0.16, 0.22, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.26, 0.34, 0.46, 0.85)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row_selected"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.16, 0.32, 0.54, 0.98)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5, 0.84, 1, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_detail"]
+content_margin_left = 10.0
+content_margin_top = 7.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+bg_color = Color(0.06, 0.09, 0.13, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.4, 0.56, 0.85)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_disable"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.44, 0.3, 0.08, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.72, 0.28, 0.9)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_delete"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.56, 0.14, 0.16, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.48, 0.48, 0.92)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.12, 0.16, 0.22, 0.95)
+border_width_left = 3
+border_color = Color(0.45, 0.7, 0.95, 0.9)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="TaskSchedulerApp" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="WindowPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 180.0
+offset_top = 80.0
+offset_right = 840.0
+offset_bottom = 486.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_win")
+
+[node name="OuterVBox" type="VBoxContainer" parent="WindowPanel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="HeaderBar" type="PanelContainer" parent="WindowPanel/OuterVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hdr")
+
+[node name="HeaderHBox" type="HBoxContainer" parent="WindowPanel/OuterVBox/HeaderBar"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="WindowPanel/OuterVBox/HeaderBar/HeaderHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "Task Scheduler — รายการงานตั้งเวลาอัตโนมัติ (Task Scheduler Library)"
+
+[node name="BtnClose" type="Button" parent="WindowPanel/OuterVBox/HeaderBar/HeaderHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(26, 22)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "✕"
+flat = true
+
+[node name="BodyMargin" type="MarginContainer" parent="WindowPanel/OuterVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="BodyVBox" type="VBoxContainer" parent="WindowPanel/OuterVBox/BodyMargin"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="ColumnHeader" type="PanelContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_col_hdr")
+
+[node name="ColLabel" type="Label" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/ColumnHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.84, 0.98, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+text = "สถานะ / ชื่อ Task (Name)   |   เงื่อนไขปลุก (Trigger)   |   คำสั่งที่รัน (Action)"
+
+[node name="TaskListContainer" type="VBoxContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="RowBenignDefender" type="Button" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/TaskListContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+toggle_mode = true
+theme_override_colors/font_color = Color(0.88, 0.93, 0.98, 1)
+theme_override_fonts/font = ExtResource("4_font_mono")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_row_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_row_selected")
+theme_override_styles/hover = SubResource("StyleBoxFlat_row_selected")
+text = "[Ready] WindowsDefenderCacheScan   |   Daily 12:00   |   MpCmdRun.exe -Scan"
+alignment = 0
+clip_text = true
+
+[node name="RowMaliciousTask" type="Button" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/TaskListContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+toggle_mode = true
+theme_override_colors/font_color = Color(1, 0.86, 0.84, 1)
+theme_override_fonts/font = ExtResource("4_font_mono")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_row_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_row_selected")
+theme_override_styles/hover = SubResource("StyleBoxFlat_row_selected")
+text = "⚠ [Running] Office_Update_Helper   |   OnIdle / AtLogon   |   %APPDATA%\\Microsoft\\Office_Update_Helper.dat --mode=FILE_WIPE"
+alignment = 0
+clip_text = true
+
+[node name="RowBenignOneNote" type="Button" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/TaskListContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+toggle_mode = true
+theme_override_colors/font_color = Color(0.88, 0.93, 0.98, 1)
+theme_override_fonts/font = ExtResource("4_font_mono")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_row_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_row_selected")
+theme_override_styles/hover = SubResource("StyleBoxFlat_row_selected")
+text = "[Ready] OneNoteQuickSync   |   AtLogon   |   OneNoteM.exe /tsr"
+alignment = 0
+clip_text = true
+
+[node name="DetailPanel" type="PanelContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_detail")
+
+[node name="SelectedTaskDetailLabel" type="Label" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/DetailPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.93, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_reg")
+theme_override_font_sizes/font_size = 11
+text = "รายละเอียด Task ที่เลือกจะแสดงที่นี่"
+autowrap_mode = 3
+
+[node name="ActionRow" type="HBoxContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="BtnDisableTask" type="Button" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 30)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.88, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_disable")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_disable")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_disable")
+text = "ปิดการทำงาน (Disable)"
+
+[node name="BtnDeleteTask" type="Button" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(178, 30)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.94, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_delete")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_delete")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_delete")
+text = "ลบ Task ถาวร (Delete)"
+
+[node name="TaskStatusPanel" type="PanelContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_status")
+
+[node name="TaskStatusLabel" type="Label" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/TaskStatusPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.93, 0.99, 1)
+theme_override_fonts/font = ExtResource("3_font_reg")
+theme_override_font_sizes/font_size = 11
+text = "คลิกเลือกรายการ Task ที่น่าสงสัย แล้วตรวจสอบ Trigger และคำสั่ง Action ด้านล่าง"
+vertical_alignment = 1
+autowrap_mode = 3

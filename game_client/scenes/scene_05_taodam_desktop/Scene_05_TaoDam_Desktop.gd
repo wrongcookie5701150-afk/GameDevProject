@@ -7,10 +7,7 @@ const TERMINAL_SCENE: PackedScene = preload("res://ui/os_simulation/Application/
 const SettingsAppClass = preload("res://ui/os_simulation/Application/taodam_settings_app.gd")
 
 @onready var notebook_screen: Control = $CanvasLayer/NotebookScreen
-@onready var checklist: BasePuzzleUI = $CanvasLayer/NotebookScreen/Checklist_UI
-@onready var app_login_window: Control = $CanvasLayer/NotebookScreen/AppLoginWindow
-@onready var file_explorer_window: Control = $CanvasLayer/NotebookScreen/FileExplorerWindow
-@onready var guide_banner: Control = get_node_or_null("CanvasLayer/NotebookScreen/GuideBanner") as Control
+@onready var checklist: BasePuzzleUI = get_node_or_null("CanvasLayer/NotebookScreen/Checklist_UI") as BasePuzzleUI
 @onready var completion_panel: Control = $CanvasLayer/CompletionPanel
 @onready var continue_button: Button = $CanvasLayer/CompletionPanel/VBox/ContinueButton
 
@@ -37,15 +34,8 @@ func _ready() -> void:
 	if inv and inv.has_method("hide_inventory"):
 		inv.hide_inventory()
 
-	# Hide legacy windows, guide banner, and Checklist_UI (replaced by Gradient Task/Chat Pane)
-	if app_login_window:
-		app_login_window.hide()
-	if file_explorer_window:
-		file_explorer_window.hide()
 	if completion_panel:
 		completion_panel.hide()
-	if is_instance_valid(guide_banner):
-		guide_banner.hide()
 
 	# Keep Checklist_UI hidden visually, used silently for T05 telemetry tracking only
 	if checklist:
@@ -73,6 +63,10 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var focused: Control = get_viewport().gui_get_focus_owner()
 	if focused is LineEdit or focused is TextEdit:
+		return
+	if event.is_action_pressed("toggle_panel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB):
+		_toggle_phone("")
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("Exit") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Q):
 		if phone_panel and phone_panel.visible:

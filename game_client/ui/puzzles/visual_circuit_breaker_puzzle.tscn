@@ -1,0 +1,364 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/puzzles/visual_circuit_breaker_puzzle.gd" id="1_puzzle_script"]
+[ext_resource type="PackedScene" path="res://ui/puzzles/components/circuit_breaker_node.tscn" id="2_node_scene"]
+[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="3_font_semibold"]
+[ext_resource type="FontFile" uid="uid://b86qt7up4is2h" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="4_font_regular"]
+[ext_resource type="FontFile" uid="uid://d4beklbo4lpf5" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Bold.ttf" id="5_font_bold"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_main_win"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.06, 0.09, 0.14, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.26, 0.58, 0.88, 0.92)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.48)
+shadow_size = 16
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header_bar"]
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+bg_color = Color(0.09, 0.14, 0.22, 0.96)
+border_width_bottom = 1
+border_color = Color(0.24, 0.48, 0.76, 0.75)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_pill"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.05, 0.08, 0.13, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.62, 0.9, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_board_bg"]
+bg_color = Color(0.04, 0.06, 0.1, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16, 0.28, 0.44, 0.75)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_feedback_neutral"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.07, 0.11, 0.18, 0.96)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.48, 0.72, 0.8)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_finish_normal"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.11, 0.56, 0.36, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.38, 0.94, 0.68, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_finish_hover"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.15, 0.68, 0.44, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 1, 0.82, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="VisualCircuitBreakerPuzzle" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_puzzle_script")
+scene_id = "Scene_06"
+task_id = &"T14"
+puzzle_id = &"P09"
+idle_highlight_seconds = 0.0
+
+[node name="BackdropDim" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.08, 0.84)
+
+[node name="MainWindowPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(904, 504)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -452.0
+offset_top = -252.0
+offset_right = 452.0
+offset_bottom = 252.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_main_win")
+
+[node name="MainVBox" type="VBoxContainer" parent="MainWindowPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderBar" type="PanelContainer" parent="MainWindowPanel/MainVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header_bar")
+
+[node name="HeaderHBox" type="HBoxContainer" parent="MainWindowPanel/MainVBox/HeaderBar"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleVBox" type="VBoxContainer" parent="MainWindowPanel/MainVBox/HeaderBar/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="HeaderTitleLabel" type="Label" parent="MainWindowPanel/MainVBox/HeaderBar/HeaderHBox/TitleVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_fonts/font = ExtResource("5_font_bold")
+theme_override_font_sizes/font_size = 14
+text = "แผนผังตัดวงจรมัลแวร์ & กู้คืนระบบ (Incident Circuit Breaker)"
+vertical_alignment = 1
+
+[node name="HeaderSubtitleLabel" type="Label" parent="MainWindowPanel/MainVBox/HeaderBar/HeaderHBox/TitleVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.82, 0.94, 1)
+theme_override_fonts/font = ExtResource("4_font_regular")
+theme_override_font_sizes/font_size = 11
+text = "กดตัดวงจรตามลำดับเหตุและผล เพื่อสกัดกั้นมัลแวร์และกู้คืนรายงานอย่างปลอดภัย"
+vertical_alignment = 1
+
+[node name="ProgressBadgePanel" type="PanelContainer" parent="MainWindowPanel/MainVBox/HeaderBar/HeaderHBox"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_progress_pill")
+
+[node name="ProgressCounterLabel" type="Label" parent="MainWindowPanel/MainVBox/HeaderBar/HeaderHBox/ProgressBadgePanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("5_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "ตัดวงจรแล้ว 0 / 5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CircuitCanvas" type="Control" parent="MainWindowPanel/MainVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(872, 358)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="CircuitBoardBg" type="Panel" parent="MainWindowPanel/MainVBox/CircuitCanvas"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_board_bg")
+
+[node name="LinksContainer" type="Control" parent="MainWindowPanel/MainVBox/CircuitCanvas"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Wire1To2" type="Line2D" parent="MainWindowPanel/MainVBox/CircuitCanvas/LinksContainer"]
+unique_name_in_owner = true
+points = PackedVector2Array(276, 84, 301, 84)
+width = 4.0
+default_color = Color(0.95, 0.25, 0.24, 0.92)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Wire2To3" type="Line2D" parent="MainWindowPanel/MainVBox/CircuitCanvas/LinksContainer"]
+unique_name_in_owner = true
+points = PackedVector2Array(571, 84, 596, 84)
+width = 4.0
+default_color = Color(0.95, 0.25, 0.24, 0.92)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Wire3To4" type="Line2D" parent="MainWindowPanel/MainVBox/CircuitCanvas/LinksContainer"]
+unique_name_in_owner = true
+points = PackedVector2Array(731, 158, 731, 179, 281, 179, 281, 200)
+width = 4.0
+default_color = Color(0.95, 0.25, 0.24, 0.92)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Wire4To5" type="Line2D" parent="MainWindowPanel/MainVBox/CircuitCanvas/LinksContainer"]
+unique_name_in_owner = true
+points = PackedVector2Array(416, 274, 456, 274)
+width = 4.0
+default_color = Color(0.95, 0.25, 0.24, 0.92)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Node1EntryVector" parent="MainWindowPanel/MainVBox/CircuitCanvas" instance=ExtResource("2_node_scene")]
+unique_name_in_owner = true
+offset_left = 6.0
+offset_top = 10.0
+offset_right = 276.0
+offset_bottom = 158.0
+node_id = "entry_vector"
+step_number_text = "01"
+title_text = "1. ช่องทางเข้า & พาหะ"
+subtitle_text = "@universcity.example + Macro AutoOpen()"
+action_button_text = "บล็อกโดเมนปลอม & ปิดกั้น Macro"
+
+[node name="Node2SafeMode" parent="MainWindowPanel/MainVBox/CircuitCanvas" instance=ExtResource("2_node_scene")]
+unique_name_in_owner = true
+offset_left = 301.0
+offset_top = 10.0
+offset_right = 571.0
+offset_bottom = 158.0
+node_id = "safe_mode"
+step_number_text = "02"
+title_text = "2. โหมดการทำงานระบบ"
+subtitle_text = "Normal Mode: โปรเซสมัลแวร์รันล็อกไฟล์"
+action_button_text = "รีบูตเข้า Safe Mode"
+
+[node name="Node3ScheduledTask" parent="MainWindowPanel/MainVBox/CircuitCanvas" instance=ExtResource("2_node_scene")]
+unique_name_in_owner = true
+offset_left = 596.0
+offset_top = 10.0
+offset_right = 866.0
+offset_bottom = 158.0
+node_id = "scheduled_task"
+step_number_text = "03"
+title_text = "3. ตัวปลุกฝังตัว (Persistence)"
+subtitle_text = "Task Scheduler: Office_Update_Helper"
+action_button_text = "ปิดและลบ Scheduled Task"
+
+[node name="Node4PayloadAndSync" parent="MainWindowPanel/MainVBox/CircuitCanvas" instance=ExtResource("2_node_scene")]
+unique_name_in_owner = true
+offset_left = 146.0
+offset_top = 200.0
+offset_right = 416.0
+offset_bottom = 348.0
+node_id = "payload_sync"
+step_number_text = "04"
+title_text = "4. เพย์โหลด & คลาวด์ซิงก์"
+subtitle_text = "Helper.dat [FILE_WIPE] + Auto-Sync"
+action_button_text = "กักกันไฟล์ร้าย & คงปิด Auto-Sync"
+
+[node name="Node5CleanRestore" parent="MainWindowPanel/MainVBox/CircuitCanvas" instance=ExtResource("2_node_scene")]
+unique_name_in_owner = true
+offset_left = 456.0
+offset_top = 200.0
+offset_right = 726.0
+offset_bottom = 348.0
+node_id = "clean_restore"
+step_number_text = "05"
+title_text = "5. กู้คืนข้อมูลตามกฎ 3-2-1"
+subtitle_text = "เกิดเหตุ 19:02 | Snapshot v2: 18:55"
+action_button_text = "กู้คืนเวอร์ชันสะอาด (18:55)"
+
+[node name="FooterHBox" type="HBoxContainer" parent="MainWindowPanel/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FeedbackBanner" type="PanelContainer" parent="MainWindowPanel/MainVBox/FooterHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_feedback_neutral")
+
+[node name="FeedbackLabel" type="Label" parent="MainWindowPanel/MainVBox/FooterHBox/FeedbackBanner"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.98, 1)
+theme_override_fonts/font = ExtResource("3_font_semibold")
+theme_override_font_sizes/font_size = 12
+text = "วิเคราะห์เส้นทางมัลแวร์ แล้วกดตัดวงจรทีละจุดตามลำดับเหตุและผล"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="BtnFinishContinue" type="Button" parent="MainWindowPanel/MainVBox/FooterHBox"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(204, 42)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.96, 1, 0.98, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("5_font_bold")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_finish_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_finish_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_finish_normal")
+text = "✓ ระบบปลอดภัย — ดำเนินการต่อ ›"
