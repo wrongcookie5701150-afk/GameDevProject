@@ -60,8 +60,17 @@ func _update_visibility() -> void:
 	var should_show: bool = _should_be_visible()
 	if visible != should_show:
 		visible = should_show
+	mouse_filter = Control.MOUSE_FILTER_STOP if should_show else Control.MOUSE_FILTER_IGNORE
 
 func _should_be_visible() -> bool:
+	# ซ่อน InventoryBar ด้านล่างอัตโนมัติเมื่อซีนใช้ Panel 3 แท็บ (Task | Chat | Items)
+	var cur = get_tree().current_scene if get_tree() else null
+	if cur:
+		for pp_name: String in ["PhonePanel", "DesktopPhonePanel"]:
+			var pp = cur.find_child(pp_name, true, false)
+			if pp and pp.has_method("has_items_tab") and pp.call("has_items_tab"):
+				return false
+
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv and not inv.is_visible:
 		return false

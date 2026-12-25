@@ -19,7 +19,7 @@
 
 ## Phase 1 — Core UX, Minimal Controls, Panel `Items` & Atmosphere
 
-### [ ] `V2-01` รวมปุ่มควบคุมให้เหลือ `W A S D`, `Space`, `Tab`
+### [x] `V2-01` รวมปุ่มควบคุมให้เหลือ `W A S D`, `Space`, `Tab`
 - **เป้าหมาย:** ลดภาระจำปุ่มให้ผู้เล่นใช้แค่ `WASD` (เดิน), `Space` (Interact / อ่านต่อ), `Tab` (เปิด/ปิด Panel ขวา)
 - **ไฟล์เป้าหมาย:** `game_client/project.godot`, `game_client/scenes/world_scenes/BaseWorldScene.gd`, `game_client/ui/os_simulation/phone_panel.gd`
 - **จุด Trigger & เงื่อนไขผ่าน:**
@@ -27,7 +27,7 @@
   - กด `Space` โต้ตอบวัตถุและเลื่อนบทสนทนาได้สม่ำเสมอทุกฉาก
   - ป้ายแนะนำใน UI ทั้งหมดอ้างอิงเฉพาะ `[W A S D]`, `[Space]`, `[Tab]`
 
-### [ ] `V2-02` เพิ่มแท็บ `Items` ใน Panel ขวา และถอด Inventory Bar ด้านล่าง
+### [x] `V2-02` เพิ่มแท็บ `Items` ใน Panel ขวา และถอด Inventory Bar ด้านล่าง
 - **เป้าหมาย:** รวมคลังอุปกรณ์/หลักฐาน/โน้ตความรู้/นามบัตร/คู่มือภาคสนามไว้ใน Panel ขวาเป็น 3 แท็บ: **`Task` | `Chat` | `Items`**
 - **ไฟล์เป้าหมาย:** `game_client/ui/os_simulation/phone_panel.gd`, `game_client/autoload/InventoryManager.gd`, `game_client/scripts/core/playground_session_state.gd`
 - **จุด Trigger & เงื่อนไขผ่าน:**
@@ -35,7 +35,7 @@
   - คลิกการ์ดไอเทมในแท็บ `Items` เพื่อเปิดอ่านรายละเอียด/คู่มือได้ทุกเมื่อ
   - ซ่อน/ไม่แสดงแถบ `InventoryBar` ด้านล่างในซีนหลักอีกต่อไป
 
-### [ ] `V2-03` ระบบแสงเงาและเสียงบรรยากาศห้องนอน (Atmosphere & Audio)
+### [x] `V2-03` ระบบแสงเงาและเสียงบรรยากาศห้องนอน (Atmosphere & Audio)
 - **เป้าหมาย:** แก้ปัญหาภาพในเกม "แบน" ไม่เข้ากับภาพปก เพิ่มมิติแสงเงาและเสียงพื้นหลังกลางคืน
 - **ไฟล์เป้าหมาย:** `game_client/scenes/initial/room.tscn`, `game_client/scenes/world_scenes/BaseWorldScene.gd`, `game_client/scenes/common/player/Player.tscn`
 - **จุด Trigger & เงื่อนไขผ่าน:**
@@ -43,7 +43,7 @@
   - มี `PointLight2D` จากหน้าจอคอม, โคมไฟตั้งโต๊ะ, และแสงหน้าต่าง + เงาใต้ตัวละคร/เฟอร์นิเจอร์
   - เล่นเสียงเดิน (`footstep_wood_01/02`) ขณะเดิน และเสียง Ambient กลางคืนเบาๆ วนลูปในห้องนอน
 
-### [ ] `V2-04` วัตถุพักสมองในห้องแบบโต้ตอบได้ (Environmental Breather Props)
+### [x] `V2-04` วัตถุพักสมองในห้องแบบโต้ตอบได้ (Environmental Breather Props)
 - **เป้าหมาย:** เพิ่มจุดพักสมองในห้องนอนที่ไม่ต้องเก็บเข้ากระเป๋า (ของเล่นเก่า, หนังสือเล่มโปรด, เครื่องเล่นเทป/ลำโพง, โคมไฟ)
 - **ไฟล์เป้าหมาย:** `game_client/scenes/common/interact_object/*`, `game_client/scenes/world_scenes/BaseWorldScene.gd`
 - **จุด Trigger & เงื่อนไขผ่าน:**
@@ -55,14 +55,14 @@
 
 ## Phase 2 — Cold Open + Playable Flashback + Adaptive Convergence
 
-### [ ] `V2-05` สร้าง Cold Open (`21:30`) และคัตซีน Flashback ติดไวรัส (`18:50`)
+### [x] `V2-05` สร้าง Cold Open (`21:30`) และคัตซีน Flashback ติดไวรัส (`18:50`)
 - **เป้าหมาย:** ตัด Pre-test ออกจากช่วงเปิดเกม เปิดฉากด้วยบทสนทนาวิกฤต 3–4 บรรทัดกับพี่มาร์ช แล้วย้อนอดีตเป็นคัตซีนต่อเนื่องจนไฟล์ถูกล็อก
 - **ไฟล์เป้าหมาย:** `game_client/scenes/scene_01_intro/Scene_01_Intro.tscn`, `game_client/scenes/scene_01_intro/cutscene_01_intro.gd`
 - **จุด Trigger & เงื่อนไขผ่าน:**
   - `New Game` → เล่น Cold Open 3–4 บรรทัด (`21:30`) → ขึ้นป้าย `3 ชั่วโมงก่อนหน้า — 18:50`
   - คัตซีน: เมย์นอนบนเตียง → เมษาโทร → ลุกไปทำงานและกด Save → เปิดไฟล์ขู่ → ไฟล์ค่อยๆ ถูกล็อกทีละไฟล์ → ค้าง 3 วินาที → ตัดเข้าซีน Playable Flashback ห้องนอนอัตโนมัติ
 
-### [ ] `V2-06` Playable Flashback ห้องนอน + Diegetic Micro-Tutorial (`WASD` / `Space` / `Tab`)
+### [x] `V2-06` Playable Flashback ห้องนอน + Diegetic Micro-Tutorial (`WASD` / `Space` / `Tab`)
 - **เป้าหมาย:** เมย์ยืนหน้าโต๊ะคอม สอนปุ่มแบบค่อยๆ โผล่ตามการเล่น และปล่อยผู้เล่นสำรวจห้องอย่างอิสระโดยไม่มีแชทกวน
 - **ไฟล์เป้าหมาย:** `game_client/scenes/world_scenes/scene_02_tutorial/scene_02_tutorial.gd`, `game_client/scripts/core/playground_session_state.gd`
 - **จุด Trigger & เงื่อนไขผ่าน:**
@@ -71,7 +71,7 @@
   - เก็บของชิ้นแรก (เช่น โน้ต/นามบัตร) → เข้าแท็บ `Items` + แสดง `[Tab]` → หายหลังเปิด Panel ครั้งแรก
   - มีปุ่ม **`เล่าต่อให้พี่มาร์ชฟัง`** ใน Panel เพื่อจบ Flashback กลับสู่ปัจจุบัน `21:30` เมื่อพร้อม
 
-### [ ] `V2-07` แอปตรวจอาการเบื้องต้นบน PC ของเมย์ (Flashback Self-Triage)
+### [x] `V2-07` แอปตรวจอาการเบื้องต้นบน PC ของเมย์ (Flashback Self-Triage)
 - **เป้าหมาย:** ให้ผู้เล่นลองแก้และตรวจอาการเบื้องต้นเองบน PC ก่อนคุยพี่มาร์ช (เก็บเป็น Stealth Baseline แทน Pre-test)
 - **ไฟล์เป้าหมาย:** `game_client/ui/os_simulation/desktop_screen.gd`, `game_client/scenes/scene_03_incident/Scene_03_Incident.gd`, แอปใหม่ `event_viewer_lite.gd` / `gg_disk.gd`
 - **จุด Trigger & เงื่อนไขผ่าน:**
@@ -79,7 +79,7 @@
   - ทำได้อิสระโดยไม่บังคับลำดับ: ปิด Wi-Fi, หยุด GG Disk Auto-Sync, เปิดดู **Event Viewer (แบบย่อ)** เห็นจุดผิดปกติ `19:02`, เปิดดู **GG Disk Activity** เห็นไฟล์ `Report_Final.docx` ตอน `18:58`
   - บันทึก `self_initiated_actions` ลง `PlaygroundSessionState` และส่ง Baseline Telemetry (`T02`/`T03`/`T04`)
 
-### [ ] `V2-08` Adaptive Convergence (`21:30`) ใน Scene 4
+### [x] `V2-08` Adaptive Convergence (`21:30`) ใน Scene 4
 - **เป้าหมาย:** เมื่อกลับจาก Flashback มาเวลา `21:30` เมย์สรุปเฉพาะสิ่งที่ผู้เล่นทำจริง และพี่มาร์ชทักเฉพาะสิ่งที่ยังขาด
 - **ไฟล์เป้าหมาย:** `game_client/scenes/world_scenes/scene_04_investigation_intro/scene_04_investigation_intro.gd`, `game_client/ui/os_simulation/phone_panel_investigation.gd`
 - **จุด Trigger & เงื่อนไขผ่าน:**

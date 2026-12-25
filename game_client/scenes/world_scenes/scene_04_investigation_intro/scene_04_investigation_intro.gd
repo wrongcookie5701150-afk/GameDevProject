@@ -41,6 +41,8 @@ var _pc_sync_popup: PanelContainer = null
 var _pc_sync_status_lbl: Label = null
 var _pc_sync_pause_btn: Button = null
 var _pc_phone_tab_btn: Button = null
+var _arrival_banner: PanelContainer = null
+var _arrival_tween: Tween = null
 
 func _ready() -> void:
 	super._ready()
@@ -67,7 +69,7 @@ func _ready() -> void:
 		)
 	
 	if status_label:
-		status_label.text = "     ภารกิจ: กด [C] เพื่อเปิดมือถือ\n           - คุยขอคำปรึกษาจากพี่มาร์ช (March)"
+		status_label.text = "     ภารกิจ: กด [Tab] หรือ [C] เปิดมือถือ\n           - เล่าเหตุการณ์และปรึกษาพี่มาร์ช (March)"
 	
 	if phone_panel:
 		phone_panel.hide()
@@ -83,6 +85,7 @@ func _ready() -> void:
 		GlobalSettings.preload_scene_async(SCENE_05_PATH)
 	
 	if phone_toggle_button:
+		phone_toggle_button.text = "- กด [Tab] แผงอุปกรณ์"
 		phone_toggle_button.focus_mode = Control.FOCUS_NONE
 		phone_toggle_button.pressed.connect(_toggle_phone)
 		if phone_panel and phone_panel.has_method("attach_unread_dot_to_button"):
@@ -166,6 +169,94 @@ func _ready() -> void:
 	if restore_playground_state():
 		_sync_world_object_states()
 		_refresh_objective_text()
+	else:
+		_sync_self_initiated_containment_from_state()
+		_refresh_objective_text()
+		if inv and "investigation_phase" in inv and inv.investigation_phase < 2:
+			_maybe_show_present_arrival_banner()
+
+
+func _exit_tree() -> void:
+	super._exit_tree()
+	if _arrival_tween and _arrival_tween.is_valid():
+		_arrival_tween.kill()
+
+
+func _sync_self_initiated_containment_from_state() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if not inv or not ("playground_state" in inv) or not inv.playground_state:
+		return
+	var st: Object = inv.playground_state
+	if st.has_method("has_self_initiated_action"):
+		_pc_wifi_cut = _pc_wifi_cut or (st.call("has_self_initiated_action", "wifi_off") == true)
+		_pc_backup_paused = _pc_backup_paused or (st.call("has_self_initiated_action", "autosync_paused") == true)
+	if _pc_wifi_cut and _pc_backup_paused:
+		_pc_containment_done = true
+		if st.has_method("set_story_flag"):
+			st.call("set_story_flag", "scene04_pc_contained_done", true)
+
+
+func _maybe_show_present_arrival_banner() -> void:
+	var inv = get_node_or_null("/root/InventoryManager")
+	if not inv or not ("playground_state" in inv) or not inv.playground_state:
+		return
+	var st: Object = inv.playground_state
+	if st.has_method("get_story_flag") and st.call("get_story_flag", "scene04_arrival_banner_shown", false) == true:
+		return
+	if st.has_method("set_story_flag"):
+		st.call("set_story_flag", "scene04_arrival_banner_shown", true)
+
+	var canvas := get_node_or_null("CanvasLayer") as CanvasLayer
+	var host: Node = canvas if canvas else self
+	_arrival_banner = PanelContainer.new()
+	_arrival_banner.name = "PresentArrivalBanner"
+	_arrival_banner.anchor_left = 0.0
+	_arrival_banner.anchor_right = 0.0
+	_arrival_banner.anchor_top = 0.0
+	_arrival_banner.anchor_bottom = 0.0
+	_arrival_banner.offset_left = 14.0
+	_arrival_banner.offset_right = 304.0
+	_arrival_banner.offset_top = 12.0
+	_arrival_banner.offset_bottom = 48.0
+	_arrival_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.10, 0.18, 0.94)
+	sb.border_width_left = 1
+	sb.border_width_top = 1
+	sb.border_width_right = 1
+	sb.border_width_bottom = 1
+	sb.border_color = Color(0.45, 0.78, 1.0, 0.85)
+	sb.corner_radius_top_left = 18
+	sb.corner_radius_top_right = 18
+	sb.corner_radius_bottom_left = 18
+	sb.corner_radius_bottom_right = 18
+	sb.content_margin_left = 18.0
+	sb.content_margin_right = 18.0
+	sb.content_margin_top = 6.0
+	sb.content_margin_bottom = 6.0
+	_arrival_banner.add_theme_stylebox_override("panel", sb)
+	host.add_child(_arrival_banner)
+
+	var lbl := Label.new()
+	lbl.text = "ปัจจุบัน — 21:30 | ห้องนอนของเมย์"
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_override("font", FONT_THAI)
+	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.add_theme_color_override("font_color", Color(0.84, 0.94, 1.0, 1.0))
+	_arrival_banner.add_child(lbl)
+
+	if _arrival_tween and _arrival_tween.is_valid():
+		_arrival_tween.kill()
+	_arrival_tween = create_tween()
+	_arrival_tween.tween_interval(2.0)
+	_arrival_tween.tween_property(_arrival_banner, "modulate:a", 0.0, 0.45)
+	var banner_ref: WeakRef = weakref(_arrival_banner)
+	_arrival_tween.tween_callback(func() -> void:
+		var b := banner_ref.get_ref() as Node
+		if is_instance_valid(b):
+			b.queue_free()
+	)
 
 func _capture_custom_world_state() -> Dictionary:
 	return {
@@ -329,11 +420,13 @@ func _toggle_phone(target_mode: String = "") -> void:
 
 func _on_march_chat_completed() -> void:
 	_chat_with_march_completed = true
+	_sync_self_initiated_containment_from_state()
 	if is_instance_valid(player) and not (_pc_desktop and _pc_desktop.visible):
 		player.set_movement_enabled(true)
 	_refresh_objective_text()
 
 func _on_taodam_phase_unlocked() -> void:
+	_pc_containment_done = true
 	_refresh_objective_text()
 
 func _on_phone_closed() -> void:
@@ -434,9 +527,9 @@ func _on_interactable_requested(interact_object: InteractObject) -> void:
 
 	if not _chat_with_march_completed:
 		if status_label:
-			status_label.text = "     ภารกิจ: กด [C] เพื่อคุยกับพี่มาร์ชในมือถือก่อน!"
+			status_label.text = "     ภารกิจ: กด [Tab] หรือ [C] เปิดมือถือคุยกับพี่มาร์ชก่อน!"
 		if object_detail:
-			object_detail.text = "เมย์: ต้องกด [C] ปรึกษาพี่มาร์ชในมือถือก่อนว่าควรทำยังไง!"
+			object_detail.text = "เมย์: ต้องกด [Tab] หรือ [C] เล่าเหตุการณ์ให้พี่มาร์ชฟังก่อนว่าควรทำยังไงต่อ!"
 			object_detail.show()
 		return
 
@@ -534,7 +627,7 @@ func _open_pc_containment_overlay() -> void:
 
 		var clock_lbl := _pc_desktop.find_child("ClockLabel", true, false) as Label
 		if clock_lbl:
-			clock_lbl.text = "19:20"
+			clock_lbl.text = "21:31"
 
 		var gg_win := _pc_desktop.find_child("GgDisk", true, false) as Control
 		if gg_win and gg_win.has_signal("backup_requested"):
@@ -686,6 +779,9 @@ func _open_gg_disk_sync_popup() -> void:
 
 func _on_pc_pause_sync_pressed() -> void:
 	_pc_backup_paused = true
+	var inv = get_node_or_null("/root/InventoryManager")
+	if inv and "playground_state" in inv and inv.playground_state and inv.playground_state.has_method("record_guided_containment_action"):
+		inv.playground_state.call("record_guided_containment_action", "autosync_paused", true)
 	if has_node("/root/GlobalSettings"):
 		GlobalSettings.play_sfx("notify_info")
 	_refresh_pc_sync_popup_ui()
@@ -720,6 +816,10 @@ func _refresh_pc_sync_popup_ui() -> void:
 
 func _on_pc_wifi_toggled(is_connected: bool) -> void:
 	_pc_wifi_cut = not is_connected
+	if _pc_wifi_cut:
+		var inv = get_node_or_null("/root/InventoryManager")
+		if inv and "playground_state" in inv and inv.playground_state and inv.playground_state.has_method("record_guided_containment_action"):
+			inv.playground_state.call("record_guided_containment_action", "wifi_off", true)
 	_refresh_pc_containment_banner()
 
 func _refresh_pc_containment_banner() -> void:
@@ -845,9 +945,14 @@ func _refresh_objective_text() -> void:
 		return
 
 	if not _chat_with_march_completed:
-		status_label.text = "     ภารกิจ: กด [C] เพื่อเปิดมือถือ\n           - คุยขอคำปรึกษาจากพี่มาร์ช (March)"
+		status_label.text = "     ภารกิจ: กด [Tab] หรือ [C] เพื่อเปิดมือถือ\n           - เล่าเหตุการณ์และปรึกษาพี่มาร์ช (March)"
 	elif not _pc_containment_done:
-		status_label.text = "     ภารกิจ: ไปที่เครื่อง PC ของเมย์ [Spacebar]\n           - ตัด Wi-Fi และกดปุ่มนาฬิกาใน GG Disk เพื่อหยุด Auto-Sync"
+		if not _pc_wifi_cut and not _pc_backup_paused:
+			status_label.text = "     ภารกิจ: ไปที่เครื่อง PC ของเมย์ [Spacebar]\n           - ตัด Wi-Fi และกดปุ่มนาฬิกาใน GG Disk เพื่อหยุด Auto-Sync"
+		elif not _pc_wifi_cut:
+			status_label.text = "     ภารกิจ: ไปที่เครื่อง PC ของเมย์ [Spacebar]\n           - ตัด Wi-Fi มุมขวาล่าง (Auto-Sync หยุดไว้แล้ว)"
+		else:
+			status_label.text = "     ภารกิจ: ไปที่เครื่อง PC ของเมย์ [Spacebar]\n           - กดปุ่มนาฬิกาใน GG Disk เพื่อหยุด Auto-Sync"
 	elif not _bookshelf_inspected or not _ev_drive_collected:
 		status_label.text = "     ภารกิจ: เดินไปที่ชั้นหนังสือ (Bookshelf)\n           - กด [Spacebar] หาเต่าดำและ Flashdrive"
 	elif not _forensic_image_created:
