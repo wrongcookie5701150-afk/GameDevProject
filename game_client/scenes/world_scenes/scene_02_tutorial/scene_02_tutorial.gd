@@ -549,25 +549,29 @@ func _refresh_diegetic_tutorial_state() -> void:
 	if not is_instance_valid(_diegetic_pill) or not is_instance_valid(_diegetic_label):
 		return
 
+	var walk_done: bool = _get_story_flag("tut_walk_done")
+	var interact_done: bool = _get_story_flag("tut_interact_done")
+	var tab_done: bool = _get_story_flag("tut_tab_done")
+
 	var inv := get_node_or_null("/root/InventoryManager")
 	var has_unread_item: bool = inv != null and inv.has_method("has_unread_panel_items") and bool(inv.call("has_unread_panel_items"))
 
-	var next_key: String = ""
-	var next_text: String = ""
-
-	if has_unread_item and not _get_story_flag("tut_tab_done"):
-		next_key = "tab"
-		next_text = "ได้โน้ต/ไอเทมใหม่! กด [Tab] เพื่อเปิดดูในแท็บ Items"
-	elif not _get_story_flag("tut_walk_done"):
-		next_key = "walk"
-		next_text = "ขยับเดินสำรวจห้อง: กด [W A S D] หรือปุ่มลูกศร"
-	elif is_instance_valid(_nearby_object) and not _get_story_flag("tut_interact_done"):
-		next_key = "interact"
-		next_text = "กด [Spacebar] เพื่อโต้ตอบ / สำรวจ"
-
-	if next_key.is_empty():
+	if walk_done and interact_done and tab_done:
 		_hide_diegetic_pill()
 		return
+
+	var walk_mark: String = "✓" if walk_done else "○"
+	var space_mark: String = "✓" if interact_done else "○"
+	var tab_mark: String = "✓" if tab_done else "○"
+
+	var next_key: String = "%s%s%s%s" % [walk_mark, space_mark, tab_mark, "!" if has_unread_item else ""]
+	var next_text: String = "%s [W A S D] เดินสำรวจ   •   %s [Spacebar] โต้ตอบ/เปิดคอมพ์   •   %s [Tab] แผงอุปกรณ์" % [
+		walk_mark, space_mark, tab_mark
+	]
+	if has_unread_item and not tab_done:
+		next_text = "ได้ไอเทมใหม่! กด [Tab] เพื่อเปิดดูในแท็บ Items   •   %s [W A S D]   •   %s [Spacebar]" % [
+			walk_mark, space_mark
+		]
 
 	if _current_diegetic_key == next_key and _diegetic_pill.visible and _diegetic_pill.modulate.a > 0.5:
 		return

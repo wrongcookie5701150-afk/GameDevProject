@@ -1,11 +1,12 @@
 class_name Cutscene01Intro extends Node2D
 
 ## Act 0 & Act 1A Cutscene (v2.0 V2-05):
-## 1. COLD_OPEN (21:30): May panics at PC after files locked; March asks what happened from the beginning (3-4 short lines).
-## 2. TIME_CARD: "3 ชั่วโมงก่อนหน้า — 18:50" banner shifts room mood to evening_warm.
+## 1. OPENING_TIME_CARD -> COLD_OPEN (21:30): Slow fade-in with centered time card, then centered spotlight dialogue so the player reads comfortably.
+## 2. TIME_CARD: "3 ชั่วโมงก่อนหน้า — 18:50" banner shifts room mood to dusk magenta-purple with blue city window light.
 ## 3. INTRO_CHILL -> INCOMING_CALL -> DIALOGUE: May relaxes on bed, Mesa calls urging group report before deadline.
-## 4. FLASHBACK_WORK: Compact visual montage of downloading Report_Final.docx, clicking Enable Content, saving, ReadMe_to_recovery.txt, and files locking one by one (NO pre-test exam).
-## 5. FLASHBACK_STUNNED: Room flashes to night_tense, 3.0s stunned pause -> transitions to Scene_02_Tutorial (Playable Flashback).
+## 4. DARK_ROOM_WORK: Cut to May working at PC in a dark room with bright monitor light glowing onto her face.
+## 5. FLASHBACK_WORK: Enter the PC screen (simulated OS monitor frame) showing GG Disk -> MS Word typing -> ReadMe_to_recovery.txt -> files locking one by one.
+## 6. FLASHBACK_STUNNED: Cut back out of the screen to dark room, 3.0s stunned pause -> transitions to Scene_02_Tutorial (Playground tutorial).
 
 signal cutscene_started
 signal incoming_call_started
@@ -158,8 +159,8 @@ var work_title_lbl: Label
 var work_detail_lbl: Label
 var work_progress: ProgressBar
 
-enum State { COLD_OPEN, TIME_CARD, INTRO_CHILL, INCOMING_CALL, DIALOGUE, FLASHBACK_WORK, FLASHBACK_STUNNED, TRANSITION }
-var current_state: State = State.COLD_OPEN
+enum State { OPENING_TIME_CARD, COLD_OPEN, TIME_CARD, INTRO_CHILL, INCOMING_CALL, DIALOGUE, DARK_ROOM_WORK, FLASHBACK_WORK, FLASHBACK_STUNNED, TRANSITION }
+var current_state: State = State.OPENING_TIME_CARD
 var state_timer: float = 0.0
 
 var _active_sequence: Array[Dictionary] = []
@@ -168,6 +169,16 @@ var is_typing: bool = false
 var typewriter_tween: Tween
 var _work_beat_idx: int = -1
 var _red_flash_overlay: ColorRect
+var _center_backdrop: ColorRect
+var _desk_face_glow: Polygon2D
+var _work_screen_clock: Label
+var _work_app_title: Label
+var _work_app_body: RichTextLabel
+var _work_app_status: Label
+var _work_app_bar: ColorRect
+var _work_ransom_popup: PanelContainer
+var _work_file_rows: Array[Label] = []
+var _default_dialogue_offsets: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -178,7 +189,7 @@ func _ready() -> void:
 	_setup_audio_players()
 	_setup_may_visuals()
 	_setup_ui()
-	_start_cold_open()
+	_start_opening_time_card()
 
 func _hide_non_flashback_props() -> void:
 	var io_root := get_node_or_null("Map/InteractObject")
@@ -190,25 +201,56 @@ func _hide_non_flashback_props() -> void:
 	room_modulate = get_node_or_null("Map/RoomMoodModulate") as CanvasModulate
 
 func _apply_scene_mood(mood: String) -> void:
-	var tint := Color(0.28, 0.34, 0.56, 1.0)
+	var tint := Color(0.24, 0.30, 0.48, 1.0)
 	if mood == "evening_warm":
-		tint = Color(1.0, 0.90, 0.80, 1.0)
+		# Cool dark night atmosphere throughout
+		tint = Color(0.26, 0.32, 0.50, 1.0)
+	elif mood == "dark_room_pc":
+		# Dark room where monitor light dominates onto May's face
+		tint = Color(0.16, 0.20, 0.34, 1.0)
 	elif mood == "incident_red":
-		tint = Color(0.45, 0.20, 0.24, 1.0)
+		tint = Color(0.32, 0.16, 0.24, 1.0)
 	if room_modulate:
 		var tw := create_tween()
-		tw.tween_property(room_modulate, "color", tint, 0.45)
+		tw.tween_property(room_modulate, "color", tint, 0.55)
 
 	var desk_light := get_node_or_null("Map/Lighting/DesktopLight") as PointLight2D
 	var lamp_light := get_node_or_null("Map/Lighting/LampLight") as PointLight2D
 	var win_light := get_node_or_null("Map/Lighting/WindowLight") as PointLight2D
 	if desk_light:
-		desk_light.energy = 0.72 if mood != "evening_warm" else 0.35
+		if mood == "dark_room_pc":
+			desk_light.color = Color(0.46, 0.84, 1.0, 1.0)
+			desk_light.energy = 1.75
+		elif mood == "incident_red":
+			desk_light.color = Color(1.0, 0.32, 0.36, 1.0)
+			desk_light.energy = 1.45
+		elif mood == "evening_warm":
+			desk_light.color = Color(0.48, 0.80, 1.0, 1.0)
+			desk_light.energy = 0.95
+		else:
+			desk_light.color = Color(0.48, 0.80, 1.0, 1.0)
+			desk_light.energy = 0.95
 	if lamp_light:
-		lamp_light.energy = 0.65 if mood == "evening_warm" else 0.42
+		lamp_light.color = Color(0.68, 0.78, 0.96, 1.0)
+		if mood == "dark_room_pc":
+			lamp_light.energy = 0.08
+		elif mood == "evening_warm":
+			lamp_light.energy = 0.35
+		else:
+			lamp_light.energy = 0.30
 	if win_light:
-		win_light.color = Color(1.0, 0.75, 0.46, 1.0) if mood == "evening_warm" else Color(0.45, 0.60, 0.95, 1.0)
-		win_light.energy = 0.60 if mood == "evening_warm" else 0.22
+		if mood == "evening_warm":
+			win_light.color = Color(0.34, 0.56, 0.98, 1.0)
+			win_light.energy = 0.70
+		elif mood == "dark_room_pc":
+			win_light.color = Color(0.28, 0.48, 0.95, 1.0)
+			win_light.energy = 0.42
+		else:
+			win_light.color = Color(0.34, 0.56, 0.96, 1.0)
+			win_light.energy = 0.38
+	if _desk_face_glow:
+		_desk_face_glow.visible = (mood == "dark_room_pc" or mood == "incident_red")
+		_desk_face_glow.color = Color(1.0, 0.25, 0.30, 0.24) if mood == "incident_red" else Color(0.48, 0.86, 1.0, 0.26)
 
 func _setup_audio_players() -> void:
 	bgm_player = AudioStreamPlayer.new()
@@ -310,6 +352,24 @@ func _setup_may_visuals() -> void:
 		may_standing_sprite.texture = atlas
 	add_child(may_standing_sprite)
 
+	# Subtle additive glow cone from the monitor hitting May's face in dark-room scenes
+	_desk_face_glow = Polygon2D.new()
+	_desk_face_glow.name = "MonitorFaceGlow"
+	_desk_face_glow.z_index = 7
+	_desk_face_glow.visible = false
+	_desk_face_glow.color = Color(0.48, 0.86, 1.0, 0.26)
+	if desk_node:
+		_desk_face_glow.global_position = desk_node.global_position
+	else:
+		_desk_face_glow.position = Vector2(204.0, 103.0)
+	_desk_face_glow.polygon = PackedVector2Array([
+		Vector2(-18, 6),
+		Vector2(18, 6),
+		Vector2(38, 68),
+		Vector2(-38, 68)
+	])
+	add_child(_desk_face_glow)
+
 func _setup_ui() -> void:
 	canvas_layer = get_node_or_null("CanvasLayer") as CanvasLayer
 	if not canvas_layer:
@@ -360,6 +420,26 @@ func _setup_ui() -> void:
 	else:
 		dialogue_box.gui_input.connect(_on_dialogue_box_gui_input)
 
+	_default_dialogue_offsets = {
+		"anchor_left": dialogue_box.anchor_left,
+		"anchor_right": dialogue_box.anchor_right,
+		"anchor_top": dialogue_box.anchor_top,
+		"anchor_bottom": dialogue_box.anchor_bottom,
+		"offset_left": dialogue_box.offset_left,
+		"offset_right": dialogue_box.offset_right,
+		"offset_top": dialogue_box.offset_top,
+		"offset_bottom": dialogue_box.offset_bottom
+	}
+
+	_center_backdrop = ColorRect.new()
+	_center_backdrop.name = "CenterFocusBackdrop"
+	_center_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_center_backdrop.color = Color(0.02, 0.03, 0.08, 0.62)
+	_center_backdrop.visible = false
+	_center_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas_layer.add_child(_center_backdrop)
+	canvas_layer.move_child(_center_backdrop, dialogue_box.get_index())
+
 	_build_time_badge()
 	_build_time_card_overlay()
 	_build_work_montage_panel()
@@ -379,7 +459,7 @@ func _setup_ui() -> void:
 	canvas_layer.add_child(fade_overlay)
 
 	var in_tween := create_tween()
-	in_tween.tween_property(fade_overlay, "color:a", 0.0, 0.55)
+	in_tween.tween_property(fade_overlay, "color:a", 0.0, 1.05).set_trans(Tween.TRANS_SINE)
 
 func _build_time_badge() -> void:
 	time_badge_pill = PanelContainer.new()
@@ -467,78 +547,188 @@ func _build_time_card_overlay() -> void:
 	vb.add_child(time_card_sub)
 
 func _build_work_montage_panel() -> void:
+	# Monitor-framed simulated OS screen so the player feels they stepped inside May's PC
 	work_montage_panel = PanelContainer.new()
 	work_montage_panel.name = "FlashbackWorkMontage"
 	work_montage_panel.visible = false
-	work_montage_panel.anchor_left = 0.5
-	work_montage_panel.anchor_right = 0.5
-	work_montage_panel.anchor_top = 0.5
-	work_montage_panel.anchor_bottom = 0.5
-	work_montage_panel.offset_left = -290.0
-	work_montage_panel.offset_right = 290.0
-	work_montage_panel.offset_top = -105.0
-	work_montage_panel.offset_bottom = 75.0
+	work_montage_panel.anchor_left = 0.06
+	work_montage_panel.anchor_right = 0.94
+	work_montage_panel.anchor_top = 0.08
+	work_montage_panel.anchor_bottom = 0.90
+	work_montage_panel.offset_left = 0.0
+	work_montage_panel.offset_right = 0.0
+	work_montage_panel.offset_top = 0.0
+	work_montage_panel.offset_bottom = 0.0
 	work_montage_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.09, 0.15, 0.95)
-	sb.border_width_left = 2
-	sb.border_width_top = 2
-	sb.border_width_right = 2
-	sb.border_width_bottom = 2
-	sb.border_color = Color(0.32, 0.62, 0.96, 0.95)
-	sb.corner_radius_top_left = 10
-	sb.corner_radius_top_right = 10
-	sb.corner_radius_bottom_left = 10
-	sb.corner_radius_bottom_right = 10
-	sb.content_margin_left = 18.0
-	sb.content_margin_right = 18.0
-	sb.content_margin_top = 14.0
-	sb.content_margin_bottom = 14.0
-	sb.shadow_size = 14
-	sb.shadow_color = Color(0, 0, 0, 0.55)
-	work_montage_panel.add_theme_stylebox_override("panel", sb)
+	var bezel := StyleBoxFlat.new()
+	bezel.bg_color = Color(0.05, 0.07, 0.12, 0.98)
+	bezel.border_width_left = 8
+	bezel.border_width_top = 8
+	bezel.border_width_right = 8
+	bezel.border_width_bottom = 12
+	bezel.border_color = Color(0.14, 0.18, 0.26, 1.0)
+	bezel.corner_radius_top_left = 12
+	bezel.corner_radius_top_right = 12
+	bezel.corner_radius_bottom_left = 12
+	bezel.corner_radius_bottom_right = 12
+	bezel.content_margin_left = 0.0
+	bezel.content_margin_right = 0.0
+	bezel.content_margin_top = 0.0
+	bezel.content_margin_bottom = 0.0
+	bezel.shadow_size = 24
+	bezel.shadow_color = Color(0.12, 0.45, 0.85, 0.35)
+	work_montage_panel.add_theme_stylebox_override("panel", bezel)
 	canvas_layer.add_child(work_montage_panel)
 
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 10)
-	work_montage_panel.add_child(vb)
+	var screen_root := VBoxContainer.new()
+	screen_root.add_theme_constant_override("separation", 0)
+	screen_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	screen_root.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	work_montage_panel.add_child(screen_root)
 
-	var hdr := HBoxContainer.new()
-	hdr.add_theme_constant_override("separation", 8)
-	vb.add_child(hdr)
+	# Desktop area
+	var desktop_bg := ColorRect.new()
+	desktop_bg.color = Color(0.10, 0.18, 0.32, 1.0)
+	desktop_bg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	desktop_bg.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	screen_root.add_child(desktop_bg)
 
-	work_time_lbl = Label.new()
-	work_time_lbl.text = "18:55 น."
-	work_time_lbl.add_theme_font_override("font", FONT_MONO)
-	work_time_lbl.add_theme_font_size_override("font_size", 14)
-	work_time_lbl.add_theme_color_override("font_color", Color(0.55, 0.85, 1.0, 1.0))
-	hdr.add_child(work_time_lbl)
+	var desktop_hbox := HBoxContainer.new()
+	desktop_hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+	desktop_hbox.offset_left = 14.0
+	desktop_hbox.offset_right = -14.0
+	desktop_hbox.offset_top = 12.0
+	desktop_hbox.offset_bottom = -12.0
+	desktop_hbox.add_theme_constant_override("separation", 14)
+	desktop_bg.add_child(desktop_hbox)
 
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hdr.add_child(spacer)
+	# Left desktop icons strip
+	var icons_col := VBoxContainer.new()
+	icons_col.custom_minimum_size = Vector2(78, 0)
+	icons_col.add_theme_constant_override("separation", 10)
+	desktop_hbox.add_child(icons_col)
+	for ic_text: String in ["[D]\nGG Disk", "[W]\nWord", "[F]\nงานกลุ่ม", "[X]\nRecycle"]:
+		var ic := Label.new()
+		ic.text = ic_text
+		ic.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ic.add_theme_font_override("font", FONT_THAI_REG)
+		ic.add_theme_font_size_override("font_size", 11)
+		ic.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0, 0.9))
+		icons_col.add_child(ic)
+
+	# Active app window inside the simulated desktop
+	var app_win := PanelContainer.new()
+	app_win.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	app_win.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var win_sb := StyleBoxFlat.new()
+	win_sb.bg_color = Color(0.95, 0.96, 0.99, 1.0)
+	win_sb.border_width_left = 1
+	win_sb.border_width_top = 1
+	win_sb.border_width_right = 1
+	win_sb.border_width_bottom = 1
+	win_sb.border_color = Color(0.32, 0.62, 0.96, 0.95)
+	win_sb.corner_radius_top_left = 6
+	win_sb.corner_radius_top_right = 6
+	win_sb.corner_radius_bottom_left = 6
+	win_sb.corner_radius_bottom_right = 6
+	win_sb.shadow_size = 10
+	win_sb.shadow_color = Color(0, 0, 0, 0.32)
+	app_win.add_theme_stylebox_override("panel", win_sb)
+	desktop_hbox.add_child(app_win)
+
+	var win_vb := VBoxContainer.new()
+	win_vb.add_theme_constant_override("separation", 0)
+	app_win.add_child(win_vb)
+
+	# Window title bar
+	var bar_host := PanelContainer.new()
+	_work_app_bar = ColorRect.new()
+	_work_app_bar.color = Color(0.18, 0.44, 0.80, 1.0)
+	_work_app_bar.custom_minimum_size = Vector2(0, 30)
+	bar_host.add_child(_work_app_bar)
+	var bar_hb := HBoxContainer.new()
+	bar_hb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bar_hb.offset_left = 10.0
+	bar_hb.offset_right = -10.0
+	_work_app_bar.add_child(bar_hb)
+
+	work_title_lbl = Label.new()
+	work_title_lbl.text = "GG Disk"
+	work_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	work_title_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	work_title_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
+	work_title_lbl.add_theme_font_size_override("font_size", 13)
+	work_title_lbl.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	bar_hb.add_child(work_title_lbl)
 
 	work_badge_lbl = Label.new()
 	work_badge_lbl.text = "Cloud Auto-Sync: ON"
+	work_badge_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	work_badge_lbl.add_theme_font_override("font", FONT_MONO)
-	work_badge_lbl.add_theme_font_size_override("font_size", 12)
-	work_badge_lbl.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 0.95))
-	hdr.add_child(work_badge_lbl)
+	work_badge_lbl.add_theme_font_size_override("font_size", 11)
+	work_badge_lbl.add_theme_color_override("font_color", Color(0.92, 0.98, 1.0, 0.95))
+	bar_hb.add_child(work_badge_lbl)
+	win_vb.add_child(bar_host)
 
-	work_title_lbl = Label.new()
-	work_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	work_title_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
-	work_title_lbl.add_theme_font_size_override("font_size", 16)
-	work_title_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
-	vb.add_child(work_title_lbl)
+	# Window content
+	var body_pad := MarginContainer.new()
+	body_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body_pad.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body_pad.add_theme_constant_override("margin_left", 14)
+	body_pad.add_theme_constant_override("margin_right", 14)
+	body_pad.add_theme_constant_override("margin_top", 12)
+	body_pad.add_theme_constant_override("margin_bottom", 10)
+	win_vb.add_child(body_pad)
+
+	var body_vb := VBoxContainer.new()
+	body_vb.add_theme_constant_override("separation", 8)
+	body_pad.add_child(body_vb)
 
 	work_detail_lbl = Label.new()
 	work_detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	work_detail_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	work_detail_lbl.add_theme_font_override("font", FONT_THAI_REG)
 	work_detail_lbl.add_theme_font_size_override("font_size", 13)
-	work_detail_lbl.add_theme_color_override("font_color", Color(0.84, 0.90, 0.97, 0.96))
-	vb.add_child(work_detail_lbl)
+	work_detail_lbl.add_theme_color_override("font_color", Color(0.14, 0.18, 0.25, 1.0))
+	body_vb.add_child(work_detail_lbl)
+
+	# File list preview inside folder / working beats
+	_work_file_rows.clear()
+	for fname: String in ["Report_Final.docx", "Presentation.pptx", "Network_Diagram.png"]:
+		var row := Label.new()
+		row.text = "  • " + fname
+		row.add_theme_font_override("font", FONT_MONO)
+		row.add_theme_font_size_override("font_size", 12)
+		row.add_theme_color_override("font_color", Color(0.20, 0.30, 0.45, 1.0))
+		body_vb.add_child(row)
+		_work_file_rows.append(row)
+
+	# Ransomware alert popup inside the screen
+	_work_ransom_popup = PanelContainer.new()
+	_work_ransom_popup.visible = false
+	var rsb := StyleBoxFlat.new()
+	rsb.bg_color = Color(0.14, 0.03, 0.05, 0.96)
+	rsb.border_width_left = 2
+	rsb.border_width_top = 2
+	rsb.border_width_right = 2
+	rsb.border_width_bottom = 2
+	rsb.border_color = Color(0.95, 0.20, 0.24, 1.0)
+	rsb.content_margin_left = 10.0
+	rsb.content_margin_right = 10.0
+	rsb.content_margin_top = 8.0
+	rsb.content_margin_bottom = 8.0
+	_work_ransom_popup.add_theme_stylebox_override("panel", rsb)
+	var rlbl := Label.new()
+	rlbl.text = "ReadMe_to_recovery.txt\n=== SAY GOODBYE TO YOUR FILES ===\nไฟล์งานกลุ่มกำลังถูกเข้ารหัสและเสียหาย!"
+	rlbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rlbl.add_theme_font_override("font", FONT_MONO)
+	rlbl.add_theme_font_size_override("font_size", 12)
+	rlbl.add_theme_color_override("font_color", Color(1.0, 0.42, 0.42, 1.0))
+	_work_ransom_popup.add_child(rlbl)
+	body_vb.add_child(_work_ransom_popup)
+
+	var body_spacer := Control.new()
+	body_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body_vb.add_child(body_spacer)
 
 	work_progress = ProgressBar.new()
 	work_progress.min_value = 0.0
@@ -546,7 +736,35 @@ func _build_work_montage_panel() -> void:
 	work_progress.value = 1.0
 	work_progress.show_percentage = false
 	work_progress.custom_minimum_size = Vector2(0, 8)
-	vb.add_child(work_progress)
+	body_vb.add_child(work_progress)
+
+	# Taskbar strip
+	var taskbar := PanelContainer.new()
+	var tb_sb := StyleBoxFlat.new()
+	tb_sb.bg_color = Color(0.08, 0.11, 0.18, 0.98)
+	tb_sb.content_margin_left = 12.0
+	tb_sb.content_margin_right = 12.0
+	tb_sb.content_margin_top = 4.0
+	tb_sb.content_margin_bottom = 4.0
+	taskbar.add_theme_stylebox_override("panel", tb_sb)
+	screen_root.add_child(taskbar)
+
+	var tb_hb := HBoxContainer.new()
+	taskbar.add_child(tb_hb)
+	var start_lbl := Label.new()
+	start_lbl.text = "⊞ Start   •   Wi-Fi: ON"
+	start_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	start_lbl.add_theme_font_override("font", FONT_MONO)
+	start_lbl.add_theme_font_size_override("font_size", 11)
+	start_lbl.add_theme_color_override("font_color", Color(0.82, 0.90, 1.0, 0.95))
+	tb_hb.add_child(start_lbl)
+
+	work_time_lbl = Label.new()
+	work_time_lbl.text = "18:55 น."
+	work_time_lbl.add_theme_font_override("font", FONT_MONO)
+	work_time_lbl.add_theme_font_size_override("font_size", 12)
+	work_time_lbl.add_theme_color_override("font_color", Color(0.65, 0.88, 1.0, 1.0))
+	tb_hb.add_child(work_time_lbl)
 
 func _process(delta: float) -> void:
 	state_timer += delta
@@ -562,17 +780,23 @@ func _process(delta: float) -> void:
 		prompt_arrow.modulate.a = lerp(0.25, 1.0, pulse)
 
 	match current_state:
+		State.OPENING_TIME_CARD:
+			if state_timer >= 2.2:
+				_start_cold_open()
 		State.TIME_CARD:
-			if state_timer >= 1.8:
+			if state_timer >= 2.0:
 				_start_intro_chill()
 		State.INTRO_CHILL:
-			if state_timer >= 1.6:
+			if state_timer >= 1.8:
 				_start_incoming_call()
 		State.INCOMING_CALL:
 			if state_timer >= 2.1:
 				_answer_call()
+		State.DARK_ROOM_WORK:
+			if state_timer >= 2.4:
+				_start_flashback_work_montage()
 		State.FLASHBACK_WORK:
-			if state_timer >= 1.85:
+			if state_timer >= 2.2:
 				_advance_work_beat()
 		State.FLASHBACK_STUNNED:
 			if state_timer >= 3.0:
@@ -590,6 +814,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _handle_advance_input() -> void:
 	match current_state:
+		State.OPENING_TIME_CARD:
+			_start_cold_open()
 		State.COLD_OPEN:
 			_advance_dialogue()
 		State.TIME_CARD:
@@ -600,6 +826,8 @@ func _handle_advance_input() -> void:
 			_answer_call()
 		State.DIALOGUE:
 			_advance_dialogue()
+		State.DARK_ROOM_WORK:
+			_start_flashback_work_montage()
 		State.FLASHBACK_WORK:
 			_advance_work_beat()
 		State.FLASHBACK_STUNNED:
@@ -609,13 +837,70 @@ func _on_dialogue_box_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		_handle_advance_input()
 
+func _set_dialogue_centered(centered: bool) -> void:
+	if not dialogue_box:
+		return
+	if _center_backdrop:
+		_center_backdrop.visible = centered
+	if centered:
+		dialogue_box.anchor_left = 0.5
+		dialogue_box.anchor_right = 0.5
+		dialogue_box.anchor_top = 0.5
+		dialogue_box.anchor_bottom = 0.5
+		dialogue_box.offset_left = -226.0
+		dialogue_box.offset_right = 226.0
+		dialogue_box.offset_top = -52.0
+		dialogue_box.offset_bottom = 52.0
+	elif not _default_dialogue_offsets.is_empty():
+		dialogue_box.anchor_left = float(_default_dialogue_offsets["anchor_left"])
+		dialogue_box.anchor_right = float(_default_dialogue_offsets["anchor_right"])
+		dialogue_box.anchor_top = float(_default_dialogue_offsets["anchor_top"])
+		dialogue_box.anchor_bottom = float(_default_dialogue_offsets["anchor_bottom"])
+		dialogue_box.offset_left = float(_default_dialogue_offsets["offset_left"])
+		dialogue_box.offset_right = float(_default_dialogue_offsets["offset_right"])
+		dialogue_box.offset_top = float(_default_dialogue_offsets["offset_top"])
+		dialogue_box.offset_bottom = float(_default_dialogue_offsets["offset_bottom"])
+
 # ---------------------------------------------------------------------------
-# Act 0: Cold Open (21:30)
+# Act 0: Slow Fade-In Time Card -> Centered Cold Open (21:30)
 # ---------------------------------------------------------------------------
+func _start_opening_time_card() -> void:
+	current_state = State.OPENING_TIME_CARD
+	state_timer = 0.0
+	_apply_scene_mood("night_tense")
+	if may_node:
+		may_node.visible = false
+	if may_standing_sprite:
+		may_standing_sprite.visible = true
+	if dialogue_box:
+		dialogue_box.visible = false
+	if time_badge_pill:
+		time_badge_pill.visible = false
+	if time_card_title:
+		time_card_title.text = "ปัจจุบัน — 21:30 น."
+		time_card_title.add_theme_color_override("font_color", Color(0.66, 0.86, 1.0, 1.0))
+	if time_card_sub:
+		time_card_sub.text = "ห้องนอนของเมย์ • คืนก่อนเดดไลน์รายงานกลุ่ม"
+	if time_card_overlay:
+		time_card_overlay.visible = true
+		time_card_overlay.modulate.a = 1.0
+
+	var inv := get_node_or_null("/root/InventoryManager")
+	if inv and "playground_state" in inv and inv.playground_state:
+		inv.playground_state.flashback_started = true
+
+	cutscene_started.emit()
+
 func _start_cold_open() -> void:
+	if current_state == State.COLD_OPEN or current_state == State.TRANSITION:
+		return
 	current_state = State.COLD_OPEN
 	state_timer = 0.0
 	_apply_scene_mood("night_tense")
+	if time_card_overlay:
+		time_card_overlay.visible = false
+	if time_badge_pill:
+		time_badge_pill.visible = true
 	if time_badge_label:
 		time_badge_label.text = "ปัจจุบัน — 21:30 น."
 	if may_node:
@@ -623,14 +908,10 @@ func _start_cold_open() -> void:
 	if may_standing_sprite:
 		may_standing_sprite.visible = true
 	if dialogue_box:
+		_set_dialogue_centered(true)
 		dialogue_box.visible = true
 		dialogue_box.modulate.a = 1.0
 
-	var inv := get_node_or_null("/root/InventoryManager")
-	if inv and "playground_state" in inv and inv.playground_state:
-		inv.playground_state.flashback_started = true
-
-	cutscene_started.emit()
 	_active_sequence = COLD_OPEN_SEQUENCE
 	current_dialogue_idx = -1
 	_advance_dialogue()
@@ -640,8 +921,14 @@ func _start_time_card_flashback() -> void:
 		return
 	current_state = State.TIME_CARD
 	state_timer = 0.0
+	_set_dialogue_centered(false)
 	if dialogue_box:
 		dialogue_box.visible = false
+	if time_card_title:
+		time_card_title.text = "3 ชั่วโมงก่อนหน้า — 18:50 น."
+		time_card_title.add_theme_color_override("font_color", Color(0.66, 0.84, 1.0, 1.0))
+	if time_card_sub:
+		time_card_sub.text = "ค่ำมืด • ห้องนอนของเมย์ก่อนเกิดเหตุไฟล์รายงานถูกล็อก"
 	if time_card_overlay:
 		time_card_overlay.visible = true
 		time_card_overlay.modulate.a = 1.0
@@ -752,7 +1039,7 @@ func _advance_dialogue() -> void:
 		if current_state == State.COLD_OPEN:
 			_start_time_card_flashback()
 		elif current_state == State.DIALOGUE:
-			_start_flashback_work_montage()
+			_start_dark_room_work()
 		return
 
 	_show_dialogue_line(current_dialogue_idx)
@@ -828,8 +1115,36 @@ func _on_typing_finished() -> void:
 		prompt_arrow.visible = true
 	dialogue_line_completed.emit(current_dialogue_idx)
 
-func _start_flashback_work_montage() -> void:
+func _start_dark_room_work() -> void:
 	if current_state != State.DIALOGUE:
+		return
+	current_state = State.DARK_ROOM_WORK
+	state_timer = 0.0
+	_set_dialogue_centered(false)
+	_apply_scene_mood("dark_room_pc")
+	if time_badge_label:
+		time_badge_label.text = "ย้อนอดีต — 18:54 น."
+	if may_node:
+		may_node.visible = false
+	if may_standing_sprite:
+		may_standing_sprite.visible = true
+	if dialogue_box:
+		dialogue_box.visible = true
+		dialogue_box.modulate.a = 1.0
+	if speaker_name_label:
+		speaker_name_label.text = "เมย์"
+	if speaker_avatar_rect:
+		var tex := EmotionAvatarClass.get_emotion_texture("may", "normal")
+		if tex:
+			speaker_avatar_rect.texture = tex
+	if dialogue_text_label:
+		dialogue_text_label.text = "เมย์นั่งทำงานในห้องมืด โดยมีแสงจากจอคอมพิวเตอร์ส่องกระทบหน้า..."
+		dialogue_text_label.visible_ratio = 1.0
+	if prompt_arrow:
+		prompt_arrow.visible = true
+
+func _start_flashback_work_montage() -> void:
+	if current_state != State.DARK_ROOM_WORK and current_state != State.DIALOGUE:
 		return
 	current_state = State.FLASHBACK_WORK
 	state_timer = 0.0
@@ -841,8 +1156,14 @@ func _start_flashback_work_montage() -> void:
 		may_node.visible = false
 	if may_standing_sprite:
 		may_standing_sprite.visible = true
+	if _work_ransom_popup:
+		_work_ransom_popup.visible = false
 	if work_montage_panel:
 		work_montage_panel.visible = true
+		work_montage_panel.scale = Vector2(0.86, 0.86)
+		work_montage_panel.pivot_offset = work_montage_panel.size * 0.5
+		var ztw := create_tween()
+		ztw.tween_property(work_montage_panel, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_advance_work_beat()
 
 func _advance_work_beat() -> void:
@@ -856,25 +1177,41 @@ func _advance_work_beat() -> void:
 
 	var beat: Dictionary = WORK_BEATS[_work_beat_idx]
 	if time_badge_label:
-		time_badge_label.text = "ย้อนอดีต — %s น." % str(beat["time"])
+		time_badge_label.text = "หน้าจอคอมพ์ — %s น." % str(beat["time"])
 	if work_time_lbl:
 		work_time_lbl.text = "%s น." % str(beat["time"])
 	if work_badge_lbl:
 		work_badge_lbl.text = str(beat["badge"])
-		work_badge_lbl.add_theme_color_override("font_color", Color(1.0, 0.55, 0.55, 1.0) if bool(beat["danger"]) else Color(0.75, 0.92, 1.0, 1.0))
+		work_badge_lbl.add_theme_color_override("font_color", Color(1.0, 0.55, 0.55, 1.0) if bool(beat["danger"]) else Color(0.86, 0.96, 1.0, 0.98))
 	if work_title_lbl:
 		work_title_lbl.text = str(beat["title"])
 	if work_detail_lbl:
 		work_detail_lbl.text = str(beat["detail"])
 	if work_progress:
 		work_progress.value = float(_work_beat_idx + 1)
+	if _work_app_bar:
+		_work_app_bar.color = beat["accent"]
+	if _work_ransom_popup:
+		_work_ransom_popup.visible = bool(beat["danger"])
 
-	var sb := work_montage_panel.get_theme_stylebox("panel") as StyleBoxFlat if work_montage_panel else null
-	if sb:
-		sb.border_color = beat["accent"]
+	var file_names: Array[String] = ["Report_Final.docx", "Presentation.pptx", "Network_Diagram.png"]
+	for i in range(_work_file_rows.size()):
+		var row := _work_file_rows[i]
+		if _work_beat_idx == 0:
+			row.text = "  ↓ " + file_names[i] + ("  [กำลังดาวน์โหลด...]" if i == 0 else "  [รอซิงค์]")
+			row.add_theme_color_override("font_color", Color(0.14, 0.42, 0.72, 1.0))
+		elif _work_beat_idx == 1:
+			row.text = "  ✎ " + file_names[i] + ("  [กำลังพิมพ์ & กด Save ✓]" if i == 0 else "  [พร้อมใช้งาน]")
+			row.add_theme_color_override("font_color", Color(0.16, 0.46, 0.24, 1.0))
+		elif _work_beat_idx == 2:
+			row.text = "  ! " + file_names[i] + ("  [ถูกแก้ไขผิดปกติ!]" if i == 0 else "  [กำลังตรวจสอบ...]")
+			row.add_theme_color_override("font_color", Color(0.78, 0.16, 0.16, 1.0))
+		else:
+			row.text = "  ✕ " + file_names[i] + "  [LOCKED / Corrupted]"
+			row.add_theme_color_override("font_color", Color(0.84, 0.08, 0.12, 1.0))
 
 	if bool(beat["danger"]):
-		_apply_scene_mood("incident_red" if _work_beat_idx == 2 else "night_tense")
+		_apply_scene_mood("incident_red" if _work_beat_idx == 2 else "dark_room_pc")
 		_play_beep(240.0, 0.16)
 		if _red_flash_overlay:
 			_red_flash_overlay.color.a = 0.35
@@ -888,7 +1225,11 @@ func _start_stunned_pause() -> void:
 	state_timer = 0.0
 	if work_montage_panel:
 		work_montage_panel.visible = false
-	_apply_scene_mood("night_tense")
+	if _work_ransom_popup:
+		_work_ransom_popup.visible = false
+	if _center_backdrop:
+		_center_backdrop.visible = false
+	_apply_scene_mood("dark_room_pc")
 	if time_badge_label:
 		time_badge_label.text = "ย้อนอดีต — 19:03 น. (เกิดเหตุ)"
 
@@ -929,6 +1270,10 @@ func _finish_scene_to_playable_flashback() -> void:
 		work_montage_panel.visible = false
 	if time_card_overlay:
 		time_card_overlay.visible = false
+	if _center_backdrop:
+		_center_backdrop.visible = false
+	if _desk_face_glow:
+		_desk_face_glow.visible = false
 
 	var inv := get_node_or_null("/root/InventoryManager")
 	if inv and "playground_state" in inv and inv.playground_state:
@@ -959,6 +1304,10 @@ func _on_skip_pressed() -> void:
 		work_montage_panel.visible = false
 	if time_card_overlay:
 		time_card_overlay.visible = false
+	if _center_backdrop:
+		_center_backdrop.visible = false
+	if _desk_face_glow:
+		_desk_face_glow.visible = false
 
 	var inv := get_node_or_null("/root/InventoryManager")
 	if inv and "playground_state" in inv and inv.playground_state:

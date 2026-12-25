@@ -526,6 +526,13 @@ func _on_interactable_requested(interact_object: InteractObject) -> void:
 		return
 
 	if not _chat_with_march_completed:
+		if obj_id in ["computer", "desktop"]:
+			# Always allow exploring May's PC at any time
+			_open_pc_containment_overlay()
+			return
+		if obj_id in ["taodam", "notebook"]:
+			_enter_taodam_isolation_scene()
+			return
 		if status_label:
 			status_label.text = "     ภารกิจ: กด [Tab] หรือ [C] เปิดมือถือคุยกับพี่มาร์ชก่อน!"
 		if object_detail:
@@ -538,16 +545,9 @@ func _on_interactable_requested(interact_object: InteractObject) -> void:
 			var inv_mgr = get_node_or_null("/root/InventoryManager")
 			if inv_mgr and "investigation_phase" in inv_mgr and inv_mgr.investigation_phase >= 2:
 				if object_detail:
-					object_detail.text = "เมย์: สืบสวนบนเต่าดำครบทุกขั้นตอนแล้ว! นำโน้ตไปแปะที่บอร์ดแล้วไปกู้คืนที่ PC"
+					object_detail.text = "เมย์: กำลังเปิดเต่าดำเพื่อสำรวจหลักฐานเพิ่มเติม..."
 					object_detail.show()
-				return
-
-			if not _forensic_image_created:
-				if object_detail:
-					object_detail.text = "เมย์: ต้องเอา Flashdrive ไปเสียบเครื่อง PC เพื่อทำ Forensic Image ก่อน!"
-					object_detail.show()
-			else:
-				_enter_taodam_isolation_scene()
+			_enter_taodam_isolation_scene()
 
 		"bookshelf", "ev_drive":
 			if not _pc_containment_done:
@@ -571,8 +571,10 @@ func _on_interactable_requested(interact_object: InteractObject) -> void:
 						has_unpinned = true
 						break
 				if has_unpinned:
+					# Allow exploring the PC while reminding about pinning notes
+					_open_pc_containment_overlay()
 					if object_detail:
-						object_detail.text = "เมย์: นำโน้ตความรู้ในกระเป๋าไปแปะที่กระดาน NoteBoard ก่อนดีกว่า!"
+						object_detail.text = "เมย์: สำรวจ PC ได้ตามสบาย (อย่าลืมนำโน้ตความรู้ไปแปะที่ NoteBoard ก่อนเริ่มกู้คืน)"
 						object_detail.show()
 					return
 				
@@ -589,17 +591,12 @@ func _on_interactable_requested(interact_object: InteractObject) -> void:
 				_open_pc_containment_overlay()
 				return
 
-			if not _bookshelf_inspected or not _ev_drive_collected:
-				if object_detail:
-					object_detail.text = "เมย์: ต้องไปหยิบเต่าดำและ Flashdrive จากชั้นหนังสือมาก่อน!"
-					object_detail.show()
-				_refresh_objective_text()
-			elif not _forensic_image_created:
+			if _bookshelf_inspected and _ev_drive_collected and not _forensic_image_created:
 				_create_forensic_image_on_pc()
-			else:
-				if object_detail:
-					object_detail.text = "เมย์: คัดลอก Forensic Image ลง Flashdrive แล้ว ไปเปิดเต่าดำได้เลย!"
-					object_detail.show()
+				return
+
+			# Always allow reopening May's PC to explore freely
+			_open_pc_containment_overlay()
 
 func _open_pc_containment_overlay() -> void:
 	if player:

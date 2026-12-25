@@ -15,6 +15,8 @@ var style_empty: StyleBoxFlat
 # Overlay checking cache
 var _cached_scene: Node = null
 var _monitored_overlays: Array[CanvasItem] = []
+var _suppressed_by_items_tab: bool = false
+var _vis_poll_accum: float = 0.0
 
 const COMPUTER_AND_OVERLAY_NAMES: Array[String] = [
 	"DesktopScreen",
@@ -52,8 +54,28 @@ func _ready() -> void:
 	_refresh_overlays_cache()
 	update_ui()
 	_update_visibility()
+	call_deferred("_check_unified_items_panel")
 
-func _process(_delta: float) -> void:
+func _check_unified_items_panel() -> void:
+	var cur = get_tree().current_scene if get_tree() else null
+	if cur:
+		for pp_name: String in ["PhonePanel", "DesktopPhonePanel"]:
+			var pp = cur.find_child(pp_name, true, false)
+			if pp and pp.has_method("has_items_tab") and pp.call("has_items_tab"):
+				_suppressed_by_items_tab = true
+				visible = false
+				mouse_filter = Control.MOUSE_FILTER_IGNORE
+				set_process(false)
+				return
+
+func _process(delta: float) -> void:
+	if _suppressed_by_items_tab:
+		set_process(false)
+		return
+	_vis_poll_accum += delta
+	if _vis_poll_accum < 0.15:
+		return
+	_vis_poll_accum = 0.0
 	_update_visibility()
 
 func _update_visibility() -> void:
@@ -63,12 +85,16 @@ func _update_visibility() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP if should_show else Control.MOUSE_FILTER_IGNORE
 
 func _should_be_visible() -> bool:
+	if _suppressed_by_items_tab:
+		return false
 	# ซ่อน InventoryBar ด้านล่างอัตโนมัติเมื่อซีนใช้ Panel 3 แท็บ (Task | Chat | Items)
 	var cur = get_tree().current_scene if get_tree() else null
 	if cur:
 		for pp_name: String in ["PhonePanel", "DesktopPhonePanel"]:
 			var pp = cur.find_child(pp_name, true, false)
 			if pp and pp.has_method("has_items_tab") and pp.call("has_items_tab"):
+				_suppressed_by_items_tab = true
+				set_process(false)
 				return false
 
 	var inv = get_node_or_null("/root/InventoryManager")

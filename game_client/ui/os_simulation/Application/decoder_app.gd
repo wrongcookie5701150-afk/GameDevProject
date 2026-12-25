@@ -505,6 +505,8 @@ func _apply_modern_styling() -> void:
 			ab.add_theme_stylebox_override("normal", a_sb)
 
 func _process(_delta: float) -> void:
+	if not visible:
+		return
 	_sync_ranges_if_needed(_internal_mode_scroll, mode_scroll_bar)
 	_sync_ranges_if_needed(_internal_raw_scroll, raw_code_scroll_bar)
 	_sync_ranges_if_needed(_internal_result_scroll, result_scroll_bar)

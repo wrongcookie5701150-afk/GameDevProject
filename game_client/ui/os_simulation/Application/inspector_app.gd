@@ -318,6 +318,8 @@ func _apply_modern_styling() -> void:
 		file_content.theme_type_variation = &"MonoTextEdit"
 
 func _process(_delta: float) -> void:
+	if not visible:
+		return
 	_sync_ranges_if_needed(_internal_tree_scroll, tree_scroll_bar)
 	_sync_ranges_if_needed(_internal_content_scroll, content_scroll_bar)
 
