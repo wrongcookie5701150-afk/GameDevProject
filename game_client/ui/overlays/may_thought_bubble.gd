@@ -31,6 +31,38 @@ func _ready() -> void:
 		if bubble_anchor:
 			bubble_anchor.modulate.a = 0.0
 
+func set_top_left_mode(enabled: bool) -> void:
+	if not bubble_anchor:
+		return
+	if enabled:
+		bubble_anchor.anchor_top = 0.0
+		bubble_anchor.anchor_bottom = 0.0
+		bubble_anchor.offset_left = 14.0
+		bubble_anchor.offset_top = 12.0
+		bubble_anchor.offset_right = 454.0
+		bubble_anchor.offset_bottom = 96.0
+		bubble_anchor.grow_vertical = Control.GROW_DIRECTION_END
+		if bubble_panel:
+			bubble_panel.anchor_top = 0.0
+			bubble_panel.anchor_bottom = 0.0
+			bubble_panel.offset_top = 0.0
+			bubble_panel.offset_bottom = 58.0
+			bubble_panel.grow_vertical = Control.GROW_DIRECTION_END
+	else:
+		bubble_anchor.anchor_top = 1.0
+		bubble_anchor.anchor_bottom = 1.0
+		bubble_anchor.offset_left = 14.0
+		bubble_anchor.offset_top = -126.0
+		bubble_anchor.offset_right = 454.0
+		bubble_anchor.offset_bottom = -44.0
+		bubble_anchor.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		if bubble_panel:
+			bubble_panel.anchor_top = 1.0
+			bubble_panel.anchor_bottom = 1.0
+			bubble_panel.offset_top = -58.0
+			bubble_panel.offset_bottom = 0.0
+			bubble_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+
 func show_thought(text: String, duration_sec: float = 6.5, emotion: String = "confuse") -> void:
 	_display_serial += 1
 	var my_serial: int = _display_serial
@@ -66,7 +98,7 @@ func show_thought(text: String, duration_sec: float = 6.5, emotion: String = "co
 	elif bubble_anchor:
 		bubble_anchor.modulate.a = 1.0
 
-func hide_thought() -> void:
+func hide_thought(instant: bool = false) -> void:
 	_display_serial += 1
 	var my_serial: int = _display_serial
 	_is_showing = false
@@ -75,7 +107,7 @@ func hide_thought() -> void:
 		_active_tween.kill()
 		_active_tween = null
 
-	if is_inside_tree() and visible and bubble_anchor:
+	if not instant and is_inside_tree() and visible and bubble_anchor:
 		_active_tween = create_tween()
 		_active_tween.tween_property(bubble_anchor, "modulate:a", 0.0, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		_active_tween.tween_callback(func() -> void:

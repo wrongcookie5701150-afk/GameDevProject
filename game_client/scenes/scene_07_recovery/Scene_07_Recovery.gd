@@ -53,6 +53,8 @@ var _idle_timer: float = 0.0
 
 
 func _ready() -> void:
+	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_bgm"):
+		GlobalSettings.play_bgm("tense_cyber", -1.0, 0.85)
 	_phase7a_started_msec = Time.get_ticks_msec()
 	TelemetryManager.start_task_timer("T12")
 
@@ -283,6 +285,10 @@ func _sync_desktop_indicators() -> void:
 func _open_task_scheduler_app() -> void:
 	if _is_modal_puzzle_blocking():
 		return
+	if warning_toast:
+		warning_toast.hide()
+	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
+		may_thought_bubble.call("hide_thought", true)
 	if quarantine_app:
 		quarantine_app.hide()
 	if recovered_folder_win:
@@ -295,6 +301,10 @@ func _open_task_scheduler_app() -> void:
 func _open_quarantine_app() -> void:
 	if _is_modal_puzzle_blocking():
 		return
+	if warning_toast:
+		warning_toast.hide()
+	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
+		may_thought_bubble.call("hide_thought", true)
 	if task_scheduler_app:
 		task_scheduler_app.hide()
 	if recovered_folder_win:
@@ -321,6 +331,8 @@ func _on_malicious_task_removed() -> void:
 	if _task_removed:
 		return
 	_task_removed = true
+	if warning_toast:
+		warning_toast.hide()
 	if has_node("/root/GlobalSettings"):
 		GlobalSettings.play_sfx("notify_info", 0.04, -3.0)
 	if quarantine_app:
@@ -345,6 +357,8 @@ func _on_malware_quarantined() -> void:
 			inv.playground_state.persistence_cleaned = true
 		if inv.has_method("add_panel_item"):
 			inv.call("add_panel_item", "note_persistence_stop")
+		if inv.has_method("pin_note_by_id"):
+			inv.call("pin_note_by_id", "note_persistence_stop")
 
 	_save_recovery_progress()
 	_sync_desktop_indicators()
@@ -409,6 +423,8 @@ func _open_gg_disk_backup_puzzle() -> void:
 		return
 	if warning_toast:
 		warning_toast.hide()
+	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
+		may_thought_bubble.call("hide_thought", true)
 	if task_scheduler_app:
 		task_scheduler_app.hide()
 	if quarantine_app:
@@ -426,8 +442,11 @@ func _on_backup_recovered() -> void:
 	backup_puzzle.hide()
 
 	var inv = get_node_or_null("/root/InventoryManager")
-	if inv and inv.has_method("add_panel_item"):
-		inv.call("add_panel_item", "note_backup_recovery")
+	if inv:
+		if inv.has_method("add_panel_item"):
+			inv.call("add_panel_item", "note_backup_recovery")
+		if inv.has_method("pin_note_by_id"):
+			inv.call("pin_note_by_id", "note_backup_recovery")
 
 	_save_recovery_progress()
 	_sync_desktop_indicators()
@@ -436,6 +455,8 @@ func _on_backup_recovered() -> void:
 
 func _open_recovered_folder() -> void:
 	_recovered_folder_inspected = true
+	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
+		may_thought_bubble.call("hide_thought", true)
 	if task_scheduler_app:
 		task_scheduler_app.hide()
 	if quarantine_app:
@@ -466,6 +487,8 @@ func _on_locked_or_ready_word_pressed() -> void:
 func _open_ms_word_posttest() -> void:
 	if not _backup_completed or _word_completed:
 		return
+	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
+		may_thought_bubble.call("hide_thought", true)
 	if recovered_folder_win:
 		recovered_folder_win.hide()
 	if task_scheduler_app:

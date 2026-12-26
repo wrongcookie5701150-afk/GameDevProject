@@ -107,6 +107,9 @@ func _ready() -> void:
 	if inv and inv.has_signal("panel_item_added") and not inv.panel_item_added.is_connected(_on_panel_item_added):
 		inv.panel_item_added.connect(_on_panel_item_added)
 
+	if may_thought_bubble and may_thought_bubble.has_method("set_top_left_mode"):
+		may_thought_bubble.call("set_top_left_mode", true)
+
 	_evaluate_call_march_unlock()
 	_refresh_hud_objective()
 	_refresh_tutorial_overlay()
@@ -133,6 +136,8 @@ func _process(delta: float) -> void:
 		player_node.set_movement_enabled(not modal_open)
 
 	if modal_open:
+		if may_thought_bubble and may_thought_bubble.visible and may_thought_bubble.has_method("hide_thought"):
+			may_thought_bubble.call("hide_thought")
 		if universal_item_panel and universal_item_panel.visible:
 			_mark_tab_tutorial_done()
 		return
@@ -390,6 +395,7 @@ func _on_interactable_requested(interact_object: InteractObject) -> void:
 			_set_story_flag("flashback_pc_visited", true)
 			save_playground_state()
 			_enter_pc_scene()
+			return
 
 		"note_board":
 			if not _has_board_checklist():
@@ -429,6 +435,8 @@ func _on_interactable_requested(interact_object: InteractObject) -> void:
 
 
 func _open_item_showcase(entry: Dictionary, fallback_id: String) -> void:
+	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
+		may_thought_bubble.call("hide_thought")
 	if not item_pickup_showcase or not item_pickup_showcase.has_method("show_item"):
 		return
 	var item_id: String = str(entry.get("id", fallback_id))

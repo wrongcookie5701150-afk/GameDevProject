@@ -62,10 +62,20 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(_bark_panel) and _bark_panel.visible and is_instance_valid(player_node):
+		if _is_any_world_modal_visible():
+			_bark_panel.hide()
+			return
 		var od := player_node.get_node_or_null("ObjectDatail") as CanvasItem
 		if od and od.visible:
 			od.hide()
 		_position_bark_panel()
+
+func _is_any_world_modal_visible() -> bool:
+	for modal_name: String in ["UniversalItemPanel", "ItemPickupShowcase", "StoryDialogueBox", "NoteBoard", "EVDrivePanel"]:
+		var m := find_child(modal_name, true, false) as CanvasItem
+		if m and m.visible:
+			return true
+	return false
 
 func _exit_tree() -> void:
 	if _mood_tween and _mood_tween.is_valid():
@@ -205,7 +215,13 @@ func set_speaker_bgm_enabled(enabled: bool, show_bark: bool = false) -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv and "playground_state" in inv and inv.playground_state and "speaker_bgm_enabled" in inv.playground_state:
 		inv.playground_state.speaker_bgm_enabled = enabled
-	if is_instance_valid(_speaker_bgm_player):
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_bgm") and gs.has_method("stop_bgm"):
+		if enabled:
+			gs.call("play_bgm", "lofi_bedroom", 0.0, 0.85)
+		else:
+			gs.call("stop_bgm", 0.5)
+	elif is_instance_valid(_speaker_bgm_player):
 		if enabled:
 			if not _speaker_bgm_player.playing:
 				_speaker_bgm_player.play()
@@ -215,7 +231,6 @@ func set_speaker_bgm_enabled(enabled: bool, show_bark: bool = false) -> void:
 		var obj := node as InteractObject
 		if obj and obj.object_id.to_lower() == "speaker" and obj.has_method("set_speaker_visual"):
 			obj.set_speaker_visual(enabled)
-	var gs = get_node_or_null("/root/GlobalSettings")
 	if gs and gs.has_method("play_sfx"):
 		gs.call("play_sfx", "window_click", 0.04, -4.0)
 	speaker_bgm_toggled.emit(enabled)
@@ -254,12 +269,18 @@ func _setup_room_audio() -> void:
 		_ambience_player = AudioStreamPlayer.new()
 		_ambience_player.name = "NightAmbiencePlayer"
 		_ambience_player.bus = target_bus
-		_ambience_player.volume_db = -18.0
+		_ambience_player.volume_db = -23.0
 		_ambience_player.stream = _generate_night_ambience_stream()
 		add_child(_ambience_player)
 		_ambience_player.play()
 
-	if not _speaker_bgm_player:
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_bgm") and gs.has_method("stop_bgm"):
+		if _speaker_bgm_enabled:
+			gs.call("play_bgm", "lofi_bedroom", 0.0, 0.85)
+		else:
+			gs.call("stop_bgm", 0.4)
+	elif not _speaker_bgm_player:
 		_speaker_bgm_player = AudioStreamPlayer.new()
 		_speaker_bgm_player.name = "SpeakerBGMPlayer"
 		_speaker_bgm_player.bus = target_bus
@@ -268,10 +289,10 @@ func _setup_room_audio() -> void:
 		add_child(_speaker_bgm_player)
 		if _speaker_bgm_enabled:
 			_speaker_bgm_player.play()
-		for node in find_children("*", "InteractObject", true, false):
-			var obj := node as InteractObject
-			if obj and obj.object_id.to_lower() == "speaker" and obj.has_method("set_speaker_visual"):
-				obj.set_speaker_visual(_speaker_bgm_enabled)
+	for node in find_children("*", "InteractObject", true, false):
+		var obj := node as InteractObject
+		if obj and obj.object_id.to_lower() == "speaker" and obj.has_method("set_speaker_visual"):
+			obj.set_speaker_visual(_speaker_bgm_enabled)
 
 func _generate_night_ambience_stream() -> AudioStreamWAV:
 	var sample_rate: int = 22050
@@ -417,7 +438,7 @@ func show_floating_bark(text: String, duration: float = 2.8) -> void:
 	if not is_instance_valid(_bark_layer):
 		_bark_layer = CanvasLayer.new()
 		_bark_layer.name = "FloatingBarkLayer"
-		_bark_layer.layer = 25
+		_bark_layer.layer = 6
 		add_child(_bark_layer)
 
 	if not is_instance_valid(_bark_panel):
@@ -485,13 +506,25 @@ func _position_bark_panel() -> void:
 		var vp_rect: Rect2 = vp.get_visible_rect()
 		pos_x = clampf(pos_x, 8.0, maxf(8.0, vp_rect.size.x - _bark_panel.size.x - 8.0))
 		pos_y = clampf(pos_y, 8.0, maxf(8.0, vp_rect.size.y - _bark_panel.size.y - 8.0))
-	var bark_rect := Rect2(Vector2(pos_x, pos_y), _bark_panel.size)
-	for hud_name: String in ["InspectHint", "PhoneToggleButton"]:
+	var bark_size: Vector2 = _bark_panel.get_combined_minimum_size()
+	if _bark_panel.size.x > bark_size.x:
+		bark_size.x = _bark_panel.size.x
+	if _bark_panel.size.y > bark_size.y:
+		bark_size.y = _bark_panel.size.y
+	if vp:
+		var vp_rect2: Rect2 = vp.get_visible_rect()
+		pos_x = clampf(pos_x, 8.0, maxf(8.0, vp_rect2.size.x - bark_size.x - 10.0))
+		pos_y = clampf(pos_y, 8.0, maxf(8.0, vp_rect2.size.y - bark_size.y - 10.0))
+		# Reserve bottom-right HUD button column (PhoneToggleButton + InspectHint)
+		if pos_x + bark_size.x > vp_rect2.size.x - 245.0:
+			pos_y = minf(pos_y, vp_rect2.size.y - bark_size.y - 122.0)
+	var bark_rect := Rect2(Vector2(pos_x, pos_y), bark_size)
+	for hud_name: String in ["InspectHint", "PhoneToggleButton", "TutorialPromptOverlay"]:
 		var hud := find_child(hud_name, true, false) as Control
 		if hud and hud.visible:
 			var hud_rect := hud.get_global_rect()
 			if bark_rect.intersects(hud_rect):
-				pos_y = minf(pos_y, hud_rect.position.y - _bark_panel.size.y - 6.0)
+				pos_y = minf(pos_y, hud_rect.position.y - bark_size.y - 10.0)
 				bark_rect.position.y = pos_y
 	_bark_panel.position = Vector2(pos_x, maxf(8.0, pos_y))
 

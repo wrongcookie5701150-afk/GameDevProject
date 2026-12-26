@@ -136,8 +136,11 @@ func is_postit_unlocked(index: int) -> bool:
 		return false
 	var required: String = POSTITS[index]["required_note"]
 	var inv = get_node_or_null("/root/InventoryManager")
-	if inv and "pinned_notes" in inv:
-		return inv.pinned_notes.has(required)
+	if inv:
+		if "pinned_notes" in inv and inv.pinned_notes.has(required):
+			return true
+		if inv.has_method("has_panel_item") and bool(inv.call("has_panel_item", required)):
+			return true
 	return false
 
 func refresh_board_notes() -> void:
@@ -165,7 +168,7 @@ func refresh_board_notes() -> void:
 			continue
 
 		var postit_data: Dictionary = POSTITS[i]
-		var is_unlocked: bool = pinned_list.has(postit_data["required_note"])
+		var is_unlocked: bool = is_postit_unlocked(i)
 
 		if is_unlocked:
 			# Apply active pastel sticky note style

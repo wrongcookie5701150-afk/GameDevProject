@@ -20,6 +20,8 @@ func _ready() -> void:
 		_apply_language(settings_modal.current_language_idx)
 	else:
 		_apply_language(0)
+	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_bgm"):
+		GlobalSettings.play_bgm("lofi_bedroom", 0.0, 0.85)
 	if start_button:
 		start_button.call_deferred("grab_focus")
 
@@ -43,7 +45,13 @@ func _connect_signals() -> void:
 		settings_modal.language_changed.connect(_on_language_changed)
 
 func _on_start_button_pressed() -> void:
-	# Reset game session state and launch Scene 1 Cutscene
+	# Reset game session state cleanly before starting a new game
+	var inv := get_node_or_null("/root/InventoryManager")
+	if inv and inv.has_method("clear"):
+		inv.clear()
+	var tm := get_node_or_null("/root/TelemetryManager")
+	if tm and tm.has_method("reset_session"):
+		tm.reset_session()
 	if ResourceLoader.exists(INTRO_SCENE_PATH):
 		var change_result: Error = get_tree().change_scene_to_file(INTRO_SCENE_PATH)
 		if change_result != OK:

@@ -232,7 +232,7 @@ theme_override_colors/font_color = Color(0.32, 0.2, 0.04, 1)
 theme_override_fonts/font = ExtResource("3_font_reg")
 theme_override_font_sizes/font_size = 11
 text = "ไฟล์สไลด์และแผนภาพของเมษากลับมาครบแล้ว แต่ยังไม่มีไฟล์ Report.docx ฉบับสมบูรณ์!
-เมย์ต้องเปิดแอป 'MS Word' เพื่อสรุปแผนผังตัดวงจรมัลแวร์และปิดงานรายงานสุดท้าย"
+เมย์ต้องเปิดแอป 'MS Word' เพื่อจัดทำแผนผังลำดับการรับมือเหตุการณ์ (Incident Flowchart) และปิดงานรายงานสุดท้าย"
 vertical_alignment = 1
 autowrap_mode = 3
 

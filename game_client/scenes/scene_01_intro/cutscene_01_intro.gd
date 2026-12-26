@@ -223,9 +223,22 @@ func _setup_audio_players() -> void:
 	ringtone_player = AudioStreamPlayer.new()
 	ringtone_player.name = "RingtonePlayer"
 	ringtone_player.bus = "SFX"
-	ringtone_player.volume_db = -8.0
+	ringtone_player.volume_db = 2.0
 	ringtone_player.process_mode = Node.PROCESS_MODE_PAUSABLE
-	ringtone_player.stream = _generate_ringtone_stream()
+	var ring_path: String = "res://assets/audio/phone_ringtone.ogg"
+	var ring_stream: AudioStream = null
+	if ResourceLoader.exists(ring_path):
+		ring_stream = load(ring_path) as AudioStream
+	if ring_stream == null and FileAccess.file_exists(ring_path):
+		ring_stream = AudioStreamOggVorbis.load_from_file(ring_path)
+	if ring_stream != null:
+		if ring_stream is AudioStreamOggVorbis:
+			(ring_stream as AudioStreamOggVorbis).loop = true
+		ringtone_player.stream = ring_stream
+		print("[Scene 01] Ringtone loaded: %s (%s)" % [ring_path, ring_stream.get_class()])
+	else:
+		ringtone_player.stream = _generate_ringtone_stream()
+		push_warning("[Scene 01] Fallback procedural ringtone used (missing %s)" % ring_path)
 	add_child(ringtone_player)
 
 	sfx_player = AudioStreamPlayer.new()
@@ -1050,6 +1063,8 @@ func _start_cold_open() -> void:
 	current_state = State.COLD_OPEN
 	state_timer = 0.0
 	_apply_scene_mood("night_tense")
+	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_bgm"):
+		GlobalSettings.play_bgm("tense_cyber", -0.5, 0.7)
 	if may_node:
 		may_node.visible = false
 	if may_walk_sprite:
@@ -1098,7 +1113,9 @@ func _start_intro_chill() -> void:
 		may_node.visible = true
 	if may_sprite:
 		may_sprite.frame = 0
-	if bgm_player and not bgm_player.playing:
+	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_bgm"):
+		GlobalSettings.play_bgm("lofi_bedroom", 0.0, 0.8)
+	elif bgm_player and not bgm_player.playing:
 		bgm_player.volume_db = -12.0
 		bgm_player.play()
 
@@ -1127,6 +1144,8 @@ func _start_incoming_call() -> void:
 	state_timer = 0.0
 	incoming_call_started.emit()
 
+	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("stop_bgm"):
+		GlobalSettings.stop_bgm(0.45)
 	if bgm_player and bgm_player.playing:
 		var fade_bgm := create_tween()
 		fade_bgm.tween_property(bgm_player, "volume_db", -40.0, 0.45)
