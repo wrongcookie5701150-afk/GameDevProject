@@ -1,0 +1,289 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/os_simulation/Application/safe_mode_status_bar.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="2_font_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="3_font_reg"]
+[ext_resource type="FontFile" path="res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf" id="4_font_mono"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_default"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.28, 0.06, 0.08, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.96, 0.34, 0.34, 0.92)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boot_opt_btn"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.16, 0.2, 0.28, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.68, 0.86, 0.8)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reboot_btn"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.12, 0.48, 0.36, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.95, 0.72, 0.92)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reboot_btn_hover"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.16, 0.6, 0.44, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 1, 0.82, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reboot_btn_disabled"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.14, 0.24, 0.22, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.62, 0.54, 0.7)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boot_popup"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.08, 0.11, 0.16, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.74, 0.96, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.42)
+shadow_size = 10
+
+[node name="SafeModeStatusBar" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="SafeModeTintOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.05, 0.09, 0.44)
+
+[node name="SafeModeCornerTopLeft" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -62.0
+offset_right = 190.0
+offset_bottom = -40.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.75, 0.92, 0.86, 0.72)
+theme_override_fonts/font = ExtResource("4_font_mono")
+theme_override_font_sizes/font_size = 13
+text = "SAFE MODE"
+
+[node name="SafeModeWatermark" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -410.0
+offset_top = -62.0
+offset_right = -14.0
+offset_bottom = -40.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.75, 0.92, 0.86, 0.78)
+theme_override_fonts/font = ExtResource("4_font_mono")
+theme_override_font_sizes/font_size = 13
+text = "Microsoft Windows — Safe Mode (Minimal Drivers)"
+horizontal_alignment = 2
+
+[node name="BarPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = 44.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bar_default")
+
+[node name="HBox" type="HBoxContainer" parent="BarPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StatusIndicatorDot" type="ColorRect" parent="BarPanel/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(1, 0.28, 0.28, 1)
+
+[node name="ModeBadgeLabel" type="Label" parent="BarPanel/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.88, 0.88, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "⚠ NORMAL MODE — Office_Update_Helper.dat [RUNNING]"
+vertical_alignment = 1
+clip_text = true
+
+[node name="BtnBootMenu" type="Button" parent="BarPanel/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(118, 26)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.9, 0.94, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_reg")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_boot_opt_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_boot_opt_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_boot_opt_btn")
+text = "Boot Options ▾"
+
+[node name="BtnRebootSafeMode" type="Button" parent="BarPanel/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(148, 26)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.75, 0.92, 0.85, 0.9)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_reboot_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_reboot_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_reboot_btn_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_reboot_btn_disabled")
+text = "รีบูตเข้า Safe Mode"
+
+[node name="BootMenuPopup" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+z_index = 40
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -350.0
+offset_top = 48.0
+offset_right = -10.0
+offset_bottom = 186.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_boot_popup")
+
+[node name="VBox" type="VBoxContainer" parent="BootMenuPopup"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderRow" type="HBoxContainer" parent="BootMenuPopup/VBox"]
+layout_mode = 2
+
+[node name="PopupTitle" type="Label" parent="BootMenuPopup/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.55, 0.86, 1, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "Windows Startup & Safe Mode"
+
+[node name="BtnCloseBootMenu" type="Button" parent="BootMenuPopup/VBox/HeaderRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 20)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "✕"
+flat = true
+
+[node name="PopupDesc" type="Label" parent="BootMenuPopup/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.92, 0.98, 0.95)
+theme_override_fonts/font = ExtResource("3_font_reg")
+theme_override_font_sizes/font_size = 11
+text = "Safe Mode จะโหลดเฉพาะไดรเวอร์พื้นฐานของระบบปฏิบัติการ ทำให้สคริปต์และโปรเซสแปลกปลอมไม่ถูกปลุกขึ้นมาล็อกไฟล์"
+autowrap_mode = 3
+
+[node name="BtnConfirmSafeBoot" type="Button" parent="BootMenuPopup/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_reboot_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_reboot_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_reboot_btn_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_reboot_btn_disabled")
+text = "ยืนยันรีบูตเข้า Safe Mode ทันที"

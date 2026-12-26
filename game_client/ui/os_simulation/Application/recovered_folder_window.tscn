@@ -1,0 +1,268 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/os_simulation/Application/recovered_folder_window.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="2_font_bold"]
+[ext_resource type="FontFile" uid="uid://b86qt7up4is2h" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="3_font_reg"]
+[ext_resource type="Texture2D" path="res://assets/Icon/Microsoft PowerPoint.png" id="4_icon_ppt"]
+[ext_resource type="Texture2D" path="res://assets/Icon32x32/png_smooth_32x32.png" id="5_icon_png"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_win"]
+bg_color = Color(0.98, 0.985, 0.995, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.68, 0.75, 0.84, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hdr"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0.404, 0.753, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_file_card"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.93, 0.96, 0.99, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.84, 0.93, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_warn_box"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 0.96, 0.88, 1)
+border_width_left = 3
+border_color = Color(0.88, 0.56, 0.12, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.88, 0.91, 0.96, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.7, 0.82, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary"]
+content_margin_left = 14.0
+content_margin_top = 5.0
+content_margin_right = 14.0
+content_margin_bottom = 5.0
+bg_color = Color(0, 0.404, 0.753, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="RecoveredFolderWindow" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="WindowPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 108.0
+offset_top = 128.0
+offset_right = 628.0
+offset_bottom = 424.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_win")
+
+[node name="OuterVBox" type="VBoxContainer" parent="WindowPanel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="HeaderBar" type="PanelContainer" parent="WindowPanel/OuterVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hdr")
+
+[node name="HeaderHBox" type="HBoxContainer" parent="WindowPanel/OuterVBox/HeaderBar"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="WindowPanel/OuterVBox/HeaderBar/HeaderHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "D:\\External\\งานกลุ่ม (กู้คืนเวอร์ชันสะอาด 18:55 สำเร็จ — 2 ไฟล์)"
+
+[node name="BtnClose" type="Button" parent="WindowPanel/OuterVBox/HeaderBar/HeaderHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 22)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "✕"
+flat = true
+
+[node name="BodyMargin" type="MarginContainer" parent="WindowPanel/OuterVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="BodyVBox" type="VBoxContainer" parent="WindowPanel/OuterVBox/BodyMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FilesGrid" type="HBoxContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CardPresentation" type="PanelContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_file_card")
+
+[node name="HBox" type="HBoxContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid/CardPresentation"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid/CardPresentation/HBox"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+texture = ExtResource("4_icon_ppt")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBox" type="VBoxContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid/CardPresentation/HBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="FileNameLabel" type="Label" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid/CardPresentation/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.14, 0.22, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+text = "Presentation.pptx"
+
+[node name="StatusLabel" type="Label" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid/CardPresentation/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.5, 0.26, 1)
+theme_override_fonts/font = ExtResource("3_font_reg")
+theme_override_font_sizes/font_size = 10
+text = "สไลด์นำเสนอ (สมบูรณ์)"
+
+[node name="CardNetworkDiagram" type="PanelContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_file_card")
+
+[node name="HBox" type="HBoxContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid/CardNetworkDiagram"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid/CardNetworkDiagram/HBox"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+texture = ExtResource("5_icon_png")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBox" type="VBoxContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid/CardNetworkDiagram/HBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="FileNameLabel" type="Label" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid/CardNetworkDiagram/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.14, 0.22, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+text = "Network_Diagram.png"
+
+[node name="StatusLabel" type="Label" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid/CardNetworkDiagram/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.5, 0.26, 1)
+theme_override_fonts/font = ExtResource("3_font_reg")
+theme_override_font_sizes/font_size = 10
+text = "แผนภาพเครือข่าย (สมบูรณ์)"
+
+[node name="MissingReportBox" type="PanelContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_warn_box")
+
+[node name="MissingReportLabel" type="Label" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/MissingReportBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.32, 0.2, 0.04, 1)
+theme_override_fonts/font = ExtResource("3_font_reg")
+theme_override_font_sizes/font_size = 11
+text = "ไฟล์สไลด์และแผนภาพของเมษากลับมาครบแล้ว แต่ยังไม่มีไฟล์ Report.docx ฉบับสมบูรณ์!
+เมย์ต้องเปิดแอป 'MS Word' เพื่อสรุปแผนผังตัดวงจรมัลแวร์และปิดงานรายงานสุดท้าย"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="FooterHBox" type="HBoxContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="BtnAcknowledge" type="Button" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FooterHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(168, 30)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.14, 0.22, 0.34, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary")
+text = "ดูบน Desktop เอง"
+
+[node name="BtnOpenWordNow" type="Button" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FooterHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 30)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_primary")
+text = "เปิด MS Word สรุปงานทันที ➔"

@@ -11,18 +11,18 @@ const BARK_FONT: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/No
 
 const MOOD_PRESETS: Dictionary = {
 	"evening_warm": {
-		"modulate": Color(0.84, 0.78, 0.72, 1.0),
-		"window_color": Color(1.0, 0.75, 0.48, 1.0),
-		"window_energy": 0.55,
-		"desktop_energy": 0.78,
-		"lamp_energy": 1.05
+		"modulate": Color(0.28, 0.34, 0.52, 1.0),
+		"window_color": Color(0.36, 0.58, 0.96, 1.0),
+		"window_energy": 0.65,
+		"desktop_energy": 1.10,
+		"lamp_energy": 0.65
 	},
 	"night_tense": {
-		"modulate": Color(0.48, 0.54, 0.72, 1.0),
-		"window_color": Color(0.44, 0.66, 1.0, 1.0),
-		"window_energy": 0.70,
-		"desktop_energy": 1.05,
-		"lamp_energy": 1.15
+		"modulate": Color(0.24, 0.30, 0.46, 1.0),
+		"window_color": Color(0.34, 0.54, 0.94, 1.0),
+		"window_energy": 0.55,
+		"desktop_energy": 1.15,
+		"lamp_energy": 0.60
 	},
 	"morning_warm": {
 		"modulate": Color(0.98, 0.94, 0.88, 1.0),

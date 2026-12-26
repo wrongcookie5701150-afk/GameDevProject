@@ -6,30 +6,31 @@
 [ext_resource type="PackedScene" path="res://ui/puzzles/Puzzle_Drive_History.tscn" id="4_drive_history"]
 [ext_resource type="PackedScene" uid="uid://bd0d5me4ok8dy" path="res://ui/puzzles/Puzzle_File_Structure.tscn" id="5_macro"]
 [ext_resource type="PackedScene" path="res://ui/puzzles/Puzzle_Decoder.tscn" id="6_decoder"]
-[ext_resource type="PackedScene" path="res://ui/puzzles/Puzzle_Persistence_Order.tscn" id="7_sequence"]
 [ext_resource type="PackedScene" uid="uid://5fibvbiun4qk" path="res://ui/os_simulation/notebook_screen.tscn" id="8_notebook"]
-[ext_resource type="FontFile" uid="uid://clkm7j1liksi4" path="res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf" id="9_font_mono"]
-[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="10_font_thai"]
 [ext_resource type="PackedScene" path="res://ui/os_simulation/phone_panel_taodam.tscn" id="11_phone_taodam"]
 [ext_resource type="PackedScene" path="res://ui/os_simulation/Application/terminal.tscn" id="12_terminal"]
-[ext_resource type="PackedScene" uid="uid://4hbbts3rjmd4" path="res://ui/overlays/Checklist_UI.tscn" id="13_checklist"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toolbar"]
-content_margin_left = 6.0
-content_margin_top = 4.0
-content_margin_right = 6.0
-content_margin_bottom = 4.0
-bg_color = Color(0.06, 0.09, 0.14, 0.95)
-border_color = Color(0.3, 0.65, 0.9, 0.9)
+[ext_resource type="PackedScene" path="res://ui/overlays/forensic_case_board.tscn" id="13_case_board"]
+[ext_resource type="PackedScene" path="res://ui/overlays/evidence_deduction_modal.tscn" id="14_deduction_modal"]
+[ext_resource type="PackedScene" path="res://ui/overlays/universal_item_panel.tscn" id="15_universal_items"]
+[ext_resource type="PackedScene" path="res://ui/overlays/may_thought_bubble.tscn" id="16_may_thought"]
+[ext_resource type="PackedScene" path="res://ui/overlays/cutscene_dialogue_box.tscn" id="17_dialogue_box"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-bg_color = Color(0.09, 0.12, 0.18, 0.98)
-border_color = Color(0.35, 0.85, 0.55, 0.95)
-shadow_size = 6
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.08, 0.12, 0.18, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 0.88, 0.56, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_size = 10
 
 [node name="Scene_06_TaoDam_Investigation" type="Control" unique_id=137541241]
 layout_mode = 3
@@ -44,118 +45,9 @@ script = ExtResource("1_scene_script")
 
 [node name="NotebookScreen" parent="CanvasLayer" unique_id=1187460663 instance=ExtResource("8_notebook")]
 
-[node name="ForensicToolbar" type="PanelContainer" parent="CanvasLayer" unique_id=1231183758]
-visible = false
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 6.0
-offset_top = -66.0
-offset_right = -6.0
-offset_bottom = -20.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_toolbar")
-
-[node name="Content" type="VBoxContainer" parent="CanvasLayer/ForensicToolbar" unique_id=1779812975]
-layout_mode = 2
-theme_override_constants/separation = 3
-
-[node name="Tools" type="HBoxContainer" parent="CanvasLayer/ForensicToolbar/Content" unique_id=407851597]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 3
-
-[node name="HashButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/Tools" unique_id=528949437]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 9
-text = "1.Hash(T08)"
-
-[node name="EventLogButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/Tools" unique_id=1427916060]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 9
-text = "2.EventLog(T06)"
-
-[node name="DriveHistoryButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/Tools" unique_id=789653556]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 9
-text = "3.DriveLog(T07)"
-
-[node name="MacroButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/Tools" unique_id=485537213]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 9
-text = "4.Macro(T09)"
-
-[node name="DecoderButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/Tools" unique_id=235026751]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 9
-text = "5.Decode(T10-11)"
-
-[node name="PersistenceButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/Tools" unique_id=330700848]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 9
-text = "6.StopTask(T12)"
-
-[node name="BottomRow" type="HBoxContainer" parent="CanvasLayer/ForensicToolbar/Content" unique_id=370475086]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="StatusLabel" type="Label" parent="CanvasLayer/ForensicToolbar/Content/BottomRow" unique_id=361436459]
-custom_minimum_size = Vector2(50, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.85, 0.95, 1, 1)
-theme_override_fonts/font = ExtResource("10_font_thai")
-theme_override_font_sizes/font_size = 9
-text = "⚡ เสียบ EV-DRIVE (E:) แล้ว: เลือกคลิกเปิดเครื่องมือหรือสำรวจไฟล์หลักฐานในไดรฟ์ได้อย่างอิสระ"
-autowrap_mode = 3
-
-[node name="CmdButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/BottomRow" unique_id=1779981508]
-layout_mode = 2
-mouse_default_cursor_shape = 2
-theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 9
-text = "CMD"
-
-[node name="InspectorButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/BottomRow" unique_id=1779981506]
-layout_mode = 2
-mouse_default_cursor_shape = 2
-theme_override_fonts/font = ExtResource("9_font_mono")
-theme_override_font_sizes/font_size = 9
-text = "Inspector"
-
-[node name="PhoneButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/BottomRow" unique_id=1779981507]
-layout_mode = 2
-mouse_default_cursor_shape = 2
-theme_override_fonts/font = ExtResource("10_font_thai")
-theme_override_font_sizes/font_size = 9
-text = "📱 มือถือ [P]"
-
-[node name="ClosePuzzleButton" type="Button" parent="CanvasLayer/ForensicToolbar/Content/BottomRow" unique_id=224492934]
-layout_mode = 2
-mouse_default_cursor_shape = 2
-theme_override_fonts/font = ExtResource("10_font_thai")
-theme_override_font_sizes/font_size = 9
-text = "พับหน้าต่าง [Q]"
+[node name="ForensicCaseBoard" parent="CanvasLayer" instance=ExtResource("13_case_board")]
+unique_name_in_owner = true
+z_index = 26
 
 [node name="Puzzle_Hash_Verify" parent="CanvasLayer" unique_id=1232594682 instance=ExtResource("2_hash")]
 visible = false
@@ -172,10 +64,8 @@ visible = false
 [node name="Puzzle_Decoder" parent="CanvasLayer" unique_id=1612817432 instance=ExtResource("6_decoder")]
 visible = false
 
-[node name="Puzzle_Persistence_Order" parent="CanvasLayer" unique_id=1017190843 instance=ExtResource("7_sequence")]
-visible = false
-
 [node name="PhonePanel" parent="CanvasLayer" instance=ExtResource("11_phone_taodam")]
+unique_name_in_owner = true
 visible = false
 z_index = 60
 anchors_preset = 1
@@ -191,21 +81,33 @@ grow_horizontal = 0
 visible = false
 z_index = 25
 
-[node name="Checklist_UI" parent="CanvasLayer" instance=ExtResource("13_checklist")]
-z_index = 30
+[node name="MayThoughtBubble" parent="CanvasLayer" instance=ExtResource("16_may_thought")]
+unique_name_in_owner = true
+z_index = 330
+
+[node name="UniversalItemPanel" parent="CanvasLayer" instance=ExtResource("15_universal_items")]
+unique_name_in_owner = true
+visible = false
+z_index = 340
+
+[node name="EvidenceDeductionModal" parent="CanvasLayer" instance=ExtResource("14_deduction_modal")]
+unique_name_in_owner = true
+visible = false
+z_index = 345
 
 [node name="CompletionPanel" type="PanelContainer" parent="CanvasLayer" unique_id=183166026]
+unique_name_in_owner = true
 visible = false
-z_index = 45
+z_index = 350
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -250.0
-offset_top = -115.0
-offset_right = 250.0
-offset_bottom = 115.0
+offset_left = -255.0
+offset_top = -118.0
+offset_right = 255.0
+offset_bottom = 118.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
@@ -219,24 +121,30 @@ alignment = 1
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 theme_override_colors/font_color = Color(0.4, 0.95, 0.55, 1)
-text = "FORENSIC INVESTIGATION COMPLETE"
+text = "FORENSIC CASE BOARD COMPLETE (3 / 3)"
 horizontal_alignment = 1
 
 [node name="CompletionLabel" type="Label" parent="CanvasLayer/CompletionPanel/VBox" unique_id=1441895452]
 layout_mode = 2
 size_flags_vertical = 3
-text = "สืบสวนหลักฐานบนเต่าดำครบถ้วนแล้ว!
-• เวลาเกิดเหตุ: 19:02:10 (ก่อนเกิดเหตุคือ 18:55)
-• ต้นตอ: อีเมลปลอม (@universcity.example) แนบไฟล์ Macro (vbaProject.bin)
-• มัลแวร์: Office_Update_Helper โหมด FILE_WIPE (ทำลายไฟล์) และปิดกั้น Persistence แล้ว"
+text = "สรุปเบาะแสคดีบนเต่าดำครบทั้ง 3 ประเด็นแล้ว!
+• Q1 ความสมบูรณ์หลักฐาน: MD5 Hash ตรงต้นฉบับ 100% (Chain of Custody สมบูรณ์)
+• Q2 เวลา & ต้นตอ: โดเมนปลอม @universcity.example แชร์ไฟล์มา เปิดรันตอน 19:02:10 น.
+• Q3 พาหะ & คำสั่งร้าย: word/vbaProject.bin ฝัง Task ชื่อ Office_Update_Helper โหมด FILE_WIPE"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="RecoveryButton" type="Button" parent="CanvasLayer/CompletionPanel/VBox" unique_id=1521990250]
-custom_minimum_size = Vector2(300, 32)
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 34)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
 theme_type_variation = &"PrimaryActionButton"
-text = "กลับไปที่เครื่อง PC ของเมย์เพื่อกู้คืน Backup และทำรายงาน ➔"
+text = "กลับห้องนอนไปเข้า Safe Mode กู้เครื่อง PC ของเมย์ ➔"
+
+[node name="StoryDialogueBox" parent="CanvasLayer" instance=ExtResource("17_dialogue_box")]
+unique_name_in_owner = true
+visible = false
+z_index = 365

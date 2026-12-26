@@ -2,30 +2,62 @@
 
 [ext_resource type="Script" uid="uid://cj3ukrsiiqucy" path="res://scenes/world_scenes/scene_04_investigation_intro/scene_04_investigation_intro.gd" id="1_scene_script"]
 [ext_resource type="PackedScene" uid="uid://cahpqs4fo3l42" path="res://scenes/initial/playground.tscn" id="2_playground"]
+[ext_resource type="PackedScene" path="res://ui/overlays/cutscene_dialogue_box.tscn" id="3_dialogue_box"]
+[ext_resource type="PackedScene" path="res://ui/overlays/item_pickup_showcase.tscn" id="4_item_showcase"]
+[ext_resource type="PackedScene" path="res://ui/overlays/universal_item_panel.tscn" id="5_universal_items"]
+[ext_resource type="PackedScene" path="res://ui/overlays/may_thought_bubble.tscn" id="6_may_thought"]
+[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="7_font_thai"]
 [ext_resource type="PackedScene" uid="uid://dg08a3teibug1" path="res://ui/os_simulation/phone_panel_investigation.tscn" id="9_phone_panel"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window"]
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-bg_color = Color(0.1, 0.13, 0.19, 0.98)
-border_color = Color(0.35, 0.55, 0.8, 0.9)
-shadow_size = 6
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.975, 0.985, 0.996, 0.99)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.102, 0.451, 0.91, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0.05, 0.08, 0.16, 0.3)
+shadow_size = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxTexture_f1kp7"]
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-bg_color = Color(0, 0, 0, 0.52)
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+bg_color = Color(0.04, 0.07, 0.14, 0.84)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.36, 0.68, 0.96, 0.65)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x1j8a"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 8.0
-content_margin_bottom = 4.0
-bg_color = Color(0, 0, 0, 0.45)
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.06, 0.1, 0.18, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.38, 0.72, 0.98, 0.7)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [node name="Scene_04_Investigation_Intro" type="Node2D" unique_id=869697032]
 script = ExtResource("1_scene_script")
@@ -33,18 +65,21 @@ script = ExtResource("1_scene_script")
 [node name="Playground" parent="." unique_id=1245398925 instance=ExtResource("2_playground")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=88576246]
+layer = 16
 
 [node name="EVDrivePanel" type="Panel" parent="CanvasLayer" unique_id=255758602]
+unique_name_in_owner = true
 visible = false
+z_index = 35
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -240.0
-offset_top = -90.0
-offset_right = 240.0
-offset_bottom = 90.0
+offset_left = -250.0
+offset_top = -96.0
+offset_right = 250.0
+offset_bottom = 96.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_window")
@@ -65,69 +100,97 @@ alignment = 1
 [node name="TitleLabel" type="Label" parent="CanvasLayer/EVDrivePanel/Content" unique_id=1993949196]
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
-theme_override_colors/font_color = Color(0.4, 0.85, 1, 1)
-text = "FTK Forensic Image Exporter - EV-DRIVE (E:)"
+theme_override_colors/font_color = Color(0.082, 0.341, 0.69, 1)
+theme_override_fonts/font = ExtResource("7_font_thai")
+theme_override_font_sizes/font_size = 14
+text = "FTK Forensic Image Exporter — EV-DRIVE (E:) [Read-Only]"
 horizontal_alignment = 1
 
 [node name="Label" type="Label" parent="CanvasLayer/EVDrivePanel/Content" unique_id=1993949197]
 custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
 size_flags_vertical = 3
-text = "สร้าง Forensic Image ลงแฟลชไดรฟ์ EV-DRIVE สำเร็จ!
+theme_override_colors/font_color = Color(0.09, 0.13, 0.2, 1)
+theme_override_fonts/font = ExtResource("7_font_thai")
+theme_override_font_sizes/font_size = 12
+text = "สร้าง Forensic Image แบบ Read-Only ลงแฟลชไดรฟ์ EV-01 สำเร็จ!
 (Report_Final.docx, Windows_Event_Log.txt, Drive_Activity.log)"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="CloseButton" type="Button" parent="CanvasLayer/EVDrivePanel/Content" unique_id=709709471]
-custom_minimum_size = Vector2(220, 30)
+custom_minimum_size = Vector2(240, 32)
 layout_mode = 2
 size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
 theme_type_variation = &"PrimaryActionButton"
-text = "ตกลง (นำไปตรวจที่เครื่องเต่าดำ)"
+text = "ตกลง (นำไปเปิดตรวจบนเครื่อง 'เต่าดำ')"
 
 [node name="TaskObjective" type="Label" parent="CanvasLayer" unique_id=1170846195]
+unique_name_in_owner = true
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -380.0
-offset_bottom = 58.0
+offset_left = -384.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = 62.0
 grow_horizontal = 0
+theme_override_colors/font_color = Color(0.93, 0.97, 1, 1)
+theme_override_fonts/font = ExtResource("7_font_thai")
+theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxTexture_f1kp7")
-text = "  ภารกิจ: กด [C] เพื่อเปิดมือถือ
-      - คุยกับพี่มาร์ช (March)"
+text = "21:30 น. — คุยสายกับพี่มาร์ช"
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="PhoneToggleButton" type="Button" parent="CanvasLayer" unique_id=1610794499]
+unique_name_in_owner = true
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -197.0
-offset_top = -189.0
-offset_right = -1.0
-offset_bottom = -162.0
+offset_left = -194.0
+offset_top = -124.0
+offset_right = -12.0
+offset_bottom = -94.0
 grow_horizontal = 0
 grow_vertical = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.93, 0.97, 1, 1)
+theme_override_fonts/font = ExtResource("7_font_thai")
+theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_x1j8a")
-text = "- กด [C] แชท / [T] ภารกิจ"
+theme_override_styles/hover = SubResource("StyleBoxFlat_x1j8a")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_x1j8a")
+text = "กระเป๋าไอเทม [Tab]"
 
 [node name="InspectHint" type="Button" parent="CanvasLayer" unique_id=983362144]
+unique_name_in_owner = true
+visible = false
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -197.0
-offset_top = -160.0
-offset_right = -1.0
-offset_bottom = -133.0
+offset_left = -194.0
+offset_top = -90.0
+offset_right = -12.0
+offset_bottom = -60.0
 grow_horizontal = 0
 grow_vertical = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.72, 1)
+theme_override_fonts/font = ExtResource("7_font_thai")
+theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_x1j8a")
-text = "- กด [Spacebar] ตรวจสอบ"
+theme_override_styles/hover = SubResource("StyleBoxFlat_x1j8a")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_x1j8a")
+text = "สำรวจ [Spacebar]"
 
 [node name="PhonePanel" parent="CanvasLayer" unique_id=1047357630 instance=ExtResource("9_phone_panel")]
 visible = false
@@ -137,3 +200,22 @@ anchor_right = 1.0
 offset_left = -178.0
 offset_right = -12.0
 grow_horizontal = 0
+
+[node name="MayThoughtBubble" parent="CanvasLayer" instance=ExtResource("6_may_thought")]
+unique_name_in_owner = true
+z_index = 25
+
+[node name="UniversalItemPanel" parent="CanvasLayer" instance=ExtResource("5_universal_items")]
+unique_name_in_owner = true
+visible = false
+z_index = 45
+
+[node name="ItemPickupShowcase" parent="CanvasLayer" instance=ExtResource("4_item_showcase")]
+unique_name_in_owner = true
+visible = false
+z_index = 60
+
+[node name="StoryDialogueBox" parent="CanvasLayer" instance=ExtResource("3_dialogue_box")]
+unique_name_in_owner = true
+visible = false
+z_index = 70

@@ -23,25 +23,43 @@ const PANEL_ITEM_CATALOG: Dictionary = {
 		"title": "คู่มือภาคสนาม (Forensic Field Manual)",
 		"category": "คู่มืออ้างอิง",
 		"icon_path": "res://assets/Icon32x32/book.png",
+		"ability": "เปิดอ่านอ้างอิงคำสั่งตรวจ MD5 Hash, วิธีดู Event Log, โดเมนปลอม Typosquatting, โครงสร้างไฟล์ .docx และกฎ 3-2-1 ได้ตลอดทั้งเกมผ่านปุ่ม [Tab]",
 		"body": "สรุปหลักการตรวจพิสูจน์หลักฐานดิจิทัลสำหรับเมย์:\n• Chain of Custody & MD5: ใช้คำสั่ง certutil -hashfile <ชื่อไฟล์> MD5 เพื่อเทียบลายนิ้วมือดิจิทัลกับ Manifest ว่าไม่ถูกดัดแปลง\n• วิเคราะห์ไทม์ไลน์ (Event Log): หาเวลาเริ่มต้นที่โปรเซสผิดปกติ (เช่น WINWORD.EXE) ถูกเปิดและรันสคริปต์\n• โดเมนปลอม (Typosquatting): ตรวจตัวสะกดอีเมลผู้ส่งทีละตัวอักษร ระวังตัวอักษรเกินหรือคล้ายกัน\n• โครงสร้าง .docx & การถอดรหัส: ไฟล์ .docx เป็นแพ็กเกจ ZIP (โฟลเดอร์ word/ อาจซ่อนไฟล์ Macro เช่น vbaProject.bin) และโค้ดพรางตัวมักใช้ Base64 (ลงท้าย =) หรือ Hex (0-9 A-F เป็นคู่)\n• กักกัน & กู้คืน 3-2-1: หากลบจุดฝังตัวไม่ได้ในโหมดปกติให้เข้า Safe Mode, ปิด Scheduled Task ก่อนลบไฟล์, และกู้เวอร์ชันสะอาดก่อนเวลาเกิดเหตุโดยปิด Cloud Auto-Sync"
 	},
+	"board_checklist": {
+		"title": "ตารางงาน & เช็กลิสต์ฉุกเฉินบนบอร์ด",
+		"category": "ตารางงานบนบอร์ด",
+		"icon_path": "res://assets/Icon32x32/doc.png",
+		"ability": "เตือนลำดับงานกลุ่มและขั้นตอนรับมือเบื้องต้นเมื่อคอมรวน (ตัด Wi-Fi, หยุด Cloud Auto-Sync, เช็ก Event Viewer & ประวัติ GG Disk)",
+		"body": "กระดาษโน้ตที่เมย์ปักหมุดไว้บนกระดานวางแผนงาน (NoteBoard):\n1. ปั่นรายงานกลุ่ม Report_Final.docx ส่งเมษาให้ทันก่อนเดดไลน์พรุ่งนี้เช้า\n2. [โน้ตกันพลาดจากคาบเรียน Cyber] ถ้าเปิดไฟล์แล้วคอมรวนหรือสงสัยติดมัลแวร์:\n   • ตัด Wi-Fi และกดหยุด Cloud Auto-Sync ใน GG Disk ทันที เพื่อไม่ให้ไฟล์เสียซิงค์ขึ้นไปทับงานบนคลาวด์!\n   • ลองเปิดดู Event Viewer และประวัติ Activity ใน GG Disk เพื่อจดจำเวลาเกิดเหตุไว้ก่อน"
+	},
 	"march_card": {
-		"title": "นามบัตรพี่มาร์ช (Incident Response)",
+		"title": "นามบัตรพี่มาร์ช (ชมรม Cybersecurity)",
 		"category": "ข้อมูลติดต่อ",
 		"icon_path": "res://assets/Icon32x32/dialogue_page.png",
-		"body": "พี่มาร์ช (Senior Incident Responder)\n• หลักแรกเมื่อสงสัยว่าติดมัลแวร์: ตัดเน็ต (Wi-Fi) และระงับ Cloud Auto-Sync ทันทีเพื่อกันไฟล์เสียซิงค์ทับบนคลาวด์\n• ห้ามแก้ไฟล์ต้นฉบับบนเครื่องที่ติดเชื้อ ให้ทำสำเนา Read-Only ไปตรวจบนเครื่องแยกส่วน"
+		"ability": "ใช้ปลดล็อกปุ่ม '📞 โทรปรึกษาพี่มาร์ช' ในหน้าต่างกระเป๋า [Tab] หลังจากสำรวจเบาะแสในห้องและตรวจเช็กไอเทมครบแล้ว",
+		"body": "นามบัตรรุ่นพี่ชมรม Cybersecurity มหาวิทยาลัย (สอดคั่นไว้บนชั้นหนังสือ):\n• ชื่อ: พี่มาร์ช (March) — ประธานฝ่าย Incident Response & Digital Forensics\n• เบอร์ติดต่อฉุกเฉิน: 089-XXX-XXXX (สายด่วนให้คำปรึกษาสมาชิกชมรม)\n• หมายเหตุ: รุ่นพี่ใจดีที่เคยสอนเมย์ใช้โน้ตบุ๊กสืบสวนของชมรม โทรปรึกษาได้เมื่อเกิดเหตุฉุกเฉินทางไซเบอร์"
 	},
 	"room_note": {
-		"title": "โน้ตเตือนความจำข้างโต๊ะ",
-		"category": "โน้ตส่วนตัว",
+		"title": "ตารางงาน & เช็กลิสต์ฉุกเฉินบนบอร์ด",
+		"category": "ตารางงานบนบอร์ด",
 		"icon_path": "res://assets/Icon32x32/doc.png",
-		"body": "เช็กลิสต์ส่งงานกลุ่ม:\n1. ปั่น Report_Final.docx ให้เสร็จก่อน 19:00 น.\n2. ถ้าคอมมีอาการแปลกๆ ให้เช็ก Event Viewer และประวัติซิงค์ GG Disk\n3. โน้ตบุ๊กเต่าดำ + แฟลชไดรฟ์ EV-01 เก็บไว้ที่ชั้นหนังสือเผื่อใช้ตรวจไฟล์แบบออฟไลน์"
+		"ability": "เตือนลำดับงานกลุ่มและขั้นตอนรับมือเบื้องต้นเมื่อคอมรวน (ตัด Wi-Fi, หยุด Cloud Auto-Sync, เช็ก Event Viewer & ประวัติ GG Disk)",
+		"body": "กระดาษโน้ตที่เมย์ปักหมุดไว้บนกระดานวางแผนงาน (NoteBoard):\n1. ปั่นรายงานกลุ่ม Report_Final.docx ส่งเมษาให้ทันก่อนเดดไลน์พรุ่งนี้เช้า\n2. [โน้ตกันพลาดจากคาบเรียน Cyber] ถ้าเปิดไฟล์แล้วคอมรวนหรือสงสัยติดมัลแวร์:\n   • ตัด Wi-Fi และกดหยุด Cloud Auto-Sync ใน GG Disk ทันที เพื่อไม่ให้ไฟล์เสียซิงค์ขึ้นไปทับงานบนคลาวด์!\n   • ลองเปิดดู Event Viewer และประวัติ Activity ใน GG Disk เพื่อจดจำเวลาเกิดเหตุไว้ก่อน"
+	},
+	"taodam_notebook": {
+		"title": "โน้ตบุ๊กชมรม 'เต่าดำ' (Isolated Forensic Lab)",
+		"category": "เครื่องมือสืบสวน",
+		"icon_path": "res://assets/Icon32x32/tools.png",
+		"ability": "ใช้เปิดวิเคราะห์หลักฐานจากแฟลชไดรฟ์ EV-01 ด้วยเครื่องมือ CMD, Inspector และ Decoder ในสภาพแวดล้อมปิด (Isolated) 100%",
+		"body": "โน้ตบุ๊กภาคสนามประจำชมรม Cybersecurity ('เต่าดำ'):\n• ติดตั้งเครื่องมือตรวจพิสูจน์หลักฐานดิจิทัลครบชุด (CMD Hash, Inspector ส่องโครงสร้างไฟล์/Log และ Decoder ถอดรหัส)\n• ทำงานในสภาพแวดล้อม Isolated (ตัดขาดจากอินเทอร์เน็ตและเครือข่ายภายนอกถาวร ไม่ผูกบัญชีส่วนตัว) เพื่อป้องกันไม่ให้มัลแวร์เล็ดลอดออกไปแพร่กระจายหรือติดต่อเซิร์ฟเวอร์คนร้ายได้"
 	},
 	"ev_drive": {
 		"title": "แฟลชไดรฟ์หลักฐาน EV-01 (Read-Only)",
 		"category": "อุปกรณ์หลักฐาน",
 		"icon_path": "res://assets/Icon32x32/disk.png",
-		"body": "EV-DRIVE (E:) สำหรับเก็บ Forensic Image แบบอ่านอย่างเดียว เพื่อนำไปตรวจสอบในโน้ตบุ๊กแยกส่วน 'เต่าดำ'"
+		"ability": "ใช้คัดลอก Forensic Image แบบอ่านอย่างเดียว (Read-Only) จากคอมหลักของเมย์ เพื่อนำไปตรวจบนโน้ตบุ๊ก 'เต่าดำ' โดยไม่ทำหลักฐานต้นฉบับเสียหาย",
+		"body": "แฟลชไดรฟ์เปล่า EV-DRIVE (E:) พร้อมสวิตช์ป้องกันการเขียนทับ (Write-Blocker / Read-Only) สำหรับทำสำเนาไฟล์ต้องสงสัยและไฟล์ Log ไปวิเคราะห์บนเครื่องแยกส่วนตามหลัก Chain of Custody"
 	}
 }
 
@@ -268,6 +286,7 @@ func add_panel_item(
 	var resolved_cat: String = category
 	var resolved_body: String = body_text
 	var resolved_icon: String = icon_path
+	var resolved_ability: String = ""
 
 	if PANEL_ITEM_CATALOG.has(item_id):
 		var cat_entry: Dictionary = PANEL_ITEM_CATALOG[item_id]
@@ -279,6 +298,7 @@ func add_panel_item(
 			resolved_body = str(cat_entry.get("body", ""))
 		if resolved_icon.is_empty():
 			resolved_icon = str(cat_entry.get("icon_path", ""))
+		resolved_ability = str(cat_entry.get("ability", ""))
 	elif KNOWLEDGE_NOTES.has(item_id):
 		var kn: Dictionary = KNOWLEDGE_NOTES[item_id]
 		if resolved_title.is_empty():
@@ -288,6 +308,7 @@ func add_panel_item(
 			resolved_body = "%s\n\n%s" % [str(kn.get("description", "")), str(kn.get("summary", ""))]
 		if resolved_icon.is_empty():
 			resolved_icon = "res://assets/Icon32x32/book.png"
+		resolved_ability = "บันทึกสรุปความรู้จากการสืบสวนจริง เปิดทบทวนได้ทุกเมื่อผ่านปุ่ม [Tab]"
 
 	if resolved_title.is_empty():
 		resolved_title = item_id.capitalize()
@@ -303,6 +324,7 @@ func add_panel_item(
 		"id": item_id,
 		"title": resolved_title,
 		"category": resolved_cat,
+		"ability": resolved_ability,
 		"body": resolved_body,
 		"icon_path": resolved_icon,
 		"unread": mark_unread
