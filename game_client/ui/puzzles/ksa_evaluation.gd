@@ -14,27 +14,52 @@ const FONT_THAI_REG: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/stati
 const FONT_MONO: FontFile = preload("res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf")
 const EmotionAvatarClass = preload("res://ui/icon_emotion/character_emotion_avatar.gd")
 
-# Editable Credit Metadata (customize creator names / institution here anytime)
+# Editable Credit Metadata (Thai-first with concise English role titles)
 const GAME_TITLE_TEXT: String = "CyberSecurityGame"
 const GAME_SUBTITLE_TEXT: String = "ปฏิบัติการสืบสวนมัลแวร์และกู้คืนรายงานคืนวิกฤต"
+
 const CREDIT_PURPOSE_LINES: Array[String] = [
-	"จุดประสงค์ของเกม",
 	"• เสริมสร้างความตระหนักรู้เกี่ยวกับภัยคุกคามไซเบอร์ เช่น Phishing, Typosquatting และ Macro Malware",
 	"• ฝึกกระบวนการรับมือเหตุการณ์ (Incident Response) การแยกเครื่องตรวจสอบ (Isolation) และ Digital Forensics",
 	"• ปลูกฝังแนวคิดการตัดวงจรฝังตัว (Persistence) และการสำรอง-กู้คืนข้อมูลตามหลัก 3-2-1 Backup Rule"
 ]
-const CREDIT_TEAM_LINES: Array[String] = [
-	"คณะผู้จัดทำ",
-	"• ออกแบบเกม เนื้อเรื่อง และระบบการเรียนรู้ (Game Design & Curriculum)",
-	"• พัฒนาระบบเกมและส่วนติดต่อผู้ใช้ (Godot 4.x Engineering & UI/UX)",
-	"• ออกแบบระบบวัดผลและวิเคราะห์การเรียนรู้ (Telemetry & KSA Analytics)",
-	"• ศิลปะตัวละครและฉากพิกเซล (Pixel Art & Visual Assets)"
+
+const CREDIT_TEAM_MEMBERS: Array[Dictionary] = [
+	{
+		"role": "Lead Developer & System Architect",
+		"name": "นายฉัฐพล เลิศมงคลศุภชัย (66080502274)"
+	},
+	{
+		"role": "Game Developer & UI/UX Designer",
+		"name": "นางสาวพสชนัน ศรีธรรมมา (66080502263)"
+	},
+	{
+		"role": "Game Artist & Visual Assets",
+		"name": "นางสาวฐิติยา งามสอาด (66080502256)"
+	}
 ]
+
+const CREDIT_ADVISOR_NAME: String = "ดร. วุฒิพร เสือเมือง"
+const CREDIT_UNIVERSITY_TH: String = "มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี"
+
 const CREDIT_TECH_LINES: Array[String] = [
-	"เครื่องมือและเทคโนโลยีที่ใช้",
-	"• Godot Engine 4.x (GDScript)",
-	"• Python FastAPI & Analytics Pipeline",
-	"• Educational Cybersecurity Game Framework"
+	"Godot Engine 4.x (GDScript)",
+	"Python FastAPI & Analytics Pipeline"
+]
+
+const CREDIT_MUSIC_LINES: Array[Dictionary] = [
+	{
+		"title": "\"Chill Lofi Inspired\"",
+		"author": "omfgdude — CC0 (OpenGameArt)"
+	},
+	{
+		"title": "\"Deep Haze\", \"Comfortable Mystery 2\", \"Inspired\"",
+		"author": "Kevin MacLeod — incompetech.com (CC BY 4.0)"
+	},
+	{
+		"title": "Smartphone Ringtone SFX",
+		"author": "Mixkit Free Sound Effects"
+	}
 ]
 
 @onready var legacy_panel: Panel = get_node_or_null("Panel") as Panel
@@ -53,8 +78,10 @@ var _chat_pane_bg: TextureRect = null
 var _chat_status_lbl: Label = null
 var _chat_scroll: ScrollContainer = null
 var _chat_list_vbox: VBoxContainer = null
+var _skip_chat_btn: Button = null
 
 var _credits_started: bool = false
+var _credits_finished: bool = false
 var _credit_scroll_paused: bool = false
 var _credit_scroll_pos: float = 0.0
 var _chat_reveal_running: bool = false
@@ -70,6 +97,8 @@ func _ready() -> void:
 
 func start_puzzle() -> void:
 	super.start_puzzle()
+	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_bgm"):
+		GlobalSettings.play_bgm("ending_warm", 0.5, 1.0)
 	_reset_cinema_sequence()
 	_refresh_results()
 
@@ -83,7 +112,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 
 func _process(delta: float) -> void:
-	if not visible or not _credits_started or _credit_scroll_paused or not is_instance_valid(_credit_scroll):
+	if not visible or not _credits_started or _credits_finished or _credit_scroll_paused or not is_instance_valid(_credit_scroll):
 		return
 	var vbar := _credit_scroll.get_v_scroll_bar()
 	if not vbar:
@@ -91,9 +120,14 @@ func _process(delta: float) -> void:
 	var max_v: float = maxf(0.0, vbar.max_value - vbar.page)
 	if max_v <= 2.0:
 		return
-	_credit_scroll_pos += 34.0 * delta
-	if _credit_scroll_pos >= max_v + 60.0:
-		_credit_scroll_pos = 0.0
+	_credit_scroll_pos += 40.0 * delta
+	if _credit_scroll_pos >= max_v:
+		_credit_scroll_pos = max_v
+		_credit_scroll.scroll_vertical = int(max_v)
+		_credits_finished = true
+		if is_instance_valid(_pause_scroll_btn):
+			_pause_scroll_btn.text = "เล่นเครดิตซ้ำ"
+		return
 	_credit_scroll.scroll_vertical = int(clampf(_credit_scroll_pos, 0.0, max_v))
 
 func validate_answer(answer: Variant) -> bool:
@@ -343,7 +377,7 @@ func _build_cinema_end_credit_ui() -> void:
 	_credit_stage.name = "LeftCreditStage"
 	_credit_stage.anchor_left = 0.0
 	_credit_stage.anchor_top = 0.0
-	_credit_stage.anchor_right = 0.6667
+	_credit_stage.anchor_right = 0.61
 	_credit_stage.anchor_bottom = 1.0
 	_credit_stage.offset_left = 0.0
 	_credit_stage.offset_top = 0.0
@@ -355,9 +389,9 @@ func _build_cinema_end_credit_ui() -> void:
 
 	var left_margin := MarginContainer.new()
 	left_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	left_margin.add_theme_constant_override("margin_left", 42)
-	left_margin.add_theme_constant_override("margin_right", 42)
-	left_margin.add_theme_constant_override("margin_top", 24)
+	left_margin.add_theme_constant_override("margin_left", 28)
+	left_margin.add_theme_constant_override("margin_right", 28)
+	left_margin.add_theme_constant_override("margin_top", 22)
 	left_margin.add_theme_constant_override("margin_bottom", 18)
 	_credit_stage.add_child(left_margin)
 
@@ -365,19 +399,62 @@ func _build_cinema_end_credit_ui() -> void:
 	left_vb.add_theme_constant_override("separation", 12)
 	left_margin.add_child(left_vb)
 
+	var scroll_host := Control.new()
+	scroll_host.name = "CreditScrollHost"
+	scroll_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll_host.clip_contents = true
+	left_vb.add_child(scroll_host)
+
 	_credit_scroll = ScrollContainer.new()
 	_credit_scroll.name = "CreditScrollContainer"
-	_credit_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_credit_scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_credit_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_credit_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	left_vb.add_child(_credit_scroll)
+	scroll_host.add_child(_credit_scroll)
 
 	_credit_vbox = VBoxContainer.new()
 	_credit_vbox.name = "CreditContentVBox"
 	_credit_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_credit_vbox.add_theme_constant_override("separation", 14)
+	_credit_vbox.add_theme_constant_override("separation", 10)
 	_credit_scroll.add_child(_credit_vbox)
 	_populate_credits_content(_credit_vbox)
+
+	# Smooth top & bottom cinema black fade masks so scrolling text never clips harshly
+	var top_fade := TextureRect.new()
+	top_fade.name = "TopFadeMask"
+	top_fade.anchor_left = 0.0
+	top_fade.anchor_top = 0.0
+	top_fade.anchor_right = 1.0
+	top_fade.anchor_bottom = 0.0
+	top_fade.offset_bottom = 48.0
+	top_fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	top_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tf_grad := Gradient.new()
+	tf_grad.colors = PackedColorArray([Color(0, 0, 0, 1.0), Color(0, 0, 0, 0.0)])
+	var tf_tex := GradientTexture2D.new()
+	tf_tex.gradient = tf_grad
+	tf_tex.fill_from = Vector2(0.5, 0.0)
+	tf_tex.fill_to = Vector2(0.5, 1.0)
+	top_fade.texture = tf_tex
+	scroll_host.add_child(top_fade)
+
+	var bot_fade := TextureRect.new()
+	bot_fade.name = "BottomFadeMask"
+	bot_fade.anchor_left = 0.0
+	bot_fade.anchor_top = 1.0
+	bot_fade.anchor_right = 1.0
+	bot_fade.anchor_bottom = 1.0
+	bot_fade.offset_top = -54.0
+	bot_fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bot_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bf_grad := Gradient.new()
+	bf_grad.colors = PackedColorArray([Color(0, 0, 0, 0.0), Color(0, 0, 0, 1.0)])
+	var bf_tex := GradientTexture2D.new()
+	bf_tex.gradient = bf_grad
+	bf_tex.fill_from = Vector2(0.5, 0.0)
+	bf_tex.fill_to = Vector2(0.5, 1.0)
+	bot_fade.texture = bf_tex
+	scroll_host.add_child(bot_fade)
 
 	# Subtle bottom controls bar on left side
 	_credit_controls_bar = HBoxContainer.new()
@@ -387,7 +464,7 @@ func _build_cinema_end_credit_ui() -> void:
 
 	_pause_scroll_btn = Button.new()
 	_pause_scroll_btn.text = "หยุดเลื่อน"
-	_pause_scroll_btn.custom_minimum_size = Vector2(96, 30)
+	_pause_scroll_btn.custom_minimum_size = Vector2(110, 30)
 	_pause_scroll_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_pause_scroll_btn.add_theme_font_override("font", FONT_THAI_REG)
 	_pause_scroll_btn.add_theme_font_size_override("font_size", 11)
@@ -410,8 +487,16 @@ func _build_cinema_end_credit_ui() -> void:
 	_pause_scroll_btn.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
 	_pause_scroll_btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
 	_pause_scroll_btn.pressed.connect(func() -> void:
-		_credit_scroll_paused = not _credit_scroll_paused
-		_pause_scroll_btn.text = "เลื่อนต่อ" if _credit_scroll_paused else "หยุดเลื่อน"
+		if _credits_finished:
+			_credits_finished = false
+			_credit_scroll_paused = false
+			_credit_scroll_pos = 0.0
+			if is_instance_valid(_credit_scroll):
+				_credit_scroll.scroll_vertical = 0
+			_pause_scroll_btn.text = "หยุดเลื่อน"
+		else:
+			_credit_scroll_paused = not _credit_scroll_paused
+			_pause_scroll_btn.text = "เลื่อนต่อ" if _credit_scroll_paused else "หยุดเลื่อน"
 	)
 	_credit_controls_bar.add_child(_pause_scroll_btn)
 
@@ -571,25 +656,84 @@ func _build_cinema_end_credit_ui() -> void:
 	_chat_list_vbox.add_theme_constant_override("separation", 10)
 	_chat_scroll.add_child(_chat_list_vbox)
 
+	var chat_footer := HBoxContainer.new()
+	chat_footer.add_theme_constant_override("separation", 6)
+	chat_footer.alignment = BoxContainer.ALIGNMENT_CENTER
+	pane_vb.add_child(chat_footer)
+
 	var hint_lbl := Label.new()
-	hint_lbl.text = "คลิกแชทหรือกด [Space] เพื่อข้ามจังหวะข้อความถัดไป"
-	hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_lbl.text = "คลิกแชท / [Space] เร่งข้อความ"
+	hint_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hint_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint_lbl.add_theme_font_override("font", FONT_THAI_REG)
 	hint_lbl.add_theme_font_size_override("font_size", 10)
 	hint_lbl.add_theme_color_override("font_color", Color(0.86, 0.89, 0.94, 0.72))
-	pane_vb.add_child(hint_lbl)
+	chat_footer.add_child(hint_lbl)
+
+	_skip_chat_btn = Button.new()
+	_skip_chat_btn.name = "SkipChatButton"
+	_skip_chat_btn.text = "ข้ามแชท ⏭"
+	_skip_chat_btn.custom_minimum_size = Vector2(78, 24)
+	_skip_chat_btn.focus_mode = Control.FOCUS_NONE
+	_skip_chat_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_skip_chat_btn.add_theme_font_override("font", FONT_THAI_REG)
+	_skip_chat_btn.add_theme_font_size_override("font_size", 10)
+	var sk_sb := StyleBoxFlat.new()
+	sk_sb.bg_color = Color(1, 1, 1, 0.14)
+	sk_sb.border_color = Color(1, 1, 1, 0.38)
+	sk_sb.set_border_width_all(1)
+	sk_sb.set_corner_radius_all(4)
+	sk_sb.content_margin_left = 8.0
+	sk_sb.content_margin_right = 8.0
+	var sk_sb_h := sk_sb.duplicate() as StyleBoxFlat
+	sk_sb_h.bg_color = Color(1, 1, 1, 0.28)
+	_skip_chat_btn.add_theme_stylebox_override("normal", sk_sb)
+	_skip_chat_btn.add_theme_stylebox_override("hover", sk_sb_h)
+	_skip_chat_btn.add_theme_stylebox_override("pressed", sk_sb_h)
+	_skip_chat_btn.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 0.95))
+	_skip_chat_btn.pressed.connect(func() -> void:
+		_chat_reveal_skip_all = true
+		_chat_advance_requested = true
+		_skip_chat_btn.hide()
+	)
+	chat_footer.add_child(_skip_chat_btn)
+
+func _add_credit_divider(container: VBoxContainer) -> void:
+	var sp_top := Control.new()
+	sp_top.custom_minimum_size = Vector2(0, 18)
+	container.add_child(sp_top)
+	var center := CenterContainer.new()
+	var line := ColorRect.new()
+	line.custom_minimum_size = Vector2(180, 1)
+	line.color = Color(0.65, 0.82, 1.0, 0.28)
+	center.add_child(line)
+	container.add_child(center)
+	var sp_bot := Control.new()
+	sp_bot.custom_minimum_size = Vector2(0, 14)
+	container.add_child(sp_bot)
+
+func _add_credit_section_header(container: VBoxContainer, title_text: String) -> void:
+	var lbl := Label.new()
+	lbl.text = title_text
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.add_theme_font_override("font", FONT_THAI)
+	lbl.add_theme_font_size_override("font_size", 15)
+	lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+	container.add_child(lbl)
 
 func _populate_credits_content(container: VBoxContainer) -> void:
-	# Bottom starting spacer so credits glide smoothly upward from below the fold
+	# Starting spacer so credits glide smoothly upward from below the fold
 	var start_pad := Control.new()
-	start_pad.custom_minimum_size = Vector2(0, 320)
+	start_pad.custom_minimum_size = Vector2(0, 290)
 	container.add_child(start_pad)
 
 	var gt := Label.new()
 	gt.text = GAME_TITLE_TEXT
 	gt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gt.add_theme_font_override("font", FONT_MONO)
-	gt.add_theme_font_size_override("font_size", 26)
+	gt.add_theme_font_size_override("font_size", 28)
 	gt.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
 	container.add_child(gt)
 
@@ -598,44 +742,132 @@ func _populate_credits_content(container: VBoxContainer) -> void:
 	gs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	gs.add_theme_font_override("font", FONT_THAI)
-	gs.add_theme_font_size_override("font_size", 14)
-	gs.add_theme_color_override("font_color", Color(0.92, 0.92, 0.92, 0.95))
+	gs.add_theme_font_size_override("font_size", 13)
+	gs.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0, 0.95))
 	container.add_child(gs)
 
-	for section: Array in [CREDIT_PURPOSE_LINES, CREDIT_TEAM_LINES, CREDIT_TECH_LINES]:
-		var sp := Control.new()
-		sp.custom_minimum_size = Vector2(0, 26)
-		container.add_child(sp)
-		for i: int in range(section.size()):
-			var lbl := Label.new()
-			lbl.text = str(section[i])
-			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if i == 0 else HORIZONTAL_ALIGNMENT_LEFT
-			lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			if i == 0:
-				lbl.add_theme_font_override("font", FONT_THAI)
-				lbl.add_theme_font_size_override("font_size", 15)
-				lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
-			else:
-				lbl.add_theme_font_override("font", FONT_THAI_REG)
-				lbl.add_theme_font_size_override("font_size", 12)
-				lbl.add_theme_color_override("font_color", Color(0.92, 0.92, 0.92, 0.92))
-			container.add_child(lbl)
+	# 1. จุดประสงค์ของเกม
+	_add_credit_divider(container)
+	_add_credit_section_header(container, "จุดประสงค์ของเกม")
+	for p_line: String in CREDIT_PURPOSE_LINES:
+		var lbl := Label.new()
+		lbl.text = p_line
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.add_theme_font_override("font", FONT_THAI_REG)
+		lbl.add_theme_font_size_override("font_size", 12)
+		lbl.add_theme_color_override("font_color", Color(0.90, 0.92, 0.96, 0.92))
+		container.add_child(lbl)
 
+	# 2. คณะผู้จัดทำ (Role สีฟ้าอ่อน -> ชื่อ-นามสกุล สีขาวชัด)
+	_add_credit_divider(container)
+	_add_credit_section_header(container, "คณะผู้จัดทำ")
+	for member: Dictionary in CREDIT_TEAM_MEMBERS:
+		var m_box := VBoxContainer.new()
+		m_box.add_theme_constant_override("separation", 2)
+		var role_lbl := Label.new()
+		role_lbl.text = str(member.get("role", ""))
+		role_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		role_lbl.add_theme_font_override("font", FONT_MONO)
+		role_lbl.add_theme_font_size_override("font_size", 11)
+		role_lbl.add_theme_color_override("font_color", Color(0.56, 0.84, 1.0, 0.96))
+		m_box.add_child(role_lbl)
+
+		var name_lbl := Label.new()
+		name_lbl.text = str(member.get("name", ""))
+		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_lbl.add_theme_font_override("font", FONT_THAI)
+		name_lbl.add_theme_font_size_override("font_size", 14)
+		name_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+		m_box.add_child(name_lbl)
+
+		var gap := Control.new()
+		gap.custom_minimum_size = Vector2(0, 6)
+		m_box.add_child(gap)
+		container.add_child(m_box)
+
+	# 3. อาจารย์ผู้สอน / ที่ปรึกษา & มหาวิทยาลัย
+	_add_credit_divider(container)
+	_add_credit_section_header(container, "อาจารย์ผู้สอน / ที่ปรึกษา")
+	var adv_lbl := Label.new()
+	adv_lbl.text = CREDIT_ADVISOR_NAME
+	adv_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	adv_lbl.add_theme_font_override("font", FONT_THAI)
+	adv_lbl.add_theme_font_size_override("font_size", 15)
+	adv_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+	container.add_child(adv_lbl)
+
+	var uni_lbl := Label.new()
+	uni_lbl.text = CREDIT_UNIVERSITY_TH
+	uni_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	uni_lbl.add_theme_font_override("font", FONT_THAI_REG)
+	uni_lbl.add_theme_font_size_override("font_size", 13)
+	uni_lbl.add_theme_color_override("font_color", Color(0.86, 0.91, 0.98, 0.95))
+	container.add_child(uni_lbl)
+
+	# 4. เครื่องมือและเทคโนโลยีที่ใช้
+	_add_credit_divider(container)
+	_add_credit_section_header(container, "เครื่องมือและเทคโนโลยีที่ใช้")
+	for tech_line: String in CREDIT_TECH_LINES:
+		var t_lbl := Label.new()
+		t_lbl.text = tech_line
+		t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		t_lbl.add_theme_font_override("font", FONT_THAI_REG)
+		t_lbl.add_theme_font_size_override("font_size", 12)
+		t_lbl.add_theme_color_override("font_color", Color(0.88, 0.90, 0.94, 0.92))
+		container.add_child(t_lbl)
+
+	# 5. ดนตรีประกอบ (Music Credits)
+	_add_credit_divider(container)
+	_add_credit_section_header(container, "ดนตรีประกอบ (Music Credits)")
+	for m_entry: Dictionary in CREDIT_MUSIC_LINES:
+		var mus_box := VBoxContainer.new()
+		mus_box.add_theme_constant_override("separation", 1)
+		var mt_lbl := Label.new()
+		mt_lbl.text = str(m_entry.get("title", ""))
+		mt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mt_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		mt_lbl.add_theme_font_override("font", FONT_THAI)
+		mt_lbl.add_theme_font_size_override("font_size", 12)
+		mt_lbl.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 0.96))
+		mus_box.add_child(mt_lbl)
+
+		var ma_lbl := Label.new()
+		ma_lbl.text = str(m_entry.get("author", ""))
+		ma_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ma_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ma_lbl.add_theme_font_override("font", FONT_THAI_REG)
+		ma_lbl.add_theme_font_size_override("font_size", 11)
+		ma_lbl.add_theme_color_override("font_color", Color(0.72, 0.80, 0.90, 0.88))
+		mus_box.add_child(ma_lbl)
+		container.add_child(mus_box)
+
+	# Final Closing Card (scroll settles cleanly here and holds!)
+	_add_credit_divider(container)
 	var end_sp := Control.new()
-	end_sp.custom_minimum_size = Vector2(0, 32)
+	end_sp.custom_minimum_size = Vector2(0, 26)
 	container.add_child(end_sp)
 
-	var thx := Label.new()
-	thx.text = "ขอบคุณที่ร่วมเล่นและเรียนรู้ไปด้วยกัน\n\nStay Safe, Verify Domains,\nand Always Keep a 3-2-1 Backup."
-	thx.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	thx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	thx.add_theme_font_override("font", FONT_THAI)
-	thx.add_theme_font_size_override("font_size", 14)
-	thx.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
-	container.add_child(thx)
+	var thx_title := Label.new()
+	thx_title.text = "ขอบคุณที่ร่วมเล่นและเรียนรู้ไปด้วยกัน"
+	thx_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	thx_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	thx_title.add_theme_font_override("font", FONT_THAI)
+	thx_title.add_theme_font_size_override("font_size", 16)
+	thx_title.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+	container.add_child(thx_title)
+
+	var thx_sub := Label.new()
+	thx_sub.text = "Stay Safe, Verify Domains,\nand Always Keep a 3-2-1 Backup."
+	thx_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	thx_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	thx_sub.add_theme_font_override("font", FONT_MONO)
+	thx_sub.add_theme_font_size_override("font_size", 13)
+	thx_sub.add_theme_color_override("font_color", Color(0.56, 0.86, 1.0, 0.95))
+	container.add_child(thx_sub)
 
 	var bot_pad := Control.new()
-	bot_pad.custom_minimum_size = Vector2(0, 220)
+	bot_pad.custom_minimum_size = Vector2(0, 165)
 	container.add_child(bot_pad)
 
 func _create_chat_card_row(entry: Dictionary) -> Control:
@@ -711,11 +943,14 @@ func _create_chat_card_row(entry: Dictionary) -> Control:
 func _reset_cinema_sequence() -> void:
 	_chat_run_id += 1
 	_credits_started = false
+	_credits_finished = false
 	_credit_scroll_paused = false
 	_credit_scroll_pos = 0.0
 	_chat_reveal_running = false
 	_chat_advance_requested = false
 	_chat_reveal_skip_all = false
+	if _skip_chat_btn:
+		_skip_chat_btn.visible = true
 	if _pause_scroll_btn:
 		_pause_scroll_btn.text = "หยุดเลื่อน"
 	if _credit_stage:
@@ -792,6 +1027,8 @@ func _stream_live_morning_chat(lines: Array[Dictionary], run_id: int) -> void:
 				return
 
 	_chat_reveal_running = false
+	if is_instance_valid(_skip_chat_btn):
+		_skip_chat_btn.hide()
 	if not await _wait_skippable(0.7, run_id):
 		return
 	_start_left_cinema_credits()

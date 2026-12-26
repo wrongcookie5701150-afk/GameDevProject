@@ -56,6 +56,8 @@ func _ready() -> void:
 	if has_node("/root/GlobalSettings"):
 		GlobalSettings.preload_scene_async(SCENE_02_PATH)
 		GlobalSettings.preload_scene_async(SCENE_04_PATH)
+		if GlobalSettings.has_method("play_bgm"):
+			GlobalSettings.play_bgm("tense_cyber", -1.0, 0.85)
 
 	_show_toast("19:08 น. | คอมพ์เพิ่งโดนมัลแวร์ล็อกไฟล์! ตรวจอาการได้ตามอิสระ [กด Tab เปิดกระเป๋าไอเทม]")
 

@@ -28,7 +28,7 @@ height = 64.0
 [node name="NoteBoard" type="StaticBody2D" unique_id=1642139721]
 script = ExtResource("1_cocmm")
 object_id = "note_board"
-prompt_message = "Press Space to read Note Board"
+prompt_message = "ดูกระดานโน้ต [Spacebar]"
 metadata/_custom_type_script = "uid://cwxxhmrowhlrq"
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=899188463]

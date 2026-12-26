@@ -66,11 +66,15 @@ script = ExtResource("1_board_script")
 
 [node name="BoardPanel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 84.0
-offset_top = 6.0
-offset_right = 616.0
-offset_bottom = 72.0
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -270.0
+offset_top = 4.0
+offset_right = 330.0
+offset_bottom = 68.0
+grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_board_panel")
 
 [node name="BoardVBox" type="VBoxContainer" parent="BoardPanel"]

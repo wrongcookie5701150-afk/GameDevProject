@@ -91,6 +91,8 @@ var _idle_timer: float = 0.0
 
 
 func _ready() -> void:
+	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_bgm"):
+		GlobalSettings.play_bgm("investigation", -0.5, 0.85)
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv:
 		if inv.has_method("hide_inventory"):
@@ -164,6 +166,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _play_opening_monologue() -> void:
+	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
+		may_thought_bubble.call("hide_thought")
 	if not story_dialogue_box or not story_dialogue_box.has_method("play_sequence"):
 		return
 	story_dialogue_box.call("play_sequence", [
@@ -387,6 +391,8 @@ func _on_inspector_line_flagged(file_key: String, line_index: int, line_text: St
 
 
 func _open_deduction_or_confirm(topic_id: String, quote_text: String) -> void:
+	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
+		may_thought_bubble.call("hide_thought", true)
 	if deduction_modal and deduction_modal.has_method("open_for_topic"):
 		deduction_modal.z_as_relative = false
 		deduction_modal.z_index = 345
@@ -572,8 +578,16 @@ func _evaluate_case_progress() -> void:
 		_show_may_thought("✓ Q3 ครบแล้ว! มาโคร word/vbaProject.bin ฝัง Task ชื่อ Office_Update_Helper โหมด FILE_WIPE!", "smile")
 
 	var inv = get_node_or_null("/root/InventoryManager")
-	if q3_done and inv and inv.has_method("add_panel_item") and not inv.has_panel_item("note_malware_payload"):
-		inv.call("add_panel_item", "note_malware_payload")
+	if (q1_done or q2_done) and inv:
+		if inv.has_method("add_panel_item") and not inv.has_panel_item("note_isolation_logs"):
+			inv.call("add_panel_item", "note_isolation_logs")
+		if inv.has_method("pin_note_by_id"):
+			inv.call("pin_note_by_id", "note_isolation_logs")
+	if q3_done and inv:
+		if inv.has_method("add_panel_item") and not inv.has_panel_item("note_malware_payload"):
+			inv.call("add_panel_item", "note_malware_payload")
+		if inv.has_method("pin_note_by_id"):
+			inv.call("pin_note_by_id", "note_malware_payload")
 
 	if q2_done and q3_done and not q1_done and not _chain_of_custody_reminded:
 		_chain_of_custody_reminded = true
@@ -591,6 +605,8 @@ func _evaluate_case_progress() -> void:
 
 
 func _play_case_complete_dialogue_then_show_modal() -> void:
+	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
+		may_thought_bubble.call("hide_thought")
 	if story_dialogue_box and story_dialogue_box.has_method("play_sequence"):
 		story_dialogue_box.call("play_sequence", [
 			{
@@ -611,6 +627,8 @@ func _play_case_complete_dialogue_then_show_modal() -> void:
 
 
 func _show_completion_modal() -> void:
+	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
+		may_thought_bubble.call("hide_thought", true)
 	if recovery_button:
 		recovery_button.text = "กลับห้องนอนไปเข้า Safe Mode กู้เครื่อง PC ของเมย์ ➔"
 	if completion_panel:
@@ -670,6 +688,9 @@ func _setup_isolated_notebook_state() -> void:
 	var wifi_sync_lbl: Label = notebook_screen.find_child("WifiCloudSyncLabel", true, false) as Label
 	if wifi_sync_lbl:
 		wifi_sync_lbl.text = "CloudSync: ปิดการทำงาน (Isolated)"
+	var clock_lbl: Label = notebook_screen.find_child("ClockLabel", true, false) as Label
+	if clock_lbl:
+		clock_lbl.text = "21:35"
 
 
 func _hide_puzzles() -> void:
@@ -747,34 +768,34 @@ func _center_app_window(app_node: Control) -> void:
 	if not app_node:
 		return
 	# Spacious layout across 960x540 now that right-side PhonePanel is hidden!
-	var target_size := Vector2(680, 386)
+	var target_size := Vector2(680, 382)
 	var min_size := Vector2(520, 290)
-	var target_pos := Vector2(106, 78)
+	var target_pos := Vector2(106, 84)
 	match app_node.name:
 		"InspectorApp":
-			target_size = Vector2(740, 410)
+			target_size = Vector2(740, 404)
 			min_size = Vector2(540, 300)
-			target_pos = Vector2(96, 76)
+			target_pos = Vector2(96, 82)
 		"DecoderApp":
-			target_size = Vector2(690, 392)
+			target_size = Vector2(690, 386)
 			min_size = Vector2(520, 290)
-			target_pos = Vector2(114, 80)
+			target_pos = Vector2(114, 84)
 		"EvFolder":
-			target_size = Vector2(640, 368)
+			target_size = Vector2(640, 366)
 			min_size = Vector2(500, 280)
-			target_pos = Vector2(92, 78)
+			target_pos = Vector2(92, 82)
 		"Terminal":
 			target_size = Vector2(660, 336)
 			min_size = Vector2(480, 240)
-			target_pos = Vector2(120, 92)
+			target_pos = Vector2(120, 96)
 
 	var vp_size: Vector2 = get_viewport_rect().size
 	if vp_size.x < 400.0 or vp_size.y < 240.0:
 		vp_size = Vector2(960, 540)
 	target_size.x = minf(target_size.x, vp_size.x - 104.0)
-	target_size.y = minf(target_size.y, vp_size.y - 114.0)
+	target_size.y = minf(target_size.y, vp_size.y - 120.0)
 	target_pos.x = clampf(target_pos.x, 82.0, maxf(82.0, vp_size.x - target_size.x - 16.0))
-	target_pos.y = clampf(target_pos.y, 74.0, maxf(74.0, vp_size.y - 30.0 - target_size.y - 6.0))
+	target_pos.y = clampf(target_pos.y, 82.0, maxf(82.0, vp_size.y - 30.0 - target_size.y - 6.0))
 
 	app_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	app_node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

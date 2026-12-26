@@ -98,6 +98,8 @@ func _ready() -> void:
 
 	if universal_item_panel and universal_item_panel.has_method("set_call_march_visible"):
 		universal_item_panel.call("set_call_march_visible", false)
+	if may_thought_bubble and may_thought_bubble.has_method("set_top_left_mode"):
+		may_thought_bubble.call("set_top_left_mode", true)
 
 	var ev_close_btn: Button = get_node_or_null("CanvasLayer/EVDrivePanel/Content/CloseButton") as Button
 	if ev_close_btn and not ev_close_btn.pressed.is_connected(_on_ev_panel_close_pressed):
@@ -249,6 +251,8 @@ func _play_march_opening_phone_call() -> void:
 	]
 
 	if story_dialogue_box and story_dialogue_box.has_method("play_sequence"):
+		if item_bag_button:
+			item_bag_button.hide()
 		story_dialogue_box.call("play_sequence", lines, Callable(self, "_on_march_opening_call_finished"))
 	else:
 		_on_march_opening_call_finished()
@@ -256,6 +260,8 @@ func _play_march_opening_phone_call() -> void:
 
 func _on_march_opening_call_finished() -> void:
 	_chat_with_march_completed = true
+	if item_bag_button:
+		item_bag_button.show()
 	_sync_self_initiated_containment_from_state()
 	save_playground_state()
 	_refresh_objective_text()
@@ -812,6 +818,8 @@ func _inspect_bookshelf_and_pickup_taodam() -> void:
 	_refresh_objective_text()
 
 	if item_pickup_showcase and item_pickup_showcase.has_method("show_item"):
+		if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
+			may_thought_bubble.call("hide_thought")
 		item_pickup_showcase.call(
 			"show_item",
 			"taodam_notebook",
@@ -831,8 +839,11 @@ func _create_forensic_image_on_pc() -> void:
 		player.set_movement_enabled(false)
 
 	var inv = get_node_or_null("/root/InventoryManager")
-	if inv and inv.has_method("add_panel_item"):
-		inv.call("add_panel_item", "note_forensic_prep")
+	if inv:
+		if inv.has_method("add_panel_item"):
+			inv.call("add_panel_item", "note_forensic_prep")
+		if inv.has_method("pin_note_by_id"):
+			inv.call("pin_note_by_id", "note_forensic_prep")
 
 	if ev_drive_label:
 		ev_drive_label.text = "สร้าง Forensic Image แบบ Read-Only ลงแฟลชไดรฟ์ EV-01 (E:) สำเร็จ!\nคัดลอก Report_Final.docx, Windows_Event_Log.txt, Drive_Activity.log และ Evidence_Manifest.txt\nพร้อมนำไปเปิดตรวจในสภาพแวดล้อม Isolated บนเครื่อง 'เต่าดำ' แล้ว!"

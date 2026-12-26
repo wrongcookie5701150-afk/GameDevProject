@@ -38,16 +38,16 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [node name="Dialogue_Box" type="PanelContainer"]
-custom_minimum_size = Vector2(760, 116)
+custom_minimum_size = Vector2(760, 112)
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -380.0
-offset_top = -132.0
+offset_top = -152.0
 offset_right = 380.0
-offset_bottom = -16.0
+offset_bottom = -40.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_default_cursor_shape = 2
