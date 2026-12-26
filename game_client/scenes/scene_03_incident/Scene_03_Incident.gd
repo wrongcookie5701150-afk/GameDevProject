@@ -1,17 +1,22 @@
 extends DesktopScreenController
 
-## Act 1B Flashback Self-Triage Desktop (Issue #30 / V2-07).
-## Lets May freely explore the 19:08 compromised PC (Wi-Fi tray, GG Disk Activity & Auto-Sync,
-## Event Viewer Lite, Corrupted Folder) with zero forced quiz/tutorial lockouts, while silently
-## recording self-initiated actions into PlaygroundSessionState and emitting Stealth Baseline telemetry.
+## Act 1B Flashback Self-Triage Desktop (v2.1 Light Theme + Universal [Tab] Item Panel):
+## - Lets May freely explore the 19:08 compromised PC (Wi-Fi tray, GG Disk Activity & Auto-Sync,
+##   Event Viewer Lite, Corrupted Folder) and return to bedroom anytime.
+## - [Tab] opens/closes UniversalItemPanel anytime on May's PC!
+## - "โทรปรึกษาพี่มาร์ช" only unlocks if March's business card has been found & unlocked.
+## - Time-based MayThoughtBubble provides gentle self-reflection if stuck for >20s.
 
-const SCENE_02_PATH: String = "res://scenes/world_scenes/scene_02_tutorial/Scene_02_Tutorial.tscn"
-const SCENE_04_PATH: String = "res://scenes/world_scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn"
+const SCENE_02_PATH: String = "res://scenes/scene_02_tutorial/Scene_02_Tutorial.tscn"
+const SCENE_04_PATH: String = "res://scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn"
 const EVENT_VIEWER_LITE_SCRIPT: Script = preload("res://ui/os_simulation/Application/event_viewer_lite.gd")
+const UNIVERSAL_ITEM_PANEL_SCENE: PackedScene = preload("res://ui/overlays/universal_item_panel.tscn")
+const MAY_THOUGHT_BUBBLE_SCENE: PackedScene = preload("res://ui/overlays/may_thought_bubble.tscn")
 
 const FONT_THAI_REG: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf")
 const FONT_THAI_SEMIBOLD: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
 const ICON_MAGNIFIER: Texture2D = preload("res://assets/Icon32x32/magnifier.png")
+const ICON_ITEM: Texture2D = preload("res://assets/Icon32x32/item.png")
 
 @onready var ransom_note: PanelContainer = %RansomNote
 @onready var ransom_minimize_btn: Button = get_node_or_null("%MinimizeButton") as Button
@@ -24,12 +29,18 @@ const ICON_MAGNIFIER: Texture2D = preload("res://assets/Icon32x32/magnifier.png"
 var _event_viewer_btn: Button = null
 var _menu_event_viewer_btn: Button = null
 var _event_viewer_window: Control = null
+var _items_tray_btn: Button = null
 var _talk_to_march_btn: Button = null
+var _overlay_layer: CanvasLayer = null
+var _universal_item_panel: Control = null
+var _may_thought_bubble: Control = null
 
 var _initializing_state: bool = false
 var _autosync_paused: bool = false
 var _is_exiting: bool = false
 var _baseline_telemetry_sent: bool = false
+var _idle_timer: float = 0.0
+var _idle_bubble_shown: bool = false
 
 
 func _ready() -> void:
@@ -39,13 +50,70 @@ func _ready() -> void:
 	_setup_event_viewer_lite()
 	_setup_triage_connections()
 	_restore_triage_session_state()
+	_setup_universal_overlays()
 	_setup_taskbar_navigation_buttons()
 
 	if has_node("/root/GlobalSettings"):
 		GlobalSettings.preload_scene_async(SCENE_02_PATH)
 		GlobalSettings.preload_scene_async(SCENE_04_PATH)
 
-	_show_toast("19:08 น. | คอมพ์เพิ่งโดนมัลแวร์ล็อกไฟล์! เปิดตรวจอาการหรือกดจัดการบนเครื่องได้ตามอิสระ")
+	_show_toast("19:08 น. | คอมพ์เพิ่งโดนมัลแวร์ล็อกไฟล์! ตรวจอาการได้ตามอิสระ [กด Tab เปิดกระเป๋าไอเทม]")
+
+
+func _process(delta: float) -> void:
+	if _is_exiting:
+		return
+	if _universal_item_panel and _universal_item_panel.visible:
+		_idle_timer = 0.0
+		return
+	_idle_timer += delta
+	if _idle_timer >= 20.0 and not _idle_bubble_shown:
+		_idle_bubble_shown = true
+		if is_wifi_connected:
+			_show_may_thought("คอมติดไวรัสอยู่แถม Wi-Fi ยังต่ออยู่เลย... เราน่าจะลองตัด Wi-Fi มุมขวาล่างไว้ก่อนนะ!", "shout")
+		else:
+			_show_may_thought("ตัด Wi-Fi ไว้แล้ว! ลองเปิดดู Event Viewer หรือกด 'ออก' กลับไปสำรวจของในห้องต่อได้เลย", "normal")
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		_idle_timer = 0.0
+
+
+func _setup_universal_overlays() -> void:
+	_overlay_layer = CanvasLayer.new()
+	_overlay_layer.name = "Scene03OverlayLayer"
+	_overlay_layer.layer = 32
+	add_child(_overlay_layer)
+
+	if MAY_THOUGHT_BUBBLE_SCENE:
+		_may_thought_bubble = MAY_THOUGHT_BUBBLE_SCENE.instantiate() as Control
+		_overlay_layer.add_child(_may_thought_bubble)
+
+	if UNIVERSAL_ITEM_PANEL_SCENE:
+		_universal_item_panel = UNIVERSAL_ITEM_PANEL_SCENE.instantiate() as Control
+		_overlay_layer.add_child(_universal_item_panel)
+		var can_call: bool = _can_call_march_now()
+		if _universal_item_panel.has_method("set_call_march_visible"):
+			_universal_item_panel.call("set_call_march_visible", can_call, "📞 โทรปรึกษาพี่มาร์ช (เล่าเหตุการณ์)")
+		if _universal_item_panel.has_signal("call_march_requested"):
+			_universal_item_panel.connect("call_march_requested", _on_talk_to_march_pressed)
+
+
+func _can_call_march_now() -> bool:
+	var inv := get_node_or_null("/root/InventoryManager")
+	var has_card: bool = inv != null and inv.has_method("has_panel_item") and bool(inv.call("has_panel_item", "march_card"))
+	if not has_card:
+		return false
+	var st: Object = _get_story_state()
+	if st and st.has_method("get_story_flag"):
+		return bool(st.call("get_story_flag", "flashback_can_call_march", false))
+	return false
+
+
+func _show_may_thought(text: String, emotion: String = "confuse") -> void:
+	if _may_thought_bubble and _may_thought_bubble.has_method("show_thought"):
+		_may_thought_bubble.call("show_thought", text, 6.5, emotion)
 
 
 func _hide_legacy_cutscene_overlays() -> void:
@@ -65,7 +133,6 @@ func _setup_flashback_post_attack_state() -> void:
 	story_time_string = "19:08"
 	_update_clock()
 
-	# Files were already downloaded & corrupted during Scene 1's 19:00-19:03 montage
 	is_folder_downloaded = true
 	is_ransomware_triggered = true
 
@@ -119,7 +186,6 @@ func _apply_corrupted_folder_state() -> void:
 
 
 func _setup_event_viewer_lite() -> void:
-	# 1. Desktop shortcut icon matching native DesktopIconButton theme
 	var icons_vbox: VBoxContainer = null
 	if icons_container:
 		icons_vbox = icons_container.get_node_or_null("VBoxContainer") as VBoxContainer
@@ -144,7 +210,6 @@ func _setup_event_viewer_lite() -> void:
 		_event_viewer_btn.pressed.connect(_on_event_viewer_icon_pressed)
 		icons_vbox.add_child(_event_viewer_btn)
 
-	# 2. Start Menu shortcut
 	if start_menu_popup:
 		var start_vbox := start_menu_popup.find_child("VBoxContainer", true, false) as VBoxContainer
 		if start_vbox and not start_vbox.has_node("MenuEventViewer"):
@@ -167,7 +232,6 @@ func _setup_event_viewer_lite() -> void:
 			if start_menu_leave_btn and start_menu_leave_btn.get_parent() == start_vbox:
 				start_vbox.move_child(_menu_event_viewer_btn, start_menu_leave_btn.get_index())
 
-	# 3. Window inside WindowContainer
 	if window_container and not window_container.has_node("EventViewerLite"):
 		_event_viewer_window = EVENT_VIEWER_LITE_SCRIPT.new() as Control
 		if _event_viewer_window:
@@ -228,29 +292,55 @@ func _restore_triage_session_state() -> void:
 
 func _setup_taskbar_navigation_buttons() -> void:
 	if leave_pc_button:
-		leave_pc_button.text = "กลับห้องนอน"
-		leave_pc_button.tooltip_text = "ลุกจากคอมพ์กลับห้องนอน (กด Q หรือ Exit)"
+		leave_pc_button.text = "ออก"
+		leave_pc_button.tooltip_text = "ลุกจากคอมพ์กลับห้องนอนได้ตลอดเวลา (กด Q หรือ Exit)"
 
-		# Secondary optional button to jump directly to Present 21:30 convergence
 		var tray_parent: Node = leave_pc_button.get_parent()
-		if tray_parent and not tray_parent.has_node("TalkToMarchButton"):
+		if tray_parent and not tray_parent.has_node("PCItemBagButton"):
+			_items_tray_btn = Button.new()
+			_items_tray_btn.name = "PCItemBagButton"
+			_items_tray_btn.text = "ไอเทม [Tab]"
+			_items_tray_btn.icon = ICON_ITEM
+			_items_tray_btn.expand_icon = true
+			_items_tray_btn.add_theme_constant_override("icon_max_width", 14)
+			_items_tray_btn.focus_mode = Control.FOCUS_NONE
+			_items_tray_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			_items_tray_btn.add_theme_font_override("font", FONT_THAI_SEMIBOLD)
+			_items_tray_btn.add_theme_font_size_override("font_size", 10)
+			var ib_sb := StyleBoxFlat.new()
+			ib_sb.bg_color = Color(0.84, 0.88, 0.94, 0.98)
+			ib_sb.border_color = Color(0.58, 0.68, 0.82, 1.0)
+			ib_sb.set_border_width_all(1)
+			ib_sb.set_corner_radius_all(4)
+			ib_sb.content_margin_left = 7.0
+			ib_sb.content_margin_right = 7.0
+			_items_tray_btn.add_theme_stylebox_override("normal", ib_sb)
+			_items_tray_btn.add_theme_stylebox_override("hover", ib_sb)
+			_items_tray_btn.add_theme_stylebox_override("pressed", ib_sb)
+			_items_tray_btn.add_theme_color_override("font_color", Color(0.09, 0.14, 0.22, 1.0))
+			_items_tray_btn.add_theme_color_override("font_hover_color", Color(0.07, 0.26, 0.56, 1.0))
+			_items_tray_btn.pressed.connect(func() -> void:
+				if _universal_item_panel and _universal_item_panel.has_method("toggle_panel"):
+					_universal_item_panel.call("toggle_panel")
+			)
+			tray_parent.add_child(_items_tray_btn)
+			tray_parent.move_child(_items_tray_btn, leave_pc_button.get_index())
+
+		if tray_parent and _can_call_march_now() and not tray_parent.has_node("TalkToMarchButton"):
 			_talk_to_march_btn = Button.new()
 			_talk_to_march_btn.name = "TalkToMarchButton"
-			_talk_to_march_btn.text = "คุยกับพี่มาร์ช (21:30)"
+			_talk_to_march_btn.text = "📞 โทรหาพี่มาร์ช"
 			_talk_to_march_btn.focus_mode = Control.FOCUS_NONE
 			_talk_to_march_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			_talk_to_march_btn.add_theme_font_override("font", FONT_THAI_SEMIBOLD)
 			_talk_to_march_btn.add_theme_font_size_override("font_size", 10)
 			var norm := StyleBoxFlat.new()
-			norm.bg_color = Color(0.14, 0.36, 0.66, 0.96)
-			norm.corner_radius_top_left = 4
-			norm.corner_radius_top_right = 4
-			norm.corner_radius_bottom_left = 4
-			norm.corner_radius_bottom_right = 4
+			norm.bg_color = Color(0.14, 0.45, 0.26, 0.96)
+			norm.set_corner_radius_all(4)
 			norm.content_margin_left = 8.0
 			norm.content_margin_right = 8.0
 			var hov := norm.duplicate() as StyleBoxFlat
-			hov.bg_color = Color(0.18, 0.44, 0.78, 1.0)
+			hov.bg_color = Color(0.18, 0.56, 0.34, 1.0)
 			_talk_to_march_btn.add_theme_stylebox_override("normal", norm)
 			_talk_to_march_btn.add_theme_stylebox_override("hover", hov)
 			_talk_to_march_btn.add_theme_stylebox_override("pressed", hov)
@@ -264,25 +354,20 @@ func _setup_taskbar_navigation_buttons() -> void:
 func _update_cloud_sync_tray_label() -> void:
 	if not wifi_cloud_sync_label:
 		return
-	if _autosync_paused:
-		wifi_cloud_sync_label.text = "GG Disk Auto-Sync: หยุดชั่วคราวแล้ว"
+	if not is_wifi_connected:
+		wifi_cloud_sync_label.text = "เครือข่าย: ตัด Wi-Fi แล้ว (Offline — ปลอดภัย)"
 		wifi_cloud_sync_label.add_theme_color_override("font_color", Color(0.20, 0.78, 0.45, 1.0))
-	elif not is_wifi_connected:
-		wifi_cloud_sync_label.text = "GG Disk Auto-Sync: รอการเชื่อมต่อ (Offline)"
-		wifi_cloud_sync_label.add_theme_color_override("font_color", Color(0.85, 0.78, 0.40, 1.0))
 	else:
-		wifi_cloud_sync_label.text = "GG Disk Auto-Sync: กำลังทำงาน"
+		wifi_cloud_sync_label.text = "เครือข่าย: เชื่อมต่อ Wi-Fi อยู่ (Online)"
 		wifi_cloud_sync_label.add_theme_color_override("font_color", Color(0.95, 0.45, 0.40, 1.0))
 
 
-# ---------------------------------------------------------------------------
-# App & Triage Callbacks
-# ---------------------------------------------------------------------------
 func _on_event_viewer_icon_pressed() -> void:
 	_on_app_activated("event_viewer")
 
 
 func _on_app_activated(app_id: String) -> void:
+	_idle_timer = 0.0
 	if start_menu_popup:
 		start_menu_popup.visible = false
 	if wifi_popup:
@@ -296,17 +381,17 @@ func _on_app_activated(app_id: String) -> void:
 					_event_viewer_window.call("open_triage_logs")
 			return
 		"ms_word":
-			_show_toast("เมย์: เปิด Microsoft Word ไม่ได้แล้ว... Report_Final.docx เสียหายตั้งแต่ 19:02 น.")
+			_show_toast("เมย์: เปิด Microsoft Word ไม่ได้แล้ว... Report_Final.docx ถูกล็อกตั้งแต่ 19:02 น.")
 			return
 		"discord":
-			_show_toast("เมย์: ตอนเกิดเหตุยังไม่ได้คุย Discord กับใครเลย เดี๋ยวค่อยไปปรึกษาพี่มาร์ช")
+			_show_toast("เมย์: ตอนเกิดเหตุยังไม่ได้ทักใครเลย ลองกลับไปดูเบาะแสในห้องก่อนดีกว่า")
 			return
 	super._on_app_activated(app_id)
 
 
 func _open_app_window(win: Control, tab_title: String) -> void:
 	if win == ms_word_window:
-		_show_toast("เมย์: เปิด Microsoft Word ไม่ได้แล้ว... Report_Final.docx เสียหายตั้งแต่ 19:02 น.")
+		_show_toast("เมย์: เปิด Microsoft Word ไม่ได้แล้ว... Report_Final.docx ถูกล็อกตั้งแต่ 19:02 น.")
 		return
 	super._open_app_window(win, tab_title)
 
@@ -327,26 +412,29 @@ func _on_ransom_dismissed() -> void:
 
 
 func _on_triage_wifi_toggled(connected: bool) -> void:
+	_idle_timer = 0.0
 	_update_cloud_sync_tray_label()
 	if _initializing_state:
 		return
 	var wifi_off_state: bool = not connected
 	_record_self_action("wifi_off", wifi_off_state)
 	if wifi_off_state:
-		_show_toast("เมย์: ตัด Wi-Fi แล้ว... จะได้กันไม่ให้มันรับคำสั่งหรือส่งข้อมูลออกเพิ่ม!")
+		_show_toast("เมย์: ตัด Wi-Fi แล้ว... จะได้กันไม่ให้มันส่งข้อมูลหรือซิงค์ไฟล์พังออกเพิ่ม!")
 	else:
 		_show_toast("เมย์: ต่อ Wi-Fi กลับเข้าไปแล้ว... ยังเสี่ยงซิงค์ไฟล์เสียอยู่เลย")
 
 
 func _on_gg_disk_activity_opened() -> void:
+	_idle_timer = 0.0
 	var st: Object = _get_story_state()
 	if st and st.has_method("mark_triage_log_checked"):
 		st.call("mark_triage_log_checked", "drive_activity", true)
 	_record_self_action("drive_checked", true)
-	_show_toast("เมย์: ใน Activity บอกว่าไฟล์ถูกโหลดตอน 18:58... เดี๋ยวลองจำชื่อผู้ส่งไว้เล่าให้พี่มาร์ช")
+	_show_toast("เมย์: ใน Activity บอกว่าไฟล์ถูกโหลดตอน 18:58... จำชื่อผู้ส่งไว้เล่าให้พี่มาร์ชดีกว่า")
 
 
 func _on_gg_disk_autosync_toggled(is_paused: bool) -> void:
+	_idle_timer = 0.0
 	_autosync_paused = is_paused
 	_update_cloud_sync_tray_label()
 	if _initializing_state:
@@ -359,6 +447,7 @@ func _on_gg_disk_autosync_toggled(is_paused: bool) -> void:
 
 
 func _on_event_viewer_logs_inspected() -> void:
+	_idle_timer = 0.0
 	var st: Object = _get_story_state()
 	if st and st.has_method("mark_triage_log_checked"):
 		st.call("mark_triage_log_checked", "event_viewer_lite", true)
@@ -376,15 +465,17 @@ func _record_self_action(action_key: String, active: bool) -> void:
 		st.call("set_story_flag", "flashback_pc_visited", true)
 
 
-# ---------------------------------------------------------------------------
-# Exit & Stealth Baseline Telemetry
-# ---------------------------------------------------------------------------
 func _emit_baseline_telemetry() -> void:
 	if _baseline_telemetry_sent:
 		return
 	_baseline_telemetry_sent = true
 
 	var st: Object = _get_story_state()
+	if st and st.has_method("get_story_flag") and bool(st.call("get_story_flag", "flashback_baseline_emitted", false)):
+		return
+	if st and st.has_method("set_story_flag"):
+		st.call("set_story_flag", "flashback_baseline_emitted", true)
+
 	var actions: Array[String] = []
 	var baseline: int = 0
 	if st:
@@ -395,9 +486,6 @@ func _emit_baseline_telemetry() -> void:
 				for item in act_dict.keys():
 					if act_dict[item] == true:
 						actions.append(str(item))
-			elif raw_actions is Array:
-				for item in raw_actions:
-					actions.append(str(item))
 		if st.has_method("get_baseline_score"):
 			baseline = int(st.call("get_baseline_score"))
 		if "pretest_score" in st:
@@ -461,7 +549,7 @@ func _on_leave_pc_pressed() -> void:
 
 
 func _on_talk_to_march_pressed() -> void:
-	if _is_exiting:
+	if _is_exiting or not _can_call_march_now():
 		return
 	_is_exiting = true
 	var st: Object = _get_story_state()

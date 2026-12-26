@@ -1,0 +1,527 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/os_simulation/safe_mode_desktop.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="2_font_thai"]
+[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Bold.ttf" id="3_font_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf" id="4_font_mono"]
+[ext_resource type="Texture2D" path="res://assets/Icon32x32/settings_gear.png" id="5_icon_task"]
+[ext_resource type="Texture2D" path="res://assets/Icon32x32/folder_search.png" id="6_icon_appdata"]
+[ext_resource type="Texture2D" path="res://assets/Icon/Google Drive.png" id="7_icon_ggdisk"]
+[ext_resource type="Texture2D" path="res://assets/Icon32x32/folder.png" id="8_icon_folder"]
+[ext_resource type="Texture2D" path="res://assets/Icon/Microsoft Word.png" id="9_icon_word"]
+[ext_resource type="Texture2D" path="res://assets/Icon32x32/item.png" id="10_icon_item"]
+[ext_resource type="Texture2D" path="res://assets/Icon32x32/exit (2).png" id="11_icon_exit"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grid_frame"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.27, 0.38, 0.55)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.086, 0.118, 0.173, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.278, 0.333, 0.412, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_icon_normal"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.09, 0.125, 0.18, 0.45)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.27, 0.37, 0.45)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_icon_hover"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.145, 0.208, 0.31, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.376, 0.647, 0.98, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_icon_pressed"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.118, 0.227, 0.373, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.576, 0.773, 0.992, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_taskbar"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.118, 0.141, 0.188, 0.98)
+border_width_top = 1
+border_color = Color(0.278, 0.333, 0.412, 0.95)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_start_badge"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.118, 0.227, 0.373, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.376, 0.647, 0.98, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status_pill"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+bg_color = Color(0.059, 0.09, 0.165, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.255, 0.333, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_items_btn"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.173, 0.22, 0.298, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.392, 0.455, 0.545, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_items_hover"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.22, 0.29, 0.4, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.576, 0.773, 0.992, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_leave_btn"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.498, 0.114, 0.114, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.863, 0.149, 0.149, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_leave_hover"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.68, 0.16, 0.16, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.973, 0.443, 0.443, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="SafeModeDesktop" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="SafeBackdrop" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0392157, 0.0509804, 0.0705882, 1)
+
+[node name="GridScanOverlay" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_grid_frame")
+
+[node name="CornerTopLeft" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 132.0
+offset_bottom = 28.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.886, 0.91, 0.941, 0.88)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 13
+text = "Safe Mode"
+vertical_alignment = 1
+
+[node name="CornerTopRight" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -132.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = 28.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.886, 0.91, 0.941, 0.88)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 13
+text = "Safe Mode"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="CornerBottomLeft" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -62.0
+offset_right = 132.0
+offset_bottom = -42.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.886, 0.91, 0.941, 0.88)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 13
+text = "Safe Mode"
+vertical_alignment = 1
+
+[node name="CornerBottomRight" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -132.0
+offset_top = -62.0
+offset_right = -12.0
+offset_bottom = -42.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.886, 0.91, 0.941, 0.88)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 13
+text = "Safe Mode"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="SafeBuildBanner" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -310.0
+offset_top = 6.0
+offset_right = 310.0
+offset_bottom = 34.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
+
+[node name="SafeModeStatusLabel" type="Label" parent="SafeBuildBanner"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992, 0.902, 0.541, 1)
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+text = "Microsoft Windows — SAFE MODE (โหลดเฉพาะไดรเวอร์พื้นฐาน • มัลแวร์ไม่ถูกรันอัตโนมัติ)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DesktopIconsColumn" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 42.0
+offset_right = 128.0
+offset_bottom = 446.0
+theme_override_constants/separation = 6
+
+[node name="IconTaskScheduler" type="Button" parent="DesktopIconsColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(114, 66)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"DesktopIconButton"
+theme_override_colors/font_color = Color(0.973, 0.98, 0.988, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 28
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_icon_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_icon_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_icon_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_icon_hover")
+text = "Task Scheduler"
+icon = ExtResource("5_icon_task")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+autowrap_mode = 3
+
+[node name="IconAppData" type="Button" parent="DesktopIconsColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(114, 66)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"DesktopIconButton"
+theme_override_colors/font_color = Color(0.973, 0.98, 0.988, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 28
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_icon_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_icon_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_icon_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_icon_hover")
+text = "AppData (กักกันไฟล์)"
+icon = ExtResource("6_icon_appdata")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+autowrap_mode = 3
+
+[node name="IconGGDisk" type="Button" parent="DesktopIconsColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(114, 66)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"DesktopIconButton"
+theme_override_colors/font_color = Color(0.973, 0.98, 0.988, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 28
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_icon_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_icon_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_icon_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_icon_hover")
+text = "GG Disk (Backup)"
+icon = ExtResource("7_icon_ggdisk")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+autowrap_mode = 3
+
+[node name="IconGroupFolder" type="Button" parent="DesktopIconsColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(114, 66)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"DesktopIconButton"
+theme_override_colors/font_color = Color(0.973, 0.98, 0.988, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 28
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_icon_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_icon_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_icon_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_icon_hover")
+text = "งานกลุ่ม"
+icon = ExtResource("8_icon_folder")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+autowrap_mode = 3
+
+[node name="IconMSWord" type="Button" parent="DesktopIconsColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(114, 66)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"DesktopIconButton"
+theme_override_colors/font_color = Color(0.973, 0.98, 0.988, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 28
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_icon_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_icon_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_icon_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_icon_hover")
+text = "MS Word"
+icon = ExtResource("9_icon_word")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+autowrap_mode = 3
+
+[node name="SafeTaskbar" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+z_index = 10
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_taskbar")
+
+[node name="TaskbarHBox" type="HBoxContainer" parent="SafeTaskbar"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SafeStartBadge" type="Label" parent="SafeTaskbar/TaskbarHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 26)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.878, 0.949, 0.996, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_start_badge")
+text = "⊞ SAFE MODE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SafeTaskStatusPill" type="Label" parent="SafeTaskbar/TaskbarHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.984, 0.749, 0.141, 1)
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_status_pill")
+text = "สถานะระบบ: รอถอด Scheduled Task & กักกันไฟล์"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="BtnOpenItems" type="Button" parent="SafeTaskbar/TaskbarHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(138, 26)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.945, 0.961, 0.976, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 16
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_items_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_items_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_items_hover")
+text = "กระเป๋าไอเทม [Tab]"
+icon = ExtResource("10_icon_item")
+expand_icon = true
+
+[node name="ClockLabel" type="Label" parent="SafeTaskbar/TaskbarHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(46, 26)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.886, 0.91, 0.941, 1)
+theme_override_fonts/font = ExtResource("4_font_mono")
+theme_override_font_sizes/font_size = 12
+text = "22:15"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnLeavePC" type="Button" parent="SafeTaskbar/TaskbarHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(106, 26)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 15
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_leave_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_leave_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_leave_hover")
+text = "ลุกจากคอม"
+icon = ExtResource("11_icon_exit")
+expand_icon = true

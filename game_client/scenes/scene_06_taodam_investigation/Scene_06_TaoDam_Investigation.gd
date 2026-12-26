@@ -1,7 +1,7 @@
 extends Control
 
 const SCENE_07_RECOVERY_PATH: String = "res://scenes/scene_07_recovery/Scene_07_Recovery.tscn"
-const SCENE_04_BEDROOM_PATH: String = "res://scenes/world_scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn"
+const SCENE_04_BEDROOM_PATH: String = "res://scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn"
 const SettingsAppClass = preload("res://ui/os_simulation/Application/taodam_settings_app.gd")
 
 const INVESTIGATION_TASKS: Array[String] = [

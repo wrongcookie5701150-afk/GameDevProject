@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bhulkdhrsudse"]
+
+[ext_resource type="Script" path="res://scenes/scene_04_investigation_intro/scene_04_investigation_intro.gd" id="1_bc4mf"]
+[ext_resource type="PackedScene" uid="uid://cahpqs4fo3l42" path="res://scenes/initial/playground.tscn" id="2_707p4"]
+
+[node name="Scene_04_Investigation_Intro" type="Node2D" unique_id=869697032]
+script = ExtResource("1_bc4mf")
+
+[node name="Playground" parent="." unique_id=1245398925 instance=ExtResource("2_707p4")]

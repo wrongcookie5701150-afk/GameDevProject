@@ -12,14 +12,14 @@ add docs information
 
 - **✅ Scene 1 (`res://scenes/scene_01_intro/Scene_01_Intro.tscn`) — Intro Cutscene**
   - Bedroom opening cutscene where May receives a phone call from Mesa about the group report. Transitions to Scene 2.
-- **✅ Scene 2 (`res://scenes/world_scenes/scene_02_tutorial/Scene_02_Tutorial.tscn`) — Bedroom & Phone Tutorial**
+- **✅ Scene 2 (`res://scenes/scene_02_tutorial/Scene_02_Tutorial.tscn`) — Bedroom & Phone Tutorial**
   - Restored `PhonePanelController` (`phone_panel.gd`) on `PhonePanel`.
   - Player reads Mesa's chat messages (`[P]`, `T01`) and walks to May's Desktop PC (`[Spacebar]`, `T02`) to transition directly to Scene 3.
 - **✅ Scene 3 (`res://scenes/scene_03_incident/Scene_03_Incident.tscn`) — May's PC: Typing Game & Incident Cutscene**
   - `Scene_03_Incident.gd` now extends `DesktopScreenController` (`desktop_screen.gd`).
   - **Phase A (Interactive)**: Player opens `GG Disk`, downloads `งานกลุ่ม`, opens `Report.docx` in `MsWord`, enables0nt (`T03`), and completes `Puzzle_Typing_Game` (`T04`).
   - **Phase B (Cutscene)**: Automatically runs the timelapse sequence (`19:30` -> `21:23`), prompts player to click `Save`, plays the red glitch flash, locks files (`.locked`), displays `RansomNote`, shows March's Discord notification toast, and enables `ออก (Exit)` to transition to Scene 4.
-- **✅ Scene 4 (`res://scenes/world_scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn`) — Bedroom & Phone: Prep TaoDam & Forensic Image**
+- **✅ Scene 4 (`res://scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn`) — Bedroom & Phone: Prep TaoDam & Forensic Image**
   - Dedicated Bedroom & Phone scene (`PhonePanelInvestigation`).
   - Player chats with March (`[P]`), prepares TaoDam on the desk, picks up the `EV-DRIVE` flashdrive from the bookshelf, brings it to May's PC to create a **Forensic Image** copy (`EVDrivePanel`), and interacts with TaoDam to transition to Scene 5.
 - **✅ Scene 5 (`res://scenes/scene_05_taodam_desktop/Scene_05_TaoDam_Desktop.tscn`) — TaoDam Notebook: Isolation Check**

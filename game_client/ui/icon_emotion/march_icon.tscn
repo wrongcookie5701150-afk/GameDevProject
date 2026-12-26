@@ -2,31 +2,31 @@
 
 [ext_resource type="Texture2D" uid="uid://b8yrr6bh4qdd2" path="res://assets/sprite/March_Icon.png" id="1_4lyqg"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_qk63x"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_qg1hc"]
 atlas = ExtResource("1_4lyqg")
-region = Rect2(294, 12, 55, 79)
+region = Rect2(256, 0, 128, 128)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_bapcu"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_mcgcu"]
 atlas = ExtResource("1_4lyqg")
-region = Rect2(34, 12, 55, 79)
+region = Rect2(0, 0, 128, 128)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_xb75a"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_tjce6"]
 atlas = ExtResource("1_4lyqg")
-region = Rect2(164, 140, 55, 79)
+region = Rect2(128, 128, 128, 128)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_gp17s"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_fkv0i"]
 atlas = ExtResource("1_4lyqg")
-region = Rect2(34, 140, 55, 79)
+region = Rect2(0, 128, 128, 128)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_jxqw6"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_c5dtn"]
 atlas = ExtResource("1_4lyqg")
-region = Rect2(164, 12, 55, 79)
+region = Rect2(128, 0, 128, 128)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_pqs4c"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_qk63x")
+"texture": SubResource("AtlasTexture_qg1hc")
 }],
 "loop": 1,
 "name": &"confuse",
@@ -34,7 +34,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_bapcu")
+"texture": SubResource("AtlasTexture_mcgcu")
 }],
 "loop": 1,
 "name": &"normal",
@@ -42,15 +42,15 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_xb75a")
+"texture": SubResource("AtlasTexture_tjce6")
 }],
 "loop": 1,
-"name": &"shock",
+"name": &"shout",
 "speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_gp17s")
+"texture": SubResource("AtlasTexture_fkv0i")
 }],
 "loop": 1,
 "name": &"smile",
@@ -58,7 +58,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_jxqw6")
+"texture": SubResource("AtlasTexture_c5dtn")
 }],
 "loop": 1,
 "name": &"tire",
@@ -71,4 +71,4 @@ anchors_preset = 0
 
 [node name="sprite" type="AnimatedSprite2D" parent="." unique_id=357232491]
 sprite_frames = SubResource("SpriteFrames_pqs4c")
-animation = &"confuse"
+animation = &"tire"

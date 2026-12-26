@@ -20,7 +20,7 @@ const SCENE_ROUTES: Dictionary = {
 	},
 	2: {
 		"btn_name": "Scene02Button",
-		"scene": "res://scenes/world_scenes/scene_02_tutorial/Scene_02_Tutorial.tscn",
+		"scene": "res://scenes/scene_02_tutorial/Scene_02_Tutorial.tscn",
 		"name_th": "02 ห้องนอน & มือถือ: Tutorial (T01-T02)",
 		"name_en": "02 Bedroom & Phone: Tutorial (T01-T02)"
 	},
@@ -32,7 +32,7 @@ const SCENE_ROUTES: Dictionary = {
 	},
 	4: {
 		"btn_name": "Scene04Button",
-		"scene": "res://scenes/world_scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn",
+		"scene": "res://scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn",
 		"name_th": "04 ห้องนอน: เตรียมเต่าดำ & Forensic Image",
 		"name_en": "04 Bedroom: Prep TaoDam & Forensic Image"
 	},

@@ -1,7 +1,7 @@
 extends Control
 
 const SCENE_06_INVESTIGATION_PATH: String = "res://scenes/scene_06_taodam_investigation/Scene_06_TaoDam_Investigation.tscn"
-const SCENE_04_BEDROOM_PATH: String = "res://scenes/world_scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn"
+const SCENE_04_BEDROOM_PATH: String = "res://scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn"
 const PHONE_PANEL_SCENE: PackedScene = preload("res://ui/os_simulation/phone_panel.tscn")
 const TERMINAL_SCENE: PackedScene = preload("res://ui/os_simulation/Application/terminal.tscn")
 const SettingsAppClass = preload("res://ui/os_simulation/Application/taodam_settings_app.gd")

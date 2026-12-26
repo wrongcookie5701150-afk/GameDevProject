@@ -1,0 +1,176 @@
+[gd_scene format=3 uid="uid://cs1b8nq4y7fcd"]
+
+[ext_resource type="Script" uid="uid://bn6mqmgu3qxrj" path="res://scenes/scene_02_tutorial/scene_02_tutorial.gd" id="1_tutorial_script"]
+[ext_resource type="PackedScene" uid="uid://cahpqs4fo3l42" path="res://scenes/initial/playground.tscn" id="2_sk0ib"]
+[ext_resource type="Texture2D" uid="uid://bcpldwwenthao" path="res://assets/keyboard/Keyboard_WHITE_W_default.png" id="3_yov0v"]
+[ext_resource type="Texture2D" uid="uid://clhhwwd2kvbf8" path="res://assets/keyboard/Keyboard_WHITE_A_default.png" id="4_gjt22"]
+[ext_resource type="Texture2D" uid="uid://bxkbyu600p5xf" path="res://assets/keyboard/Keyboard_WHITE_S_default.png" id="5_48tac"]
+[ext_resource type="Texture2D" uid="uid://bhv488wpalofp" path="res://assets/keyboard/Keyboard_WHITE_D_default.png" id="6_quo87"]
+[ext_resource type="Texture2D" uid="uid://d0fw6hhlns2ag" path="res://assets/keyboard/Keyboard_WHITE_SPACE_default.png" id="7_3w6fx"]
+[ext_resource type="Texture2D" uid="uid://bsv0mvsrxjccg" path="res://assets/keyboard/Keyboard_WHITE_ESC.png" id="8_cljs3"]
+[ext_resource type="Texture2D" uid="uid://ogbwp2qboig1" path="res://assets/keyboard/Keyboard_WHITE_TAB_default.png" id="9_q4qsr"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d37hm"]
+bg_color = Color(0, 0, 0, 0.7411765)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rr0yd"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+
+[node name="Scene_02_Tutorial" type="Node2D" unique_id=234259875]
+script = ExtResource("1_tutorial_script")
+
+[node name="Playground" parent="." unique_id=1245398925 instance=ExtResource("2_sk0ib")]
+position = Vector2(0, -2)
+
+[node name="TutorialUI" type="CanvasLayer" parent="." unique_id=26857388]
+
+[node name="TaskObjective" type="Panel" parent="TutorialUI" unique_id=113646201]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -344.0
+offset_top = -119.0
+offset_right = 340.0
+offset_bottom = 153.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_d37hm")
+
+[node name="MoveTutorial" type="Label" parent="TutorialUI/TaskObjective" unique_id=794971354]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -643.0
+offset_top = -214.5
+offset_right = -360.0
+offset_bottom = -183.5
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxEmpty_rr0yd")
+text = "- กด                                      เพื่อเคลื่อนที่"
+
+[node name="KeyW" type="TextureRect" parent="TutorialUI/TaskObjective/MoveTutorial" unique_id=268210508]
+layout_mode = 0
+offset_left = 42.0
+offset_top = -3.0
+offset_right = 74.0
+offset_bottom = 32.0
+texture = ExtResource("3_yov0v")
+
+[node name="KeyA" type="TextureRect" parent="TutorialUI/TaskObjective/MoveTutorial" unique_id=1192541551]
+layout_mode = 0
+offset_left = 77.0
+offset_top = -3.0
+offset_right = 109.0
+offset_bottom = 32.0
+texture = ExtResource("4_gjt22")
+
+[node name="KeyS" type="TextureRect" parent="TutorialUI/TaskObjective/MoveTutorial" unique_id=675880246]
+layout_mode = 0
+offset_left = 111.0
+offset_top = -3.0
+offset_right = 143.0
+offset_bottom = 32.0
+texture = ExtResource("5_48tac")
+
+[node name="KeyD" type="TextureRect" parent="TutorialUI/TaskObjective/MoveTutorial" unique_id=1720913160]
+layout_mode = 0
+offset_left = 146.0
+offset_top = -3.0
+offset_right = 178.0
+offset_bottom = 32.0
+texture = ExtResource("6_quo87")
+
+[node name="InspectTutorial" type="Label" parent="TutorialUI/TaskObjective" unique_id=1827395288]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -644.0
+offset_top = -108.0
+offset_right = -351.0
+offset_bottom = -77.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxEmpty_rr0yd")
+text = "- กด                                      เพื่อสังเกตวัตถุ"
+
+[node name="Spacebar" type="TextureRect" parent="TutorialUI/TaskObjective/InspectTutorial" unique_id=2018253299]
+layout_mode = 0
+offset_left = 42.0
+offset_top = -3.0
+offset_right = 174.0
+offset_bottom = 32.0
+texture = ExtResource("7_3w6fx")
+
+[node name="PauseTutorial" type="Label" parent="TutorialUI/TaskObjective" unique_id=598999696]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -283.0
+offset_top = -216.5
+offset_right = -99.0
+offset_bottom = -185.5
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxEmpty_rr0yd")
+text = "- กด             เพื่อหยุดเกม"
+
+[node name="Esc" type="TextureRect" parent="TutorialUI/TaskObjective/PauseTutorial" unique_id=1119644700]
+layout_mode = 0
+offset_left = 42.0
+offset_top = -3.0
+offset_right = 74.0
+offset_bottom = 29.0
+texture = ExtResource("8_cljs3")
+
+[node name="ItemTutorial" type="Label" parent="TutorialUI/TaskObjective" unique_id=1510338235]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -285.0
+offset_top = -110.0
+offset_right = -28.0
+offset_bottom = -79.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxEmpty_rr0yd")
+text = "- กด                 เพื่อเปิดดูของที่เคยเก็บ"
+
+[node name="Tab" type="TextureRect" parent="TutorialUI/TaskObjective/ItemTutorial" unique_id=1245414530]
+layout_mode = 0
+offset_left = 44.0
+offset_top = -1.0
+offset_right = 108.0
+offset_bottom = 31.0
+texture = ExtResource("9_q4qsr")
+
+[node name="Button" type="Button" parent="TutorialUI" unique_id=1338168581]
+offset_left = 790.0
+offset_top = 156.0
+offset_right = 813.0
+offset_bottom = 183.0
+text = "[x]"

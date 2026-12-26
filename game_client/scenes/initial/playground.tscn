@@ -2,15 +2,20 @@
 
 [ext_resource type="PackedScene" uid="uid://bfsifnqbykj0p" path="res://scenes/initial/room.tscn" id="1_hccr6"]
 [ext_resource type="Script" uid="uid://cfooc2b3ivmb7" path="res://scenes/initial/playground.gd" id="1_playground_script"]
-[ext_resource type="PackedScene" uid="uid://kcrnqw2c0ic0" path="res://scenes/common/player/Player.tscn" id="2_cplki"]
-[ext_resource type="FontFile" uid="uid://g6hovebpvdx7" path="res://assets/fonts/ARMBOX MOON Night Demo Version 1.0.0/Demo Version 1.0.0/MOON Night DEMO Mac.otf" id="4_cplki"]
-[ext_resource type="FontFile" uid="uid://bhjdsvmnuqwxw" path="res://assets/fonts/Press_Start_2P/PressStart2P-Regular.ttf" id="4_isu03"]
-[ext_resource type="PackedScene" uid="uid://b1nv3nt0rybar" path="res://ui/overlays/inventory_bar.tscn" id="6_c3x6t"]
+[ext_resource type="PackedScene" uid="uid://kcrnqw2c0ic0" path="res://scenes/initial/player/Player.tscn" id="2_cplki"]
+[ext_resource type="Texture2D" uid="uid://d0fw6hhlns2ag" path="res://assets/keyboard/Keyboard_WHITE_SPACE_default.png" id="4_qjawj"]
+[ext_resource type="PackedScene" uid="uid://bi4bywi4wusg7" path="res://ui/icon_emotion/may_icon.tscn" id="5_e5jl1"]
+[ext_resource type="PackedScene" uid="uid://c2urhmkuf2sbf" path="res://ui/icon_emotion/mesa_icon.tscn" id="6_c3x6t"]
 [ext_resource type="PackedScene" uid="uid://don7kdjxkwybq" path="res://scenes/initial/note_board.tscn" id="7_c3x6t"]
+[ext_resource type="PackedScene" uid="uid://fiw8v2ofxpya" path="res://ui/icon_emotion/march_icon.tscn" id="7_qjawj"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_isu03"]
-bg_color = Color(0, 0, 0, 0.8)
-border_color = Color(0.9359631, 0.7605945, 0.6346329, 1)
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qclq0"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qjawj"]
+bg_color = Color(0, 0, 0, 0.56078434)
 
 [node name="Playground" type="Node2D" unique_id=1245398925]
 script = ExtResource("1_playground_script")
@@ -19,77 +24,121 @@ script = ExtResource("1_playground_script")
 metadata/_edit_group_ = true
 
 [node name="Player" parent="." unique_id=1657159317 instance=ExtResource("2_cplki")]
-position = Vector2(324, 316)
+position = Vector2(165, 305)
 
-[node name="Textbox" type="CanvasLayer" parent="." unique_id=1621444230]
-
-[node name="DialogueBox" type="MarginContainer" parent="Textbox" unique_id=50589375]
+[node name="InspectTutorial" type="Label" parent="." unique_id=851334426]
 visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 660.0
+offset_top = 492.0
+offset_right = 953.0
+offset_bottom = 523.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxEmpty_qclq0")
+text = "- กด                                      เพื่อสังเกตวัตถุ"
+
+[node name="Spacebar" type="TextureRect" parent="InspectTutorial" unique_id=2081272454]
+layout_mode = 0
+offset_left = 42.0
+offset_top = -3.0
+offset_right = 174.0
+offset_bottom = 32.0
+texture = ExtResource("4_qjawj")
+
+[node name="NoteBoard" parent="." unique_id=27522720 instance=ExtResource("7_c3x6t")]
+visible = false
+offset_left = 471.0
+offset_top = 266.0
+offset_right = 471.0
+offset_bottom = 266.0
+
+[node name="Dialogue_Box" type="CanvasLayer" parent="." unique_id=822612425]
+visible = false
+
+[node name="background" type="Panel" parent="Dialogue_Box" unique_id=923665981]
+offset_left = 84.0
+offset_top = 142.0
+offset_right = 882.0
+offset_bottom = 391.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_qjawj")
+
+[node name="Panel" type="Panel" parent="Dialogue_Box/background" unique_id=1255711049]
+layout_mode = 0
+offset_left = 29.0
+offset_top = 32.0
+offset_right = 219.0
+offset_bottom = 228.0
+
+[node name="may_icon" parent="Dialogue_Box/background/Panel" unique_id=560483630 instance=ExtResource("5_e5jl1")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 6.0
+offset_top = -7.0
+offset_right = 6.0
+offset_bottom = -7.0
+scale = Vector2(0.8, 0.8)
+
+[node name="mesa_icon" parent="Dialogue_Box/background/Panel" unique_id=1125336689 instance=ExtResource("6_c3x6t")]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = -8.0
+offset_bottom = -8.0
+scale = Vector2(0.8, 0.8)
+
+[node name="march_icon" parent="Dialogue_Box/background/Panel" unique_id=1012170222 instance=ExtResource("7_qjawj")]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 2.0
+offset_top = -4.0
+offset_right = 2.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1.8, 1.8)
+
+[node name="CharacterName" type="Label" parent="Dialogue_Box/background/Panel" unique_id=886957953]
+layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -78.0
+offset_top = -35.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/margin_left = 4
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 4
-theme_override_constants/margin_bottom = 4
+theme_override_font_sizes/font_size = 16
+text = "Character Name"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Panel" type="Panel" parent="Textbox/DialogueBox" unique_id=934248219]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_isu03")
-
-[node name="MarginContainer" type="MarginContainer" parent="Textbox/DialogueBox/Panel" unique_id=1735361204]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
-
-[node name="HBoxContainer" type="HBoxContainer" parent="Textbox/DialogueBox/Panel/MarginContainer" unique_id=767875038]
-layout_mode = 2
-
-[node name="Start" type="Label" parent="Textbox/DialogueBox/Panel/MarginContainer/HBoxContainer" unique_id=109980823]
-layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("4_isu03")
-theme_override_font_sizes/font_size = 12
-text = "*"
-vertical_alignment = 3
-
-[node name="Text" type="Label" parent="Textbox/DialogueBox/Panel/MarginContainer/HBoxContainer" unique_id=1782789429]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("4_cplki")
-theme_override_font_sizes/font_size = 20
-text = "สัสดีจ้า ฉันชื่อ.........."
-horizontal_alignment = 3
-justification_flags = 129
-clip_text = true
-text_overrun_behavior = 1
-max_lines_visible = 2
-
-[node name="End" type="Label" parent="Textbox/DialogueBox/Panel/MarginContainer/HBoxContainer" unique_id=583011738]
-layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("4_isu03")
-theme_override_font_sizes/font_size = 10
-text = "V"
-vertical_alignment = 2
-
-[node name="InventoryBar" parent="Textbox" unique_id=1325166405 instance=ExtResource("6_c3x6t")]
-offset_left = -173.0
-offset_top = -75.0
-
-[node name="NoteBoard" parent="Textbox" unique_id=27522720 instance=ExtResource("7_c3x6t")]
-visible = false
+[node name="RichTextLabel" type="RichTextLabel" parent="Dialogue_Box/background" unique_id=1561231853]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 34.0
+offset_right = 743.0
+offset_bottom = 229.0
+theme_override_font_sizes/normal_font_size = 16
+theme_override_font_sizes/bold_font_size = 16
+theme_override_font_sizes/bold_italics_font_size = 16
+theme_override_font_sizes/italics_font_size = 16
+theme_override_font_sizes/mono_font_size = 16
+text = "วางข้อความตรงนี้"

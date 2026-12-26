@@ -2,27 +2,27 @@
 
 [ext_resource type="Texture2D" uid="uid://bsrg1210ovt6i" path="res://assets/sprite/May_Icon.png" id="1_5buk6"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_74ev7"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_rq68r"]
 atlas = ExtResource("1_5buk6")
-region = Rect2(250, 200, 700, 800)
+region = Rect2(0, 0, 1280, 1280)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_t30pp"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_48pf8"]
 atlas = ExtResource("1_5buk6")
-region = Rect2(250, 1470, 700, 800)
+region = Rect2(0, 1280, 1280, 1280)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_eb2cq"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_j4mi3"]
 atlas = ExtResource("1_5buk6")
-region = Rect2(1640, 200, 700, 800)
+region = Rect2(1280, 0, 1280, 1280)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_qfbe2"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_yefj3"]
 atlas = ExtResource("1_5buk6")
-region = Rect2(1640, 1470, 700, 800)
+region = Rect2(1280, 1280, 1280, 1280)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_pqs4c"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_74ev7")
+"texture": SubResource("AtlasTexture_rq68r")
 }],
 "loop": 1,
 "name": &"normal",
@@ -30,15 +30,15 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_t30pp")
+"texture": SubResource("AtlasTexture_48pf8")
 }],
 "loop": 1,
-"name": &"shock",
+"name": &"shout",
 "speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_eb2cq")
+"texture": SubResource("AtlasTexture_j4mi3")
 }],
 "loop": 1,
 "name": &"smile",
@@ -46,7 +46,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_qfbe2")
+"texture": SubResource("AtlasTexture_yefj3")
 }],
 "loop": 1,
 "name": &"tire",
@@ -64,4 +64,4 @@ grow_vertical = 2
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1887472435]
 scale = Vector2(0.2, 0.2)
 sprite_frames = SubResource("SpriteFrames_pqs4c")
-animation = &"shock"
+animation = &"tire"

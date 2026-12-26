@@ -1,10 +1,21 @@
 class_name Playground
 extends Node2D
 
+signal dialogue_sequence_finished
+
 @onready var room: Node2D = get_node_or_null("Room")
 @onready var map: Node2D = get_node_or_null("Room") if get_node_or_null("Room") else get_node_or_null("Map")
 @onready var player: BasePlayer = get_node_or_null("Player") as BasePlayer
 @onready var inventory_bar: Control = get_node_or_null("Textbox/InventoryBar")
+@onready var inspect_tutorial: Control = get_node_or_null("InspectTutotial") if get_node_or_null("InspectTutotial") else get_node_or_null("InspectTutorial")
+@onready var dialogue_box_layer: CanvasLayer = get_node_or_null("Dialogue_Box") as CanvasLayer
+
+var _dlg_sequence: Array[Dictionary] = []
+var _dlg_idx: int = -1
+var _dlg_active: bool = false
+var _dlg_typing: bool = false
+var _dlg_tween: Tween = null
+var _dlg_on_finished: Callable = Callable()
 
 # Quick accessor properties for standard room interact objects
 var desktop_object: InteractObject:
@@ -31,30 +42,215 @@ var lamp_object: InteractObject:
 var noteboard_object: InteractObject:
 	get: return get_interact_object("note_board")
 
+
+func _ready() -> void:
+	if inspect_tutorial:
+		inspect_tutorial.hide()
+	if dialogue_box_layer:
+		dialogue_box_layer.hide()
+		var bg_panel := dialogue_box_layer.get_node_or_null("background") as Control
+		if bg_panel and not bg_panel.gui_input.is_connected(_on_dialogue_bg_gui_input):
+			bg_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+			bg_panel.gui_input.connect(_on_dialogue_bg_gui_input)
+
+
+func set_inspect_tutorial_visible(is_shown: bool) -> void:
+	if inspect_tutorial:
+		inspect_tutorial.visible = is_shown
+
+
+func is_dialogue_active() -> bool:
+	return _dlg_active and dialogue_box_layer != null and dialogue_box_layer.visible
+
+
+func play_dialogue_sequence(lines: Array, on_finished: Callable = Callable()) -> void:
+	if not dialogue_box_layer:
+		if on_finished.is_valid():
+			on_finished.call()
+		dialogue_sequence_finished.emit()
+		return
+	_dlg_sequence.clear()
+	for entry in lines:
+		if entry is Dictionary:
+			_dlg_sequence.append((entry as Dictionary).duplicate(true))
+	if _dlg_sequence.is_empty():
+		stop_dialogue()
+		if on_finished.is_valid():
+			on_finished.call()
+		dialogue_sequence_finished.emit()
+		return
+
+	_dlg_on_finished = on_finished
+	_dlg_active = true
+	_dlg_idx = -1
+	dialogue_box_layer.show()
+	_advance_dialogue_internal()
+
+
+func stop_dialogue() -> void:
+	if _dlg_tween and _dlg_tween.is_valid():
+		_dlg_tween.kill()
+	_dlg_tween = null
+	_dlg_typing = false
+	_dlg_active = false
+	_dlg_sequence.clear()
+	_dlg_idx = -1
+	if dialogue_box_layer:
+		dialogue_box_layer.hide()
+
+
+func advance_dialogue() -> void:
+	if not _dlg_active:
+		return
+	if _dlg_typing:
+		if _dlg_tween and _dlg_tween.is_valid():
+			_dlg_tween.kill()
+		var rtl := get_dialogue_rich_text(dialogue_box_layer)
+		if rtl:
+			rtl.visible_ratio = 1.0
+		_dlg_typing = false
+		return
+	_advance_dialogue_internal()
+
+
+func _advance_dialogue_internal() -> void:
+	_dlg_idx += 1
+	if _dlg_idx >= _dlg_sequence.size():
+		var cb: Callable = _dlg_on_finished
+		_dlg_on_finished = Callable()
+		stop_dialogue()
+		if cb.is_valid():
+			cb.call()
+		dialogue_sequence_finished.emit()
+		return
+
+	var line: Dictionary = _dlg_sequence[_dlg_idx]
+	apply_dialogue_box_line(dialogue_box_layer, line)
+
+	var rtl := get_dialogue_rich_text(dialogue_box_layer)
+	if rtl:
+		var txt: String = str(line.get("text", ""))
+		var speed_mult: float = 1.0
+		var gs := get_node_or_null("/root/GlobalSettings")
+		if gs and "text_speed_multiplier" in gs:
+			speed_mult = float(gs.text_speed_multiplier)
+		if speed_mult <= 0.0 or not is_inside_tree():
+			rtl.visible_ratio = 1.0
+			_dlg_typing = false
+		else:
+			rtl.visible_ratio = 0.0
+			_dlg_typing = true
+			if _dlg_tween and _dlg_tween.is_valid():
+				_dlg_tween.kill()
+			var dur: float = clampf(float(txt.length()) * 0.022 * speed_mult, 0.12, 2.0)
+			_dlg_tween = create_tween()
+			_dlg_tween.tween_property(rtl, "visible_ratio", 1.0, dur)
+			_dlg_tween.finished.connect(func() -> void: _dlg_typing = false)
+
+
+func _input(event: InputEvent) -> void:
+	if not is_dialogue_active():
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var kev := event as InputEventKey
+		if kev.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+			if get_viewport():
+				get_viewport().set_input_as_handled()
+			advance_dialogue()
+
+
+func _on_dialogue_bg_gui_input(event: InputEvent) -> void:
+	if not is_dialogue_active():
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if get_viewport():
+			get_viewport().set_input_as_handled()
+		advance_dialogue()
+
+
+static func get_dialogue_rich_text(dialogue_layer: CanvasLayer) -> RichTextLabel:
+	if not dialogue_layer:
+		return null
+	return dialogue_layer.get_node_or_null("background/RichTextLabel") as RichTextLabel
+
+
+static func apply_dialogue_box_line(dialogue_layer: CanvasLayer, line: Dictionary) -> void:
+	if not dialogue_layer:
+		return
+	var char_id: String = str(line.get("character", "may")).to_lower()
+	var emotion: String = str(line.get("emotion", "normal")).to_lower()
+	var speaker: String = str(line.get("speaker", "เมย์"))
+	var text_str: String = str(line.get("text", ""))
+
+	var name_lbl := dialogue_layer.get_node_or_null("background/Panel/CharacterName") as Label
+	if name_lbl:
+		name_lbl.text = speaker
+
+	var rtl := get_dialogue_rich_text(dialogue_layer)
+	if rtl:
+		rtl.text = text_str
+
+	var may_ic := dialogue_layer.get_node_or_null("background/Panel/may_icon") as Control
+	var mesa_ic := dialogue_layer.get_node_or_null("background/Panel/mesa_icon") as Control
+	var march_ic := dialogue_layer.get_node_or_null("background/Panel/march_icon") as Control
+
+	if may_ic:
+		may_ic.visible = (char_id == "may")
+		if may_ic.visible:
+			_play_icon_emotion(may_ic, "may", emotion)
+	if mesa_ic:
+		mesa_ic.visible = (char_id == "mesa")
+		if mesa_ic.visible:
+			_play_icon_emotion(mesa_ic, "mesa", emotion)
+	if march_ic:
+		march_ic.visible = (char_id == "march")
+		if march_ic.visible:
+			_play_icon_emotion(march_ic, "march", emotion)
+
+
+static func _play_icon_emotion(icon_root: Node, char_id: String, emotion: String) -> void:
+	var anim_sprite: AnimatedSprite2D = icon_root.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if not anim_sprite:
+		anim_sprite = icon_root.get_node_or_null("sprite") as AnimatedSprite2D
+	if not anim_sprite or not anim_sprite.sprite_frames:
+		return
+	var target: String = emotion
+	if char_id == "mesa":
+		if target == "normal":
+			target = "nomal"
+		elif target == "tire":
+			target = "tired"
+	else:
+		if target == "shock":
+			target = "shout"
+		elif target == "tired":
+			target = "tire"
+	if anim_sprite.sprite_frames.has_animation(target):
+		anim_sprite.play(target)
+	elif anim_sprite.sprite_frames.has_animation("normal"):
+		anim_sprite.play("normal")
+	elif anim_sprite.sprite_frames.has_animation("nomal"):
+		anim_sprite.play("nomal")
+
+
 func get_interact_object(id_or_name: String) -> InteractObject:
-	# Check inside Room/InteractObject or Map/InteractObject
 	var container: Node = get_node_or_null("Room/InteractObject")
 	if not container:
 		container = get_node_or_null("Map/InteractObject")
 	if container:
-		# 1. Direct child by node name
 		var direct: Node = container.get_node_or_null(id_or_name)
 		if direct is InteractObject:
 			return direct
-		
-		# 2. Match by object_id or name (case-insensitive)
 		for child: Node in container.get_children():
 			if child is InteractObject:
 				if child.object_id.to_lower() == id_or_name.to_lower() or child.name.to_lower() == id_or_name.to_lower():
 					return child
-				# Aliases
 				if (id_or_name.to_lower() == "taodam" and child.name.to_lower() == "notebook") or \
 				   (id_or_name.to_lower() == "computer" and child.name.to_lower() == "desktop") or \
 				   (id_or_name.to_lower() == "ev_drive" and child.name.to_lower() == "evdrive") or \
 				   (id_or_name.to_lower() == "flashdrive" and (child.name.to_lower() == "evdrive" or child.object_id.to_lower() == "ev_drive")):
 					return child
 
-	# 3. Fallback search anywhere in Playground
 	for node: Node in find_children("*", "InteractObject", true, false):
 		var obj: InteractObject = node as InteractObject
 		if obj:
@@ -67,6 +263,7 @@ func get_interact_object(id_or_name: String) -> InteractObject:
 				return obj
 	return null
 
+
 func get_all_interact_objects() -> Array[InteractObject]:
 	var list: Array[InteractObject] = []
 	for node: Node in find_children("*", "InteractObject", true, false):
@@ -75,12 +272,14 @@ func get_all_interact_objects() -> Array[InteractObject]:
 			list.append(obj)
 	return list
 
+
 func show_inventory() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv and inv.has_method("show_inventory"):
 		inv.show_inventory()
 	elif inventory_bar:
 		inventory_bar.show()
+
 
 func hide_inventory() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
