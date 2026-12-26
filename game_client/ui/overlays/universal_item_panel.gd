@@ -60,6 +60,9 @@ func _ready() -> void:
 func open_panel(focus_item_id: String = "") -> void:
 	_is_open = true
 	visible = true
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_sfx"):
+		gs.call("play_sfx", "paper_rustle", 0.05, 4.0)
 	refresh_items()
 
 	var target_id: String = focus_item_id
@@ -74,6 +77,9 @@ func open_panel(focus_item_id: String = "") -> void:
 func close_panel() -> void:
 	if not _is_open:
 		return
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_sfx"):
+		gs.call("play_sfx", "page_turn", 0.05, 3.0)
 	_is_open = false
 	visible = false
 	panel_closed.emit()
@@ -190,6 +196,11 @@ func _select_item(item_id: String) -> void:
 	var entry: Dictionary = _find_item(item_id)
 	if entry.is_empty():
 		return
+
+	if _selected_item_id != item_id:
+		var gs = get_node_or_null("/root/GlobalSettings")
+		if gs and gs.has_method("play_sfx"):
+			gs.call("play_sfx", "page_turn", 0.06, 4.0)
 
 	_selected_item_id = item_id
 	if not _viewed_item_ids.has(item_id):

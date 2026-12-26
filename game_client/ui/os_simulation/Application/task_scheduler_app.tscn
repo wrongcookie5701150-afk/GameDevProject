@@ -242,7 +242,7 @@ theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_row_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_row_selected")
 theme_override_styles/hover = SubResource("StyleBoxFlat_row_selected")
-text = "⚠ [Running] Office_Update_Helper   |   OnIdle / AtLogon   |   %APPDATA%\\Microsoft\\Office_Update_Helper.dat --mode=FILE_WIPE"
+text = "⚠ [Running] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
 alignment = 0
 clip_text = true
 
@@ -273,8 +273,8 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.11, 0.16, 0.24, 1)
-theme_override_fonts/font = ExtResource("3_font_reg")
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 12
 text = "รายละเอียด Task ที่เลือกจะแสดงที่นี่"
 autowrap_mode = 3
 
@@ -319,8 +319,8 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_status")
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.11, 0.22, 0.45, 1)
-theme_override_fonts/font = ExtResource("3_font_reg")
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 12
 text = "คลิกเลือกรายการ Task ที่น่าสงสัย แล้วตรวจสอบ Trigger และคำสั่ง Action ด้านล่าง"
 vertical_alignment = 1
 autowrap_mode = 3

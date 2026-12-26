@@ -34,9 +34,15 @@ func open_folder() -> void:
 	move_to_front()
 
 func _on_close_pressed() -> void:
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_ui_click"):
+		gs.call("play_ui_click")
 	hide()
 	folder_closed.emit()
 
 func _on_open_word_pressed() -> void:
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_ui_click"):
+		gs.call("play_ui_click")
 	hide()
 	open_word_requested.emit()

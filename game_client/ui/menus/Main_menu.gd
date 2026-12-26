@@ -21,7 +21,7 @@ func _ready() -> void:
 	else:
 		_apply_language(0)
 	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_bgm"):
-		GlobalSettings.play_bgm("lofi_bedroom", 0.0, 0.85)
+		GlobalSettings.play_bgm("main_menu", 0.0, 0.85)
 	if start_button:
 		start_button.call_deferred("grab_focus")
 
@@ -45,6 +45,8 @@ func _connect_signals() -> void:
 		settings_modal.language_changed.connect(_on_language_changed)
 
 func _on_start_button_pressed() -> void:
+	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_ui_click"):
+		GlobalSettings.play_ui_click()
 	# Reset game session state cleanly before starting a new game
 	var inv := get_node_or_null("/root/InventoryManager")
 	if inv and inv.has_method("clear"):

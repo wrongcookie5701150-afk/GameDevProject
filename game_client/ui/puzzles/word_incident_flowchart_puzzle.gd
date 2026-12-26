@@ -281,6 +281,9 @@ func place_card_in_slot(slot_index: int, card_id: String) -> void:
 
 	_slot_answers[slot_index] = card_id
 	_selected_card_id = ""
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_ui_click"):
+		gs.call("play_ui_click")
 	_refresh_ui()
 
 

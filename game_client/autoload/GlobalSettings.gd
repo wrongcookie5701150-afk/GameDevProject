@@ -111,6 +111,70 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_settings()
 
+func _input(event: InputEvent) -> void:
+	if is_mute_all or sfx_volume <= 0.0:
+		return
+	var vp := get_viewport()
+	if not vp:
+		return
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			var hovered: Control = vp.gui_get_hovered_control()
+			if hovered and (hovered is BaseButton or hovered is ItemList or hovered is TabBar):
+				play_ui_click()
+	elif event is InputEventKey:
+		var kev := event as InputEventKey
+		if kev.pressed and not kev.alt_pressed and not kev.ctrl_pressed:
+			var focused: Control = vp.gui_get_focus_owner()
+			if focused and (focused is LineEdit or focused is TextEdit):
+				var kc: Key = kev.keycode
+				var pkc: Key = kev.physical_keycode
+				var is_enter: bool = kc in [KEY_ENTER, KEY_KP_ENTER]
+				var is_space: bool = kc == KEY_SPACE
+				var is_erase: bool = kc in [KEY_BACKSPACE, KEY_DELETE]
+				var is_printable: bool = (
+					kev.unicode > 0
+					or (pkc >= KEY_A and pkc <= KEY_Z)
+					or (pkc >= KEY_0 and pkc <= KEY_9)
+					or kc in [KEY_TAB, KEY_MINUS, KEY_EQUAL, KEY_PERIOD, KEY_COMMA, KEY_SLASH, KEY_SEMICOLON, KEY_APOSTROPHE, KEY_BRACKETLEFT, KEY_BRACKETRIGHT]
+				)
+				if is_enter:
+					play_key_type(2.6, "enter", kev.echo)
+				elif is_space:
+					play_key_type(2.0, "space", kev.echo)
+				elif is_erase:
+					play_key_type(1.4, "backspace", kev.echo)
+				elif is_printable:
+					play_key_type(2.0, "char", kev.echo)
+
+func play_ui_click(volume_db_offset: float = 3.5) -> void:
+	var now: int = Time.get_ticks_msec()
+	if now - _last_ui_click_msec < 55:
+		return
+	_last_ui_click_msec = now
+	play_sfx("mouse_click", 0.06, volume_db_offset)
+
+func play_key_type(volume_db_offset: float = 2.0, kind: String = "char", is_echo: bool = false) -> void:
+	var now: int = Time.get_ticks_msec()
+	var min_gap_ms: int = 58 if is_echo else 18
+	if not OS.has_feature("movie") and kind != "enter" and now - _last_key_type_msec < min_gap_ms:
+		return
+	_last_key_type_msec = now
+	match kind:
+		"enter":
+			play_sfx("key_enter", 0.025, volume_db_offset + 0.5)
+		"space":
+			play_sfx("key_space", 0.03, volume_db_offset + 0.2)
+		"backspace":
+			play_sfx("key_space", 0.03, volume_db_offset - 0.4, 1.09)
+		_:
+			var next_idx: int = randi() % 6
+			if next_idx == _last_key_type_idx:
+				next_idx = (next_idx + 1 + (randi() % 5)) % 6
+			_last_key_type_idx = next_idx
+			play_sfx("key_type_%d" % (next_idx + 1), 0.035, volume_db_offset)
+
 func load_settings() -> void:
 	var config := ConfigFile.new()
 	if config.load(SETTINGS_FILE_PATH) != OK:
@@ -154,10 +218,11 @@ func save_settings() -> void:
 	config.save(SETTINGS_FILE_PATH)
 
 func apply_all_settings() -> void:
-	set_fullscreen(is_fullscreen)
-	set_vsync(is_vsync)
-	if not is_fullscreen:
-		set_resolution_by_index(resolution_index)
+	if not OS.has_feature("movie"):
+		set_fullscreen(is_fullscreen)
+		set_vsync(is_vsync)
+		if not is_fullscreen:
+			set_resolution_by_index(resolution_index)
 		
 	_update_bus("Master", master_volume, is_mute_all)
 	_update_bus("BGM", bgm_volume, is_mute_all)
@@ -242,14 +307,30 @@ const SFX_PATHS: Dictionary = {
 	"notify_chat": "res://assets/audio/os_notify_chat.wav",
 	"notify_alert": "res://assets/audio/os_notify_alert.wav",
 	"file_lock": "res://assets/audio/os_file_lock.wav",
-	"window_click": "res://assets/audio/os_window_click.wav",
-	"footstep_1": "res://assets/audio/footstep_wood_01.wav",
-	"footstep_2": "res://assets/audio/footstep_wood_02.wav",
+	"window_click": "res://assets/audio/sfx/mouse_click.ogg",
+	"mouse_click": "res://assets/audio/sfx/mouse_click.ogg",
+	"ui_click": "res://assets/audio/sfx/mouse_click.ogg",
+	"key_type_1": "res://assets/audio/sfx/key_type_1.ogg",
+	"key_type_2": "res://assets/audio/sfx/key_type_2.ogg",
+	"key_type_3": "res://assets/audio/sfx/key_type_3.ogg",
+	"key_type_4": "res://assets/audio/sfx/key_type_4.ogg",
+	"key_type_5": "res://assets/audio/sfx/key_type_5.ogg",
+	"key_type_6": "res://assets/audio/sfx/key_type_6.ogg",
+	"key_space": "res://assets/audio/sfx/key_space.ogg",
+	"key_enter": "res://assets/audio/sfx/key_enter.ogg",
+	"light_switch": "res://assets/audio/sfx/light_switch.ogg",
+	"paper_rustle": "res://assets/audio/sfx/paper_rustle.ogg",
+	"page_turn": "res://assets/audio/sfx/page_turn.ogg",
+	"footstep_1": "res://assets/audio/sfx/footstep_wood_1.ogg",
+	"footstep_2": "res://assets/audio/sfx/footstep_wood_2.ogg",
+	"distant_car": "res://assets/audio/ambient/distant_car_pass.ogg",
 	"phone_ringtone": "res://assets/audio/phone_ringtone.ogg",
 }
 
 const BGM_PATHS: Dictionary = {
-	"lofi_bedroom": "res://assets/audio/bgm/bgm_lofi_bedroom.ogg",
+	"main_menu": "res://assets/audio/bgm/bgm_tense_cyber.ogg",
+	"bedroom_chill": "res://assets/audio/bgm/bgm_bedroom_chill.ogg",
+	"lofi_bedroom": "res://assets/audio/bgm/bgm_bedroom_chill.ogg",
 	"tense_cyber": "res://assets/audio/bgm/bgm_tense_cyber.ogg",
 	"investigation": "res://assets/audio/bgm/bgm_investigation.ogg",
 	"ending_warm": "res://assets/audio/bgm/bgm_ending_warm.ogg",
@@ -258,6 +339,9 @@ const BGM_PATHS: Dictionary = {
 var _sfx_cache: Dictionary = {}
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _sfx_pool_idx: int = 0
+var _last_ui_click_msec: int = 0
+var _last_key_type_msec: int = 0
+var _last_key_type_idx: int = -1
 var _bgm_cache: Dictionary = {}
 var _bgm_player_a: AudioStreamPlayer = null
 var _bgm_player_b: AudioStreamPlayer = null
@@ -283,7 +367,10 @@ func _ensure_bgm_players() -> void:
 		add_child(_bgm_player_b)
 
 
+const BGM_MIX_TRIM_DB: float = -7.0
+
 func play_bgm(track_key: String, target_volume_db: float = 0.0, fade_sec: float = 0.85) -> void:
+	var effective_db: float = target_volume_db + BGM_MIX_TRIM_DB
 	var path: String = str(BGM_PATHS.get(track_key, ""))
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return
@@ -297,9 +384,9 @@ func play_bgm(track_key: String, target_volume_db: float = 0.0, fade_sec: float 
 			_bgm_tween.kill()
 		if is_inside_tree() and fade_sec > 0.05:
 			_bgm_tween = create_tween()
-			_bgm_tween.tween_property(active_player, "volume_db", target_volume_db, fade_sec)
+			_bgm_tween.tween_property(active_player, "volume_db", effective_db, fade_sec)
 		else:
-			active_player.volume_db = target_volume_db
+			active_player.volume_db = effective_db
 		return
 
 	var stream: AudioStream = _bgm_cache.get(track_key, null) as AudioStream
@@ -321,12 +408,12 @@ func play_bgm(track_key: String, target_volume_db: float = 0.0, fade_sec: float 
 		_bgm_tween = null
 
 	next_player.stream = stream
-	next_player.volume_db = -36.0 if (is_inside_tree() and fade_sec > 0.05) else target_volume_db
+	next_player.volume_db = -36.0 if (is_inside_tree() and fade_sec > 0.05) else effective_db
 	next_player.play()
 
 	if is_inside_tree() and fade_sec > 0.05:
 		_bgm_tween = create_tween().set_parallel(true)
-		_bgm_tween.tween_property(next_player, "volume_db", target_volume_db, fade_sec)
+		_bgm_tween.tween_property(next_player, "volume_db", effective_db, fade_sec)
 		if active_player.playing:
 			var old_player: AudioStreamPlayer = active_player
 			_bgm_tween.tween_property(old_player, "volume_db", -40.0, fade_sec)
@@ -370,7 +457,7 @@ func get_current_bgm_key() -> String:
 	return _current_bgm_key
 
 
-func play_sfx(sfx_key: String, pitch_variance: float = 0.0, volume_db_offset: float = 0.0) -> void:
+func play_sfx(sfx_key: String, pitch_variance: float = 0.0, volume_db_offset: float = 0.0, base_pitch: float = 1.0) -> void:
 	if is_mute_all or sfx_volume <= 0.0:
 		return
 	var path: String = str(SFX_PATHS.get(sfx_key, ""))
@@ -385,7 +472,7 @@ func play_sfx(sfx_key: String, pitch_variance: float = 0.0, volume_db_offset: fl
 
 	if _sfx_pool.is_empty():
 		var bus_name: String = "SFX" if AudioServer.get_bus_index("SFX") != -1 else "Master"
-		for _i in range(6):
+		for _i in range(10):
 			var p := AudioStreamPlayer.new()
 			p.bus = bus_name
 			p.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -396,7 +483,7 @@ func play_sfx(sfx_key: String, pitch_variance: float = 0.0, volume_db_offset: fl
 	_sfx_pool_idx = (_sfx_pool_idx + 1) % _sfx_pool.size()
 	player.stream = stream
 	player.volume_db = volume_db_offset
-	player.pitch_scale = 1.0 + randf_range(-pitch_variance, pitch_variance) if pitch_variance > 0.0 else 1.0
+	player.pitch_scale = base_pitch + (randf_range(-pitch_variance, pitch_variance) if pitch_variance > 0.0 else 0.0)
 	player.play()
 
 
@@ -577,7 +664,7 @@ func make_window_draggable(target_window: Control, header_node: Control, resizab
 		handle.name = str(spec["name"])
 		handle.mouse_filter = Control.MOUSE_FILTER_STOP
 		handle.mouse_default_cursor_shape = int(spec["cursor"])
-		handle.z_index = 20
+		handle.z_index = 0
 		var anc: Array = spec["anchors"]
 		var off: Array = spec["offsets"]
 		handle.anchor_left = float(anc[0])

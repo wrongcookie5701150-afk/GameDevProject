@@ -6,9 +6,37 @@ extends Control
 
 signal closed()
 
+const FONT_THAI_REG: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Medium.ttf")
+const FONT_THAI_BOLD: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
+const FONT_MONO: FontFile = preload("res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf")
+
+const CALENDAR_EVENTS: Dictionary = {
+	18: {"color": Color(0.08, 0.52, 0.56, 1.0), "note": "18 ธ.ค.: ติวชมรม Cybersecurity กับพี่มาร์ช"},
+	23: {"color": Color(0.48, 0.32, 0.78, 1.0), "note": "23 ธ.ค.: นัดแบ่งงานกลุ่ม & ทำสไลด์กับเมษา"},
+	26: {"color": Color(0.14, 0.45, 0.88, 1.0), "note": "26 ธ.ค. (วันนี้): ปั่นรายงาน Report_Final.docx ให้เสร็จ!"},
+	27: {"color": Color(0.84, 0.18, 0.20, 1.0), "note": "27 ธ.ค. (พรุ่งนี้!): เดดไลน์ส่งรายงาน & พรีเซนต์ 09:00 น."},
+	30: {"color": Color(0.85, 0.52, 0.08, 1.0), "note": "30 ธ.ค.: สอบ Quiz รายสัปดาห์วิชา Cyber"}
+}
+
+const DAILY_QUOTES: Array[String] = [
+	"✨ วันนี้ทำเต็มที่แล้ว เก่งมากนะ!",
+	"☕ พักหายใจสักนิด แล้วลุยต่อนะเมย์",
+	"🌟 ทีละก้าวก็ถึงเส้นชัยได้นะ!",
+	"💪 เหนื่อยก็พัก แต่อย่ายอมแพ้นะ!",
+	"🌈 ทุกปัญหาแก้ได้ ค่อยๆ คิดทีละขั้น",
+	"🌷 ใจดีกับตัวเองบ้างนะคนเก่ง"
+]
+
+@onready var board_area: Panel = get_node_or_null("BoardArea") as Panel
 @onready var close_button: Button = get_node_or_null("BoardArea/CloseButton")
 @onready var pin_notes_button: Button = get_node_or_null("BoardArea/PinNotesButton")
 @onready var title_label: Label = get_node_or_null("BoardArea/TitleLabel")
+@onready var today_deadline_panel: Panel = get_node_or_null("BoardArea/TodayDeadline") as Panel
+@onready var monthly_schedule_panel: Panel = get_node_or_null("BoardArea/MonthlySchedule") as Panel
+
+var _calendar_note_label: Label = null
+var _daily_quote_idx: int = 0
+var _daily_quote_btn: Button = null
 
 # Inspect Modal
 @onready var inspect_modal: Panel = get_node_or_null("InspectModal")
@@ -107,7 +135,428 @@ func _ready() -> void:
 	
 	_collect_postit_nodes()
 	_connect_postits()
+	_decorate_schedule_board()
 	refresh_board_notes()
+
+func _make_push_pin(color: Color, pos: Vector2) -> Panel:
+	var pin := Panel.new()
+	pin.position = pos
+	pin.size = Vector2(12, 12)
+	pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.border_color = Color(1, 1, 1, 0.55)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	sb.shadow_color = Color(0, 0, 0, 0.42)
+	sb.shadow_size = 3
+	sb.shadow_offset = Vector2(1, 2)
+	pin.add_theme_stylebox_override("panel", sb)
+	return pin
+
+func _make_washi_tape(color: Color, pos: Vector2, sz: Vector2, rot_deg: float) -> ColorRect:
+	var tape := ColorRect.new()
+	tape.position = pos
+	tape.size = sz
+	tape.rotation_degrees = rot_deg
+	tape.color = color
+	tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tape
+
+func _decorate_schedule_board() -> void:
+	if not board_area or board_area.has_node("BoardDecorations"):
+		return
+
+	# 1. Decorative corkboard accent strip, masking tape & push pins
+	var deco := Control.new()
+	deco.name = "BoardDecorations"
+	deco.set_anchors_preset(Control.PRESET_FULL_RECT)
+	deco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board_area.add_child(deco)
+
+	# Subtle warm underline beneath title
+	var title_line := ColorRect.new()
+	title_line.position = Vector2(204, 49)
+	title_line.size = Vector2(214, 2)
+	title_line.color = Color(0.45, 0.28, 0.14, 0.45)
+	title_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	deco.add_child(title_line)
+
+	# Cute masking tape strips & push pins on both cards
+	deco.add_child(_make_washi_tape(Color(0.98, 0.85, 0.42, 0.72), Vector2(104, 51), Vector2(64, 14), -3.0))
+	deco.add_child(_make_push_pin(Color(0.88, 0.25, 0.25, 1.0), Vector2(130, 50)))
+	deco.add_child(_make_push_pin(Color(0.22, 0.56, 0.92, 1.0), Vector2(264, 48)))
+	deco.add_child(_make_push_pin(Color(0.22, 0.56, 0.92, 1.0), Vector2(582, 48)))
+	deco.add_child(_make_washi_tape(Color(0.95, 0.68, 0.72, 0.65), Vector2(18, 286), Vector2(40, 12), 28.0))
+	deco.add_child(_make_washi_tape(Color(0.66, 0.86, 0.78, 0.65), Vector2(564, 286), Vector2(42, 12), -24.0))
+
+	# 2. Polish Left Panel (TodayDeadline) with crisp header pill & reminder note
+	if today_deadline_panel:
+		var old_day_lbl := today_deadline_panel.get_node_or_null("Label") as Label
+		var old_rtl := today_deadline_panel.get_node_or_null("RichTextLabel") as RichTextLabel
+
+		var badge := PanelContainer.new()
+		badge.position = Vector2(38, 12)
+		badge.size = Vector2(148, 25)
+		var b_sb := StyleBoxFlat.new()
+		b_sb.bg_color = Color(0.84, 0.24, 0.26, 0.95)
+		b_sb.set_corner_radius_all(10)
+		b_sb.content_margin_left = 8.0
+		b_sb.content_margin_right = 8.0
+		b_sb.content_margin_top = 1.0
+		b_sb.content_margin_bottom = 1.0
+		badge.add_theme_stylebox_override("panel", b_sb)
+		var b_lbl := Label.new()
+		b_lbl.text = "วันนี้ • เสาร์ 26 ธ.ค."
+		b_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
+		b_lbl.add_theme_font_size_override("font_size", 11)
+		b_lbl.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+		badge.add_child(b_lbl)
+		today_deadline_panel.add_child(badge)
+
+		if old_day_lbl:
+			old_day_lbl.position = Vector2(12, 34)
+			old_day_lbl.size = Vector2(200, 56)
+			old_day_lbl.text = "26th"
+			old_day_lbl.add_theme_font_override("font", FONT_MONO)
+			old_day_lbl.add_theme_font_size_override("font_size", 42)
+			old_day_lbl.add_theme_color_override("font_color", Color(0.98, 0.99, 1.0, 1.0))
+
+		var sep := ColorRect.new()
+		sep.position = Vector2(16, 92)
+		sep.size = Vector2(192, 1)
+		sep.color = Color(1, 1, 1, 0.18)
+		today_deadline_panel.add_child(sep)
+
+		if old_rtl:
+			old_rtl.position = Vector2(14, 96)
+			old_rtl.size = Vector2(196, 106)
+			old_rtl.bbcode_enabled = true
+			old_rtl.scroll_active = false
+			old_rtl.add_theme_font_override("normal_font", FONT_THAI_REG)
+			old_rtl.add_theme_font_override("bold_font", FONT_THAI_BOLD)
+			old_rtl.add_theme_font_size_override("normal_font_size", 12)
+			old_rtl.add_theme_font_size_override("bold_font_size", 12)
+			old_rtl.text = "[b][color=#fbbf24]รายการงานด่วน (Deadlines)[/color][/b]\n[color=#fca5a5]●[/color] 1. รายงาน Cyber [color=#fca5a5](พรุ่งนี้!)[/color]\n[color=#fdba74]●[/color] 2. พรีเซนต์กับเมษา 09:00\n[color=#fde047]●[/color] 3. Quiz รายสัปดาห์ (30 ธ.ค.)"
+
+		var tip_btn := Button.new()
+		tip_btn.name = "DailyQuoteButton"
+		tip_btn.position = Vector2(10, 204)
+		tip_btn.size = Vector2(204, 30)
+		tip_btn.focus_mode = Control.FOCUS_NONE
+		tip_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		tip_btn.tooltip_text = "คำคมให้กำลังใจรายวัน (คลิกเพื่อเปลี่ยนข้อความ)"
+		tip_btn.text = DAILY_QUOTES[_daily_quote_idx]
+		tip_btn.clip_text = true
+		var t_sb := StyleBoxFlat.new()
+		t_sb.bg_color = Color(0.99, 0.94, 0.68, 0.96)
+		t_sb.set_corner_radius_all(4)
+		t_sb.content_margin_left = 6.0
+		t_sb.content_margin_right = 6.0
+		t_sb.content_margin_top = 3.0
+		t_sb.content_margin_bottom = 3.0
+		var t_sb_hover := t_sb.duplicate() as StyleBoxFlat
+		t_sb_hover.bg_color = Color(1.0, 0.96, 0.76, 1.0)
+		tip_btn.add_theme_stylebox_override("normal", t_sb)
+		tip_btn.add_theme_stylebox_override("hover", t_sb_hover)
+		tip_btn.add_theme_stylebox_override("pressed", t_sb_hover)
+		tip_btn.add_theme_font_override("font", FONT_THAI_BOLD)
+		tip_btn.add_theme_font_size_override("font_size", 11)
+		tip_btn.add_theme_color_override("font_color", Color(0.32, 0.20, 0.04, 1.0))
+		tip_btn.add_theme_color_override("font_hover_color", Color(0.24, 0.14, 0.02, 1.0))
+		tip_btn.add_theme_color_override("font_pressed_color", Color(0.24, 0.14, 0.02, 1.0))
+		tip_btn.pressed.connect(func() -> void:
+			_daily_quote_idx = (_daily_quote_idx + 1) % DAILY_QUOTES.size()
+			if is_instance_valid(_daily_quote_btn):
+				_daily_quote_btn.text = DAILY_QUOTES[_daily_quote_idx]
+			var gs = get_node_or_null("/root/GlobalSettings")
+			if gs and gs.has_method("play_sfx"):
+				gs.call("play_sfx", "page_turn", 0.06, 4.0)
+		)
+		_daily_quote_btn = tip_btn
+		today_deadline_panel.add_child(tip_btn)
+
+	# 3. Populate Right Whiteboard (MonthlySchedule) with a full December 2026 Wall Calendar!
+	if monthly_schedule_panel:
+		_build_monthly_calendar(monthly_schedule_panel)
+
+	# 4. Soft custom front ambient lighting (replaces harsh 2D room PointLight2D bleed)
+	_build_soft_board_lighting()
+
+func _make_radial_glow(col_center: Color, col_mid: Color, pos: Vector2, sz: Vector2, mat: CanvasItemMaterial) -> TextureRect:
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.46, 1.0])
+	grad.colors = PackedColorArray([col_center, col_mid, Color(col_center.r, col_center.g, col_center.b, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.width = 256
+	tex.height = 256
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+
+	var rect := TextureRect.new()
+	rect.texture = tex
+	rect.position = pos
+	rect.size = sz
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.material = mat
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+func _build_soft_board_lighting() -> void:
+	if not board_area or board_area.has_node("BoardSoftLighting"):
+		return
+	var light_host := Control.new()
+	light_host.name = "BoardSoftLighting"
+	light_host.z_index = 12
+	light_host.clip_contents = true
+	light_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	light_host.set_anchors_preset(Control.PRESET_FULL_RECT)
+	light_host.offset_left = 6.0
+	light_host.offset_top = 6.0
+	light_host.offset_right = -6.0
+	light_host.offset_bottom = -6.0
+	board_area.add_child(light_host)
+
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	add_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+
+	# Gentle warm lamp glow from top-left (soft, non-blinding)
+	light_host.add_child(_make_radial_glow(
+		Color(1.0, 0.83, 0.54, 0.16),
+		Color(1.0, 0.80, 0.48, 0.06),
+		Vector2(-115, -110),
+		Vector2(430, 340),
+		add_mat
+	))
+
+	# Gentle cool monitor glow from top-right
+	light_host.add_child(_make_radial_glow(
+		Color(0.52, 0.80, 1.0, 0.13),
+		Color(0.48, 0.76, 1.0, 0.05),
+		Vector2(290, -105),
+		Vector2(430, 340),
+		add_mat
+	))
+
+	# Subtle warm top rim sheen across upper edge
+	var rim_grad := Gradient.new()
+	rim_grad.offsets = PackedFloat32Array([0.0, 1.0])
+	rim_grad.colors = PackedColorArray([Color(1.0, 0.96, 0.88, 0.07), Color(1.0, 0.96, 0.88, 0.0)])
+	var rim_tex := GradientTexture2D.new()
+	rim_tex.gradient = rim_grad
+	rim_tex.width = 64
+	rim_tex.height = 64
+	rim_tex.fill = GradientTexture2D.FILL_LINEAR
+	rim_tex.fill_from = Vector2(0.5, 0.0)
+	rim_tex.fill_to = Vector2(0.5, 1.0)
+	var rim := TextureRect.new()
+	rim.texture = rim_tex
+	rim.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	rim.offset_bottom = 64.0
+	rim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rim.stretch_mode = TextureRect.STRETCH_SCALE
+	rim.material = add_mat
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	light_host.add_child(rim)
+
+func _build_monthly_calendar(host: Panel) -> void:
+	if host.has_node("CalendarRoot"):
+		return
+	var root_vb := VBoxContainer.new()
+	root_vb.name = "CalendarRoot"
+	root_vb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root_vb.offset_left = 0.0
+	root_vb.offset_top = 0.0
+	root_vb.offset_right = 0.0
+	root_vb.offset_bottom = 0.0
+	root_vb.add_theme_constant_override("separation", 0)
+	host.add_child(root_vb)
+
+	# Top red calendar banner
+	var hdr := PanelContainer.new()
+	hdr.custom_minimum_size = Vector2(0, 32)
+	var h_sb := StyleBoxFlat.new()
+	h_sb.bg_color = Color(0.76, 0.22, 0.24, 1.0)
+	h_sb.corner_radius_top_left = 5
+	h_sb.corner_radius_top_right = 5
+	h_sb.content_margin_left = 18.0
+	h_sb.content_margin_right = 18.0
+	h_sb.content_margin_top = 4.0
+	h_sb.content_margin_bottom = 4.0
+	hdr.add_theme_stylebox_override("panel", h_sb)
+	root_vb.add_child(hdr)
+
+	var hdr_hb := HBoxContainer.new()
+	hdr.add_child(hdr_hb)
+	var month_th := Label.new()
+	month_th.text = "📅 ปฏิทิน • ธันวาคม 2026"
+	month_th.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	month_th.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	month_th.add_theme_font_override("font", FONT_THAI_BOLD)
+	month_th.add_theme_font_size_override("font_size", 12)
+	month_th.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	hdr_hb.add_child(month_th)
+
+	var month_en := Label.new()
+	month_en.text = "DEC 2026"
+	month_en.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	month_en.add_theme_font_override("font", FONT_MONO)
+	month_en.add_theme_font_size_override("font_size", 11)
+	month_en.add_theme_color_override("font_color", Color(1.0, 0.88, 0.86, 0.95))
+	hdr_hb.add_child(month_en)
+
+	# Calendar body padding
+	var body_m := MarginContainer.new()
+	body_m.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body_m.add_theme_constant_override("margin_left", 8)
+	body_m.add_theme_constant_override("margin_right", 8)
+	body_m.add_theme_constant_override("margin_top", 5)
+	body_m.add_theme_constant_override("margin_bottom", 6)
+	root_vb.add_child(body_m)
+
+	var body_vb := VBoxContainer.new()
+	body_vb.add_theme_constant_override("separation", 3)
+	body_m.add_child(body_vb)
+
+	# Weekday labels row (Sun..Sat)
+	var dow_grid := GridContainer.new()
+	dow_grid.columns = 7
+	dow_grid.add_theme_constant_override("h_separation", 3)
+	body_vb.add_child(dow_grid)
+
+	var dow_names: Array[String] = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"]
+	for i: int in range(7):
+		var dl := Label.new()
+		dl.text = dow_names[i]
+		dl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		dl.add_theme_font_override("font", FONT_THAI_BOLD)
+		dl.add_theme_font_size_override("font_size", 10)
+		if i == 0:
+			dl.add_theme_color_override("font_color", Color(0.80, 0.20, 0.22, 1.0))
+		elif i == 6:
+			dl.add_theme_color_override("font_color", Color(0.18, 0.42, 0.78, 1.0))
+		else:
+			dl.add_theme_color_override("font_color", Color(0.32, 0.34, 0.40, 1.0))
+		dow_grid.add_child(dl)
+
+	var dow_sep := ColorRect.new()
+	dow_sep.custom_minimum_size = Vector2(0, 1)
+	dow_sep.color = Color(0.82, 0.80, 0.76, 1.0)
+	body_vb.add_child(dow_sep)
+
+	# Dates grid (December 2026 starts on Tuesday -> 2 leading empty slots, 31 days -> 5 rows = 35 cells)
+	var day_grid := GridContainer.new()
+	day_grid.columns = 7
+	day_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	day_grid.add_theme_constant_override("h_separation", 3)
+	day_grid.add_theme_constant_override("v_separation", 3)
+	body_vb.add_child(day_grid)
+
+	var start_col: int = 2 # Tuesday (0=Sun, 1=Mon, 2=Tue)
+	for cell_idx: int in range(35):
+		var day_num: int = cell_idx - start_col + 1
+		if day_num < 1 or day_num > 31:
+			var blank := Control.new()
+			blank.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			blank.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			day_grid.add_child(blank)
+			continue
+
+		var col: int = cell_idx % 7
+		var btn := Button.new()
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		btn.custom_minimum_size = Vector2(0, 26)
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.add_theme_font_override("font", FONT_THAI_BOLD if CALENDAR_EVENTS.has(day_num) else FONT_THAI_REG)
+		btn.add_theme_font_size_override("font_size", 12)
+
+		var cell_sb := StyleBoxFlat.new()
+		cell_sb.set_corner_radius_all(5)
+		cell_sb.content_margin_left = 2.0
+		cell_sb.content_margin_right = 2.0
+		cell_sb.content_margin_top = 1.0
+		cell_sb.content_margin_bottom = 1.0
+
+		if day_num == 26:
+			btn.text = "26"
+			btn.tooltip_text = str(CALENDAR_EVENTS[26]["note"])
+			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			cell_sb.bg_color = Color(0.14, 0.45, 0.88, 1.0)
+			btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+			btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
+		elif day_num == 27:
+			btn.text = "27!"
+			btn.tooltip_text = str(CALENDAR_EVENTS[27]["note"])
+			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			cell_sb.bg_color = Color(0.84, 0.18, 0.20, 1.0)
+			btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+			btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
+		elif CALENDAR_EVENTS.has(day_num):
+			var ev_col: Color = CALENDAR_EVENTS[day_num]["color"]
+			btn.text = "%d•" % day_num
+			btn.tooltip_text = str(CALENDAR_EVENTS[day_num]["note"])
+			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			cell_sb.bg_color = Color(ev_col.r, ev_col.g, ev_col.b, 0.18)
+			cell_sb.border_color = ev_col
+			cell_sb.set_border_width_all(1)
+			btn.add_theme_color_override("font_color", ev_col.darkened(0.25))
+			btn.add_theme_color_override("font_hover_color", ev_col.darkened(0.35))
+		else:
+			btn.text = str(day_num)
+			cell_sb.bg_color = Color(0.93, 0.92, 0.89, 0.72) if day_num < 26 else Color(1.0, 1.0, 1.0, 0.88)
+			var txt_col: Color = Color(0.55, 0.55, 0.58, 0.85) if day_num < 26 else Color(0.18, 0.20, 0.25, 1.0)
+			if col == 0 and day_num >= 26:
+				txt_col = Color(0.76, 0.22, 0.24, 1.0)
+			elif col == 6 and day_num >= 26:
+				txt_col = Color(0.18, 0.42, 0.78, 1.0)
+			btn.add_theme_color_override("font_color", txt_col)
+			btn.add_theme_color_override("font_hover_color", txt_col)
+
+		var hover_sb := cell_sb.duplicate() as StyleBoxFlat
+		hover_sb.bg_color = cell_sb.bg_color.darkened(0.08)
+		btn.add_theme_stylebox_override("normal", cell_sb)
+		btn.add_theme_stylebox_override("hover", hover_sb)
+		btn.add_theme_stylebox_override("pressed", hover_sb)
+		if CALENDAR_EVENTS.has(day_num):
+			var note_txt: String = str(CALENDAR_EVENTS[day_num]["note"])
+			btn.pressed.connect(func() -> void:
+				if is_instance_valid(_calendar_note_label):
+					_calendar_note_label.text = "📌 " + note_txt
+				var gs = get_node_or_null("/root/GlobalSettings")
+				if gs and gs.has_method("play_ui_click"):
+					gs.call("play_ui_click")
+			)
+		day_grid.add_child(btn)
+
+	# Bottom calendar legend / interactive event note strip
+	var foot := PanelContainer.new()
+	foot.custom_minimum_size = Vector2(0, 26)
+	var f_sb := StyleBoxFlat.new()
+	f_sb.bg_color = Color(0.92, 0.90, 0.86, 1.0)
+	f_sb.set_corner_radius_all(4)
+	f_sb.content_margin_left = 8.0
+	f_sb.content_margin_right = 8.0
+	f_sb.content_margin_top = 2.0
+	f_sb.content_margin_bottom = 2.0
+	foot.add_theme_stylebox_override("panel", f_sb)
+	body_vb.add_child(foot)
+
+	_calendar_note_label = Label.new()
+	_calendar_note_label.text = "🔵 26 วันนี้   🔴 27 ส่งรายงาน Cyber!   🟡 30 Quiz"
+	_calendar_note_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_calendar_note_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_calendar_note_label.clip_text = true
+	_calendar_note_label.add_theme_font_override("font", FONT_THAI_BOLD)
+	_calendar_note_label.add_theme_font_size_override("font_size", 11)
+	_calendar_note_label.add_theme_color_override("font_color", Color(0.24, 0.22, 0.20, 1.0))
+	foot.add_child(_calendar_note_label)
 
 func _collect_postit_nodes() -> void:
 	postit_buttons.clear()
@@ -245,6 +694,9 @@ func _on_pin_notes_pressed() -> void:
 
 func open_board() -> void:
 	_opened_frame = Engine.get_process_frames()
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_sfx"):
+		gs.call("play_sfx", "paper_rustle", 0.05, 4.0)
 	
 	# Automatically pin any knowledge notes held in inventory upon opening board!
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -261,6 +713,9 @@ func open_board() -> void:
 		player.set_movement_enabled(false)
 
 func close_board() -> void:
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_sfx"):
+		gs.call("play_sfx", "page_turn", 0.05, 3.0)
 	close_inspect_modal()
 	hide()
 	var player = get_tree().root.find_child("Player", true, false)
