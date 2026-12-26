@@ -245,12 +245,129 @@ const SFX_PATHS: Dictionary = {
 	"window_click": "res://assets/audio/os_window_click.wav",
 	"footstep_1": "res://assets/audio/footstep_wood_01.wav",
 	"footstep_2": "res://assets/audio/footstep_wood_02.wav",
+	"phone_ringtone": "res://assets/audio/phone_ringtone.ogg",
+}
+
+const BGM_PATHS: Dictionary = {
+	"lofi_bedroom": "res://assets/audio/bgm/bgm_lofi_bedroom.ogg",
+	"tense_cyber": "res://assets/audio/bgm/bgm_tense_cyber.ogg",
+	"investigation": "res://assets/audio/bgm/bgm_investigation.ogg",
+	"ending_warm": "res://assets/audio/bgm/bgm_ending_warm.ogg",
 }
 
 var _sfx_cache: Dictionary = {}
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _sfx_pool_idx: int = 0
+var _bgm_cache: Dictionary = {}
+var _bgm_player_a: AudioStreamPlayer = null
+var _bgm_player_b: AudioStreamPlayer = null
+var _bgm_active_is_a: bool = true
+var _current_bgm_key: String = ""
+var _bgm_tween: Tween = null
 var _preloaded_scene_requests: Dictionary = {}
+
+
+func _ensure_bgm_players() -> void:
+	var bus_name: String = "BGM" if AudioServer.get_bus_index("BGM") != -1 else "Master"
+	if not is_instance_valid(_bgm_player_a):
+		_bgm_player_a = AudioStreamPlayer.new()
+		_bgm_player_a.name = "GlobalBGMPlayerA"
+		_bgm_player_a.bus = bus_name
+		_bgm_player_a.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_bgm_player_a)
+	if not is_instance_valid(_bgm_player_b):
+		_bgm_player_b = AudioStreamPlayer.new()
+		_bgm_player_b.name = "GlobalBGMPlayerB"
+		_bgm_player_b.bus = bus_name
+		_bgm_player_b.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_bgm_player_b)
+
+
+func play_bgm(track_key: String, target_volume_db: float = 0.0, fade_sec: float = 0.85) -> void:
+	var path: String = str(BGM_PATHS.get(track_key, ""))
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return
+
+	_ensure_bgm_players()
+	var active_player: AudioStreamPlayer = _bgm_player_a if _bgm_active_is_a else _bgm_player_b
+	var next_player: AudioStreamPlayer = _bgm_player_b if _bgm_active_is_a else _bgm_player_a
+
+	if _current_bgm_key == track_key and active_player.playing:
+		if _bgm_tween and _bgm_tween.is_valid():
+			_bgm_tween.kill()
+		if is_inside_tree() and fade_sec > 0.05:
+			_bgm_tween = create_tween()
+			_bgm_tween.tween_property(active_player, "volume_db", target_volume_db, fade_sec)
+		else:
+			active_player.volume_db = target_volume_db
+		return
+
+	var stream: AudioStream = _bgm_cache.get(track_key, null) as AudioStream
+	if not stream:
+		stream = load(path) as AudioStream
+		if not stream:
+			return
+		if stream is AudioStreamOggVorbis:
+			(stream as AudioStreamOggVorbis).loop = true
+		elif stream is AudioStreamMP3:
+			(stream as AudioStreamMP3).loop = true
+		_bgm_cache[track_key] = stream
+
+	_current_bgm_key = track_key
+	_bgm_active_is_a = not _bgm_active_is_a
+
+	if _bgm_tween and _bgm_tween.is_valid():
+		_bgm_tween.kill()
+		_bgm_tween = null
+
+	next_player.stream = stream
+	next_player.volume_db = -36.0 if (is_inside_tree() and fade_sec > 0.05) else target_volume_db
+	next_player.play()
+
+	if is_inside_tree() and fade_sec > 0.05:
+		_bgm_tween = create_tween().set_parallel(true)
+		_bgm_tween.tween_property(next_player, "volume_db", target_volume_db, fade_sec)
+		if active_player.playing:
+			var old_player: AudioStreamPlayer = active_player
+			_bgm_tween.tween_property(old_player, "volume_db", -40.0, fade_sec)
+			_bgm_tween.chain().tween_callback(func() -> void:
+				if is_instance_valid(old_player) and old_player != (_bgm_player_a if _bgm_active_is_a else _bgm_player_b):
+					old_player.stop()
+			)
+	else:
+		if active_player.playing:
+			active_player.stop()
+
+
+func stop_bgm(fade_sec: float = 0.55) -> void:
+	_current_bgm_key = ""
+	if _bgm_tween and _bgm_tween.is_valid():
+		_bgm_tween.kill()
+		_bgm_tween = null
+	var players: Array[AudioStreamPlayer] = []
+	if is_instance_valid(_bgm_player_a) and _bgm_player_a.playing:
+		players.append(_bgm_player_a)
+	if is_instance_valid(_bgm_player_b) and _bgm_player_b.playing:
+		players.append(_bgm_player_b)
+	if players.is_empty():
+		return
+	if is_inside_tree() and fade_sec > 0.05:
+		_bgm_tween = create_tween().set_parallel(true)
+		for p in players:
+			_bgm_tween.tween_property(p, "volume_db", -40.0, fade_sec)
+		_bgm_tween.chain().tween_callback(func() -> void:
+			if _current_bgm_key.is_empty():
+				for p in players:
+					if is_instance_valid(p):
+						p.stop()
+		)
+	else:
+		for p in players:
+			p.stop()
+
+
+func get_current_bgm_key() -> String:
+	return _current_bgm_key
 
 
 func play_sfx(sfx_key: String, pitch_variance: float = 0.0, volume_db_offset: float = 0.0) -> void:

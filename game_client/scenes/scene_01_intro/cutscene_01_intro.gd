@@ -224,9 +224,21 @@ func _setup_audio_players() -> void:
 	ringtone_player = AudioStreamPlayer.new()
 	ringtone_player.name = "RingtonePlayer"
 	ringtone_player.bus = "SFX"
-	ringtone_player.volume_db = -8.0
+	ringtone_player.volume_db = 2.0
 	ringtone_player.process_mode = Node.PROCESS_MODE_PAUSABLE
-	ringtone_player.stream = _generate_ringtone_stream()
+	var ring_path: String = "res://assets/audio/phone_ringtone.ogg"
+	var ring_stream: AudioStream = null
+	if ResourceLoader.exists(ring_path):
+		ring_stream = load(ring_path) as AudioStream
+	if ring_stream == null and FileAccess.file_exists(ring_path):
+		ring_stream = AudioStreamOggVorbis.load_from_file(ring_path)
+	if ring_stream != null:
+		if ring_stream is AudioStreamOggVorbis:
+			(ring_stream as AudioStreamOggVorbis).loop = true
+		ringtone_player.stream = ring_stream
+	else:
+		ringtone_player.stream = _generate_ringtone_stream()
+		push_warning("[Scene 01] Fallback procedural ringtone used (missing %s)" % ring_path)
 	add_child(ringtone_player)
 
 	sfx_player = AudioStreamPlayer.new()
