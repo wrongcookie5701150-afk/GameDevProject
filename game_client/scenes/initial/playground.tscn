@@ -8,39 +8,48 @@
 [ext_resource type="PackedScene" uid="uid://c2urhmkuf2sbf" path="res://ui/icon_emotion/mesa_icon.tscn" id="6_c3x6t"]
 [ext_resource type="PackedScene" uid="uid://don7kdjxkwybq" path="res://scenes/initial/note_board.tscn" id="7_c3x6t"]
 [ext_resource type="PackedScene" uid="uid://fiw8v2ofxpya" path="res://ui/icon_emotion/march_icon.tscn" id="7_qjawj"]
-[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="8_thai_reg"]
-[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="9_thai_bold"]
+[ext_resource type="FontFile" uid="uid://b86qt7up4is2h" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="8_thai_reg"]
+[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="9_thai_bold"]
+[ext_resource type="PackedScene" uid="uid://dnl2ty7iuq58u" path="res://ui/overlays/universal_item_panel.tscn" id="10_item_panel"]
+[ext_resource type="PackedScene" uid="uid://c20siay6ora7u" path="res://ui/overlays/item_pickup_showcase.tscn" id="11_item_showcase"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qclq0"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qjawj"]
-bg_color = Color(0.06, 0.08, 0.14, 0.94)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2jsth"]
+bg_color = Color(0.02, 0.03, 0.06, 0.52)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j3i4s"]
+bg_color = Color(0.017497892, 0.017497797, 0.020005988, 0.9411765)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.42, 0.68, 0.96, 0.85)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 shadow_color = Color(0, 0, 0, 0.52)
 shadow_size = 10
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait"]
-bg_color = Color(0.11, 0.14, 0.22, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.36, 0.54, 0.78, 0.55)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v1tlm"]
+bg_color = Color(0, 0, 0, 0.9607843)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.003921569, 0.019607844, 0.047058824, 0)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+shadow_size = 4
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_n6n18"]
+load_path = "res://.godot/imported/SPACE.png-c6eb9f73ab51eea5df02030f31934d5b.ctex"
 
 [node name="Playground" type="Node2D" unique_id=1245398925]
 script = ExtResource("1_playground_script")
@@ -48,11 +57,13 @@ script = ExtResource("1_playground_script")
 [node name="Room" parent="." unique_id=1668373968 instance=ExtResource("1_hccr6")]
 metadata/_edit_group_ = true
 
+[node name="RoomMoodModulate" type="CanvasModulate" parent="." unique_id=1453037609]
+color = Color(0.28, 0.32, 0.5, 1)
+
 [node name="Player" parent="." unique_id=1657159317 instance=ExtResource("2_cplki")]
 position = Vector2(165, 305)
 
 [node name="InspectTutorial" type="Label" parent="." unique_id=851334426]
-visible = false
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -83,24 +94,33 @@ offset_top = 266.0
 offset_right = 471.0
 offset_bottom = 266.0
 
-[node name="Dialogue_Box" type="CanvasLayer" parent="." unique_id=822612425]
+[node name="Dialogue_Box" type="CanvasLayer" parent="." unique_id=1610666553]
 layer = 20
 visible = false
 
-[node name="background" type="Panel" parent="Dialogue_Box" unique_id=923665981]
+[node name="DarkBackdrop" type="Panel" parent="Dialogue_Box" unique_id=1792454415]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_2jsth")
+
+[node name="background" type="Panel" parent="Dialogue_Box" unique_id=1094430118]
 offset_left = 36.0
 offset_top = 356.0
 offset_right = 924.0
 offset_bottom = 524.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_qjawj")
+theme_override_styles/panel = SubResource("StyleBoxFlat_j3i4s")
 
-[node name="Panel" type="Panel" parent="Dialogue_Box/background" unique_id=1255711049]
+[node name="Panel" type="Panel" parent="Dialogue_Box/background" unique_id=25025564]
 layout_mode = 0
 offset_left = 18.0
 offset_top = 14.0
 offset_right = 166.0
 offset_bottom = 154.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_portrait")
+theme_override_styles/panel = SubResource("StyleBoxFlat_v1tlm")
 
 [node name="may_icon" parent="Dialogue_Box/background/Panel" unique_id=560483630 instance=ExtResource("5_e5jl1")]
 layout_mode = 1
@@ -110,9 +130,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = 4.0
-offset_top = -12.0
+offset_top = 6.0
 offset_right = 4.0
-offset_bottom = -12.0
+offset_bottom = 6.0
 scale = Vector2(0.58, 0.58)
 
 [node name="mesa_icon" parent="Dialogue_Box/background/Panel" unique_id=1125336689 instance=ExtResource("6_c3x6t")]
@@ -123,8 +143,8 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_top = -12.0
-offset_bottom = -12.0
+offset_top = 6.0
+offset_bottom = 6.0
 scale = Vector2(0.54, 0.54)
 
 [node name="march_icon" parent="Dialogue_Box/background/Panel" unique_id=1012170222 instance=ExtResource("7_qjawj")]
@@ -136,14 +156,14 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = 2.0
-offset_top = -10.0
+offset_top = 8.0
 offset_right = 2.0
-offset_bottom = -10.0
+offset_bottom = 8.0
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(1.25, 1.25)
 
-[node name="CharacterName" type="Label" parent="Dialogue_Box/background/Panel" unique_id=886957953]
+[node name="CharacterName" type="Label" parent="Dialogue_Box/background/Panel" unique_id=2006493880]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -152,14 +172,14 @@ anchor_bottom = 1.0
 offset_top = -28.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.76, 0.90, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("9_thai_bold")
 theme_override_font_sizes/font_size = 13
 text = "Character Name"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="RichTextLabel" type="RichTextLabel" parent="Dialogue_Box/background" unique_id=1561231853]
+[node name="RichTextLabel" type="RichTextLabel" parent="Dialogue_Box/background" unique_id=1215119094]
 layout_mode = 0
 offset_left = 188.0
 offset_top = 22.0
@@ -168,9 +188,33 @@ offset_bottom = 148.0
 theme_override_colors/default_color = Color(0.96, 0.98, 1, 1)
 theme_override_fonts/normal_font = ExtResource("8_thai_reg")
 theme_override_fonts/bold_font = ExtResource("9_thai_bold")
-theme_override_font_sizes/normal_font_size = 18
-theme_override_font_sizes/bold_font_size = 18
-theme_override_font_sizes/bold_italics_font_size = 18
-theme_override_font_sizes/italics_font_size = 18
-theme_override_font_sizes/mono_font_size = 18
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 20
+theme_override_font_sizes/bold_italics_font_size = 20
+theme_override_font_sizes/italics_font_size = 20
+theme_override_font_sizes/mono_font_size = 20
 text = "วางข้อความตรงนี้"
+
+[node name="Label" type="Label" parent="Dialogue_Box/background" unique_id=2132367553]
+layout_mode = 0
+offset_left = 749.0
+offset_top = 140.0
+offset_right = 873.0
+offset_bottom = 159.0
+text = "กด                 เพื่อไปต่อ..."
+
+[node name="AnimateSpacebar" type="Sprite2D" parent="Dialogue_Box/background/Label" unique_id=1331111277]
+position = Vector2(41, 10)
+texture = SubResource("CompressedTexture2D_n6n18")
+hframes = 2
+region_enabled = true
+region_rect = Rect2(11.992165, 0, 80.91844, 16)
+
+[node name="PlaygroundOverlays" type="CanvasLayer" parent="." unique_id=731616741]
+layer = 24
+
+[node name="UniversalItemPanel" parent="PlaygroundOverlays" unique_id=527521004 instance=ExtResource("10_item_panel")]
+visible = false
+
+[node name="ItemPickupShowcase" parent="PlaygroundOverlays" unique_id=825136463 instance=ExtResource("11_item_showcase")]
+visible = false

@@ -24,22 +24,26 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 bg_color = Color(0.6789437, 0.6789437, 0.6789436, 0.5411765)
-expand_margin_left = 2.0
-expand_margin_top = 2.0
-expand_margin_right = 2.0
-expand_margin_bottom = 2.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+expand_margin_left = 4.0
+expand_margin_top = 4.0
+expand_margin_right = 4.0
+expand_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xfnun"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
 bg_color = Color(0.82605994, 0.82606006, 0.8260599, 1)
 border_color = Color(0.6419339, 0.64193404, 0.64193374, 1)
-expand_margin_left = 2.0
-expand_margin_top = 2.0
-expand_margin_right = 2.0
-expand_margin_bottom = 2.0
+expand_margin_left = 4.0
+expand_margin_top = 4.0
+expand_margin_right = 4.0
+expand_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pqs4c"]
 content_margin_left = 6.0
@@ -145,13 +149,11 @@ alignment = 2
 [node name="Download" type="Button" parent="ColorRect/VBoxContainer/Utility/IconBar" unique_id=383510758]
 layout_mode = 2
 size_flags_horizontal = 9
-theme_override_styles/normal = SubResource("StyleBoxEmpty_kqeh7")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_hu1u0")
-theme_override_styles/hover = SubResource("StyleBoxFlat_xfnun")
+theme_override_constants/icon_max_width = 14
 icon = ExtResource("3_h7y2x")
 icon_alignment = 1
 
-[node name="History" type="Button" parent="ColorRect/VBoxContainer/Utility/IconBar" unique_id=1873838263]
+[node name="info" type="Button" parent="ColorRect/VBoxContainer/Utility/IconBar" unique_id=1873838263]
 layout_mode = 2
 size_flags_horizontal = 9
 theme_override_styles/normal = SubResource("StyleBoxEmpty_kqeh7")
@@ -198,7 +200,6 @@ stretch_mode = 5
 [node name="FileName" type="Label" parent="ColorRect/VBoxContainer/MarginContainer/GridContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=848411638]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.26293245, 0.26293248, 0.26293233, 1)
 text = "Report.docx"
 autowrap_mode = 3
@@ -237,7 +238,6 @@ stretch_mode = 5
 [node name="FileName" type="Label" parent="ColorRect/VBoxContainer/MarginContainer/GridContainer/PanelContainer2/VBoxContainer/HBoxContainer" unique_id=985765348]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.26293245, 0.26293248, 0.26293233, 1)
 text = "Presentation.ppxt"
 autowrap_mode = 3
@@ -276,7 +276,6 @@ stretch_mode = 5
 [node name="FileName" type="Label" parent="ColorRect/VBoxContainer/MarginContainer/GridContainer/PanelContainer3/VBoxContainer/HBoxContainer" unique_id=984423770]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.26293245, 0.26293248, 0.26293233, 1)
 text = "Network Diagram.png"
 autowrap_mode = 3

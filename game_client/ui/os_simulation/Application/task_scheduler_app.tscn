@@ -242,7 +242,7 @@ theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_row_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_row_selected")
 theme_override_styles/hover = SubResource("StyleBoxFlat_row_selected")
-text = "⚠ [Running] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
+text = "• [Running] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
 alignment = 0
 clip_text = true
 

@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="1_font_reg"]
+[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="2_font_bold"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.02, 0.03, 0.06, 0.96)
+
+[node name="PresentTimeTransition" type="CanvasLayer"]
+layer = 80
+visible = false
+
+[node name="DarkPanel" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+
+[node name="CenterBox" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="CenterBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="TimeTitleLabel" type="Label" parent="CenterBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 32
+text = "⏩ กลับมาปัจจุบัน — 21:00 น. (3 ทุ่ม)"
+horizontal_alignment = 1
+
+[node name="TimeSubLabel" type="Label" parent="CenterBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.92, 0.97, 0.94)
+theme_override_fonts/font = ExtResource("1_font_reg")
+theme_override_font_sizes/font_size = 16
+text = "เมย์เล่าเหตุการณ์ทั้งหมดให้พี่มาร์ชฟังเรียบร้อยแล้ว..."
+horizontal_alignment = 1

@@ -93,6 +93,18 @@ const COLD_OPEN_DIALOGUE: Array[Dictionary] = [
 	}
 ]
 
+const SFX_MOUSE_CLICK_PATH: String = "res://assets/audio/sfx/mouse_click.ogg"
+const SFX_KEY_SPACE_PATH: String = "res://assets/audio/sfx/key_space.ogg"
+const SFX_KEY_ENTER_PATH: String = "res://assets/audio/sfx/key_enter.ogg"
+const SFX_KEY_TYPE_PATHS: Array[String] = [
+	"res://assets/audio/sfx/key_type_1.ogg",
+	"res://assets/audio/sfx/key_type_2.ogg",
+	"res://assets/audio/sfx/key_type_3.ogg",
+	"res://assets/audio/sfx/key_type_4.ogg",
+	"res://assets/audio/sfx/key_type_5.ogg",
+	"res://assets/audio/sfx/key_type_6.ogg"
+]
+
 const MAY_GASP_TEXT: String = "แย่แล้ว!! ไฟล์รายงานโดนล็อกหมดเลย แถม Wi-Fi ก็ยังต่ออยู่ด้วย! ต้องรีบหาทางทำอะไรสักอย่างเดี๋ยวนี้!"
 
 enum State {
@@ -113,7 +125,13 @@ var state_timer: float = 0.0
 var bgm_player: AudioStreamPlayer
 var ringtone_player: AudioStreamPlayer
 var sfx_player: AudioStreamPlayer
+var click_sfx_player: AudioStreamPlayer
 var typewriter_player: AudioStreamPlayer
+var _mouse_click_stream: AudioStream = null
+var _key_type_streams: Array[AudioStream] = []
+var _key_space_stream: AudioStream = null
+var _key_enter_stream: AudioStream = null
+var _key_stroke_counter: int = 0
 
 # Scene Characters & Mood Visuals
 var may_node: Node2D
@@ -129,7 +147,14 @@ var _desk_face_glow: Polygon2D
 var canvas_layer: CanvasLayer
 var scene_dialogue_layer: CanvasLayer
 var dialogue_rtl: RichTextLabel
+var _cold_open_overlay: CanvasLayer
+var _calling_state: Control
+var _calling_dots: Array[Control] = []
+var _active_wave_state: Control
+var _wave_bars: Array[Control] = []
+var _rewind_card: Control
 var _rewind_card_layer: Control
+var _dialogue_continue_sprite: Sprite2D = null
 var fade_overlay: ColorRect
 var time_badge_pill: PanelContainer
 var time_badge_label: Label
@@ -182,6 +207,8 @@ var _stunned_red_phase: bool = true
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	if has_node("/root/GlobalSettings"):
+		if GlobalSettings.has_method("stop_bgm"):
+			GlobalSettings.stop_bgm(0.2)
 		GlobalSettings.preload_scene_async(SCENE_02_TUTORIAL_PATH)
 
 	_hide_non_flashback_props()
@@ -204,7 +231,9 @@ func _hide_non_flashback_props() -> void:
 			var prop := io_root.get_node_or_null(prop_name)
 			if prop and prop is CanvasItem:
 				prop.hide()
-	room_modulate = room_root.get_node_or_null("RoomMoodModulate") as CanvasModulate
+	room_modulate = get_node_or_null("RoomMoodModulate") as CanvasModulate
+	if not room_modulate and room_root:
+		room_modulate = room_root.get_node_or_null("RoomMoodModulate") as CanvasModulate
 
 func _apply_scene_mood(mood: String) -> void:
 	var tint := Color(0.24, 0.30, 0.48, 1.0)
@@ -248,7 +277,6 @@ func _setup_audio_players() -> void:
 	bgm_player.bus = "BGM"
 	bgm_player.volume_db = -12.0
 	bgm_player.process_mode = Node.PROCESS_MODE_PAUSABLE
-	bgm_player.stream = _generate_lofi_bgm_stream()
 	add_child(bgm_player)
 
 	ringtone_player = AudioStreamPlayer.new()
@@ -266,9 +294,6 @@ func _setup_audio_players() -> void:
 		if ring_stream is AudioStreamOggVorbis:
 			(ring_stream as AudioStreamOggVorbis).loop = true
 		ringtone_player.stream = ring_stream
-	else:
-		ringtone_player.stream = _generate_ringtone_stream()
-		push_warning("[Scene 01] Fallback procedural ringtone used (missing %s)" % ring_path)
 	add_child(ringtone_player)
 
 	sfx_player = AudioStreamPlayer.new()
@@ -278,13 +303,56 @@ func _setup_audio_players() -> void:
 	sfx_player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(sfx_player)
 
+	click_sfx_player = AudioStreamPlayer.new()
+	click_sfx_player.name = "ClickSfxPlayer"
+	click_sfx_player.bus = "SFX"
+	click_sfx_player.volume_db = -4.0
+	click_sfx_player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	if ResourceLoader.exists(SFX_MOUSE_CLICK_PATH):
+		_mouse_click_stream = load(SFX_MOUSE_CLICK_PATH) as AudioStream
+	click_sfx_player.stream = _mouse_click_stream
+	add_child(click_sfx_player)
+
+	_key_type_streams.clear()
+	for kp in SFX_KEY_TYPE_PATHS:
+		if ResourceLoader.exists(kp):
+			var st := load(kp) as AudioStream
+			if st:
+				_key_type_streams.append(st)
+	if ResourceLoader.exists(SFX_KEY_SPACE_PATH):
+		_key_space_stream = load(SFX_KEY_SPACE_PATH) as AudioStream
+	if ResourceLoader.exists(SFX_KEY_ENTER_PATH):
+		_key_enter_stream = load(SFX_KEY_ENTER_PATH) as AudioStream
+
 	typewriter_player = AudioStreamPlayer.new()
 	typewriter_player.name = "TypewriterPlayer"
 	typewriter_player.bus = "SFX"
-	typewriter_player.volume_db = -17.0
+	typewriter_player.volume_db = -8.0
 	typewriter_player.process_mode = Node.PROCESS_MODE_PAUSABLE
-	typewriter_player.stream = _generate_typewriter_click()
+	typewriter_player.stream = _key_type_streams[0] if not _key_type_streams.is_empty() else _generate_typewriter_click()
 	add_child(typewriter_player)
+
+func _play_mouse_click_sfx() -> void:
+	if click_sfx_player and _mouse_click_stream:
+		click_sfx_player.pitch_scale = randf_range(0.95, 1.06)
+		click_sfx_player.play()
+	else:
+		_play_beep(960.0, 0.04)
+
+func _play_keyboard_key_sfx(is_space: bool = false, is_enter: bool = false) -> void:
+	if not typewriter_player:
+		return
+	var chosen: AudioStream = null
+	if is_enter and _key_enter_stream:
+		chosen = _key_enter_stream
+	elif is_space and _key_space_stream:
+		chosen = _key_space_stream
+	elif not _key_type_streams.is_empty():
+		chosen = _key_type_streams[randi() % _key_type_streams.size()]
+	if chosen:
+		typewriter_player.stream = chosen
+	typewriter_player.pitch_scale = randf_range(0.94, 1.07)
+	typewriter_player.play()
 
 func _setup_may_visuals() -> void:
 	may_node = get_node_or_null("MayOnBed")
@@ -348,21 +416,24 @@ func _setup_may_visuals() -> void:
 	may_walk_sprite.visible = false
 	may_walk_sprite.sprite_frames = _load_player_sprite_frames()
 
+	var desk_light_node := room_root.get_node_or_null("Lighting/DesktopLight") as Node2D if room_root else null
 	var desk_node := room_root.get_node_or_null("InteractObject/Desktop") as Node2D if room_root else null
 	_desk_face_glow = Polygon2D.new()
 	_desk_face_glow.name = "MonitorFaceGlow"
 	_desk_face_glow.z_index = 7
 	_desk_face_glow.visible = false
 	_desk_face_glow.color = Color(0.48, 0.86, 1.0, 0.26)
-	if desk_node:
-		_desk_face_glow.global_position = desk_node.global_position
+	if desk_light_node:
+		_desk_face_glow.global_position = desk_light_node.global_position
+	elif desk_node:
+		_desk_face_glow.global_position = desk_node.global_position + Vector2(0.0, -7.0)
 	else:
-		_desk_face_glow.position = Vector2(408.0, 206.0)
+		_desk_face_glow.position = Vector2(204.0, 96.0)
 	_desk_face_glow.polygon = PackedVector2Array([
-		Vector2(-24, 8),
-		Vector2(24, 8),
-		Vector2(48, 78),
-		Vector2(-48, 78)
+		Vector2(-18, 0),
+		Vector2(18, 0),
+		Vector2(40, 64),
+		Vector2(-40, 64)
 	])
 	add_child(_desk_face_glow)
 
@@ -404,43 +475,31 @@ func _setup_ui() -> void:
 			bg_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 			if not bg_panel.gui_input.is_connected(_on_dialogue_box_gui_input):
 				bg_panel.gui_input.connect(_on_dialogue_box_gui_input)
+		var cont_node := scene_dialogue_layer.find_child("ContinueText", true, false)
+		if cont_node:
+			for child in cont_node.get_children():
+				if child is Sprite2D:
+					_dialogue_continue_sprite = child as Sprite2D
+					break
 
-	_rewind_card_layer = Control.new()
-	_rewind_card_layer.name = "RewindTitleScreen"
-	_rewind_card_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_rewind_card_layer.visible = false
-	_rewind_card_layer.mouse_filter = Control.MOUSE_FILTER_STOP
-	canvas_layer.add_child(_rewind_card_layer)
+	_cold_open_overlay = get_node_or_null("ColdOpenOverlay") as CanvasLayer
+	if _cold_open_overlay:
+		_cold_open_overlay.visible = false
+		_calling_state = _cold_open_overlay.find_child("CallingState", true, false) as Control
+		_active_wave_state = _cold_open_overlay.find_child("ActiveWaveState", true, false) as Control
+		_rewind_card = _cold_open_overlay.find_child("RewindCard", true, false) as Control
+		_calling_dots.clear()
+		for i in range(1, 4):
+			var d := _cold_open_overlay.find_child("Dot%d" % i, true, false) as Control
+			if d:
+				_calling_dots.append(d)
+		_wave_bars.clear()
+		for i in range(1, 10):
+			var wb := _cold_open_overlay.find_child("WaveBar%d" % i, true, false) as Control
+			if wb:
+				_wave_bars.append(wb)
 
-	var rw_bg := ColorRect.new()
-	rw_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rw_bg.color = Color(0.02, 0.03, 0.06, 1.0)
-	_rewind_card_layer.add_child(rw_bg)
-
-	var rw_center := CenterContainer.new()
-	rw_center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_rewind_card_layer.add_child(rw_center)
-
-	var rw_vb := VBoxContainer.new()
-	rw_vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	rw_vb.add_theme_constant_override("separation", 10)
-	rw_center.add_child(rw_vb)
-
-	var rw_title := Label.new()
-	rw_title.text = "⏪ ย้อนอดีต — 3 ชั่วโมงก่อนหน้า"
-	rw_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rw_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	rw_title.add_theme_font_size_override("font_size", 28)
-	rw_title.add_theme_color_override("font_color", Color(0.60, 0.86, 1.0, 1.0))
-	rw_vb.add_child(rw_title)
-
-	var rw_sub := Label.new()
-	rw_sub.text = "18:50 น. • ห้องนอนของเมย์"
-	rw_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rw_sub.add_theme_font_override("font", FONT_THAI_REG)
-	rw_sub.add_theme_font_size_override("font_size", 16)
-	rw_sub.add_theme_color_override("font_color", Color(0.86, 0.90, 0.96, 0.92))
-	rw_vb.add_child(rw_sub)
+	_rewind_card_layer = null
 
 	_red_flash_overlay = ColorRect.new()
 	_red_flash_overlay.name = "IncidentFlashOverlay"
@@ -987,6 +1046,10 @@ func _build_virtual_mouse_cursor() -> void:
 func _process(delta: float) -> void:
 	state_timer += delta
 
+	if scene_dialogue_layer and scene_dialogue_layer.visible and is_instance_valid(_dialogue_continue_sprite) and _dialogue_continue_sprite.hframes >= 2:
+		var hb_t: float = fmod(float(Time.get_ticks_msec()) * 0.001, 1.15)
+		_dialogue_continue_sprite.frame = 1 if ((hb_t < 0.14) or (hb_t >= 0.28 and hb_t < 0.42)) else 0
+
 	if current_state == State.INTRO_CHILL:
 		music_note_timer += delta
 		if music_note_timer >= 0.85:
@@ -1005,9 +1068,28 @@ func _process(delta: float) -> void:
 	if current_state == State.FLASHBACK_WORK and _word_typing_active:
 		_type_char_timer -= delta
 		if _type_char_timer <= 0.0:
-			_type_char_timer = 0.055
-			if typewriter_player:
-				typewriter_player.play()
+			_type_char_timer = randf_range(0.055, 0.095)
+			_key_stroke_counter += 1
+			var is_enter: bool = (_key_stroke_counter % 24 == 0)
+			var is_space: bool = (not is_enter) and (_key_stroke_counter % 6 == 0)
+			_play_keyboard_key_sfx(is_space, is_enter)
+
+	if current_state == State.COLD_OPEN:
+		var now_sec: float = float(Time.get_ticks_msec()) * 0.001
+		if _cold_open_phase == 0 and not _calling_dots.is_empty():
+			var active_dot: int = int(floor(now_sec * 3.0)) % _calling_dots.size()
+			for idx in range(_calling_dots.size()):
+				var d: Control = _calling_dots[idx]
+				if is_instance_valid(d):
+					d.modulate.a = 1.0 if idx == active_dot else 0.28
+		elif _cold_open_phase == 1 and not _wave_bars.is_empty():
+			var amp_scale: float = 1.0 if is_typing else 0.42
+			for idx in range(_wave_bars.size()):
+				var bar: Control = _wave_bars[idx]
+				if is_instance_valid(bar):
+					var phase: float = now_sec * 8.5 + float(idx) * 0.65
+					var h: float = 14.0 + (sin(phase) * 0.5 + 0.5) * 44.0 * amp_scale
+					bar.custom_minimum_size.y = h
 
 	if current_state == State.FLASHBACK_STUNNED:
 		_stunned_pulse_timer += delta
@@ -1026,7 +1108,7 @@ func _process(delta: float) -> void:
 
 	match current_state:
 		State.COLD_OPEN:
-			if _cold_open_phase == 0 and state_timer >= 1.25:
+			if _cold_open_phase == 0 and state_timer >= 3.0:
 				_begin_cold_open_dialogue()
 			elif _cold_open_phase == 2 and state_timer >= 1.2:
 				_on_cold_open_finished()
@@ -1090,15 +1172,14 @@ func _start_cold_open() -> void:
 		time_badge_pill.visible = false
 	if skip_hint_label:
 		skip_hint_label.visible = true
-	if _rewind_card_layer:
-		_rewind_card_layer.visible = true
-		var title_lbl := _rewind_card_layer.find_child("RewindTitle", true, false) as Label
-		if not title_lbl:
-			for c in _rewind_card_layer.find_children("*", "Label", true, false):
-				var l := c as Label
-				if l and "ย้อนอดีต" in l.text:
-					l.text = "📞 กำลังโทรหาพี่มาร์ช..."
-					break
+	if _cold_open_overlay:
+		_cold_open_overlay.visible = true
+	if _calling_state:
+		_calling_state.visible = true
+	if _active_wave_state:
+		_active_wave_state.visible = false
+	if _rewind_card:
+		_rewind_card.visible = false
 
 	if ringtone_player:
 		ringtone_player.play()
@@ -1117,11 +1198,12 @@ func _begin_cold_open_dialogue() -> void:
 	if ringtone_player:
 		ringtone_player.stop()
 	_play_beep(880.0, 0.08)
-	if _rewind_card_layer:
-		for c in _rewind_card_layer.find_children("*", "Label", true, false):
-			var l := c as Label
-			if l:
-				l.visible = false
+	if _calling_state:
+		_calling_state.visible = false
+	if _active_wave_state:
+		_active_wave_state.visible = true
+	if _rewind_card:
+		_rewind_card.visible = false
 	_show_next_cold_open_line()
 
 func _show_next_cold_open_line() -> void:
@@ -1159,15 +1241,14 @@ func _show_cold_open_rewind_card() -> void:
 	state_timer = 0.0
 	if scene_dialogue_layer:
 		scene_dialogue_layer.visible = false
-	if _rewind_card_layer:
-		_rewind_card_layer.visible = true
-		var lbls := _rewind_card_layer.find_children("*", "Label", true, false)
-		for idx in range(lbls.size()):
-			var l := lbls[idx] as Label
-			if l:
-				l.visible = true
-				if idx == 0:
-					l.text = "⏪ ย้อนอดีต — 18:50 น."
+	if _cold_open_overlay:
+		_cold_open_overlay.visible = true
+	if _calling_state:
+		_calling_state.visible = false
+	if _active_wave_state:
+		_active_wave_state.visible = false
+	if _rewind_card:
+		_rewind_card.visible = true
 
 func _advance_cold_open_input() -> void:
 	if current_state != State.COLD_OPEN:
@@ -1194,8 +1275,8 @@ func _on_cold_open_finished() -> void:
 		ringtone_player.stop()
 	if scene_dialogue_layer:
 		scene_dialogue_layer.visible = false
-	if _rewind_card_layer:
-		_rewind_card_layer.visible = false
+	if _cold_open_overlay:
+		_cold_open_overlay.visible = false
 	_start_intro_chill()
 
 func _start_intro_chill() -> void:
@@ -1204,8 +1285,8 @@ func _start_intro_chill() -> void:
 	current_state = State.INTRO_CHILL
 	state_timer = 0.0
 	_apply_scene_mood("evening_warm")
-	if _rewind_card_layer:
-		_rewind_card_layer.visible = false
+	if _cold_open_overlay:
+		_cold_open_overlay.visible = false
 	if time_badge_pill:
 		time_badge_pill.visible = true
 	if skip_hint_label:
@@ -1218,9 +1299,6 @@ func _start_intro_chill() -> void:
 		may_node.visible = true
 	if may_sprite:
 		may_sprite.frame = 0
-	if bgm_player and not bgm_player.playing:
-		bgm_player.volume_db = -12.0
-		bgm_player.play()
 
 func _spawn_music_note() -> void:
 	if not music_notes_container or not may_node or not may_node.visible:
@@ -1266,7 +1344,7 @@ func _start_incoming_call() -> void:
 			"speaker": "สายเข้า: เมษา",
 			"character": "mesa",
 			"emotion": "nomal",
-			"text": "📞 โทรศัพท์กำลังดัง... เมษาโทรเข้ามา! (กด [Spacebar / คลิก] เพื่อรับสาย)"
+			"text": "📞 โทรศัพท์กำลังดัง... เมษาโทรเข้ามา!"
 		})
 		if dialogue_rtl:
 			dialogue_rtl.visible_ratio = 1.0
@@ -1281,8 +1359,6 @@ func _answer_call() -> void:
 
 	if ringtone_player:
 		ringtone_player.stop()
-
-	_play_beep(880.0, 0.08)
 
 	if may_sprite:
 		may_sprite.frame = 4
@@ -1584,7 +1660,7 @@ func _tween_cursor_to(tw: Tween, ctrl: Control, fallback: Vector2, duration: flo
 	, 0.0, 1.0, duration)
 
 func _trigger_click_ripple(double_click: bool = false) -> void:
-	_play_beep(960.0, 0.04)
+	_play_mouse_click_sfx()
 	if not _click_ripple:
 		return
 	_click_ripple.visible = true
@@ -1595,7 +1671,7 @@ func _trigger_click_ripple(double_click: bool = false) -> void:
 	rtw.parallel().tween_property(_click_ripple, "modulate:a", 0.0, 0.28)
 	if double_click:
 		rtw.tween_callback(func() -> void:
-			_play_beep(1120.0, 0.04)
+			_play_mouse_click_sfx()
 			if is_instance_valid(_click_ripple):
 				_click_ripple.scale = Vector2(0.35, 0.35)
 				_click_ripple.modulate.a = 0.95
@@ -2024,8 +2100,8 @@ func _finish_scene_to_playable_flashback() -> void:
 		_beat_tween.kill()
 	if _walk_tween and _walk_tween.is_valid():
 		_walk_tween.kill()
-	if _rewind_card_layer:
-		_rewind_card_layer.visible = false
+	if _cold_open_overlay:
+		_cold_open_overlay.visible = false
 	if scene_dialogue_layer:
 		scene_dialogue_layer.visible = false
 	if _monitor_overlay:
@@ -2058,8 +2134,8 @@ func _on_skip_pressed() -> void:
 		_beat_tween.kill()
 	if _walk_tween and _walk_tween.is_valid():
 		_walk_tween.kill()
-	if _rewind_card_layer:
-		_rewind_card_layer.visible = false
+	if _cold_open_overlay:
+		_cold_open_overlay.visible = false
 	if bgm_player:
 		bgm_player.stop()
 	if ringtone_player:

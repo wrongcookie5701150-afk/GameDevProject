@@ -537,6 +537,17 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
+[node name="HeadBubbleStack" type="VBoxContainer" parent="."]
+z_index = 20
+z_as_relative = false
+offset_left = -110.0
+offset_top = -175.0
+offset_right = 170.0
+offset_bottom = -20.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 2
+
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=141561010]
 visibility_layer = 3
 position = Vector2(30, 30)

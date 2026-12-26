@@ -1,33 +1,29 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c20siay6ora7u"]
 
-[ext_resource type="Script" path="res://ui/overlays/item_pickup_showcase.gd" id="1_script"]
-[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="2_font_reg"]
-[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="3_font_semi"]
+[ext_resource type="Script" uid="uid://dgtbxu2er3rqj" path="res://ui/overlays/item_pickup_showcase.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://b86qt7up4is2h" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="2_font_reg"]
+[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="3_font_semi"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_showcase_card"]
 content_margin_left = 18.0
 content_margin_top = 14.0
 content_margin_right = 18.0
 content_margin_bottom = 14.0
-bg_color = Color(0.07, 0.1, 0.16, 0.98)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
+bg_color = Color(0, 0, 0, 0.78431374)
 border_color = Color(0.4, 0.78, 0.98, 0.95)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-shadow_color = Color(0, 0, 0, 0.55)
-shadow_size = 14
+shadow_color = Color(0, 0, 0, 0.78431374)
+shadow_size = 24
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_category_pill"]
 content_margin_left = 8.0
 content_margin_top = 2.0
 content_margin_right = 8.0
 content_margin_bottom = 2.0
-bg_color = Color(0.14, 0.24, 0.38, 0.95)
+bg_color = Color(0, 0, 0, 0.9490196)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -43,12 +39,7 @@ content_margin_left = 8.0
 content_margin_top = 8.0
 content_margin_right = 8.0
 content_margin_bottom = 8.0
-bg_color = Color(0.11, 0.16, 0.25, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.35, 0.62, 0.88, 0.85)
+bg_color = Color(0, 0, 0, 0.9607843)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -67,39 +58,10 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_confirm_btn"]
-content_margin_left = 14.0
-content_margin_top = 6.0
-content_margin_right = 14.0
-content_margin_bottom = 6.0
-bg_color = Color(0.13, 0.44, 0.82, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.45, 0.8, 1, 0.95)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_p02y1"]
+load_path = "res://.godot/imported/SPACE.png-c6eb9f73ab51eea5df02030f31934d5b.ctex"
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_confirm_hover"]
-content_margin_left = 14.0
-content_margin_top = 6.0
-content_margin_right = 14.0
-content_margin_bottom = 6.0
-bg_color = Color(0.19, 0.54, 0.94, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.68, 0.9, 1, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[node name="ItemPickupShowcase" type="Control"]
+[node name="ItemPickupShowcase" type="Control" unique_id=1049009442]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -108,7 +70,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="BackdropDim" type="ColorRect" parent="."]
+[node name="BackdropDim" type="ColorRect" parent="." unique_id=1955066328]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -116,9 +78,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.04, 0.08, 0.72)
+color = Color(0, 0, 0, 0.7921569)
 
-[node name="ShowcaseCard" type="PanelContainer" parent="."]
+[node name="ShowcaseCard" type="PanelContainer" parent="." unique_id=681090457]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
@@ -134,15 +96,15 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_showcase_card")
 
-[node name="CardVBox" type="VBoxContainer" parent="ShowcaseCard"]
+[node name="CardVBox" type="VBoxContainer" parent="ShowcaseCard" unique_id=1969546846]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="TopRow" type="HBoxContainer" parent="ShowcaseCard/CardVBox"]
+[node name="TopRow" type="HBoxContainer" parent="ShowcaseCard/CardVBox" unique_id=2005986643]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="HeaderBadgeLabel" type="Label" parent="ShowcaseCard/CardVBox/TopRow"]
+[node name="HeaderBadgeLabel" type="Label" parent="ShowcaseCard/CardVBox/TopRow" unique_id=1713425400]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -151,7 +113,7 @@ theme_override_fonts/font = ExtResource("3_font_semi")
 theme_override_font_sizes/font_size = 13
 text = "พบไอเทม / เบาะแสใหม่!"
 
-[node name="ItemCategoryBadge" type="Label" parent="ShowcaseCard/CardVBox/TopRow"]
+[node name="ItemCategoryBadge" type="Label" parent="ShowcaseCard/CardVBox/TopRow" unique_id=1345181340]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.9, 1, 1)
@@ -160,31 +122,31 @@ theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_category_pill")
 text = "ไอเทมหลักฐาน"
 
-[node name="BodyRow" type="HBoxContainer" parent="ShowcaseCard/CardVBox"]
+[node name="BodyRow" type="HBoxContainer" parent="ShowcaseCard/CardVBox" unique_id=228308881]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 14
 
-[node name="ItemIconFrame" type="PanelContainer" parent="ShowcaseCard/CardVBox/BodyRow"]
+[node name="ItemIconFrame" type="PanelContainer" parent="ShowcaseCard/CardVBox/BodyRow" unique_id=1954666203]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBoxFlat_icon_frame")
 
-[node name="ItemIconRect" type="TextureRect" parent="ShowcaseCard/CardVBox/BodyRow/ItemIconFrame"]
+[node name="ItemIconRect" type="TextureRect" parent="ShowcaseCard/CardVBox/BodyRow/ItemIconFrame" unique_id=381282718]
 unique_name_in_owner = true
 texture_filter = 1
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="InfoVBox" type="VBoxContainer" parent="ShowcaseCard/CardVBox/BodyRow"]
+[node name="InfoVBox" type="VBoxContainer" parent="ShowcaseCard/CardVBox/BodyRow" unique_id=1370516767]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="ItemTitleLabel" type="Label" parent="ShowcaseCard/CardVBox/BodyRow/InfoVBox"]
+[node name="ItemTitleLabel" type="Label" parent="ShowcaseCard/CardVBox/BodyRow/InfoVBox" unique_id=909035235]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
@@ -194,12 +156,12 @@ theme_override_font_sizes/font_size = 16
 text = "ชื่อไอเทม"
 autowrap_mode = 3
 
-[node name="DescScroll" type="ScrollContainer" parent="ShowcaseCard/CardVBox/BodyRow/InfoVBox"]
+[node name="DescScroll" type="ScrollContainer" parent="ShowcaseCard/CardVBox/BodyRow/InfoVBox" unique_id=266780448]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="ItemDescLabel" type="Label" parent="ShowcaseCard/CardVBox/BodyRow/InfoVBox/DescScroll"]
+[node name="ItemDescLabel" type="Label" parent="ShowcaseCard/CardVBox/BodyRow/InfoVBox/DescScroll" unique_id=309453300]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
@@ -210,12 +172,12 @@ theme_override_font_sizes/font_size = 12
 text = "คำอธิบายรายละเอียดของไอเทมหรือเบาะแสที่พบ"
 autowrap_mode = 3
 
-[node name="ItemAbilityBox" type="PanelContainer" parent="ShowcaseCard/CardVBox"]
+[node name="ItemAbilityBox" type="PanelContainer" parent="ShowcaseCard/CardVBox" unique_id=1851095193]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_ability_box")
 
-[node name="ItemAbilityLabel" type="Label" parent="ShowcaseCard/CardVBox/ItemAbilityBox"]
+[node name="ItemAbilityLabel" type="Label" parent="ShowcaseCard/CardVBox/ItemAbilityBox" unique_id=233837322]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(540, 0)
 layout_mode = 2
@@ -225,20 +187,17 @@ theme_override_font_sizes/font_size = 12
 text = "ความสามารถ / การใช้งาน: ใช้ตรวจสอบและอ้างอิงในกระเป๋า [Tab]"
 autowrap_mode = 3
 
-[node name="FooterRow" type="HBoxContainer" parent="ShowcaseCard/CardVBox"]
+[node name="FooterRow" type="HBoxContainer" parent="ShowcaseCard/CardVBox" unique_id=574284311]
 layout_mode = 2
 alignment = 2
 
-[node name="BtnConfirmKeep" type="Button" parent="ShowcaseCard/CardVBox/FooterRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(210, 32)
+[node name="ContinueText" type="Label" parent="ShowcaseCard/CardVBox/FooterRow" unique_id=130641531]
 layout_mode = 2
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("3_font_semi")
-theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("StyleBoxFlat_confirm_btn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_confirm_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_confirm_hover")
-text = "เก็บเข้ากระเป๋า [Tab] / Space"
+text = "กด                 เพื่อไปต่อ..."
+
+[node name="AnimateSpacebar" type="Sprite2D" parent="ShowcaseCard/CardVBox/FooterRow/ContinueText" unique_id=813104829]
+position = Vector2(41, 10)
+texture = SubResource("CompressedTexture2D_p02y1")
+hframes = 2
+region_enabled = true
+region_rect = Rect2(11.992165, 0, 80.91844, 16)

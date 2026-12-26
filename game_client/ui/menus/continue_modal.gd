@@ -38,7 +38,7 @@ const SCENE_ROUTES: Dictionary = {
 	},
 	5: {
 		"btn_name": "Scene05Button",
-		"scene": "res://scenes/scene_05_taodam_desktop/Scene_05_TaoDam_Desktop.tscn",
+		"scene": "res://scenes/scene_06_taodam_investigation/Scene_06_TaoDam_Investigation.tscn",
 		"name_th": "05 โน้ตบุ๊กเต่าดำ: ตรวจสอบการตัดเน็ต (T05)",
 		"name_en": "05 TaoDam Notebook: Network Isolation (T05)"
 	},

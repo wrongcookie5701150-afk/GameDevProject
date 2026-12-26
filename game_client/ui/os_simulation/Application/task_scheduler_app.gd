@@ -75,9 +75,9 @@ func _refresh_rows_and_detail() -> void:
 		elif _malicious_disabled:
 			row_malicious_task.text = "⏸ [Disabled] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
 		elif _in_safe_mode:
-			row_malicious_task.text = "⚠ [Safe Mode] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
+			row_malicious_task.text = "• [Safe Mode] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
 		else:
-			row_malicious_task.text = "⚠ [Running] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
+			row_malicious_task.text = "• [Running] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
 
 	if not selected_task_detail_label:
 		return

@@ -5,43 +5,258 @@
 [ext_resource type="PackedScene" uid="uid://c2urhmkuf2sbf" path="res://ui/icon_emotion/mesa_icon.tscn" id="4_htky7"]
 [ext_resource type="PackedScene" uid="uid://bi4bywi4wusg7" path="res://ui/icon_emotion/may_icon.tscn" id="5_eh0ml"]
 [ext_resource type="PackedScene" uid="uid://fiw8v2ofxpya" path="res://ui/icon_emotion/march_icon.tscn" id="5_htky7"]
-[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="6_thai_reg"]
-[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="7_thai_bold"]
+[ext_resource type="FontFile" uid="uid://b86qt7up4is2h" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="6_thai_reg"]
+[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="7_thai_bold"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eh0ml"]
-bg_color = Color(0.06, 0.08, 0.14, 0.94)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cold_dark"]
+bg_color = Color(0.02, 0.03, 0.06, 0.96)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phone_badge"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.09, 0.14, 0.24, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.42, 0.68, 0.96, 0.85)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(0.42, 0.78, 0.98, 0.9)
+corner_radius_top_left = 42
+corner_radius_top_right = 42
+corner_radius_bottom_right = 42
+corner_radius_bottom_left = 42
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wave_bar"]
+bg_color = Color(0.42, 0.84, 1, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dot"]
+bg_color = Color(0.58, 0.86, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eh0ml"]
+bg_color = Color(0.017497892, 0.017497797, 0.020005988, 0.9411765)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 shadow_color = Color(0, 0, 0, 0.52)
 shadow_size = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait"]
-bg_color = Color(0.11, 0.14, 0.22, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.36, 0.54, 0.78, 0.55)
+bg_color = Color(0, 0, 0, 0.9607843)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.003921569, 0.019607844, 0.047058824, 0)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+shadow_size = 4
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_rbqd7"]
+load_path = "res://.godot/imported/SPACE.png-c6eb9f73ab51eea5df02030f31934d5b.ctex"
 
 [node name="Scene_01_Intro" type="Node2D" unique_id=1461647612]
 script = ExtResource("1_cutscene_script")
 
 [node name="Room" parent="." unique_id=1668373968 instance=ExtResource("2_room_scene")]
 
+[node name="ColdOpenOverlay" type="CanvasLayer" parent="." unique_id=1224991844]
+layer = 18
+
+[node name="DarkPanel" type="Panel" parent="ColdOpenOverlay" unique_id=1603568207]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cold_dark")
+
+[node name="PhoneCallCenter" type="CenterContainer" parent="ColdOpenOverlay" unique_id=1403588329]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PhoneVBox" type="VBoxContainer" parent="ColdOpenOverlay/PhoneCallCenter" unique_id=1009959778]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="CallingState" type="VBoxContainer" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox" unique_id=1877290364]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="PhoneIconBadge" type="PanelContainer" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/CallingState" unique_id=1884154582]
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_phone_badge")
+
+[node name="march_icon" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/CallingState/PhoneIconBadge" unique_id=1012170222 instance=ExtResource("5_htky7")]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="ActiveWaveState" type="VBoxContainer" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox" unique_id=1705511770]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="WaveBarsRow" type="HBoxContainer" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/ActiveWaveState" unique_id=1010023698]
+custom_minimum_size = Vector2(220, 74)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="WaveBar1" type="Panel" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/ActiveWaveState/WaveBarsRow" unique_id=520056497]
+custom_minimum_size = Vector2(10, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wave_bar")
+
+[node name="WaveBar2" type="Panel" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/ActiveWaveState/WaveBarsRow" unique_id=753586221]
+custom_minimum_size = Vector2(10, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wave_bar")
+
+[node name="WaveBar3" type="Panel" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/ActiveWaveState/WaveBarsRow" unique_id=310867724]
+custom_minimum_size = Vector2(10, 48)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wave_bar")
+
+[node name="WaveBar4" type="Panel" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/ActiveWaveState/WaveBarsRow" unique_id=212607339]
+custom_minimum_size = Vector2(10, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wave_bar")
+
+[node name="WaveBar5" type="Panel" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/ActiveWaveState/WaveBarsRow" unique_id=1917212706]
+custom_minimum_size = Vector2(10, 56)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wave_bar")
+
+[node name="WaveBar6" type="Panel" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/ActiveWaveState/WaveBarsRow" unique_id=864873573]
+custom_minimum_size = Vector2(10, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wave_bar")
+
+[node name="WaveBar7" type="Panel" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/ActiveWaveState/WaveBarsRow" unique_id=1948902575]
+custom_minimum_size = Vector2(10, 44)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wave_bar")
+
+[node name="WaveBar8" type="Panel" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/ActiveWaveState/WaveBarsRow" unique_id=627540291]
+custom_minimum_size = Vector2(10, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wave_bar")
+
+[node name="WaveBar9" type="Panel" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/ActiveWaveState/WaveBarsRow" unique_id=1696638041]
+custom_minimum_size = Vector2(10, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wave_bar")
+
+[node name="WaveStatusLabel" type="Label" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/ActiveWaveState" unique_id=1994437330]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.88, 1, 0.92)
+theme_override_fonts/font = ExtResource("7_thai_bold")
+theme_override_font_sizes/font_size = 14
+text = "กำลังสนทนากับพี่มาร์ช..."
+horizontal_alignment = 1
+
+[node name="RewindCard" type="VBoxContainer" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox" unique_id=203019182]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="RewindTitle" type="Label" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/RewindCard" unique_id=1564776575]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.86, 1, 1)
+theme_override_fonts/font = ExtResource("7_thai_bold")
+theme_override_font_sizes/font_size = 28
+text = "⏪ ย้อนอดีต — 18:50 น."
+horizontal_alignment = 1
+
+[node name="RewindSub" type="Label" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/RewindCard" unique_id=232946339]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.9, 0.96, 0.92)
+theme_override_fonts/font = ExtResource("6_thai_reg")
+theme_override_font_sizes/font_size = 16
+text = "ห้องนอนของเมย์ • ก่อนคอมพิวเตอร์จะติดมัลแวร์"
+horizontal_alignment = 1
+
+[node name="CallingDotsRow" type="HBoxContainer" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox" unique_id=475098683]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Dot1" type="Panel" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/CallingDotsRow" unique_id=1612803468]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dot")
+
+[node name="Dot2" type="Panel" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/CallingDotsRow" unique_id=168760332]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dot")
+
+[node name="Dot3" type="Panel" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/CallingDotsRow" unique_id=1365916017]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dot")
+
 [node name="Dialogue_Box" type="CanvasLayer" parent="." unique_id=1474606393]
 layer = 20
-visible = false
 
 [node name="background" type="Panel" parent="Dialogue_Box" unique_id=309654403]
 offset_left = 36.0
@@ -66,9 +281,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = 4.0
-offset_top = -12.0
+offset_top = 6.0
 offset_right = 4.0
-offset_bottom = -12.0
+offset_bottom = 6.0
 scale = Vector2(0.58, 0.58)
 
 [node name="mesa_icon" parent="Dialogue_Box/background/Panel" unique_id=1125336689 instance=ExtResource("4_htky7")]
@@ -79,11 +294,11 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_top = -12.0
-offset_bottom = -12.0
+offset_top = 6.0
+offset_bottom = 6.0
 scale = Vector2(0.54, 0.54)
 
-[node name="march_icon" parent="Dialogue_Box/background/Panel" unique_id=1012170222 instance=ExtResource("5_htky7")]
+[node name="march_icon" parent="Dialogue_Box/background/Panel" unique_id=19047651 instance=ExtResource("5_htky7")]
 visible = false
 layout_mode = 1
 anchors_preset = 8
@@ -92,9 +307,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = 2.0
-offset_top = -10.0
+offset_top = 8.0
 offset_right = 2.0
-offset_bottom = -10.0
+offset_bottom = 8.0
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(1.25, 1.25)
@@ -108,7 +323,7 @@ anchor_bottom = 1.0
 offset_top = -28.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.76, 0.90, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("7_thai_bold")
 theme_override_font_sizes/font_size = 13
 text = "Character Name"
@@ -124,9 +339,24 @@ offset_bottom = 148.0
 theme_override_colors/default_color = Color(0.96, 0.98, 1, 1)
 theme_override_fonts/normal_font = ExtResource("6_thai_reg")
 theme_override_fonts/bold_font = ExtResource("7_thai_bold")
-theme_override_font_sizes/normal_font_size = 18
-theme_override_font_sizes/bold_font_size = 18
-theme_override_font_sizes/bold_italics_font_size = 18
-theme_override_font_sizes/italics_font_size = 18
-theme_override_font_sizes/mono_font_size = 18
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 20
+theme_override_font_sizes/bold_italics_font_size = 20
+theme_override_font_sizes/italics_font_size = 20
+theme_override_font_sizes/mono_font_size = 20
 text = "วางข้อความตรงนี้"
+
+[node name="ContinueText" type="Label" parent="Dialogue_Box/background" unique_id=1555004825]
+layout_mode = 0
+offset_left = 749.0
+offset_top = 140.0
+offset_right = 873.0
+offset_bottom = 159.0
+text = "กด                 เพื่อไปต่อ..."
+
+[node name="AnimateSpacebar" type="Sprite2D" parent="Dialogue_Box/background/ContinueText" unique_id=458811794]
+position = Vector2(41, 10)
+texture = SubResource("CompressedTexture2D_rbqd7")
+hframes = 2
+region_enabled = true
+region_rect = Rect2(11.992165, 0, 80.91844, 16)

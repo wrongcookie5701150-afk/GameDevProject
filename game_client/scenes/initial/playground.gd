@@ -9,6 +9,8 @@ signal dialogue_sequence_finished
 @onready var inventory_bar: Control = get_node_or_null("Textbox/InventoryBar")
 @onready var inspect_tutorial: Control = get_node_or_null("InspectTutotial") if get_node_or_null("InspectTutotial") else get_node_or_null("InspectTutorial")
 @onready var dialogue_box_layer: CanvasLayer = get_node_or_null("Dialogue_Box") as CanvasLayer
+@onready var universal_item_panel: Control = get_node_or_null("PlaygroundOverlays/UniversalItemPanel") as Control
+@onready var item_pickup_showcase: Control = get_node_or_null("PlaygroundOverlays/ItemPickupShowcase") as Control
 
 var _dlg_sequence: Array[Dictionary] = []
 var _dlg_idx: int = -1
@@ -16,6 +18,7 @@ var _dlg_active: bool = false
 var _dlg_typing: bool = false
 var _dlg_tween: Tween = null
 var _dlg_on_finished: Callable = Callable()
+var _dlg_continue_sprite: Sprite2D = null
 
 # Quick accessor properties for standard room interact objects
 var desktop_object: InteractObject:
@@ -52,11 +55,28 @@ func _ready() -> void:
 		if bg_panel and not bg_panel.gui_input.is_connected(_on_dialogue_bg_gui_input):
 			bg_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 			bg_panel.gui_input.connect(_on_dialogue_bg_gui_input)
+		var cont_node := dialogue_box_layer.find_child("ContinueText", true, false)
+		if cont_node:
+			for child in cont_node.get_children():
+				if child is Sprite2D:
+					_dlg_continue_sprite = child as Sprite2D
+					break
+
+
+func _process(_delta: float) -> void:
+	if dialogue_box_layer and dialogue_box_layer.visible and is_instance_valid(_dlg_continue_sprite) and _dlg_continue_sprite.hframes >= 2:
+		var hb_t: float = fmod(float(Time.get_ticks_msec()) * 0.001, 1.15)
+		_dlg_continue_sprite.frame = 1 if ((hb_t < 0.14) or (hb_t >= 0.28 and hb_t < 0.42)) else 0
 
 
 func set_inspect_tutorial_visible(is_shown: bool) -> void:
 	if inspect_tutorial:
 		inspect_tutorial.visible = is_shown
+
+
+func show_player_bubble(text: String, duration_sec: float = 4.5) -> void:
+	if is_instance_valid(player) and player.has_method("show_head_bubble"):
+		player.call("show_head_bubble", text, duration_sec)
 
 
 func is_dialogue_active() -> bool:

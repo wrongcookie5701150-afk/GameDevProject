@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://cqihxeox1mfnj" path="res://assets/Icon/Discord.png" id="15_lak38"]
 [ext_resource type="Texture2D" uid="uid://bt2xaxc0njvyf" path="res://assets/Icon32x32/delete.png" id="16_h01jh"]
 [ext_resource type="Texture2D" uid="uid://wpy6at3gcx6k" path="res://assets/Icon/Toggl.png" id="17_wfnyl"]
+[ext_resource type="PackedScene" uid="uid://d2tsopnrfipw2" path="res://ui/overlays/may_thought_bubble.tscn" id="18_may_thought"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ay07y"]
 content_margin_left = 3.0
@@ -64,16 +65,6 @@ content_margin_right = 4.0
 content_margin_bottom = 3.0
 bg_color = Color(0.06, 0.08, 0.13, 0.75)
 border_color = Color(0.2, 0.32, 0.5, 0.6)
-
-[sub_resource type="Gradient" id="Gradient_0nxfn"]
-colors = PackedColorArray(0, 0, 0, 0.1254902, 0.21176471, 0.21176471, 0.21176471, 0.6627451)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_jexof"]
-gradient = SubResource("Gradient_0nxfn")
-fill_to = Vector2(1, 0.0042735045)
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_x0tj6"]
-texture = SubResource("GradientTexture2D_jexof")
 
 [node name="NotebookScreen" type="Control" unique_id=627981291]
 layout_mode = 3
@@ -426,17 +417,10 @@ theme_override_colors/font_color = Color(0.6, 0.8, 1, 0.8)
 text = "CloudSync: ซิงค์อัตโนมัติเปิดใช้งาน"
 autowrap_mode = 2
 
-[node name="TaskObjective" type="Label" parent="." unique_id=1968158186]
+[node name="MayThoughtBubble" parent="." unique_id=671227590 instance=ExtResource("18_may_thought")]
+z_index = 330
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.915625
-anchor_right = 1.0
-anchor_bottom = 0.05740741
-offset_left = -201.0
-offset_bottom = 43.0
-grow_horizontal = 0
-theme_override_styles/normal = SubResource("StyleBoxTexture_x0tj6")
-text = "     Task 01 ไปที่คอมพิวเตอร์
-           - กด [W] [A] [S] [D] เพื่อเคลื่อนที่"
-vertical_alignment = 1
-metadata/_edit_use_anchors_ = true
+offset_left = -1.0
+offset_top = 1.0
+offset_right = -1.0
+offset_bottom = -30.0

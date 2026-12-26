@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/Icon/Microsoft Word.png" id="9_icon_word"]
 [ext_resource type="Texture2D" path="res://assets/Icon32x32/item.png" id="10_icon_item"]
 [ext_resource type="Texture2D" path="res://assets/Icon32x32/exit (2).png" id="11_icon_exit"]
+[ext_resource type="PackedScene" path="res://ui/overlays/may_thought_bubble.tscn" id="12_may_thought"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grid_frame"]
 bg_color = Color(0, 0, 0, 0)
@@ -525,3 +526,6 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_leave_hover")
 text = "ลุกจากคอม"
 icon = ExtResource("11_icon_exit")
 expand_icon = true
+
+[node name="MayThoughtBubble" parent="." instance=ExtResource("12_may_thought")]
+z_index = 240

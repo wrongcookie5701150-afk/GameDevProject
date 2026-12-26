@@ -19,7 +19,11 @@ const IDLE_CALL_UNLOCK_SEC: float = 10.0
 
 @onready var playground: Playground = get_node_or_null("Playground") as Playground
 @onready var tutorial_ui: CanvasLayer = get_node_or_null("TutorialUI") as CanvasLayer
-@onready var tutorial_close_btn: Button = get_node_or_null("TutorialUI/Button") as Button
+@onready var tutorial_close_btn: Button = get_node_or_null("TutorialUI/Exit") as Button if get_node_or_null("TutorialUI/Exit") else get_node_or_null("TutorialUI/Button") as Button
+@onready var present_time_transition: CanvasLayer = get_node_or_null("PresentTimeTransition") as CanvasLayer
+
+var _tutorial_blink_timer: float = 0.0
+var _restored_from_state: bool = false
 
 var room_map: Node2D
 var object_detail: Label
@@ -67,6 +71,7 @@ func _ready() -> void:
 		st.flashback_started = true
 
 	var restored: bool = restore_playground_state()
+	_restored_from_state = restored
 	if not restored:
 		set_room_mood("night_tense", true)
 
@@ -98,6 +103,11 @@ func _exit_tree() -> void:
 
 
 func _setup_runtime_overlays() -> void:
+	if playground and playground.universal_item_panel:
+		_universal_item_panel = playground.universal_item_panel
+	if playground and playground.item_pickup_showcase:
+		_item_pickup_showcase = playground.item_pickup_showcase
+
 	_overlay_layer = CanvasLayer.new()
 	_overlay_layer.name = "Scene02RuntimeOverlays"
 	_overlay_layer.layer = 24
@@ -107,20 +117,22 @@ func _setup_runtime_overlays() -> void:
 		_may_thought_bubble = MAY_THOUGHT_BUBBLE_SCENE.instantiate() as Control
 		_overlay_layer.add_child(_may_thought_bubble)
 
-	if UNIVERSAL_ITEM_PANEL_SCENE:
+	if not _universal_item_panel and UNIVERSAL_ITEM_PANEL_SCENE:
 		_universal_item_panel = UNIVERSAL_ITEM_PANEL_SCENE.instantiate() as Control
 		_overlay_layer.add_child(_universal_item_panel)
-		if _universal_item_panel.has_signal("item_inspected"):
+	if _universal_item_panel:
+		if _universal_item_panel.has_signal("item_inspected") and not _universal_item_panel.is_connected("item_inspected", _on_item_inspected_in_panel):
 			_universal_item_panel.connect("item_inspected", _on_item_inspected_in_panel)
-		if _universal_item_panel.has_signal("panel_closed"):
+		if _universal_item_panel.has_signal("panel_closed") and not _universal_item_panel.is_connected("panel_closed", _on_item_panel_closed):
 			_universal_item_panel.connect("panel_closed", _on_item_panel_closed)
-		if _universal_item_panel.has_signal("call_march_requested"):
+		if _universal_item_panel.has_signal("call_march_requested") and not _universal_item_panel.is_connected("call_march_requested", _on_call_march_requested):
 			_universal_item_panel.connect("call_march_requested", _on_call_march_requested)
 
-	if ITEM_PICKUP_SHOWCASE_SCENE:
+	if not _item_pickup_showcase and ITEM_PICKUP_SHOWCASE_SCENE:
 		_item_pickup_showcase = ITEM_PICKUP_SHOWCASE_SCENE.instantiate() as Control
 		_overlay_layer.add_child(_item_pickup_showcase)
-		if _item_pickup_showcase.has_signal("showcase_closed"):
+	if _item_pickup_showcase:
+		if _item_pickup_showcase.has_signal("showcase_closed") and not _item_pickup_showcase.is_connected("showcase_closed", _on_showcase_closed):
 			_item_pickup_showcase.connect("showcase_closed", _on_showcase_closed)
 
 
@@ -128,21 +140,41 @@ func _setup_tutorial_ui() -> void:
 	if not tutorial_ui:
 		return
 	tutorial_ui.layer = 30
+	var task_panel := tutorial_ui.get_node_or_null("TaskObjective") as Control
+	if task_panel:
+		task_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if tutorial_close_btn and not tutorial_close_btn.pressed.is_connected(_close_tutorial_ui):
 		tutorial_close_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		tutorial_close_btn.focus_mode = Control.FOCUS_NONE
 		tutorial_close_btn.pressed.connect(_close_tutorial_ui)
-	# First entry: show May's shocked bubble facing Idle_Down, then open TutorialUI
-	if _get_story_flag("scene02_tutorial_dismissed"):
+	# Only show TutorialUI once right after Cutscene 1 (never after exiting PC / returning to room)
+	if _restored_from_state or _get_story_flag("scene02_tutorial_shown_once") or _get_story_flag("scene02_tutorial_dismissed"):
 		tutorial_ui.hide()
 	else:
+		_set_story_flag("scene02_tutorial_shown_once", true)
 		tutorial_ui.hide()
-		_show_may_thought("ดะ... เดี๋ยวนะ!? ไฟล์งานกลุ่มโดนล็อกหมดเลยเหรอ... ต้องรีบสำรวจรอบห้องหาทางแก้แล้ว!", "shout")
+		_show_may_thought("ไฟล์งานโดนล็อกหมดเลย... ลองสำรวจห้องดูก่อน!", "shout")
 		var scene_ref: WeakRef = weakref(self)
-		get_tree().create_timer(1.4).timeout.connect(func() -> void:
+		get_tree().create_timer(2.0).timeout.connect(func() -> void:
 			var s := scene_ref.get_ref() as Node
 			if is_instance_valid(s) and s.get("tutorial_ui") and not bool(s.call("_get_story_flag", "scene02_tutorial_dismissed")):
 				(s.get("tutorial_ui") as CanvasLayer).show()
 		)
+
+
+func _pulse_tutorial_exit_button() -> void:
+	if not tutorial_close_btn or not tutorial_ui or not tutorial_ui.visible:
+		return
+	tutorial_close_btn.pivot_offset = tutorial_close_btn.size * 0.5
+	var tw := create_tween()
+	tw.tween_property(tutorial_close_btn, "modulate", Color(1.0, 0.85, 0.35, 1.0), 0.16)
+	tw.parallel().tween_property(tutorial_close_btn, "scale", Vector2(1.18, 1.18), 0.16)
+	tw.tween_property(tutorial_close_btn, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.18)
+	tw.parallel().tween_property(tutorial_close_btn, "scale", Vector2.ONE, 0.18)
+	tw.tween_property(tutorial_close_btn, "modulate", Color(1.0, 0.85, 0.35, 1.0), 0.16)
+	tw.parallel().tween_property(tutorial_close_btn, "scale", Vector2(1.14, 1.14), 0.16)
+	tw.tween_property(tutorial_close_btn, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.18)
+	tw.parallel().tween_property(tutorial_close_btn, "scale", Vector2.ONE, 0.18)
 
 
 func _close_tutorial_ui() -> void:
@@ -155,6 +187,14 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	if _flashback_transitioning:
 		return
+
+	if tutorial_ui and tutorial_ui.visible:
+		_tutorial_blink_timer += delta
+		if _tutorial_blink_timer >= 5.0:
+			_tutorial_blink_timer = 0.0
+			_pulse_tutorial_exit_button()
+	else:
+		_tutorial_blink_timer = 0.0
 
 	var modal_open: bool = _is_any_modal_open()
 	if is_instance_valid(player_node):
@@ -176,8 +216,7 @@ func _process(delta: float) -> void:
 
 
 func _is_any_modal_open() -> bool:
-	if tutorial_ui and tutorial_ui.visible:
-		return true
+	# TutorialUI is intentionally non-blocking so players can test WASD/Space/Tab/Esc live until clicking Exit
 	if playground and playground.is_dialogue_active():
 		return true
 	if _item_pickup_showcase and _item_pickup_showcase.visible:
@@ -189,9 +228,11 @@ func _is_any_modal_open() -> bool:
 	return false
 
 
-func _show_may_thought(text: String, emotion: String = "confuse") -> void:
-	if _may_thought_bubble and _may_thought_bubble.has_method("show_thought"):
-		_may_thought_bubble.call("show_thought", text, 6.0, emotion)
+func _show_may_thought(text: String, _emotion: String = "confuse") -> void:
+	if playground and playground.has_method("show_player_bubble"):
+		playground.call("show_player_bubble", text, 4.5)
+	elif _may_thought_bubble and _may_thought_bubble.has_method("show_thought"):
+		_may_thought_bubble.call("show_thought", text, 5.0, _emotion)
 
 
 func _place_player_near_desktop() -> void:
@@ -253,12 +294,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var focused: Control = get_viewport().gui_get_focus_owner()
 	if focused is LineEdit or focused is TextEdit:
-		return
-
-	if tutorial_ui and tutorial_ui.visible:
-		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ESCAPE, KEY_Q, KEY_ENTER]:
-			_close_tutorial_ui()
-			get_viewport().set_input_as_handled()
 		return
 
 	if event.is_action_pressed("Exit") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Q):
@@ -489,6 +524,7 @@ func _ensure_baseline_telemetry_emitted(st: Object) -> void:
 
 
 func _enter_pc_scene() -> void:
+	_set_story_flag("scene02_tutorial_shown_once", true)
 	var result: Error = GlobalSettings.change_scene_preloaded(get_tree(), SCENE_03_PATH) if has_node("/root/GlobalSettings") else get_tree().change_scene_to_file(SCENE_03_PATH)
 	if result != OK:
 		push_error("Unable to load Scene 3: %s (error %d)" % [SCENE_03_PATH, result])
@@ -528,50 +564,29 @@ func _finish_flashback_to_scene_04() -> void:
 
 
 func _show_present_time_card_and_transition() -> void:
-	_transition_layer = CanvasLayer.new()
-	_transition_layer.name = "PresentTransitionLayer"
-	_transition_layer.layer = 80
-	add_child(_transition_layer)
-
-	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.02, 0.03, 0.06, 0.0)
-	_transition_layer.add_child(bg)
-
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_transition_layer.add_child(center)
-
-	var vbox := VBoxContainer.new()
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 10)
-	center.add_child(vbox)
-
-	var title := Label.new()
-	title.text = "ปัจจุบัน — 21:30 น."
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_override("font", FONT_THAI_BOLD)
-	title.add_theme_font_size_override("font_size", 32)
-	title.add_theme_color_override("font_color", Color(0.55, 0.85, 1.0, 1.0))
-	vbox.add_child(title)
-
-	var sub := Label.new()
-	sub.text = "สายสนทนากับพี่มาร์ช — เล่าเหตุการณ์ที่เกิดขึ้นจบลงพอดี"
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.add_theme_font_override("font", FONT_THAI_REG)
-	sub.add_theme_font_size_override("font_size", 17)
-	sub.add_theme_color_override("font_color", Color(0.86, 0.90, 0.96, 1.0))
-	vbox.add_child(sub)
-
-	var tw := create_tween()
-	tw.tween_property(bg, "color:a", 0.96, 0.35)
-	tw.tween_interval(0.70)
-	var self_ref: WeakRef = weakref(self)
-	tw.tween_callback(func() -> void:
-		var inst := self_ref.get_ref() as Node
-		if is_instance_valid(inst):
-			inst.call("_commit_transition_to_scene_04")
-	)
+	if present_time_transition:
+		present_time_transition.show()
+		var dark_panel := present_time_transition.get_node_or_null("DarkPanel") as Control
+		var center_box := present_time_transition.get_node_or_null("CenterBox") as Control
+		if dark_panel:
+			dark_panel.modulate.a = 0.0
+		if center_box:
+			center_box.modulate.a = 0.0
+		var tw := create_tween()
+		if dark_panel:
+			tw.tween_property(dark_panel, "modulate:a", 1.0, 0.35)
+		if center_box:
+			tw.parallel().tween_property(center_box, "modulate:a", 1.0, 0.45)
+		tw.tween_interval(1.65)
+		tw.tween_callback(func() -> void:
+			var result: Error = GlobalSettings.change_scene_preloaded(get_tree(), SCENE_04_PATH) if has_node("/root/GlobalSettings") else get_tree().change_scene_to_file(SCENE_04_PATH)
+			if result != OK:
+				push_error("Unable to load Scene 4: %s (error %d)" % [SCENE_04_PATH, result])
+		)
+		return
+	var result_fallback: Error = GlobalSettings.change_scene_preloaded(get_tree(), SCENE_04_PATH) if has_node("/root/GlobalSettings") else get_tree().change_scene_to_file(SCENE_04_PATH)
+	if result_fallback != OK:
+		push_error("Unable to load Scene 4: %s (error %d)" % [SCENE_04_PATH, result_fallback])
 
 
 func _commit_transition_to_scene_04() -> void:

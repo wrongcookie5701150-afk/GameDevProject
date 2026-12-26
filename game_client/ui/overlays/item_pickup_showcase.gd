@@ -15,15 +15,27 @@ signal showcase_closed(item_id: String)
 @onready var item_desc_label: Label = %ItemDescLabel
 @onready var item_ability_box: PanelContainer = %ItemAbilityBox
 @onready var item_ability_label: Label = %ItemAbilityLabel
-@onready var btn_confirm_keep: Button = %BtnConfirmKeep
+@onready var btn_confirm_keep: Button = get_node_or_null("%BtnConfirmKeep") as Button
 
 var _current_item_id: String = ""
 var _is_open: bool = false
+var _continue_sprite: Sprite2D = null
 
 func _ready() -> void:
 	if btn_confirm_keep and not btn_confirm_keep.pressed.is_connected(_on_confirm_pressed):
 		btn_confirm_keep.pressed.connect(_on_confirm_pressed)
+	var cont_node := find_child("ContinueText", true, false)
+	if cont_node:
+		for child in cont_node.get_children():
+			if child is Sprite2D:
+				_continue_sprite = child as Sprite2D
+				break
 	visible = _is_open
+
+func _process(_delta: float) -> void:
+	if visible and is_instance_valid(_continue_sprite) and _continue_sprite.hframes >= 2:
+		var t: float = fmod(float(Time.get_ticks_msec()) * 0.001, 1.15)
+		_continue_sprite.frame = 1 if ((t < 0.14) or (t >= 0.28 and t < 0.42)) else 0
 
 func show_item(
 	item_id: String,

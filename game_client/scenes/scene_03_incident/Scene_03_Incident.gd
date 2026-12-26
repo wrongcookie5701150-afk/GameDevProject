@@ -88,16 +88,16 @@ func _setup_universal_overlays() -> void:
 	_overlay_layer.layer = 32
 	add_child(_overlay_layer)
 
-	if MAY_THOUGHT_BUBBLE_SCENE:
+	_may_thought_bubble = get_node_or_null("MayThoughtBubble") as Control
+	if not _may_thought_bubble and MAY_THOUGHT_BUBBLE_SCENE:
 		_may_thought_bubble = MAY_THOUGHT_BUBBLE_SCENE.instantiate() as Control
 		_overlay_layer.add_child(_may_thought_bubble)
 
 	if UNIVERSAL_ITEM_PANEL_SCENE:
 		_universal_item_panel = UNIVERSAL_ITEM_PANEL_SCENE.instantiate() as Control
 		_overlay_layer.add_child(_universal_item_panel)
-		var can_call: bool = _can_call_march_now()
 		if _universal_item_panel.has_method("set_call_march_visible"):
-			_universal_item_panel.call("set_call_march_visible", can_call, "📞 โทรปรึกษาพี่มาร์ช (เล่าเหตุการณ์)")
+			_universal_item_panel.call("set_call_march_visible", false)
 		if _universal_item_panel.has_signal("call_march_requested"):
 			_universal_item_panel.connect("call_march_requested", _on_talk_to_march_pressed)
 
@@ -327,30 +327,6 @@ func _setup_taskbar_navigation_buttons() -> void:
 			)
 			tray_parent.add_child(_items_tray_btn)
 			tray_parent.move_child(_items_tray_btn, leave_pc_button.get_index())
-
-		if tray_parent and _can_call_march_now() and not tray_parent.has_node("TalkToMarchButton"):
-			_talk_to_march_btn = Button.new()
-			_talk_to_march_btn.name = "TalkToMarchButton"
-			_talk_to_march_btn.text = "📞 โทรหาพี่มาร์ช"
-			_talk_to_march_btn.focus_mode = Control.FOCUS_NONE
-			_talk_to_march_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			_talk_to_march_btn.add_theme_font_override("font", FONT_THAI_SEMIBOLD)
-			_talk_to_march_btn.add_theme_font_size_override("font_size", 10)
-			var norm := StyleBoxFlat.new()
-			norm.bg_color = Color(0.14, 0.45, 0.26, 0.96)
-			norm.set_corner_radius_all(4)
-			norm.content_margin_left = 8.0
-			norm.content_margin_right = 8.0
-			var hov := norm.duplicate() as StyleBoxFlat
-			hov.bg_color = Color(0.18, 0.56, 0.34, 1.0)
-			_talk_to_march_btn.add_theme_stylebox_override("normal", norm)
-			_talk_to_march_btn.add_theme_stylebox_override("hover", hov)
-			_talk_to_march_btn.add_theme_stylebox_override("pressed", hov)
-			_talk_to_march_btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-			_talk_to_march_btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
-			_talk_to_march_btn.pressed.connect(_on_talk_to_march_pressed)
-			tray_parent.add_child(_talk_to_march_btn)
-			tray_parent.move_child(_talk_to_march_btn, leave_pc_button.get_index())
 
 
 func _update_cloud_sync_tray_label() -> void:

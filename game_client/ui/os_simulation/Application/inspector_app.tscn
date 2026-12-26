@@ -60,8 +60,8 @@ grow_vertical = 2
 script = ExtResource("1_inspector_script")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=993011958]
-clip_contents = true
 custom_minimum_size = Vector2(300, 180)
+clip_contents = true
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5

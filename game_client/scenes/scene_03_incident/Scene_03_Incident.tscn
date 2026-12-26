@@ -20,16 +20,6 @@ bg_color = Color(1, 1, 1, 1)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_48kt2"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_min_hover"]
-content_margin_left = 2.0
-content_margin_right = 2.0
-bg_color = Color(0.82, 0.82, 0.85, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_hover"]
-content_margin_left = 2.0
-content_margin_right = 2.0
-bg_color = Color(0.9, 0.2, 0.2, 1)
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ransom_window"]
 content_margin_left = 1.0
 content_margin_top = 1.0
@@ -39,6 +29,16 @@ bg_color = Color(1, 1, 1, 1)
 border_color = Color(0.68, 0.7, 0.74, 1)
 shadow_color = Color(0, 0, 0, 0.45)
 shadow_size = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_min_hover"]
+content_margin_left = 2.0
+content_margin_right = 2.0
+bg_color = Color(0.82, 0.82, 0.85, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_hover"]
+content_margin_left = 2.0
+content_margin_right = 2.0
+bg_color = Color(0.9, 0.2, 0.2, 1)
 
 [node name="Scene_03_Incident" unique_id=588632451 instance=ExtResource("1_desktop_base")]
 script = ExtResource("2_incident_script")
@@ -61,6 +61,7 @@ visible = false
 
 [node name="RansomNote" type="PanelContainer" parent="." index="4" unique_id=884719283]
 unique_name_in_owner = true
+visible = false
 z_index = 35
 layout_mode = 1
 anchors_preset = 8

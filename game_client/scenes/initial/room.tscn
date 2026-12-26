@@ -3,14 +3,14 @@
 [ext_resource type="Texture2D" uid="uid://ejolrsqjgfok" path="res://assets/house/Room.png" id="2_lsht4"]
 [ext_resource type="Texture2D" uid="uid://hvyljww33m8r" path="res://assets/house/InteriorTilesLITE.png" id="3_gkney"]
 [ext_resource type="PackedScene" uid="uid://bja82yhnjps0r" path="res://scenes/initial/interact_object/desktop.tscn" id="3_jeg1a"]
-[ext_resource type="PackedScene" path="res://scenes/initial/interact_object/speaker.tscn" id="4_4y5dx"]
+[ext_resource type="PackedScene" uid="uid://dw720aqqiwu1w" path="res://scenes/initial/interact_object/speaker.tscn" id="4_4y5dx"]
 [ext_resource type="PackedScene" uid="uid://coj4mwdlc20ib" path="res://scenes/initial/interact_object/bed.tscn" id="5_4y5dx"]
-[ext_resource type="PackedScene" path="res://scenes/initial/interact_object/notebook.tscn" id="7_4fqf6"]
+[ext_resource type="PackedScene" uid="uid://d23mx252xdxcd" path="res://scenes/initial/interact_object/notebook.tscn" id="7_4fqf6"]
 [ext_resource type="PackedScene" uid="uid://cndju26jqlgo2" path="res://scenes/initial/interact_object/lamp.tscn" id="8_ufhhg"]
 [ext_resource type="PackedScene" uid="uid://dxh8b86k3mg6" path="res://scenes/initial/interact_object/ev_drive.tscn" id="9_0u2ny"]
 [ext_resource type="PackedScene" uid="uid://chb85o5brcdvu" path="res://scenes/initial/interact_object/bookshelf.tscn" id="9_ufhhg"]
-[ext_resource type="PackedScene" path="res://scenes/initial/interact_object/plant_pot.tscn" id="10_5ah48"]
-[ext_resource type="PackedScene" path="res://scenes/initial/interact_object/note_board.tscn" id="11_esfje"]
+[ext_resource type="PackedScene" uid="uid://damxau6u4d45h" path="res://scenes/initial/interact_object/plant_pot.tscn" id="10_5ah48"]
+[ext_resource type="PackedScene" uid="uid://cg55p1rasyodd" path="res://scenes/initial/interact_object/note_board.tscn" id="11_esfje"]
 [ext_resource type="PackedScene" uid="uid://xrros4g7o7t6" path="res://scenes/initial/interact_object/book.tscn" id="12_5ah48"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lsht4"]
@@ -2587,14 +2587,11 @@ position = Vector2(302, 91)
 position = Vector2(352, 133)
 scale = Vector2(0.5, 0.5)
 
-[node name="RoomMoodModulate" type="CanvasModulate" parent="." unique_id=911000101]
-color = Color(0.84, 0.78, 0.72, 1)
-
 [node name="RoomShadows" type="Node2D" parent="." unique_id=911000102]
 z_index = 1
 
 [node name="BedShadow" type="Sprite2D" parent="RoomShadows" unique_id=911000103]
-position = Vector2(48, 186)
+position = Vector2(48, 194)
 scale = Vector2(1.4, 0.75)
 texture = SubResource("GradientTexture2D_room_shadow")
 
@@ -2604,7 +2601,7 @@ scale = Vector2(0.95, 0.45)
 texture = SubResource("GradientTexture2D_room_shadow")
 
 [node name="BookShelfShadow" type="Sprite2D" parent="RoomShadows" unique_id=911000105]
-position = Vector2(400, 136)
+position = Vector2(400, 142)
 scale = Vector2(1.15, 0.55)
 texture = SubResource("GradientTexture2D_room_shadow")
 
@@ -2634,17 +2631,22 @@ texture = SubResource("GradientTexture2D_room_light")
 texture_scale = 1.6
 
 [node name="LampLight" type="PointLight2D" parent="Lighting" unique_id=911000111]
-position = Vector2(120, 108)
+position = Vector2(120.5, 112)
 color = Color(1, 0.78, 0.44, 1)
-energy = 1.05
+energy = 0.75
 range_item_cull_mask = 31
 texture = SubResource("GradientTexture2D_room_light")
 texture_scale = 2.0
 
 [node name="WindowLight" type="PointLight2D" parent="Lighting" unique_id=911000112]
-position = Vector2(334, 76)
+position = Vector2(324.5, 90)
 color = Color(1, 0.75, 0.48, 1)
 energy = 0.55
 range_item_cull_mask = 31
 texture = SubResource("GradientTexture2D_room_light")
 texture_scale = 2.2
+
+[node name="RoomMoodModulate2" type="CanvasModulate" parent="Lighting" unique_id=833597565]
+position = Vector2(334, 76)
+scale = Vector2(0.5, 0.5)
+color = Color(0.28, 0.32, 0.5, 1)

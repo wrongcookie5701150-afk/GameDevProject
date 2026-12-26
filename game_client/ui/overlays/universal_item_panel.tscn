@@ -1,26 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dnl2ty7iuq58u"]
 
-[ext_resource type="Script" path="res://ui/overlays/universal_item_panel.gd" id="1_script"]
-[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="2_font_reg"]
-[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="3_font_semi"]
+[ext_resource type="Script" uid="uid://usm1frwttkc1" path="res://ui/overlays/universal_item_panel.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://b86qt7up4is2h" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="2_font_reg"]
+[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="3_font_semi"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel_window"]
 content_margin_left = 14.0
 content_margin_top = 12.0
 content_margin_right = 14.0
 content_margin_bottom = 12.0
-bg_color = Color(0.06, 0.09, 0.15, 0.98)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.32, 0.68, 0.95, 0.92)
+bg_color = Color(0, 0, 0, 0)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 shadow_color = Color(0, 0, 0, 0.52)
-shadow_size = 12
+shadow_size = 60
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_call_btn"]
 content_margin_left = 10.0
@@ -59,47 +54,44 @@ content_margin_left = 10.0
 content_margin_top = 10.0
 content_margin_right = 10.0
 content_margin_bottom = 10.0
-bg_color = Color(0.08, 0.11, 0.18, 0.95)
+bg_color = Color(0.0010787549, 0.0017962017, 0.004244681, 0.9490196)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.24, 0.34, 0.48, 0.78)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+border_color = Color(1, 1, 1, 0.5254902)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_icon_box"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.12, 0.17, 0.27, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.36, 0.66, 0.92, 0.85)
+bg_color = Color(0, 0, 0, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 1)
+shadow_size = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ability_panel"]
 content_margin_left = 10.0
 content_margin_top = 6.0
 content_margin_right = 10.0
 content_margin_bottom = 6.0
-bg_color = Color(0.06, 0.13, 0.19, 0.95)
+bg_color = Color(0.007843138, 0.02745098, 0.050980393, 0.6666667)
 border_width_left = 3
-border_color = Color(0.95, 0.78, 0.3, 0.9)
+border_color = Color(0.5243185, 0.41747582, 0.09090724, 0.9019608)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="UniversalItemPanel" type="Control"]
+[node name="UniversalItemPanel" type="Control" unique_id=1527283491]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -108,7 +100,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="BackdropDim" type="ColorRect" parent="."]
+[node name="BackdropDim" type="ColorRect" parent="." unique_id=2111792324]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -116,9 +108,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.04, 0.08, 0.68)
+color = Color(0, 0, 0, 0.8117647)
 
-[node name="PanelWindow" type="PanelContainer" parent="."]
+[node name="PanelWindow" type="PanelContainer" parent="." unique_id=2040432067]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
@@ -134,32 +126,23 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel_window")
 
-[node name="MainVBox" type="VBoxContainer" parent="PanelWindow"]
+[node name="MainVBox" type="VBoxContainer" parent="PanelWindow" unique_id=1866442482]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="TopBar" type="HBoxContainer" parent="PanelWindow/MainVBox"]
+[node name="TopBar" type="HBoxContainer" parent="PanelWindow/MainVBox" unique_id=1538765467]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="PanelTitleLabel" type="Label" parent="PanelWindow/MainVBox/TopBar"]
+[node name="PanelTitleLabel" type="Label" parent="PanelWindow/MainVBox/TopBar" unique_id=415695106]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.56, 0.88, 1, 1)
 theme_override_fonts/font = ExtResource("3_font_semi")
 theme_override_font_sizes/font_size = 14
 text = "กระเป๋าเอกสารและอุปกรณ์ [Tab เพื่อปิด]"
 
-[node name="InspectedProgressLabel" type="Label" parent="PanelWindow/MainVBox/TopBar"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.86, 0.45, 1)
-theme_override_fonts/font = ExtResource("2_font_reg")
-theme_override_font_sizes/font_size = 11
-text = "ตรวจอ่านแล้ว 0 / 0"
-
-[node name="BtnCallMarch" type="Button" parent="PanelWindow/MainVBox/TopBar"]
+[node name="BtnCallMarch" type="Button" parent="PanelWindow/MainVBox/TopBar" unique_id=960205858]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(150, 26)
@@ -170,11 +153,11 @@ theme_override_colors/font_color = Color(0.95, 1, 0.96, 1)
 theme_override_fonts/font = ExtResource("3_font_semi")
 theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_call_btn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_call_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_call_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_call_btn")
 text = "📞 โทรเล่าให้พี่มาร์ชฟัง"
 
-[node name="BtnClosePanel" type="Button" parent="PanelWindow/MainVBox/TopBar"]
+[node name="BtnClosePanel" type="Button" parent="PanelWindow/MainVBox/TopBar" unique_id=259469485]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(88, 26)
 layout_mode = 2
@@ -184,50 +167,50 @@ theme_override_colors/font_color = Color(0.94, 0.96, 1, 1)
 theme_override_fonts/font = ExtResource("3_font_semi")
 theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_close_btn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_close_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_close_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_close_btn")
 text = "✕ ปิด [Tab]"
 
-[node name="SplitBody" type="HBoxContainer" parent="PanelWindow/MainVBox"]
+[node name="SplitBody" type="HBoxContainer" parent="PanelWindow/MainVBox" unique_id=452722902]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 12
 
-[node name="LeftListPanel" type="PanelContainer" parent="PanelWindow/MainVBox/SplitBody"]
+[node name="LeftListPanel" type="PanelContainer" parent="PanelWindow/MainVBox/SplitBody" unique_id=210794792]
 custom_minimum_size = Vector2(250, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_pane_bg")
 
-[node name="ListScroll" type="ScrollContainer" parent="PanelWindow/MainVBox/SplitBody/LeftListPanel"]
+[node name="ListScroll" type="ScrollContainer" parent="PanelWindow/MainVBox/SplitBody/LeftListPanel" unique_id=1516540858]
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="ItemListVBox" type="VBoxContainer" parent="PanelWindow/MainVBox/SplitBody/LeftListPanel/ListScroll"]
+[node name="ItemListVBox" type="VBoxContainer" parent="PanelWindow/MainVBox/SplitBody/LeftListPanel/ListScroll" unique_id=2073616014]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="RightDetailPanel" type="PanelContainer" parent="PanelWindow/MainVBox/SplitBody"]
+[node name="RightDetailPanel" type="PanelContainer" parent="PanelWindow/MainVBox/SplitBody" unique_id=1068721394]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_pane_bg")
 
-[node name="DetailVBox" type="VBoxContainer" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel"]
+[node name="DetailVBox" type="VBoxContainer" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel" unique_id=1422913114]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="DetailHeader" type="HBoxContainer" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox"]
+[node name="DetailHeader" type="HBoxContainer" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox" unique_id=883699761]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="IconFrame" type="PanelContainer" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox/DetailHeader"]
+[node name="IconFrame" type="PanelContainer" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox/DetailHeader" unique_id=16399324]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBoxFlat_icon_box")
 
-[node name="SelectedIconRect" type="TextureRect" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox/DetailHeader/IconFrame"]
+[node name="SelectedIconRect" type="TextureRect" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox/DetailHeader/IconFrame" unique_id=1534717048]
 unique_name_in_owner = true
 texture_filter = 1
 custom_minimum_size = Vector2(56, 56)
@@ -235,21 +218,21 @@ layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TitleMetaVBox" type="VBoxContainer" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox/DetailHeader"]
+[node name="TitleMetaVBox" type="VBoxContainer" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox/DetailHeader" unique_id=1928397480]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_constants/separation = 3
 
-[node name="SelectedCategoryLabel" type="Label" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox/DetailHeader/TitleMetaVBox"]
+[node name="SelectedCategoryLabel" type="Label" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox/DetailHeader/TitleMetaVBox" unique_id=49379002]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.84, 1, 1)
+theme_override_colors/font_color = Color(0.81712455, 0.8230259, 0.56067336, 1)
 theme_override_fonts/font = ExtResource("3_font_semi")
 theme_override_font_sizes/font_size = 11
 text = "หมวดหมู่"
 
-[node name="SelectedTitleLabel" type="Label" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox/DetailHeader/TitleMetaVBox"]
+[node name="SelectedTitleLabel" type="Label" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox/DetailHeader/TitleMetaVBox" unique_id=1619365875]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
@@ -259,12 +242,12 @@ theme_override_font_sizes/font_size = 15
 text = "ชื่อไอเทมที่เลือก"
 autowrap_mode = 3
 
-[node name="SelectedAbilityPanel" type="PanelContainer" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox"]
+[node name="SelectedAbilityPanel" type="PanelContainer" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox" unique_id=17632090]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_ability_panel")
 
-[node name="SelectedAbilityLabel" type="Label" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox/SelectedAbilityPanel"]
+[node name="SelectedAbilityLabel" type="Label" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox/SelectedAbilityPanel" unique_id=209831566]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(380, 0)
 layout_mode = 2
@@ -274,12 +257,12 @@ theme_override_font_sizes/font_size = 11
 text = "การใช้งาน: ..."
 autowrap_mode = 3
 
-[node name="BodyScroll" type="ScrollContainer" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox"]
+[node name="BodyScroll" type="ScrollContainer" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox" unique_id=2042724109]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="SelectedBodyLabel" type="Label" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox/BodyScroll"]
+[node name="SelectedBodyLabel" type="Label" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox/BodyScroll" unique_id=1790017001]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(380, 0)
 layout_mode = 2

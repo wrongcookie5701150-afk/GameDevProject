@@ -505,6 +505,8 @@ func _apply_modern_styling() -> void:
 			ab.add_theme_stylebox_override("normal", a_sb)
 
 func _process(_delta: float) -> void:
+	if not visible:
+		return
 	_sync_ranges_if_needed(_internal_mode_scroll, mode_scroll_bar)
 	_sync_ranges_if_needed(_internal_raw_scroll, raw_code_scroll_bar)
 	_sync_ranges_if_needed(_internal_result_scroll, result_scroll_bar)
@@ -602,16 +604,21 @@ func _ensure_scrollbar_styling(scrollbar: VScrollBar) -> void:
 	if not scrollbar:
 		return
 
+	scrollbar.z_as_relative = true
 	scrollbar.z_index = 0
-	scrollbar.move_to_front()
 	scrollbar.mouse_filter = Control.MOUSE_FILTER_STOP
 	scrollbar.visible = true
 
 	scrollbar.anchor_left = 1.0
 	scrollbar.anchor_right = 1.0
-	scrollbar.offset_left = -3.0
-	scrollbar.offset_right = 0.0
-	scrollbar.custom_minimum_size = Vector2(3, 0)
+	scrollbar.anchor_top = 0.0
+	scrollbar.anchor_bottom = 1.0
+	scrollbar.offset_left = -5.0
+	scrollbar.offset_right = -1.0
+	scrollbar.offset_top = 2.0
+	scrollbar.offset_bottom = -2.0
+	scrollbar.scale = Vector2.ONE
+	scrollbar.custom_minimum_size = Vector2(4, 0)
 
 	if not scrollbar.has_theme_stylebox_override("grabber"):
 		var grabber_box: StyleBoxFlat = StyleBoxFlat.new()

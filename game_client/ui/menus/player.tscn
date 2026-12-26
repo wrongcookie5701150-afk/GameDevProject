@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c3orue367ku13"]
 
-[ext_resource type="Script" path="res://scenes/initial/player/Player.gd" id="1_17gy4"]
+[ext_resource type="Script" uid="uid://qm5co3e547if" path="res://scenes/initial/player/Player.gd" id="1_17gy4"]
 [ext_resource type="Texture2D" uid="uid://boj4yl0ybhlbo" path="res://assets/sprite/The Female Adventurer - Free/Idle/Idle_Down.png" id="2_30pgf"]
 [ext_resource type="Texture2D" uid="uid://dub6such4qkap" path="res://assets/sprite/The Female Adventurer - Free/Idle/Idle_Left_Down.png" id="3_elqpw"]
 [ext_resource type="Texture2D" uid="uid://djnobw4y0g7bg" path="res://assets/sprite/The Female Adventurer - Free/Idle/Idle_Right_Down.png" id="4_jh76b"]
@@ -11,7 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://xu68ubll7er0" path="res://assets/sprite/The Female Adventurer - Free/Walk/walk_Up.png" id="9_66n7w"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jyw5n"]
-bg_color = Color(0, 0, 0, 0.18431373)
+bg_color = Color(0, 0, 0, 0.6313726)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qjh2h"]
 atlas = ExtResource("2_30pgf")

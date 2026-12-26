@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0x2fkc1s23mh"
-path="res://.godot/imported/portrait_may_surprised.png-1a3db5773f4bdfd904862026ea03304f.ctex"
+uid="uid://caktwqtorpnnm"
+path="res://.godot/imported/SPACE.png-c6eb9f73ab51eea5df02030f31934d5b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/portraits/portrait_may_surprised.png"
-dest_files=["res://.godot/imported/portrait_may_surprised.png-1a3db5773f4bdfd904862026ea03304f.ctex"]
+source_file="res://assets/keyboard/SPACE.png"
+dest_files=["res://.godot/imported/SPACE.png-c6eb9f73ab51eea5df02030f31934d5b.ctex"]
 
 [params]
 

@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://d0fw6hhlns2ag" path="res://assets/keyboard/Keyboard_WHITE_SPACE_default.png" id="7_3w6fx"]
 [ext_resource type="Texture2D" uid="uid://bsv0mvsrxjccg" path="res://assets/keyboard/Keyboard_WHITE_ESC.png" id="8_cljs3"]
 [ext_resource type="Texture2D" uid="uid://ogbwp2qboig1" path="res://assets/keyboard/Keyboard_WHITE_TAB_default.png" id="9_q4qsr"]
+[ext_resource type="PackedScene" path="res://ui/overlays/time_transition_overlay.tscn" id="10_time_trans"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d37hm"]
 bg_color = Color(0, 0, 0, 0.7411765)
@@ -22,6 +23,48 @@ content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_etqo0"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+expand_margin_left = 4.0
+expand_margin_right = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xvxno"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0, 0, 0, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+expand_margin_left = 4.0
+expand_margin_right = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ew8a4"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.225, 0.225, 0.225, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+expand_margin_left = 4.0
+expand_margin_right = 4.0
+
 [node name="Scene_02_Tutorial" type="Node2D" unique_id=234259875]
 script = ExtResource("1_tutorial_script")
 
@@ -29,6 +72,7 @@ script = ExtResource("1_tutorial_script")
 position = Vector2(0, -2)
 
 [node name="TutorialUI" type="CanvasLayer" parent="." unique_id=26857388]
+visible = false
 
 [node name="TaskObjective" type="Panel" parent="TutorialUI" unique_id=113646201]
 anchors_preset = 8
@@ -168,9 +212,16 @@ offset_right = 108.0
 offset_bottom = 31.0
 texture = ExtResource("9_q4qsr")
 
-[node name="Button" type="Button" parent="TutorialUI" unique_id=1338168581]
-offset_left = 790.0
-offset_top = 156.0
-offset_right = 813.0
-offset_bottom = 183.0
+[node name="Exit" type="Button" parent="TutorialUI" unique_id=1338168581]
+offset_left = 781.0
+offset_top = 154.0
+offset_right = 811.0
+offset_bottom = 191.0
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_etqo0")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_xvxno")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ew8a4")
 text = "[x]"
+
+[node name="PresentTimeTransition" parent="." instance=ExtResource("10_time_trans")]
+visible = false

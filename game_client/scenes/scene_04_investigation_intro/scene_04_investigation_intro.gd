@@ -8,7 +8,6 @@ extends BaseWorldScene
 ##   if Wi-Fi is still connected (if player never turns it off, May mentions forgetting it in dialogue).
 ## - Picking up TaoDam explains Isolation once via ItemPickupShowcase and routes directly to Scene_06.
 
-const LEGACY_SCENE_05_PATH: String = "res://scenes/scene_05_taodam_desktop/Scene_05_TaoDam_Desktop.tscn"
 const SCENE_06_PATH: String = "res://scenes/scene_06_taodam_investigation/Scene_06_TaoDam_Investigation.tscn"
 const SCENE_07_PATH: String = "res://scenes/scene_07_recovery/Scene_07_Recovery.tscn"
 const DESKTOP_SCREEN_SCENE: PackedScene = preload("res://ui/os_simulation/desktop_screen.tscn")
@@ -93,9 +92,16 @@ func _ready() -> void:
 		_play_march_opening_phone_call()
 	else:
 		_chat_with_march_completed = true
+		if _get_story_flag("scene06_debrief_pending") and not _get_story_flag("scene06_debrief_played"):
+			_schedule_post_taodam_debrief_dialogue()
 
 
 func _setup_runtime_overlays() -> void:
+	if playground and playground.universal_item_panel:
+		_universal_item_panel = playground.universal_item_panel
+	if playground and playground.item_pickup_showcase:
+		_item_pickup_showcase = playground.item_pickup_showcase
+
 	_overlay_layer = CanvasLayer.new()
 	_overlay_layer.name = "Scene04RuntimeOverlays"
 	_overlay_layer.layer = 24
@@ -105,13 +111,13 @@ func _setup_runtime_overlays() -> void:
 		_may_thought_bubble = MAY_THOUGHT_BUBBLE_SCENE.instantiate() as Control
 		_overlay_layer.add_child(_may_thought_bubble)
 
-	if UNIVERSAL_ITEM_PANEL_SCENE:
+	if not _universal_item_panel and UNIVERSAL_ITEM_PANEL_SCENE:
 		_universal_item_panel = UNIVERSAL_ITEM_PANEL_SCENE.instantiate() as Control
 		_overlay_layer.add_child(_universal_item_panel)
-		if _universal_item_panel.has_method("set_call_march_visible"):
-			_universal_item_panel.call("set_call_march_visible", false)
+	if _universal_item_panel and _universal_item_panel.has_method("set_call_march_visible"):
+		_universal_item_panel.call("set_call_march_visible", false)
 
-	if ITEM_PICKUP_SHOWCASE_SCENE:
+	if not _item_pickup_showcase and ITEM_PICKUP_SHOWCASE_SCENE:
 		_item_pickup_showcase = ITEM_PICKUP_SHOWCASE_SCENE.instantiate() as Control
 		_overlay_layer.add_child(_item_pickup_showcase)
 
@@ -160,8 +166,10 @@ func _toggle_item_panel() -> void:
 
 
 func _show_may_thought(text: String, emotion: String = "confuse") -> void:
-	if _may_thought_bubble and _may_thought_bubble.has_method("show_thought"):
-		_may_thought_bubble.call("show_thought", text, 6.5, emotion)
+	if playground and playground.has_method("show_player_bubble"):
+		playground.call("show_player_bubble", text, 4.8)
+	elif _may_thought_bubble and _may_thought_bubble.has_method("show_thought"):
+		_may_thought_bubble.call("show_thought", text, 5.5, emotion)
 
 
 func _emit_may_idle_thought() -> void:
@@ -177,6 +185,38 @@ func _emit_may_idle_thought() -> void:
 		_show_may_thought("เอ๊ะ! เวลาคอมติดไวรัสแบบนี้ เราควรปิด Wi-Fi ตัดเน็ตคอมหลักไว้ก่อนด้วยนะ เดี๋ยวมัลแวร์ส่งข้อมูลออกข้างนอก!", "shout")
 	else:
 		_show_may_thought("พร้อมแล้ว! เดินไปเปิดโน้ตบุ๊ก 'เต่าดำ' บนโต๊ะเพื่อสืบสวนหลักฐานได้เลย", "smile")
+
+
+func _schedule_post_taodam_debrief_dialogue() -> void:
+	_set_story_flag("scene06_debrief_pending", false)
+	_set_story_flag("scene06_debrief_played", true)
+	var scene_ref: WeakRef = weakref(self)
+	get_tree().create_timer(0.65).timeout.connect(func() -> void:
+		var s := scene_ref.get_ref() as Node
+		if is_instance_valid(s) and s.has_method("_play_post_taodam_debrief_dialogue"):
+			s.call("_play_post_taodam_debrief_dialogue")
+	)
+
+
+func _play_post_taodam_debrief_dialogue() -> void:
+	var lines: Array[Dictionary] = [
+		{
+			"speaker": "เมย์",
+			"character": "may",
+			"emotion": "smile",
+			"text": "พี่มาร์ชคะ! หนูแกะบนเต่าดำครบแล้วค่ะ ไฟล์ส่งมาจากโดเมนปลอม @universcity.example รันมาโครตอน 19:02:10 ฝังตัวชื่อ Office_Update_Helper โหมด FILE_WIPE ค่ะ!"
+		},
+		{
+			"speaker": "พี่มาร์ช",
+			"character": "march",
+			"emotion": "smile",
+			"text": "เก่งมากเมย์! รู้ชื่อทั้ง Task และไฟล์เพย์โหลดชัดเจนแล้ว ทีนี้เดินไปเปิดคอมหลักใน 'Safe Mode' ลบ Scheduled Task ลบไฟล์ใน AppData แล้วค่อยกู้ Backup เวอร์ชันก่อน 19:02 น. ได้เลย!"
+		}
+	]
+	if playground and playground.has_method("play_dialogue_sequence"):
+		playground.play_dialogue_sequence(lines, func() -> void:
+			_show_may_thought("เดินไปเปิดคอมหลักเพื่อเข้า Safe Mode กำจัดมัลแวร์ได้เลย!", "smile")
+		)
 
 
 func _play_march_opening_phone_call() -> void:
@@ -650,7 +690,7 @@ func _enter_taodam_investigation_directly() -> void:
 			"direct_scene06_flow": true
 		})
 
-	var target_scene: String = SCENE_06_PATH if ResourceLoader.exists(SCENE_06_PATH) else LEGACY_SCENE_05_PATH
+	var target_scene: String = SCENE_06_PATH
 	var result: Error = GlobalSettings.change_scene_preloaded(get_tree(), target_scene) if has_node("/root/GlobalSettings") else get_tree().change_scene_to_file(target_scene)
 	if result != OK:
 		push_error("Unable to load TaoDam investigation scene: %s (error %d)" % [target_scene, result])
