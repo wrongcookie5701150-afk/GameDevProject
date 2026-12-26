@@ -54,7 +54,8 @@ func interact() -> void:
 	if candidates.is_empty():
 		return
 
-	var ref_pos: Vector2 = _interaction_area.global_position
+	var shape_node := _interaction_area.get_node_or_null("CollisionShape2D") as Node2D
+	var ref_pos: Vector2 = shape_node.global_position if shape_node else _interaction_area.global_position
 	var best_target: Node = candidates[0]
 	var best_dist_sq: float = INF
 	for c: Node in candidates:

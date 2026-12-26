@@ -98,10 +98,10 @@ script = ExtResource("1_script")
 [node name="WindowPanel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 108.0
-offset_top = 128.0
-offset_right = 628.0
-offset_bottom = 424.0
+offset_left = 156.0
+offset_top = 122.0
+offset_right = 720.0
+offset_bottom = 426.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_win")
 
 [node name="OuterVBox" type="VBoxContainer" parent="WindowPanel"]
@@ -181,8 +181,8 @@ text = "Presentation.pptx"
 [node name="StatusLabel" type="Label" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid/CardPresentation/HBox/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.1, 0.5, 0.26, 1)
-theme_override_fonts/font = ExtResource("3_font_reg")
-theme_override_font_sizes/font_size = 10
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
 text = "สไลด์นำเสนอ (สมบูรณ์)"
 
 [node name="CardNetworkDiagram" type="PanelContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid"]
@@ -216,8 +216,8 @@ text = "Network_Diagram.png"
 [node name="StatusLabel" type="Label" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox/FilesGrid/CardNetworkDiagram/HBox/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.1, 0.5, 0.26, 1)
-theme_override_fonts/font = ExtResource("3_font_reg")
-theme_override_font_sizes/font_size = 10
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 11
 text = "แผนภาพเครือข่าย (สมบูรณ์)"
 
 [node name="MissingReportBox" type="PanelContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox"]
@@ -229,8 +229,8 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_warn_box")
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.32, 0.2, 0.04, 1)
-theme_override_fonts/font = ExtResource("3_font_reg")
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("2_font_bold")
+theme_override_font_sizes/font_size = 12
 text = "กู้ไฟล์สไลด์และแผนภาพของเมษากลับมาครบแล้ว ส่วนไฟล์ Report_Final.docx ที่ติดไวรัสถูกลบออกไปแล้ว!
 เมย์ต้องเปิดแอป 'MS Word' เพื่อทำรายงานสรุปแผนผังรับมือเหตุการณ์ใหม่ตั้งแต่แรก"
 vertical_alignment = 1

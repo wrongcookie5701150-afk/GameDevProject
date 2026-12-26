@@ -56,6 +56,14 @@ func show_item(
 	if item_icon_rect:
 		item_icon_rect.texture = _resolve_icon_texture(item_id, icon_path)
 
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_sfx"):
+		var id_low: String = item_id.to_lower()
+		if id_low.begins_with("note_") or id_low in ["march_card", "field_manual", "board_checklist", "room_note"]:
+			gs.call("play_sfx", "paper_rustle", 0.05, 4.5)
+		else:
+			gs.call("play_sfx", "notify_info", 0.04, 1.0)
+
 	visible = true
 
 func close_showcase() -> void:
@@ -67,6 +75,9 @@ func close_showcase() -> void:
 	showcase_closed.emit(closed_id)
 
 func _on_confirm_pressed() -> void:
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_ui_click"):
+		gs.call("play_ui_click")
 	close_showcase()
 
 func _input(event: InputEvent) -> void:

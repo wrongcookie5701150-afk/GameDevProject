@@ -74,6 +74,8 @@ var _active_emphasis_tween: Tween = null
 var _emphasized_node: Control = null
 
 func _ready() -> void:
+	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_bgm"):
+		GlobalSettings.play_bgm("investigation", -0.5, 0.85)
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv and inv.has_method("hide_inventory"):
 		inv.hide_inventory()

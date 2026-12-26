@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 			_footstep_toggle = not _footstep_toggle
 			var gs = get_node_or_null("/root/GlobalSettings")
 			if gs and gs.has_method("play_sfx"):
-				gs.call("play_sfx", "footstep_1" if _footstep_toggle else "footstep_2", 0.08, -6.0)
+				gs.call("play_sfx", "footstep_1" if _footstep_toggle else "footstep_2", 0.08, 2.5)
 	else:
 		_footstep_timer = 0.05
 

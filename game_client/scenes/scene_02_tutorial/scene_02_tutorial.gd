@@ -302,7 +302,8 @@ func _pick_nearest_nearby_object() -> InteractObject:
 	var ref_pos: Vector2 = player_node.global_position
 	var ia := player_node.get_node_or_null("InteractionArea") as Node2D
 	if ia:
-		ref_pos = ia.global_position
+		var cs := ia.get_node_or_null("CollisionShape2D") as Node2D
+		ref_pos = cs.global_position if cs else ia.global_position
 	var best: InteractObject = alive[0]
 	var best_d: float = ref_pos.distance_squared_to(best.global_position)
 	for i in range(1, alive.size()):
@@ -353,6 +354,7 @@ func _on_interactable_requested(interact_object: InteractObject) -> void:
 			_set_story_flag("flashback_pc_visited", true)
 			save_playground_state()
 			_enter_pc_scene()
+			return
 
 		"note_board":
 			open_note_board()
@@ -416,6 +418,8 @@ func _on_call_march_requested() -> void:
 
 
 func _has_march_card() -> bool:
+	if not is_inside_tree():
+		return false
 	var inv := get_node_or_null("/root/InventoryManager")
 	if not inv or not inv.has_method("has_panel_item"):
 		return false
@@ -577,6 +581,8 @@ func _commit_transition_to_scene_04() -> void:
 
 
 func _get_story_state() -> Object:
+	if not is_inside_tree():
+		return null
 	var inv := get_node_or_null("/root/InventoryManager")
 	if inv and "playground_state" in inv and inv.playground_state:
 		return inv.playground_state

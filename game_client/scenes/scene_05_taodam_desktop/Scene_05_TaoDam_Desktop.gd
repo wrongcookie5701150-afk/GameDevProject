@@ -69,6 +69,8 @@ func _ready() -> void:
 	if has_node("/root/GlobalSettings"):
 		GlobalSettings.preload_scene_async(SCENE_06_INVESTIGATION_PATH)
 		GlobalSettings.preload_scene_async(SCENE_04_BEDROOM_PATH)
+		if GlobalSettings.has_method("play_bgm"):
+			GlobalSettings.play_bgm("investigation", -0.5, 0.85)
 
 func _unhandled_input(event: InputEvent) -> void:
 	var focused: Control = get_viewport().gui_get_focus_owner()

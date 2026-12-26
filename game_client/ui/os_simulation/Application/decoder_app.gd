@@ -602,7 +602,8 @@ func _ensure_scrollbar_styling(scrollbar: VScrollBar) -> void:
 	if not scrollbar:
 		return
 
-	scrollbar.z_index = 2
+	scrollbar.z_index = 0
+	scrollbar.move_to_front()
 	scrollbar.mouse_filter = Control.MOUSE_FILTER_STOP
 	scrollbar.visible = true
 

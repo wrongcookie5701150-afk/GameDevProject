@@ -54,7 +54,7 @@ var _idle_timer: float = 0.0
 
 func _ready() -> void:
 	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_bgm"):
-		GlobalSettings.play_bgm("tense_cyber", -1.0, 0.85)
+		GlobalSettings.play_bgm("investigation", -0.5, 0.85)
 	_phase7a_started_msec = Time.get_ticks_msec()
 	TelemetryManager.start_task_timer("T12")
 
@@ -288,7 +288,7 @@ func _open_task_scheduler_app() -> void:
 	if warning_toast:
 		warning_toast.hide()
 	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
-		may_thought_bubble.call("hide_thought", true)
+		may_thought_bubble.call("hide_thought")
 	if quarantine_app:
 		quarantine_app.hide()
 	if recovered_folder_win:
@@ -304,7 +304,7 @@ func _open_quarantine_app() -> void:
 	if warning_toast:
 		warning_toast.hide()
 	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
-		may_thought_bubble.call("hide_thought", true)
+		may_thought_bubble.call("hide_thought")
 	if task_scheduler_app:
 		task_scheduler_app.hide()
 	if recovered_folder_win:
@@ -424,7 +424,7 @@ func _open_gg_disk_backup_puzzle() -> void:
 	if warning_toast:
 		warning_toast.hide()
 	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
-		may_thought_bubble.call("hide_thought", true)
+		may_thought_bubble.call("hide_thought")
 	if task_scheduler_app:
 		task_scheduler_app.hide()
 	if quarantine_app:
@@ -456,7 +456,7 @@ func _on_backup_recovered() -> void:
 func _open_recovered_folder() -> void:
 	_recovered_folder_inspected = true
 	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
-		may_thought_bubble.call("hide_thought", true)
+		may_thought_bubble.call("hide_thought")
 	if task_scheduler_app:
 		task_scheduler_app.hide()
 	if quarantine_app:
@@ -488,7 +488,7 @@ func _open_ms_word_posttest() -> void:
 	if not _backup_completed or _word_completed:
 		return
 	if may_thought_bubble and may_thought_bubble.has_method("hide_thought"):
-		may_thought_bubble.call("hide_thought", true)
+		may_thought_bubble.call("hide_thought")
 	if recovered_folder_win:
 		recovered_folder_win.hide()
 	if task_scheduler_app:

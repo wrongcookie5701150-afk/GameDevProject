@@ -56,6 +56,9 @@ func is_malicious_task_removed() -> bool:
 	return _malicious_removed
 
 func select_task(task_id: String) -> void:
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_ui_click") and _selected_task_id != task_id:
+		gs.call("play_ui_click")
 	_selected_task_id = task_id
 	_refresh_rows_and_detail()
 
@@ -70,11 +73,11 @@ func _refresh_rows_and_detail() -> void:
 			row_malicious_task.text = "✓ [ลบออกแล้ว] Office_Update_Helper   |   Removed from Task Scheduler"
 			row_malicious_task.disabled = true
 		elif _malicious_disabled:
-			row_malicious_task.text = "⏸ [Disabled] Office_Update_Helper   |   OnIdle / AtLogon   |   %APPDATA%\\Microsoft\\Office_Update_Helper.dat --mode=FILE_WIPE"
+			row_malicious_task.text = "⏸ [Disabled] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
 		elif _in_safe_mode:
-			row_malicious_task.text = "⚠ [Ready - Safe Mode] Office_Update_Helper   |   OnIdle / AtLogon   |   %APPDATA%\\Microsoft\\Office_Update_Helper.dat --mode=FILE_WIPE"
+			row_malicious_task.text = "⚠ [Safe Mode] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
 		else:
-			row_malicious_task.text = "⚠ [Running] Office_Update_Helper   |   OnIdle / AtLogon   |   %APPDATA%\\Microsoft\\Office_Update_Helper.dat --mode=FILE_WIPE"
+			row_malicious_task.text = "⚠ [Running] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
 
 	if not selected_task_detail_label:
 		return
