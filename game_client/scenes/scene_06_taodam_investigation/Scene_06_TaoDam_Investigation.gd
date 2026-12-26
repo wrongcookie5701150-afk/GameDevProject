@@ -1,41 +1,45 @@
 extends Control
 
-## Scene 6 — TaoDam Active Non-Linear Forensic Case Board (Act 3B / Issues #32 & #35).
-## - Non-linear 3-question Case Board (Q1 Hash, Q2 Timeline & Phishing, Q3 Macro & Decoded Payload).
-## - 1-click comprehension confirmation via EvidenceDeductionModal (Q2A, Q2B, Q3A).
-## - Zero idle auto-hints / zero auto-blinking icons; On-Demand 3-Tier Hints via PhonePanelTaoDam.
-## - T12 Persistence Cleanup moved to Scene 7A (hands-on Safe Mode).
+## Scene 6 — TaoDam Dark-Theme Forensic Case Board (v2.1 Quiet Investigation Overhaul):
+## - Preserves notebook_screen.tscn strictly intact per AGENTS.md guardrail #1.
+## - Separates Talking Phases (%StoryDialogueBox opening & 3/3 summary phone call) from Quiet Investigation
+##   (legacy right-side PhonePanel stays hidden so there is zero chat clutter while analyzing evidence).
+## - [Tab] opens/closes %UniversalItemPanel (Forensic Field Manual & collected items) anytime!
+## - Hints come from May's own reasoning via %MayThoughtBubble (either after ~24s quiet idle or via taskbar "💡 นึกเบาะแส").
+## - Free "Exit" on taskbar lets the player step back to Scene 4 bedroom and return anytime with state preserved.
 
 const SCENE_07_RECOVERY_PATH: String = "res://scenes/scene_07_recovery/Scene_07_Recovery.tscn"
 const SCENE_04_BEDROOM_PATH: String = "res://scenes/world_scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn"
 const EXPECTED_REPORT_MD5: String = "7d4a2b6e1f0c3a8e9d5b7a1c4e2f6a8b"
 const SettingsAppClass = preload("res://ui/os_simulation/Application/taodam_settings_app.gd")
 
+const IDLE_BUBBLE_SEC: float = 24.0
+
 const HINT_TIERS: Dictionary = {
 	"Q1": [
-		"คำใบ้ Q1 (ระดับ 1 - แนวคิด): ก่อนเชื่อถือไฟล์หลักฐาน ต้องพิสูจน์ว่าค่าลายนิ้วมือดิจิทัล (MD5 Hash) ของไฟล์ตรงกับบัญชีคุมหลักฐานต้นฉบับ",
-		"คำใบ้ Q1 (ระดับ 2 - แหล่งข้อมูล): เปิดอ่านค่า MD5 ต้นฉบับในไฟล์ Evidence_Manifest.txt แล้วดูรูปแบบคำสั่งตรวจ Hash ใน 'คู่มือภาคสนาม' แท็บ Items",
-		"คำใบ้ Q1 (ระดับ 3 - วิธีทำ): เปิดแอป CMD แล้วพิมพ์คำสั่ง certutil -hashfile Report_Final.docx MD5"
+		"ก่อนเชื่อถือไฟล์หลักฐาน ต้องพิสูจน์ว่าค่า MD5 Hash ของไฟล์ตรงกับบัญชีคุมหลักฐานต้นฉบับนะ...",
+		"ลองดูค่า MD5 ต้นฉบับในไฟล์ Evidence_Manifest.txt แล้วเปิดกระเป๋า [Tab] ดูรูปแบบคำสั่งตรวจ Hash ใน 'คู่มือภาคสนาม'",
+		"เปิดแอป CMD แล้วพิมพ์คำสั่ง certutil -hashfile Report_Final.docx MD5 ดูเลย!"
 	],
 	"Q2A": [
-		"คำใบ้ Q2A (ระดับ 1 - แนวคิด): เวลาที่มัลแวร์เริ่มทำงาน คือวินาทีที่ผู้ใช้เปิดรันเอกสารต้องสงสัย ไม่ใช่ตอนดาวน์โหลดหรือตอนไฟล์ถูกทำลายปลายทาง",
-		"คำใบ้ Q2A (ระดับ 2 - แหล่งข้อมูล): เปิดแอป Inspector เข้าโฟลเดอร์ Logs -> Windows_Event_Log.txt แล้วมองหาเหตุการณ์เริ่มโปรเซสโปรแกรมเอกสาร",
-		"คำใบ้ Q2A (ระดับ 3 - วิธีทำ): ใน Windows_Event_Log.txt คลิกบรรทัดเวลา 19:02:10 (WINWORD.EXE \"Report_Final.docx\") แล้วกด 'ปักหมุดเบาะแส'"
+		"เวลาที่มัลแวร์เริ่มทำงาน คือวินาทีที่เราเผลอเปิดรันเอกสารต้องสงสัย ไม่ใช่ตอนดาวน์โหลดนะ...",
+		"ลองเปิดแอป Inspector เข้าโฟลเดอร์ Logs -> Windows_Event_Log.txt แล้วหาเวลาเริ่มโปรเซสโปรแกรมเอกสาร",
+		"ใน Windows_Event_Log.txt คลิกบรรทัดเวลา 19:02:10 (WINWORD.EXE \"Report_Final.docx\") แล้วกด 'ปักหมุดเบาะแส' เลย!"
 	],
 	"Q2B": [
-		"คำใบ้ Q2B (ระดับ 1 - แนวคิด): ผู้โจมตีมักจดโดเมนอีเมลสะกดคล้ายของจริงให้หลอกตา (Typosquatting) ลองเทียบตัวสะกดบัญชีผู้ส่งทีละตัวอักษร",
-		"คำใบ้ Q2B (ระดับ 2 - แหล่งข้อมูล): เปิดแอป Inspector เข้าโฟลเดอร์ Logs -> Drive_Activity.log (เทียบตัวอย่าง Typosquatting ได้ในคู่มือภาคสนาม แท็บ Items)",
-		"คำใบ้ Q2B (ระดับ 3 - วิธีทำ): ใน Drive_Activity.log คลิกบรรทัด 18:58 ที่ส่งจาก mesasohot.sukj@universcity.example แล้วกด 'ปักหมุดเบาะแส'"
+		"คนร้ายมักจดโดเมนอีเมลสะกดคล้ายของจริงหลอกตา (Typosquatting) ลองเทียบตัวสะกดอีเมลผู้ส่งทีละตัวดูสิ...",
+		"เปิดแอป Inspector เข้าโฟลเดอร์ Logs -> Drive_Activity.log เพื่อเทียบตัวสะกดอีเมลคนที่แชร์ไฟล์มา",
+		"ใน Drive_Activity.log คลิกบรรทัด 18:58 ที่ส่งจาก mesasohot.sukj@universcity.example แล้วกด 'ปักหมุดเบาะแส' เลย!"
 	],
 	"Q3A": [
-		"คำใบ้ Q3A (ระดับ 1 - แนวคิด): เอกสาร .docx มาตรฐานเก็บเฉพาะ XML หากมีโค้ดแฝงทำงานอัตโนมัติ มักมีไฟล์ไบนารีของโปรเจกต์มาโครซ่อนอยู่ในโครงสร้างแพ็กเกจ",
-		"คำใบ้ Q3A (ระดับ 2 - แหล่งข้อมูล): เปิดแอป Inspector เข้าโฟลเดอร์ Documents -> Report_Final.docx แล้วตรวจดูรายชื่อไฟล์ใต้หัวข้อ [PACKAGE CONTENTS]",
-		"คำใบ้ Q3A (ระดับ 3 - วิธีทำ): ใน Report_Final.docx คลิกบรรทัด word/vbaProject.bin แล้วกด 'ปักหมุดเบาะแส'"
+		"เอกสาร .docx ปกติมีแค่ XML ถ้ามีโค้ดแฝงรันอัตโนมัติ ต้องมีไฟล์ไบนารีของมาโครซ่อนอยู่ในแพ็กเกจแน่ๆ...",
+		"เปิดแอป Inspector เข้าโฟลเดอร์ Documents -> Report_Final.docx แล้วดูรายชื่อไฟล์ใต้หัวข้อ [PACKAGE CONTENTS]",
+		"ใน Report_Final.docx คลิกบรรทัด word/vbaProject.bin แล้วกด 'ปักหมุดเบาะแส' เลย!"
 	],
 	"Q3B": [
-		"คำใบ้ Q3B (ระดับ 1 - แนวคิด): สคริปต์มาโครมักอำพรางชื่อไฟล์เพย์โหลดและโหมดทำลายไว้ด้วยรหัส Base64 หรือ Hex ซ้อนกัน 2 ชั้น",
-		"คำใบ้ Q3B (ระดับ 2 - แหล่งข้อมูล): ดูค่า rawTarget และ rawMode ในไฟล์ Documents/vba_extracted_macro.vba (หรือ Malware_Artifacts/Office_Update_Helper.dat) แล้วเปิดแอป Decoder",
-		"คำใบ้ Q3B (ระดับ 3 - วิธีทำ): ในแอป Decoder นำ T2ZmaWNlX1VwZGF0ZV9IZWxwZXI= ถอดด้วย Base64 (ได้ Office_Update_Helper) และนำ 526B6c4D5256395853564246 ถอดด้วย Hex กด '↑ Use Output' แล้วถอด Base64 ซ้ำ (ได้ FILE_WIPE)"
+		"สคริปต์มาโครมักพรางชื่อเพย์โหลดและโหมดทำลายด้วยรหัส Base64 หรือ Hex ซ้อนกัน...",
+		"ลองดูค่า rawTarget กับ rawMode ใน Documents/vba_extracted_macro.vba แล้วนำมาใส่ในแอป Decoder ดูนะ",
+		"ในแอป Decoder ถอด T2ZmaWNlX1VwZGF0ZV9IZWxwZXI= ด้วย Base64 และถอด 526B6c4D5256395853564246 ด้วย Hex -> ↑ Use Output -> Base64!"
 	]
 }
 
@@ -44,6 +48,9 @@ const HINT_TIERS: Dictionary = {
 @onready var deduction_modal: Control = %EvidenceDeductionModal
 @onready var phone_panel: PhonePanelTaoDam = %PhonePanel
 @onready var terminal_app: TerminalApp = get_node_or_null("CanvasLayer/Terminal") as TerminalApp
+@onready var may_thought_bubble: Control = %MayThoughtBubble
+@onready var universal_item_panel: Control = %UniversalItemPanel
+@onready var story_dialogue_box: PanelContainer = %StoryDialogueBox
 
 # Telemetry Puzzle Nodes (headless telemetry dispatchers for T06..T11)
 @onready var hash_puzzle: BaseDecoderPuzzle = $CanvasLayer/Puzzle_Hash_Verify
@@ -78,8 +85,10 @@ var _q3_reported: bool = false
 var _chain_of_custody_reminded: bool = false
 var _case_board_completed_sent: bool = false
 var _focused_question_hint: String = ""
-var _pending_flagged_line: Dictionary = {} # topic_id -> {file_key, line_index, line_text}
-var _local_hint_tiers: Dictionary = {} # topic_id -> int (1..3)
+var _pending_flagged_line: Dictionary = {}
+var _local_hint_tiers: Dictionary = {}
+var _idle_timer: float = 0.0
+
 
 func _ready() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -93,6 +102,11 @@ func _ready() -> void:
 	_hide_puzzles()
 	if completion_panel:
 		completion_panel.hide()
+	if phone_panel:
+		phone_panel.hide()
+	if universal_item_panel and universal_item_panel.has_method("set_call_march_visible"):
+		universal_item_panel.call("set_call_march_visible", false)
+
 	if deduction_modal:
 		deduction_modal.hide()
 		if deduction_modal.has_signal("deduction_confirmed") and not deduction_modal.is_connected("deduction_confirmed", _on_deduction_confirmed):
@@ -106,18 +120,11 @@ func _ready() -> void:
 	if old_task:
 		old_task.queue_free()
 
-	if phone_panel:
-		phone_panel.set_tasks(phone_panel.get_default_case_tasks())
-		phone_panel.open_phone("chat")
-		phone_panel.move_to_front()
-		if phone_panel.has_signal("hint_requested") and not phone_panel.hint_requested.is_connected(_on_hint_requested):
-			phone_panel.hint_requested.connect(_on_hint_requested)
-
 	_setup_isolated_notebook_state()
 	_hide_unnecessary_personal_apps()
 	_connect_app_icons()
 	_setup_layer_hierarchy()
-	_setup_exit_anytime_button()
+	_setup_taskbar_utility_buttons()
 
 	hash_puzzle.puzzle_resolved.connect(_on_hash_puzzle_resolved)
 	event_log_puzzle.puzzle_resolved.connect(_on_event_log_puzzle_resolved)
@@ -131,22 +138,73 @@ func _ready() -> void:
 	_restore_investigation_state()
 	_refresh_case_board()
 
-	# Open EV-01 Explorer on the left below Case Board
+	# Open EV-01 Explorer cleanly below Case Board
 	_open_taodam_window(ev_folder_app, "EV-01 (E:)", preload("res://assets/Icon32x32/folder_search.png"), true)
+
+	if not _case_board_completed_sent and not _get_story_flag("scene06_intro_dialogue_done"):
+		_set_story_flag("scene06_intro_dialogue_done", true)
+		_play_opening_monologue()
+
+
+func _process(delta: float) -> void:
+	if _case_board_completed_sent:
+		return
+	if (story_dialogue_box and story_dialogue_box.visible) or (universal_item_panel and universal_item_panel.visible) or (deduction_modal and deduction_modal.visible):
+		_idle_timer = 0.0
+		return
+	_idle_timer += delta
+	if _idle_timer >= IDLE_BUBBLE_SEC:
+		_idle_timer = 0.0
+		_show_gentle_idle_thought()
+
+
+func _input(event: InputEvent) -> void:
+	if (event is InputEventMouseButton and event.pressed) or (event is InputEventKey and event.pressed):
+		_idle_timer = 0.0
+
+
+func _play_opening_monologue() -> void:
+	if not story_dialogue_box or not story_dialogue_box.has_method("play_sequence"):
+		return
+	story_dialogue_box.call("play_sequence", [
+		{
+			"speaker": "เมย์",
+			"character": "may",
+			"emotion": "normal",
+			"text": "เปิดเครื่อง 'เต่าดำ' ในโหมด Isolated พร้อมแฟลชไดรฟ์ EV-01 แล้ว! บน Case Board ด้านบนมี 3 คำถามหลักที่เราต้องพิสูจน์ให้ครบ"
+		},
+		{
+			"speaker": "เมย์",
+			"character": "may",
+			"emotion": "smile",
+			"text": "จะเริ่มตรวจหัวข้อไหนก่อนก็ได้ ถ้าอยากดูคำสั่งตรวจ Hash หรือวิธีดูโดเมนปลอม กด [Tab] เปิดกระเป๋าดู 'คู่มือภาคสนาม' ได้ตลอดเลย!"
+		}
+	])
+
+
+func _show_may_thought(text: String, emotion: String = "confuse") -> void:
+	if may_thought_bubble and may_thought_bubble.has_method("show_thought"):
+		may_thought_bubble.call("show_thought", text, 7.0, emotion)
+
+
+func _show_gentle_idle_thought() -> void:
+	var topic_id: String = _detect_target_hint_topic()
+	if topic_id.is_empty():
+		return
+	var tiers: Array = HINT_TIERS.get(topic_id, [])
+	if not tiers.is_empty():
+		_show_may_thought(str(tiers[0]), "confuse")
+
 
 func _disable_puzzle_auto_highlights() -> void:
 	for pz in [hash_puzzle, event_log_puzzle, drive_history_puzzle, macro_puzzle, decoder_puzzle]:
 		if pz and "idle_highlight_seconds" in pz:
 			pz.idle_highlight_seconds = 0.0
 
+
 func _unhandled_input(event: InputEvent) -> void:
 	var focused: Control = get_viewport().gui_get_focus_owner()
 	if focused and (focused is LineEdit or focused is TextEdit):
-		return
-
-	if event.is_action_pressed("toggle_panel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB):
-		_toggle_phone("")
-		get_viewport().set_input_as_handled()
 		return
 
 	if event.is_action_pressed("Exit") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Q):
@@ -154,37 +212,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			deduction_modal.call("cancel_modal")
 			get_viewport().set_input_as_handled()
 			return
-		if phone_panel and phone_panel.visible:
-			phone_panel.close_phone()
+		if universal_item_panel and universal_item_panel.visible and universal_item_panel.has_method("close_panel"):
+			universal_item_panel.call("close_panel")
 			get_viewport().set_input_as_handled()
 			return
 		_hide_puzzles()
 		get_viewport().set_input_as_handled()
 		return
 
-	if event.is_action_pressed("Chat") or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_P or event.keycode == KEY_C)):
-		_toggle_phone("chat")
-		get_viewport().set_input_as_handled()
-		return
-
-	if event.is_action_pressed("Task") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T):
-		_toggle_phone("task")
-		get_viewport().set_input_as_handled()
-		return
-
-func _toggle_phone(target_mode: String = "") -> void:
-	if not phone_panel:
-		return
-	if target_mode.is_empty():
-		if phone_panel.visible:
-			phone_panel.close_phone()
-		else:
-			phone_panel.open_phone("chat")
-	else:
-		phone_panel.toggle_phone(target_mode)
-	if phone_panel.visible:
-		phone_panel.z_as_relative = false
-		phone_panel.z_index = 310
 
 func _on_case_board_card_selected(question_id: String) -> void:
 	_focused_question_hint = question_id.to_upper()
@@ -204,11 +239,11 @@ func _on_case_board_card_selected(question_id: String) -> void:
 			else:
 				_open_taodam_window(decoder_app, "Decoder", preload("res://assets/Icon32x32/tools.png"), true)
 
+
 # ---------------------------------------------------------------------------
-# On-Demand 3-Tier Hints (Zero Auto-Hint / Zero Auto-Blinking)
+# On-Demand 3-Tier Hints via May's Thought Bubble (Logs hint_tier_reached)
 # ---------------------------------------------------------------------------
 func _detect_target_hint_topic() -> String:
-	# Respect player's current tool / selected Case Board card if that topic is still unsolved
 	if terminal_app and terminal_app.visible and not _hash_verified:
 		return "Q1"
 	if decoder_app and decoder_app.visible and not _decoding_complete:
@@ -246,12 +281,11 @@ func _detect_target_hint_topic() -> String:
 		return "Q3B"
 	return ""
 
+
 func _on_hint_requested() -> void:
 	var topic_id: String = _detect_target_hint_topic()
 	if topic_id.is_empty():
-		if phone_panel:
-			phone_panel.open_phone("chat")
-			phone_panel.send_march_hint("เราไขครบทั้ง 3 ประเด็นบน Case Board แล้ว! กดปุ่มกลับห้องนอนไปจัดการเครื่อง PC ได้เลยน้องเมย์")
+		_show_may_thought("เราไขครบทั้ง 3 ประเด็นบน Case Board แล้ว! กดปุ่มกลับห้องนอนไปจัดการเครื่องหลักใน Safe Mode ได้เลย", "smile")
 		return
 
 	var prev_tier: int = int(_local_hint_tiers.get(topic_id, 0))
@@ -267,10 +301,10 @@ func _on_hint_requested() -> void:
 	_apply_hint_tier_to_puzzle(topic_id, next_tier)
 
 	var tiers: Array = HINT_TIERS.get(topic_id, [])
-	if not tiers.is_empty() and phone_panel:
+	if not tiers.is_empty():
 		var msg: String = str(tiers[clampi(next_tier - 1, 0, tiers.size() - 1)])
-		phone_panel.open_phone("chat")
-		phone_panel.send_march_hint(msg)
+		_show_may_thought("💡 [%s ระดับ %d/3] %s" % [topic_id, next_tier, msg], "confuse")
+
 
 func _apply_hint_tier_to_puzzle(topic_id: String, tier: int) -> void:
 	var target_pz: BasePuzzleUI = null
@@ -284,12 +318,14 @@ func _apply_hint_tier_to_puzzle(topic_id: String, tier: int) -> void:
 		target_pz.hint_used = true
 		target_pz.current_hint_tier = maxi(target_pz.current_hint_tier, tier)
 
+
 func _get_recorded_hint_tier(topic_id: String) -> int:
 	var tier: int = int(_local_hint_tiers.get(topic_id, 0))
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv and "playground_state" in inv and inv.playground_state:
 		tier = maxi(tier, int(inv.playground_state.get_hint_tier(topic_id)))
 	return tier
+
 
 # ---------------------------------------------------------------------------
 # Non-Linear Evidence Triggers (Q1, Q2A, Q2B, Q3A, Q3B)
@@ -299,15 +335,18 @@ func _on_terminal_hash_verified(_file_name: String, hash_val: String) -> void:
 		return
 	var clean_hash: String = hash_val.strip_edges().to_lower()
 	if clean_hash == EXPECTED_REPORT_MD5:
-		_apply_hint_tier_to_puzzle("Q1", _get_recorded_hint_tier("Q1")) if _get_recorded_hint_tier("Q1") > 0 else null
+		if _get_recorded_hint_tier("Q1") > 0:
+			_apply_hint_tier_to_puzzle("Q1", _get_recorded_hint_tier("Q1"))
 		if hash_puzzle and not hash_puzzle.is_resolved:
 			hash_puzzle.start_puzzle()
 			hash_puzzle.submit_puzzle(clean_hash)
 		else:
 			_on_hash_puzzle_resolved()
 
+
 func _on_inspector_file_inspected(_file_key: String) -> void:
 	pass
+
 
 func _on_inspector_line_flagged(file_key: String, line_index: int, line_text: String) -> void:
 	if not inspector_app:
@@ -346,6 +385,7 @@ func _on_inspector_line_flagged(file_key: String, line_index: int, line_text: St
 			else:
 				inspector_app.call("show_forensic_status", "ไฟล์ส่วนนี้เป็น XML โครงสร้างเอกสารมาตรฐาน ลองหาไฟล์ไบนารีที่ฝังสคริปต์ทำงานอัตโนมัติ", false)
 
+
 func _open_deduction_or_confirm(topic_id: String, quote_text: String) -> void:
 	if deduction_modal and deduction_modal.has_method("open_for_topic"):
 		deduction_modal.z_as_relative = false
@@ -353,6 +393,7 @@ func _open_deduction_or_confirm(topic_id: String, quote_text: String) -> void:
 		if bool(deduction_modal.call("open_for_topic", topic_id, quote_text)):
 			return
 	_on_deduction_confirmed(topic_id, 0)
+
 
 func _on_deduction_confirmed(topic_id: String, wrong_attempts: int) -> void:
 	var info: Dictionary = _pending_flagged_line.get(topic_id, {})
@@ -415,6 +456,7 @@ func _on_deduction_confirmed(topic_id: String, wrong_attempts: int) -> void:
 			else:
 				_on_macro_puzzle_resolved()
 
+
 func _on_decoder_app_executed(_mode_name: String, _input_text: String, output_text: String) -> void:
 	if _decoding_complete:
 		return
@@ -449,6 +491,7 @@ func _on_decoder_app_executed(_mode_name: String, _input_text: String, output_te
 			decoder_app.call("show_forensic_status", "✓ ถอดรหัสครบทั้ง Office_Update_Helper และโหมด FILE_WIPE แล้ว!", true)
 		_finish_direct_decoding()
 
+
 func _finish_direct_decoding() -> void:
 	if _decoding_complete:
 		return
@@ -460,6 +503,7 @@ func _finish_direct_decoding() -> void:
 	if not _decoding_complete:
 		_on_decoder_puzzle_resolved()
 
+
 # ---------------------------------------------------------------------------
 # Puzzle Resolution Callbacks & Case Board Progress Evaluation
 # ---------------------------------------------------------------------------
@@ -468,24 +512,27 @@ func _on_hash_puzzle_resolved() -> void:
 		return
 	_hash_verified = true
 	_hide_puzzles()
-	if phone_panel:
-		phone_panel.on_q1_hash_solved()
+	_show_may_thought("✓ Q1 ผ่าน! ค่า MD5 ตรงกับ Manifest เป๊ะ หลักฐานในแฟลชไดรฟ์ไม่ถูกดัดแปลงแน่นอน", "smile")
 	_evaluate_case_progress()
+
 
 func _on_event_log_puzzle_resolved() -> void:
 	_event_log_verified = true
 	_hide_puzzles()
 	_evaluate_case_progress()
 
+
 func _on_drive_history_puzzle_resolved() -> void:
 	_drive_history_verified = true
 	_hide_puzzles()
 	_evaluate_case_progress()
 
+
 func _on_macro_puzzle_resolved() -> void:
 	_macro_inspected = true
 	_hide_puzzles()
 	_evaluate_case_progress()
+
 
 func _on_decoder_puzzle_resolved() -> void:
 	_helper_decoded = true
@@ -493,6 +540,7 @@ func _on_decoder_puzzle_resolved() -> void:
 	_decoding_complete = true
 	_hide_puzzles()
 	_evaluate_case_progress()
+
 
 func _refresh_case_board() -> void:
 	if case_board and case_board.has_method("update_case_progress"):
@@ -506,6 +554,7 @@ func _refresh_case_board() -> void:
 			_mode_decoded
 		)
 
+
 func _evaluate_case_progress() -> void:
 	_save_investigation_state()
 	_refresh_case_board()
@@ -516,40 +565,58 @@ func _evaluate_case_progress() -> void:
 
 	if q2_done and not _q2_reported:
 		_q2_reported = true
-		if phone_panel:
-			phone_panel.on_q2_timeline_phishing_solved()
+		_show_may_thought("✓ Q2 ครบแล้ว! อีเมลปลอม @universcity.example แชร์ไฟล์มา แล้วเราเปิดรันตอน 19:02:10 น.", "smile")
 
 	if q3_done and not _q3_reported:
 		_q3_reported = true
-		if phone_panel:
-			phone_panel.on_q3_macro_payload_solved()
+		_show_may_thought("✓ Q3 ครบแล้ว! มาโคร word/vbaProject.bin ฝัง Task ชื่อ Office_Update_Helper โหมด FILE_WIPE!", "smile")
 
 	var inv = get_node_or_null("/root/InventoryManager")
-	if q3_done and inv and inv.has_method("award_knowledge_note") and not inv.has_knowledge_note("note_malware_payload"):
-		inv.award_knowledge_note("note_malware_payload", self)
+	if q3_done and inv and inv.has_method("add_panel_item") and not inv.has_panel_item("note_malware_payload"):
+		inv.call("add_panel_item", "note_malware_payload")
 
-	# Chain-of-Custody reminder if Q2 & Q3 are solved before Q1 (MD5 Hash)
 	if q2_done and q3_done and not q1_done and not _chain_of_custody_reminded:
 		_chain_of_custody_reminded = true
-		if phone_panel:
-			phone_panel.open_phone("chat")
-			phone_panel.on_chain_of_custody_reminder()
+		_show_may_thought("เจอทั้งต้นตอกับเพย์โหลดแล้ว! แต่เหลือ Q1 — ต้องเปิด CMD ตรวจค่า MD5 Hash ยืนยันความสมบูรณ์ของหลักฐานก่อนสรุปคดีนะ", "confuse")
 		return
 
-	# Full 3/3 Case Board Completion -> Breather dialogue + unlock return to PC (Scene 7A)
 	if q1_done and q2_done and q3_done:
 		if inv:
 			inv.investigation_phase = 2
 		if not _case_board_completed_sent:
 			_case_board_completed_sent = true
-			if phone_panel:
-				phone_panel.open_phone("chat")
-				phone_panel.on_case_board_completed_breather()
-		if recovery_button:
-			recovery_button.text = "กลับห้องนอนไปเข้า Safe Mode กู้เครื่อง PC ของเมย์ ➔"
-		if completion_panel:
-			completion_panel.show()
-			completion_panel.move_to_front()
+			_play_case_complete_dialogue_then_show_modal()
+		else:
+			_show_completion_modal()
+
+
+func _play_case_complete_dialogue_then_show_modal() -> void:
+	if story_dialogue_box and story_dialogue_box.has_method("play_sequence"):
+		story_dialogue_box.call("play_sequence", [
+			{
+				"speaker": "เมย์ (โทรอัปเดตพี่มาร์ช)",
+				"character": "may",
+				"emotion": "smile",
+				"text": "พี่มาร์ชคะ! หนูแกะบนเต่าดำครบแล้วค่ะ ไฟล์ส่งมาจากโดเมนปลอม @universcity.example รันมาโครตอน 19:02:10 ฝังตัวชื่อ Office_Update_Helper โหมด FILE_WIPE ค่ะ!"
+			},
+			{
+				"speaker": "พี่มาร์ช (สายโทรศัพท์)",
+				"character": "march",
+				"emotion": "smile",
+				"text": "เก่งมากเมย์! รู้ชื่อทั้ง Task และไฟล์เพย์โหลดชัดเจนแล้ว ทีนี้กลับไปเปิดคอมหลักใน 'Safe Mode' ลบ Scheduled Task ลบไฟล์ใน AppData แล้วค่อยกู้ Backup เวอร์ชันก่อน 19:02 น. ได้เลย!"
+			}
+		], Callable(self, "_show_completion_modal"))
+	else:
+		_show_completion_modal()
+
+
+func _show_completion_modal() -> void:
+	if recovery_button:
+		recovery_button.text = "กลับห้องนอนไปเข้า Safe Mode กู้เครื่อง PC ของเมย์ ➔"
+	if completion_panel:
+		completion_panel.show()
+		completion_panel.move_to_front()
+
 
 func _on_recovery_pressed() -> void:
 	_save_investigation_state()
@@ -559,6 +626,7 @@ func _on_recovery_pressed() -> void:
 	var result: Error = get_tree().change_scene_to_file(SCENE_04_BEDROOM_PATH)
 	if result != OK:
 		push_error("Unable to load Scene 4 bedroom: %s" % result)
+
 
 # ---------------------------------------------------------------------------
 # Notebook Desktop & Window Management (Preserves notebook_screen.tscn intact)
@@ -570,6 +638,7 @@ func _hide_unnecessary_personal_apps() -> void:
 		var btn := notebook_screen.find_child(node_name, true, false) as Control
 		if btn:
 			btn.hide()
+
 
 func _setup_isolated_notebook_state() -> void:
 	if not notebook_screen:
@@ -585,22 +654,23 @@ func _setup_isolated_notebook_state() -> void:
 	var wifi_tray_btn: Button = notebook_screen.find_child("WifiTrayButton", true, false) as Button
 	if wifi_tray_btn:
 		wifi_tray_btn.icon = preload("res://assets/Icon32x32/world_disable.png")
-		wifi_tray_btn.text = "No Net"
+		wifi_tray_btn.text = "Isolated"
 	var wifi_status_lbl: Label = notebook_screen.find_child("WifiStatusLabel", true, false) as Label
 	if wifi_status_lbl:
-		wifi_status_lbl.text = "สถานะ: ตัดการเชื่อมต่อแล้ว (Disconnected)"
+		wifi_status_lbl.text = "สถานะ: Isolated Lab (ตัดขาดเครือข่ายภายนอก)"
 		wifi_status_lbl.add_theme_color_override("font_color", Color(0.95, 0.35, 0.35, 1.0))
 	var ssid_lbl: Label = notebook_screen.find_child("SSIDLabel", true, false) as Label
 	if ssid_lbl:
-		ssid_lbl.text = "เครือข่าย: ไม่ได้เชื่อมต่อ (Disconnected)"
+		ssid_lbl.text = "เครือข่าย: Offline Forensic Environment"
 	var wifi_toggle_btn: Button = notebook_screen.find_child("WifiToggleBtn", true, false) as Button
 	if wifi_toggle_btn:
-		wifi_toggle_btn.text = "ล็อกออฟไลน์แล้ว (ห้ามเปิด Wi-Fi)"
+		wifi_toggle_btn.text = "ล็อกโหมด Isolated ถาวร"
 		wifi_toggle_btn.disabled = true
 		wifi_toggle_btn.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN
 	var wifi_sync_lbl: Label = notebook_screen.find_child("WifiCloudSyncLabel", true, false) as Label
 	if wifi_sync_lbl:
-		wifi_sync_lbl.text = "CloudSync: ปิดการทำงาน (Offline)"
+		wifi_sync_lbl.text = "CloudSync: ปิดการทำงาน (Isolated)"
+
 
 func _hide_puzzles() -> void:
 	for pz in [hash_puzzle, event_log_puzzle, drive_history_puzzle, macro_puzzle, decoder_puzzle]:
@@ -614,10 +684,12 @@ func _hide_puzzles() -> void:
 		if wifi_popup:
 			wifi_popup.hide()
 
+
 func _get_taskbar_tabs() -> HBoxContainer:
 	if not notebook_screen:
 		return null
 	return notebook_screen.find_child("TaskbarTabsContainer", true, false) as HBoxContainer
+
 
 func _open_taodam_window(app_node: Control, title: String, icon_tex: Texture2D = null, force_open: bool = false) -> bool:
 	if not app_node:
@@ -637,6 +709,7 @@ func _open_taodam_window(app_node: Control, title: String, icon_tex: Texture2D =
 	app_node.move_to_front()
 	return true
 
+
 func _on_cmd_pressed() -> void:
 	if not terminal_app:
 		return
@@ -644,20 +717,24 @@ func _on_cmd_pressed() -> void:
 	if opened and terminal_app.has_method("open_terminal"):
 		terminal_app.open_terminal()
 
+
 func _on_inspector_pressed() -> void:
 	if not inspector_app:
 		return
 	_open_taodam_window(inspector_app, "Inspector", preload("res://assets/Icon32x32/eye.png"))
+
 
 func _on_decoder_app_icon_pressed() -> void:
 	if not decoder_app:
 		return
 	_open_taodam_window(decoder_app, "Decoder", preload("res://assets/Icon32x32/tools.png"))
 
+
 func _on_ev_file_icon_pressed() -> void:
 	if not ev_folder_app:
 		return
 	_open_taodam_window(ev_folder_app, "EV-01 (E:)", preload("res://assets/Icon32x32/folder_search.png"))
+
 
 func _on_ev_file_inspect_requested(file_id: String) -> void:
 	if inspector_app:
@@ -665,37 +742,38 @@ func _on_ev_file_inspect_requested(file_id: String) -> void:
 		if inspector_app.has_method("select_file"):
 			inspector_app.select_file(file_id)
 
+
 func _center_app_window(app_node: Control) -> void:
 	if not app_node:
 		return
-	# Positioned cleanly below ForensicCaseBoard (y >= 76) and left of PhonePanel (x = 84..614)
-	var target_size := Vector2(526, 350)
-	var min_size := Vector2(460, 270)
-	var target_pos := Vector2(84, 78)
+	# Spacious layout across 960x540 now that right-side PhonePanel is hidden!
+	var target_size := Vector2(680, 386)
+	var min_size := Vector2(520, 290)
+	var target_pos := Vector2(106, 78)
 	match app_node.name:
 		"InspectorApp":
-			target_size = Vector2(530, 392)
-			min_size = Vector2(470, 295)
-			target_pos = Vector2(82, 76)
+			target_size = Vector2(740, 410)
+			min_size = Vector2(540, 300)
+			target_pos = Vector2(96, 76)
 		"DecoderApp":
-			target_size = Vector2(526, 372)
-			min_size = Vector2(460, 285)
-			target_pos = Vector2(84, 82)
+			target_size = Vector2(690, 392)
+			min_size = Vector2(520, 290)
+			target_pos = Vector2(114, 80)
 		"EvFolder":
-			target_size = Vector2(526, 358)
-			min_size = Vector2(475, 275)
-			target_pos = Vector2(84, 78)
+			target_size = Vector2(640, 368)
+			min_size = Vector2(500, 280)
+			target_pos = Vector2(92, 78)
 		"Terminal":
-			target_size = Vector2(526, 316)
-			min_size = Vector2(430, 230)
-			target_pos = Vector2(86, 92)
+			target_size = Vector2(660, 336)
+			min_size = Vector2(480, 240)
+			target_pos = Vector2(120, 92)
 
 	var vp_size: Vector2 = get_viewport_rect().size
 	if vp_size.x < 400.0 or vp_size.y < 240.0:
 		vp_size = Vector2(960, 540)
 	target_size.x = minf(target_size.x, vp_size.x - 104.0)
 	target_size.y = minf(target_size.y, vp_size.y - 114.0)
-	target_pos.x = clampf(target_pos.x, 80.0, maxf(80.0, vp_size.x - target_size.x - 12.0))
+	target_pos.x = clampf(target_pos.x, 82.0, maxf(82.0, vp_size.x - target_size.x - 16.0))
 	target_pos.y = clampf(target_pos.y, 74.0, maxf(74.0, vp_size.y - 30.0 - target_size.y - 6.0))
 
 	app_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -717,6 +795,7 @@ func _center_app_window(app_node: Control) -> void:
 		box.offset_bottom = target_pos.y + target_size.y
 		box.custom_minimum_size = min_size
 
+
 func _wire_taodam_window_lifecycle(app_node: Control) -> void:
 	if not app_node:
 		return
@@ -731,6 +810,7 @@ func _wire_taodam_window_lifecycle(app_node: Control) -> void:
 			if tabs and has_node("/root/GlobalSettings"):
 				GlobalSettings.remove_taskbar_tab(tabs, app_node)
 		)
+
 
 func _connect_app_icons() -> void:
 	if not notebook_screen:
@@ -877,6 +957,7 @@ func _connect_app_icons() -> void:
 			_leave_taodam_to_bedroom()
 		)
 
+
 func _setup_layer_hierarchy() -> void:
 	if notebook_screen:
 		var taskbar := notebook_screen.find_child("Taskbar", true, false) as Control
@@ -894,17 +975,24 @@ func _setup_layer_hierarchy() -> void:
 	if case_board:
 		case_board.z_as_relative = false
 		case_board.z_index = 18
-	if phone_panel:
-		phone_panel.z_as_relative = false
-		phone_panel.z_index = 310
+	if may_thought_bubble:
+		may_thought_bubble.z_as_relative = false
+		may_thought_bubble.z_index = 330
+	if universal_item_panel:
+		universal_item_panel.z_as_relative = false
+		universal_item_panel.z_index = 340
 	if deduction_modal:
 		deduction_modal.z_as_relative = false
 		deduction_modal.z_index = 345
 	if completion_panel:
 		completion_panel.z_as_relative = false
 		completion_panel.z_index = 350
+	if story_dialogue_box:
+		story_dialogue_box.z_as_relative = false
+		story_dialogue_box.z_index = 365
 
-func _setup_exit_anytime_button() -> void:
+
+func _setup_taskbar_utility_buttons() -> void:
 	if not notebook_screen:
 		return
 	var taskbar_hbox: HBoxContainer = notebook_screen.find_child("TaskbarHBox", true, false) as HBoxContainer
@@ -912,41 +1000,94 @@ func _setup_exit_anytime_button() -> void:
 		var tabs := _get_taskbar_tabs()
 		if tabs and tabs.get_parent() is HBoxContainer:
 			taskbar_hbox = tabs.get_parent() as HBoxContainer
-	if not taskbar_hbox or taskbar_hbox.has_node("ExitTaoDamBtn"):
+	if not taskbar_hbox:
 		return
-	var exit_btn := Button.new()
-	exit_btn.name = "ExitTaoDamBtn"
-	exit_btn.text = "Exit"
-	exit_btn.tooltip_text = "ออกจากหน้าจอเต่าดำกลับห้องนอนได้ทุกเมื่อ (บันทึกความคืบหน้าอัตโนมัติ)"
-	exit_btn.custom_minimum_size = Vector2(58, 24)
-	exit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
 	var thai_font: FontFile = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
-	if thai_font:
-		exit_btn.add_theme_font_override("font", thai_font)
-	exit_btn.add_theme_font_size_override("font_size", 11)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.55, 0.16, 0.18, 0.95)
-	sb.content_margin_left = 8.0
-	sb.content_margin_right = 8.0
-	sb.content_margin_top = 2.0
-	sb.content_margin_bottom = 2.0
-	var sb_h := sb.duplicate() as StyleBoxFlat
-	sb_h.bg_color = Color(0.78, 0.18, 0.20, 1.0)
-	var sb_p := sb.duplicate() as StyleBoxFlat
-	sb_p.bg_color = Color(0.48, 0.10, 0.12, 1.0)
-	exit_btn.add_theme_stylebox_override("normal", sb)
-	exit_btn.add_theme_stylebox_override("hover", sb_h)
-	exit_btn.add_theme_stylebox_override("pressed", sb_p)
-	exit_btn.add_theme_stylebox_override("focus", sb_h)
-	exit_btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-	exit_btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
-	exit_btn.add_theme_color_override("font_pressed_color", Color(1, 1, 1, 1))
-	exit_btn.add_theme_color_override("font_focus_color", Color(1, 1, 1, 1))
-	exit_btn.pressed.connect(_leave_taodam_to_bedroom)
-	taskbar_hbox.add_child(exit_btn)
 	var wifi_btn := taskbar_hbox.find_child("WifiTrayButton", true, false)
-	if wifi_btn and wifi_btn.get_parent() == taskbar_hbox:
-		taskbar_hbox.move_child(exit_btn, wifi_btn.get_index())
+
+	if not taskbar_hbox.has_node("ThinkHintBtn"):
+		var hint_btn := Button.new()
+		hint_btn.name = "ThinkHintBtn"
+		hint_btn.text = "💡 นึกเบาะแส"
+		hint_btn.tooltip_text = "ให้เมย์ช่วยทบทวนแนวคิดของประเด็นที่กำลังสืบอยู่ (3 ระดับ)"
+		hint_btn.custom_minimum_size = Vector2(88, 24)
+		hint_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		if thai_font:
+			hint_btn.add_theme_font_override("font", thai_font)
+		hint_btn.add_theme_font_size_override("font_size", 11)
+		var h_sb := StyleBoxFlat.new()
+		h_sb.bg_color = Color(0.16, 0.25, 0.38, 0.95)
+		h_sb.border_color = Color(0.38, 0.72, 0.98, 0.85)
+		h_sb.set_border_width_all(1)
+		h_sb.set_corner_radius_all(4)
+		h_sb.content_margin_left = 7.0
+		h_sb.content_margin_right = 7.0
+		hint_btn.add_theme_stylebox_override("normal", h_sb)
+		hint_btn.add_theme_stylebox_override("hover", h_sb)
+		hint_btn.add_theme_stylebox_override("pressed", h_sb)
+		hint_btn.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 1.0))
+		hint_btn.pressed.connect(_on_hint_requested)
+		taskbar_hbox.add_child(hint_btn)
+		if wifi_btn and wifi_btn.get_parent() == taskbar_hbox:
+			taskbar_hbox.move_child(hint_btn, wifi_btn.get_index())
+
+	if not taskbar_hbox.has_node("TaoDamItemsBtn"):
+		var items_btn := Button.new()
+		items_btn.name = "TaoDamItemsBtn"
+		items_btn.text = "กระเป๋า [Tab]"
+		items_btn.tooltip_text = "เปิด/ปิดกระเป๋าไอเทมและคู่มือภาคสนาม [Tab]"
+		items_btn.custom_minimum_size = Vector2(90, 24)
+		items_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		if thai_font:
+			items_btn.add_theme_font_override("font", thai_font)
+		items_btn.add_theme_font_size_override("font_size", 11)
+		var i_sb := StyleBoxFlat.new()
+		i_sb.bg_color = Color(0.18, 0.22, 0.31, 0.95)
+		i_sb.border_color = Color(0.45, 0.56, 0.72, 0.85)
+		i_sb.set_border_width_all(1)
+		i_sb.set_corner_radius_all(4)
+		i_sb.content_margin_left = 7.0
+		i_sb.content_margin_right = 7.0
+		items_btn.add_theme_stylebox_override("normal", i_sb)
+		items_btn.add_theme_stylebox_override("hover", i_sb)
+		items_btn.add_theme_stylebox_override("pressed", i_sb)
+		items_btn.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 1.0))
+		items_btn.pressed.connect(func() -> void:
+			if universal_item_panel and universal_item_panel.has_method("toggle_panel"):
+				universal_item_panel.call("toggle_panel")
+		)
+		taskbar_hbox.add_child(items_btn)
+		if wifi_btn and wifi_btn.get_parent() == taskbar_hbox:
+			taskbar_hbox.move_child(items_btn, wifi_btn.get_index())
+
+	if not taskbar_hbox.has_node("ExitTaoDamBtn"):
+		var exit_btn := Button.new()
+		exit_btn.name = "ExitTaoDamBtn"
+		exit_btn.text = "Exit"
+		exit_btn.tooltip_text = "ออกจากหน้าจอเต่าดำกลับห้องนอนได้ทุกเมื่อ (บันทึกความคืบหน้าอัตโนมัติ)"
+		exit_btn.custom_minimum_size = Vector2(56, 24)
+		exit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		if thai_font:
+			exit_btn.add_theme_font_override("font", thai_font)
+		exit_btn.add_theme_font_size_override("font_size", 11)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.55, 0.16, 0.18, 0.95)
+		sb.set_corner_radius_all(4)
+		sb.content_margin_left = 8.0
+		sb.content_margin_right = 8.0
+		var sb_h := sb.duplicate() as StyleBoxFlat
+		sb_h.bg_color = Color(0.78, 0.18, 0.20, 1.0)
+		exit_btn.add_theme_stylebox_override("normal", sb)
+		exit_btn.add_theme_stylebox_override("hover", sb_h)
+		exit_btn.add_theme_stylebox_override("pressed", sb)
+		exit_btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+		exit_btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
+		exit_btn.pressed.connect(_leave_taodam_to_bedroom)
+		taskbar_hbox.add_child(exit_btn)
+		if wifi_btn and wifi_btn.get_parent() == taskbar_hbox:
+			taskbar_hbox.move_child(exit_btn, wifi_btn.get_index())
+
 
 func _save_investigation_state() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -963,6 +1104,7 @@ func _save_investigation_state() -> void:
 		"decoding_complete": _decoding_complete,
 		"case_board_completed": all_3_done
 	})
+
 
 func _restore_investigation_state() -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
@@ -989,14 +1131,6 @@ func _restore_investigation_state() -> void:
 		if _macro_inspected and inspector_app.has_method("mark_line_flagged_by_pattern"):
 			inspector_app.call("mark_line_flagged_by_pattern", "report_docx", "vbaProject.bin")
 
-	if phone_panel:
-		if _hash_verified:
-			phone_panel.set_task_completed(PhonePanelTaoDam.TASK_Q1_ID, true)
-		if _q2_reported:
-			phone_panel.set_task_completed(PhonePanelTaoDam.TASK_Q2_ID, true)
-		if _q3_reported:
-			phone_panel.set_task_completed(PhonePanelTaoDam.TASK_Q3_ID, true)
-		phone_panel.mark_task_unread(false)
 
 func _leave_taodam_to_bedroom() -> void:
 	_save_investigation_state()
@@ -1006,3 +1140,16 @@ func _leave_taodam_to_bedroom() -> void:
 	var result: Error = GlobalSettings.change_scene_preloaded(get_tree(), SCENE_04_BEDROOM_PATH) if has_node("/root/GlobalSettings") else get_tree().change_scene_to_file(SCENE_04_BEDROOM_PATH)
 	if result != OK:
 		push_error("Unable to return to Scene 4 bedroom: %s (error %d)" % [SCENE_04_BEDROOM_PATH, result])
+
+
+func _get_story_flag(flag_name: String) -> bool:
+	var inv := get_node_or_null("/root/InventoryManager")
+	if inv and "playground_state" in inv and inv.playground_state and inv.playground_state.has_method("get_story_flag"):
+		return bool(inv.playground_state.call("get_story_flag", flag_name, false))
+	return false
+
+
+func _set_story_flag(flag_name: String, val: bool) -> void:
+	var inv := get_node_or_null("/root/InventoryManager")
+	if inv and "playground_state" in inv and inv.playground_state and inv.playground_state.has_method("set_story_flag"):
+		inv.playground_state.call("set_story_flag", flag_name, val)

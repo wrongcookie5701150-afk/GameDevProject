@@ -1,29 +1,41 @@
 extends BaseWorldScene
 
+## Act 1B Flashback Bedroom Exploration & Self-Triage Hub (v2.1 UX Overhaul):
+## - Editable .tscn TutorialPromptOverlay (%TutorialPromptOverlay: WASD / Spacebar / Tab).
+## - NoteBoard holds May's planning schedule & emergency containment checklist ("board_checklist").
+## - BookShelf holds March's realistic Cyber Club contact card ("march_card" — NO cheat sheet on back).
+## - Picking up any item opens large %ItemPickupShowcase explaining its capability.
+## - [Tab] opens %UniversalItemPanel anytime; "📞 โทรปรึกษาพี่มาร์ช" unlocks ONLY after finding March's card
+##   AND inspecting collected items in [Tab] (or idling after collecting everything).
+## - Free entry/exit with May's PC (Scene_03_Incident) at any time.
+
 const SCENE_03_PATH: String = "res://scenes/scene_03_incident/Scene_03_Incident.tscn"
 const SCENE_04_PATH: String = "res://scenes/world_scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn"
 const FONT_THAI_REG: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf")
 const FONT_THAI_BOLD: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
 
 const WALK_DONE_THRESHOLD_SEC: float = 0.45
+const IDLE_CALL_UNLOCK_SEC: float = 10.0
+const IDLE_THOUGHT_HINT_SEC: float = 18.0
 
-var phone_panel: Control
-var message_status_label: Label
-var task_objective: Label
-var inspect_hint: Button
+@onready var task_objective: Label = %TaskObjective
+@onready var item_bag_button: Button = %ItemBagButton
+@onready var inspect_hint: Button = %InspectHint
+@onready var tutorial_overlay: Control = %TutorialPromptOverlay
+@onready var may_thought_bubble: Control = %MayThoughtBubble
+@onready var universal_item_panel: Control = %UniversalItemPanel
+@onready var item_pickup_showcase: Control = %ItemPickupShowcase
+
 var object_detail: Label
 var playground: Node2D
 var room_map: Node2D
 
 var _nearby_object: InteractObject
 var _nearby_objects: Array[InteractObject] = []
-var _phone_toggle_btn: Button
-var _diegetic_layer: CanvasLayer
-var _diegetic_pill: PanelContainer
-var _diegetic_label: Label
-var _diegetic_tween: Tween
-var _current_diegetic_key: String = ""
 var _walk_accum: float = 0.0
+var _idle_accum: float = 0.0
+var _post_collect_idle_accum: float = 0.0
+var _idle_hint_stage: int = 0
 var _flashback_transitioning: bool = false
 var _transition_layer: CanvasLayer
 
@@ -42,20 +54,16 @@ func _ready() -> void:
 	if not player_node:
 		player_node = find_child("Player", true, false) as BasePlayer
 
-	phone_panel = get_node_or_null("CanvasLayer/PhonePanel") as Control
-	message_status_label = get_node_or_null("CanvasLayer/PhonePanel/Content/MessageStatusLabel") as Label
-	task_objective = get_node_or_null("CanvasLayer/TaskObjective") as Label
-	inspect_hint = get_node_or_null("CanvasLayer/InspectHint") as Button
-	_phone_toggle_btn = get_node_or_null("CanvasLayer/PhoneToggleButton") as Button
-
 	if player_node:
 		object_detail = player_node.get_node_or_null("ObjectDatail") as Label
-	if not object_detail:
-		object_detail = get_node_or_null("Playground/Player/ObjectDatail") as Label
 	if not object_detail:
 		object_detail = find_child("ObjectDatail", true, false) as Label
 
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+
+	var inv := get_node_or_null("/root/InventoryManager")
+	if inv and inv.has_method("hide_inventory"):
+		inv.hide_inventory()
 
 	var st: Object = _get_story_state()
 	if st and "flashback_started" in st:
@@ -70,63 +78,46 @@ func _ready() -> void:
 	if not restored:
 		_place_player_near_desktop()
 
-	if phone_panel:
-		phone_panel.hide()
-		if phone_panel.has_signal("opened") and not phone_panel.opened.is_connected(_on_phone_opened):
-			phone_panel.opened.connect(_on_phone_opened)
-		if phone_panel.has_signal("closed") and not phone_panel.closed.is_connected(_on_phone_closed):
-			phone_panel.closed.connect(_on_phone_closed)
-		if phone_panel.has_signal("footer_action_pressed") and not phone_panel.footer_action_pressed.is_connected(_on_phone_footer_action):
-			phone_panel.footer_action_pressed.connect(_on_phone_footer_action)
-		if phone_panel.has_method("set_footer_action_button"):
-			phone_panel.call("set_footer_action_button", true, "เล่าต่อให้พี่มาร์ชฟัง (ไปเวลา 21:30)", "finish_flashback")
-		if phone_panel.has_method("mark_chat_unread"):
-			phone_panel.call("mark_chat_unread", false)
-		if phone_panel.has_method("mark_task_unread"):
-			phone_panel.call("mark_task_unread", false)
-		if _phone_toggle_btn and phone_panel.has_method("attach_unread_dot_to_button"):
-			phone_panel.call("attach_unread_dot_to_button", _phone_toggle_btn)
-
-	if _phone_toggle_btn:
-		_phone_toggle_btn.text = "- กด [Tab] แผงอุปกรณ์"
-		_phone_toggle_btn.focus_mode = Control.FOCUS_NONE
-		if not _phone_toggle_btn.pressed.is_connected(_toggle_phone):
-			_phone_toggle_btn.pressed.connect(_toggle_phone)
+	if item_bag_button and not item_bag_button.pressed.is_connected(_on_item_bag_button_pressed):
+		item_bag_button.pressed.connect(_on_item_bag_button_pressed)
 
 	if inspect_hint:
-		inspect_hint.text = "- กด [Spacebar] โต้ตอบ"
 		inspect_hint.hide()
-		inspect_hint.focus_mode = Control.FOCUS_NONE
 		if not inspect_hint.pressed.is_connected(_on_inspect_hint_pressed):
 			inspect_hint.pressed.connect(_on_inspect_hint_pressed)
 
 	if object_detail:
 		object_detail.set_anchors_preset(Control.PRESET_TOP_LEFT)
-		object_detail.position = Vector2(-70.0, -49.0)
-		object_detail.size = Vector2(150.0, 20.0)
+		object_detail.position = Vector2(-74.0, -49.0)
+		object_detail.size = Vector2(160.0, 20.0)
 		object_detail.hide()
 
-	var read_msg_btn := get_node_or_null("CanvasLayer/PhonePanel/Content/ReadMessagesButton") as Button
-	if read_msg_btn and not read_msg_btn.pressed.is_connected(_on_read_messages_pressed):
-		read_msg_btn.pressed.connect(_on_read_messages_pressed)
+	if item_pickup_showcase and item_pickup_showcase.has_signal("showcase_closed"):
+		if not item_pickup_showcase.is_connected("showcase_closed", _on_showcase_closed):
+			item_pickup_showcase.connect("showcase_closed", _on_showcase_closed)
 
-	var inv := get_node_or_null("/root/InventoryManager")
+	if universal_item_panel:
+		if universal_item_panel.has_signal("item_inspected") and not universal_item_panel.is_connected("item_inspected", _on_item_inspected_in_panel):
+			universal_item_panel.connect("item_inspected", _on_item_inspected_in_panel)
+		if universal_item_panel.has_signal("panel_closed") and not universal_item_panel.is_connected("panel_closed", _on_item_panel_closed):
+			universal_item_panel.connect("panel_closed", _on_item_panel_closed)
+		if universal_item_panel.has_signal("call_march_requested") and not universal_item_panel.is_connected("call_march_requested", _on_call_march_requested):
+			universal_item_panel.connect("call_march_requested", _on_call_march_requested)
+
 	if inv and inv.has_signal("panel_item_added") and not inv.panel_item_added.is_connected(_on_panel_item_added):
 		inv.panel_item_added.connect(_on_panel_item_added)
 
-	_setup_diegetic_hint_ui()
-	_refresh_flashback_tasks()
+	_evaluate_call_march_unlock()
 	_refresh_hud_objective()
-	_refresh_diegetic_tutorial_state()
+	_refresh_tutorial_overlay()
 
 	if has_node("/root/GlobalSettings"):
 		GlobalSettings.preload_scene_async(SCENE_03_PATH)
+		GlobalSettings.preload_scene_async(SCENE_04_PATH)
 
 
 func _exit_tree() -> void:
 	super._exit_tree()
-	if _diegetic_tween and _diegetic_tween.is_valid():
-		_diegetic_tween.kill()
 	var inv := get_node_or_null("/root/InventoryManager")
 	if inv and inv.has_signal("panel_item_added") and inv.panel_item_added.is_connected(_on_panel_item_added):
 		inv.panel_item_added.disconnect(_on_panel_item_added)
@@ -136,12 +127,68 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	if _flashback_transitioning:
 		return
-	if not _get_story_flag("tut_walk_done") and is_instance_valid(player_node):
-		if player_node.velocity.length() > 12.0:
+
+	var modal_open: bool = _is_any_modal_open()
+	if is_instance_valid(player_node):
+		player_node.set_movement_enabled(not modal_open)
+
+	if modal_open:
+		if universal_item_panel and universal_item_panel.visible:
+			_mark_tab_tutorial_done()
+		return
+
+	var moving: bool = is_instance_valid(player_node) and player_node.velocity.length() > 12.0
+	if moving:
+		_idle_accum = 0.0
+		if not _get_story_flag("tut_walk_done"):
 			_walk_accum += delta
 			if _walk_accum >= WALK_DONE_THRESHOLD_SEC:
 				_set_story_flag("tut_walk_done", true)
-				_refresh_diegetic_tutorial_state()
+				_refresh_tutorial_overlay()
+	else:
+		_idle_accum += delta
+
+	# Unlock Call March if player already collected everything (including March's card) and idles for a bit
+	if _has_march_card() and _has_board_checklist() and not _get_story_flag("flashback_can_call_march"):
+		_post_collect_idle_accum += delta
+		if _post_collect_idle_accum >= IDLE_CALL_UNLOCK_SEC:
+			_set_story_flag("flashback_can_call_march", true)
+			_evaluate_call_march_unlock()
+			_refresh_hud_objective()
+			_show_may_thought("เก็บข้อมูลในห้องครบแล้ว... ลองกด [Tab] เปิดดูนามบัตรพี่มาร์ชเพื่อโทรปรึกษาพี่เขาดีกว่า!", "normal")
+
+	if _idle_accum >= IDLE_THOUGHT_HINT_SEC:
+		_idle_accum = 0.0
+		_emit_contextual_thought_hint()
+
+
+func _is_any_modal_open() -> bool:
+	if item_pickup_showcase and item_pickup_showcase.visible:
+		return true
+	if universal_item_panel and universal_item_panel.visible:
+		return true
+	if note_board_ui and note_board_ui.visible:
+		return true
+	return false
+
+
+func _emit_contextual_thought_hint() -> void:
+	if not _has_board_checklist():
+		_show_may_thought("ตารางงานกับเช็กลิสต์ฉุกเฉินที่เราจดไว้... เหมือนจะแปะอยู่ที่กระดานโน้ตบอร์ดข้างผนังนะ", "confuse")
+	elif not _has_march_card():
+		_show_may_thought("เหมือนเราเคยเก็บนามบัตรรุ่นพี่ชมรม Cyber ไว้ที่ชั้นหนังสือ... ลองเดินไปค้นดูหน่อยดีกว่า", "confuse")
+	elif not _has_visited_or_acted_on_pc() and _idle_hint_stage == 0:
+		_idle_hint_stage = 1
+		_show_may_thought("ก่อนโทรหาพี่มาร์ช ลองเดินไปกด [Spacebar] เช็กอาการที่หน้าจอคอมพ์ดูสักหน่อยมั้ยนะ?", "confuse")
+	elif not _get_story_flag("flashback_can_call_march"):
+		_show_may_thought("ได้นามบัตรพี่มาร์ชมาแล้ว ลองกด [Tab] เปิดเลื่อนอ่านไอเทมที่เก็บมาดูหน่อยดีกว่า", "normal")
+	else:
+		_show_may_thought("พร้อมเล่าให้พี่มาร์ชฟังเมื่อไหร่ กด [Tab] แล้วกดปุ่ม '📞 โทรปรึกษาพี่มาร์ช' ได้เลย!", "smile")
+
+
+func _show_may_thought(text: String, emotion: String = "confuse") -> void:
+	if may_thought_bubble and may_thought_bubble.has_method("show_thought"):
+		may_thought_bubble.call("show_thought", text, 6.0, emotion)
 
 
 func _place_player_near_desktop() -> void:
@@ -170,10 +217,10 @@ func _connect_all_interact_objects() -> void:
 			continue
 		if child.object_id == "object" and child.name == "Desktop":
 			child.object_id = "computer"
-			child.prompt_message = "Press Space to use the computer"
-		# Keep Act 3 tools (EV-DRIVE & TaoDam Notebook) hidden during Act 1B Flashback
+			child.prompt_message = "เปิดคอมพิวเตอร์ [Spacebar]"
 		var oid: String = child.object_id.to_lower()
 		var cname: String = String(child.name).to_lower()
+		# Keep Act 3 tools (EV-DRIVE & TaoDam Notebook) hidden during Act 1B Flashback
 		if oid == "ev_drive" or cname == "evdrive" or oid == "taodam" or oid == "notebook" or cname == "notebook":
 			child.gives_item = false
 			child.hide()
@@ -199,8 +246,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed("Exit") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Q):
-		if phone_panel and phone_panel.visible:
-			_toggle_phone()
+		if item_pickup_showcase and item_pickup_showcase.visible and item_pickup_showcase.has_method("close_showcase"):
+			item_pickup_showcase.call("close_showcase")
+			get_viewport().set_input_as_handled()
+			return
+		if universal_item_panel and universal_item_panel.visible and universal_item_panel.has_method("close_panel"):
+			universal_item_panel.call("close_panel")
 			get_viewport().set_input_as_handled()
 			return
 		if note_board_ui and note_board_ui.visible:
@@ -211,19 +262,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-	if event.is_action_pressed("Chat"):
-		_toggle_phone("chat")
-		get_viewport().set_input_as_handled()
-		return
 
-	if event.is_action_pressed("Task"):
-		_toggle_phone("task")
-		get_viewport().set_input_as_handled()
+func _on_item_bag_button_pressed() -> void:
+	if _flashback_transitioning:
 		return
+	if universal_item_panel and universal_item_panel.has_method("toggle_panel"):
+		universal_item_panel.call("toggle_panel")
+		if universal_item_panel.visible:
+			_mark_tab_tutorial_done()
 
 
 func _on_player_interacted(_player: BasePlayer) -> void:
-	if _flashback_transitioning:
+	if _flashback_transitioning or _is_any_modal_open():
 		return
 	var target: InteractObject = _pick_nearest_nearby_object()
 	if target:
@@ -231,7 +281,7 @@ func _on_player_interacted(_player: BasePlayer) -> void:
 
 
 func _on_inspect_hint_pressed() -> void:
-	if _flashback_transitioning:
+	if _flashback_transitioning or _is_any_modal_open():
 		return
 	var target: InteractObject = _pick_nearest_nearby_object()
 	if target:
@@ -270,33 +320,30 @@ func _on_interactable_approached(interact_object: InteractObject, _player: Node2
 	if not _nearby_object:
 		return
 	var shown_obj: InteractObject = _nearby_object
-	var object_name: String = shown_obj.name if shown_obj.name else "Unknown Object"
+	var oid: String = shown_obj.object_id.to_lower()
 
 	if inspect_hint:
-		var oid_hint: String = shown_obj.object_id.to_lower()
-		inspect_hint.text = "- กด [Spacebar] เปิดคอมพ์" if oid_hint in ["computer", "desktop"] else "- กด [Spacebar] สำรวจ"
+		inspect_hint.text = "เปิดคอมพ์ [Spacebar]" if oid in ["computer", "desktop"] else "สำรวจ [Spacebar]"
 		inspect_hint.show()
 
 	if object_detail:
-		match shown_obj.object_id.to_lower():
+		match oid:
 			"computer", "desktop":
-				object_detail.text = "Computer: กด [Spacebar] เพื่อตรวจสอบหน้าจอคอมพิวเตอร์"
+				object_detail.text = "คอมพิวเตอร์ของเมย์ [Spacebar]"
 			"note_board":
-				object_detail.text = "NoteBoard: กระดานบันทึกในห้อง [Spacebar]"
-			"lamp":
-				object_detail.text = "Lamp: โคมไฟข้างเตียง [Spacebar เปิด/ปิด]"
+				if not _has_board_checklist():
+					object_detail.text = "NoteBoard: มีตารางงาน & เช็กลิสต์แปะอยู่ [Spacebar]"
+				else:
+					object_detail.text = "NoteBoard: กระดานวางแผนงานของเมย์ [Spacebar]"
 			"bookshelf":
-				var inv := get_node_or_null("/root/InventoryManager")
-				if inv and inv.has_method("has_panel_item") and not inv.call("has_panel_item", "room_note"):
-					object_detail.text = "Bookshelf: มีโน้ตวางอยู่บนชั้นหนังสือ [Spacebar]"
+				if not _has_march_card():
+					object_detail.text = "Bookshelf: มีนามบัตรสอดไว้บนชั้นหนังสือ [Spacebar]"
 				else:
 					object_detail.text = "Bookshelf: ชั้นหนังสือเรียน Cybersecurity [Spacebar]"
 			"bed":
-				var inv2 := get_node_or_null("/root/InventoryManager")
-				if inv2 and inv2.has_method("has_panel_item") and not inv2.call("has_panel_item", "march_card"):
-					object_detail.text = "Bed: มีนามบัตรวางไว้ข้างหัวเตียง [Spacebar]"
-				else:
-					object_detail.text = "Bed: เตียงนอนของเมย์ [Spacebar]"
+				object_detail.text = "Bed: เตียงนอนของเมย์ [Spacebar]"
+			"lamp":
+				object_detail.text = "Lamp: โคมไฟข้างเตียง [Spacebar เปิด/ปิด]"
 			"speaker":
 				object_detail.text = "Speaker: ลำโพงตั้งโต๊ะ [Spacebar เปิด/ปิดเพลง]"
 			"book":
@@ -304,10 +351,10 @@ func _on_interactable_approached(interact_object: InteractObject, _player: Node2
 			"plant_pot":
 				object_detail.text = "Plant: ต้นไม้มุมห้อง [Spacebar]"
 			_:
-				object_detail.text = object_name
+				object_detail.text = shown_obj.name
 		object_detail.show()
 
-	_refresh_diegetic_tutorial_state()
+	_refresh_tutorial_overlay()
 
 
 func _on_interactable_left(interact_object: InteractObject, _player: Node2D) -> void:
@@ -319,50 +366,56 @@ func _on_interactable_left(interact_object: InteractObject, _player: Node2D) -> 
 			inspect_hint.hide()
 		if object_detail:
 			object_detail.hide()
-	_refresh_diegetic_tutorial_state()
+	_refresh_tutorial_overlay()
 
 
 func _on_interactable_requested(interact_object: InteractObject) -> void:
-	if not interact_object or _flashback_transitioning:
+	if not interact_object or _flashback_transitioning or _is_any_modal_open():
 		return
 	var cur_frame: int = Engine.get_process_frames()
 	if cur_frame == _last_interact_frame and _last_interact_obj == interact_object:
 		return
 	_last_interact_frame = cur_frame
 	_last_interact_obj = interact_object
+	_idle_accum = 0.0
 
 	if not _get_story_flag("tut_interact_done"):
 		_set_story_flag("tut_interact_done", true)
-		_refresh_diegetic_tutorial_state()
+		_refresh_tutorial_overlay()
 
 	var inv := get_node_or_null("/root/InventoryManager")
 	var oid: String = interact_object.object_id.to_lower()
 	match oid:
 		"computer", "desktop":
 			_set_story_flag("flashback_pc_visited", true)
-			_refresh_flashback_tasks()
 			save_playground_state()
 			_enter_pc_scene()
-		"bookshelf":
-			if inv and inv.has_method("has_panel_item") and not inv.call("has_panel_item", "room_note"):
-				if inv.has_method("add_panel_item"):
-					inv.call("add_panel_item", "room_note")
-				show_floating_bark("เจอ 'โน้ตเตือนความจำข้างโต๊ะ' บนชั้นหนังสือ — เก็บลงแท็บ Items แล้ว!", 3.2)
-				_refresh_flashback_tasks()
-				save_playground_state()
-			else:
-				show_floating_bark("โน้ตเตือนความจำเขียนไว้ว่า: ถ้าคอมรวน ให้ลองเช็ก Event Viewer กับ GG Disk")
-		"bed":
-			if inv and inv.has_method("has_panel_item") and not inv.call("has_panel_item", "march_card"):
-				if inv.has_method("add_panel_item"):
-					inv.call("add_panel_item", "march_card")
-				show_floating_bark("เจอ 'นามบัตรพี่มาร์ช (IR)' ข้างหัวเตียง — เก็บลงแท็บ Items แล้ว!", 3.2)
-				_refresh_flashback_tasks()
-				save_playground_state()
-			else:
-				show_floating_bark("หลังนามบัตรพี่มาร์ชเขียนไว้ว่า: สงสัยติดมัลแวร์ -> ตัด Wi-Fi & หยุด Auto-Sync ทันที")
+
 		"note_board":
-			open_note_board()
+			if not _has_board_checklist():
+				var entry: Dictionary = {}
+				if inv and inv.has_method("add_panel_item"):
+					entry = inv.call("add_panel_item", "board_checklist")
+				_open_item_showcase(entry, "board_checklist")
+				_show_may_thought("กระดานวางตารางงานของเรา! มีโน้ตเช็กลิสต์ที่เคยจดจากคาบ Cyber แปะไว้ด้วยแฮะ", "normal")
+				save_playground_state()
+			else:
+				open_note_board()
+
+		"bookshelf":
+			if not _has_march_card():
+				var card_entry: Dictionary = {}
+				if inv and inv.has_method("add_panel_item"):
+					card_entry = inv.call("add_panel_item", "march_card")
+				_open_item_showcase(card_entry, "march_card")
+				_show_may_thought("เจอนามบัตรพี่มาร์ช รุ่นพี่ชมรม Cyber บนชั้นหนังสือแล้ว! เดี๋ยวลองสำรวจข้อมูลในกระเป๋า [Tab] ให้ครบก่อนโทรหาพี่เขา", "smile")
+				save_playground_state()
+			else:
+				_show_may_thought("ชั้นหนังสือเรียนของเรา... เก็บนามบัตรพี่มาร์ชออกมาไว้ในกระเป๋า [Tab] แล้ว", "normal")
+
+		"bed":
+			_show_may_thought("ตอนนี้นอนต่อไม่ลงแล้ว... ไฟล์งานกลุ่มโดนล็อกหมดเลย ต้องรีบหาทางรับมือก่อน!", "shock")
+
 		"lamp", "speaker", "book", "plant_pot", "toy":
 			if object_detail:
 				object_detail.hide()
@@ -370,97 +423,118 @@ func _on_interactable_requested(interact_object: InteractObject) -> void:
 			if object_detail:
 				object_detail.show()
 
+	_evaluate_call_march_unlock()
+	_refresh_hud_objective()
+	_refresh_tutorial_overlay()
 
-func _toggle_phone(target_mode: String = "") -> void:
-	if not phone_panel or _flashback_transitioning:
+
+func _open_item_showcase(entry: Dictionary, fallback_id: String) -> void:
+	if not item_pickup_showcase or not item_pickup_showcase.has_method("show_item"):
 		return
-	var desired_mode: String = target_mode
-	if desired_mode.is_empty():
-		var inv := get_node_or_null("/root/InventoryManager")
-		if inv and inv.has_method("has_unread_panel_items") and inv.call("has_unread_panel_items"):
-			desired_mode = "items"
-	if phone_panel.has_method("toggle_phone"):
-		phone_panel.toggle_phone(desired_mode)
-	else:
-		phone_panel.visible = not phone_panel.visible
-	if phone_panel.visible:
-		_mark_tab_tutorial_done()
+	var item_id: String = str(entry.get("id", fallback_id))
+	var title: String = str(entry.get("title", item_id))
+	var category: String = str(entry.get("category", "ไอเทมหลักฐาน"))
+	var body: String = str(entry.get("body", ""))
+	var ability: String = str(entry.get("ability", ""))
+	var icon_path: String = str(entry.get("icon_path", ""))
+	item_pickup_showcase.call("show_item", item_id, title, category, body, ability, icon_path)
 
 
-func _on_phone_opened() -> void:
+func _on_showcase_closed(_item_id: String) -> void:
+	_evaluate_call_march_unlock()
+	_refresh_hud_objective()
+	_refresh_tutorial_overlay()
+
+
+func _on_item_inspected_in_panel(item_id: String) -> void:
 	_mark_tab_tutorial_done()
+	if not item_id.is_empty():
+		_set_story_flag("inspected_item_" + item_id, true)
+	_evaluate_call_march_unlock()
+	_refresh_hud_objective()
 
 
-func _on_phone_closed() -> void:
-	if player_node:
-		player_node.set_movement_enabled(true)
-
-
-func _on_read_messages_pressed() -> void:
-	if message_status_label:
-		message_status_label.text = "Messages read"
-	if phone_panel:
-		if phone_panel.has_method("close_phone"):
-			phone_panel.close_phone()
-		else:
-			phone_panel.hide()
+func _on_item_panel_closed() -> void:
+	_mark_tab_tutorial_done()
+	_evaluate_call_march_unlock()
+	_refresh_hud_objective()
 
 
 func _on_panel_item_added(_item_data: Dictionary) -> void:
-	_refresh_flashback_tasks()
-	_refresh_diegetic_tutorial_state()
+	_evaluate_call_march_unlock()
+	_refresh_hud_objective()
+	_refresh_tutorial_overlay()
 
 
-func _on_phone_footer_action(action_id: String) -> void:
-	if action_id == "finish_flashback":
-		_finish_flashback_to_scene_04()
+func _on_call_march_requested() -> void:
+	if not _has_march_card():
+		return
+	_finish_flashback_to_scene_04()
 
 
 func _mark_tab_tutorial_done() -> void:
 	if not _get_story_flag("tut_tab_done"):
 		_set_story_flag("tut_tab_done", true)
-		_refresh_diegetic_tutorial_state()
+		_refresh_tutorial_overlay()
 
 
-func _refresh_flashback_tasks() -> void:
-	if not phone_panel or not phone_panel.has_method("set_tasks"):
-		return
-	var pc_visited: bool = _has_visited_or_acted_on_pc()
+func _has_board_checklist() -> bool:
 	var inv := get_node_or_null("/root/InventoryManager")
-	var has_room_item: bool = false
-	if inv and inv.has_method("has_panel_item"):
-		has_room_item = bool(inv.call("has_panel_item", "room_note")) or bool(inv.call("has_panel_item", "march_card"))
+	if not inv or not inv.has_method("has_panel_item"):
+		return false
+	return bool(inv.call("has_panel_item", "board_checklist")) or bool(inv.call("has_panel_item", "room_note"))
 
-	var st: Object = _get_story_state()
-	var flashback_done: bool = st != null and "flashback_completed" in st and st.flashback_completed == true
 
-	phone_panel.set_tasks([
-		{
-			"id": "check_pc",
-			"text": "เช็กอาการผิดปกติที่คอมพิวเตอร์ [Spacebar] (เปิดดูหรือลองรับมือเบื้องต้น)",
-			"completed": pc_visited
-		},
-		{
-			"id": "explore_room",
-			"text": "สำรวจห้อง & เก็บโน้ต/นามบัตรในห้อง (ชั้นหนังสือ / เตียง) ดูในแท็บ Items",
-			"completed": has_room_item
-		},
-		{
-			"id": "finish_flashback",
-			"text": "พร้อมแล้วกดปุ่ม 'เล่าต่อให้พี่มาร์ชฟัง' ด้านล่างเพื่อกลับสู่เวลา 21:30",
-			"completed": flashback_done
-		}
-	])
+func _has_march_card() -> bool:
+	var inv := get_node_or_null("/root/InventoryManager")
+	if not inv or not inv.has_method("has_panel_item"):
+		return false
+	return bool(inv.call("has_panel_item", "march_card"))
+
+
+func _evaluate_call_march_unlock() -> void:
+	var can_call: bool = _get_story_flag("flashback_can_call_march")
+	if not can_call and _has_march_card() and _has_board_checklist():
+		var inspected_card: bool = _get_story_flag("inspected_item_march_card")
+		var inspected_board: bool = _get_story_flag("inspected_item_board_checklist") or _get_story_flag("inspected_item_field_manual")
+		var viewed_cnt: int = 0
+		if universal_item_panel and universal_item_panel.has_method("get_viewed_item_ids"):
+			var viewed: Array = universal_item_panel.call("get_viewed_item_ids")
+			viewed_cnt = viewed.size()
+		if (inspected_card and inspected_board) or viewed_cnt >= 2:
+			can_call = true
+			_set_story_flag("flashback_can_call_march", true)
+
+	# Never allow calling March before finding March's business card
+	if not _has_march_card():
+		can_call = false
+
+	if universal_item_panel and universal_item_panel.has_method("set_call_march_visible"):
+		universal_item_panel.call("set_call_march_visible", can_call, "📞 โทรปรึกษาพี่มาร์ช (เล่าเหตุการณ์)")
 
 
 func _refresh_hud_objective() -> void:
 	if not task_objective:
 		return
-	if _has_visited_or_acted_on_pc():
-		task_objective.text = "  19:08 น. (ย้อนเหตุการณ์) — กลับจากหน้าคอมพ์แล้ว\n  สำรวจห้องต่อ หรือกด [Tab] -> 'เล่าต่อให้พี่มาร์ชฟัง (21:30)'"
+	if _get_story_flag("flashback_can_call_march") and _has_march_card():
+		task_objective.text = "19:08 น. (ย้อนเหตุการณ์) — สำรวจข้อมูลครบแล้ว!\nจัดการคอมพ์ต่อตามอิสระ หรือกด [Tab] -> '📞 โทรปรึกษาพี่มาร์ช'"
+	elif _has_march_card() and _has_board_checklist():
+		task_objective.text = "19:08 น. (ย้อนเหตุการณ์) — เก็บเช็กลิสต์ & นามบัตรพี่มาร์ชครบแล้ว\nกด [Tab] เลื่อนดูรายละเอียดไอเทม หรือแวะตรวจคอมพ์ก่อนโทรหาพี่มาร์ช"
 	else:
-		task_objective.text = "  19:08 น. (ย้อนเหตุการณ์) — มัลแวร์เพิ่งล็อกไฟล์!\n  กด [Spacebar] ที่คอมพ์เพื่อลองตรวจ/รับมือ | [Tab] เปิดแผงอุปกรณ์"
+		task_objective.text = "19:08 น. (ย้อนเหตุการณ์) — มัลแวร์เพิ่งล็อกไฟล์!\nสำรวจห้อง (บอร์ด / ชั้นหนังสือ) หรือตรวจหน้าจอคอมพ์ [Spacebar]"
 	task_objective.show()
+
+
+func _refresh_tutorial_overlay() -> void:
+	if not tutorial_overlay or not tutorial_overlay.has_method("set_tutorial_state"):
+		return
+	var walk_done: bool = _get_story_flag("tut_walk_done")
+	var interact_done: bool = _get_story_flag("tut_interact_done")
+	var tab_done: bool = _get_story_flag("tut_tab_done")
+	var near_obj: bool = (_nearby_object != null)
+	var inv := get_node_or_null("/root/InventoryManager")
+	var has_unread: bool = inv != null and inv.has_method("has_unread_panel_items") and bool(inv.call("has_unread_panel_items"))
+	tutorial_overlay.call("set_tutorial_state", walk_done, interact_done, tab_done, near_obj, has_unread)
 
 
 func _has_visited_or_acted_on_pc() -> bool:
@@ -473,8 +547,6 @@ func _has_visited_or_acted_on_pc() -> bool:
 			for k in (raw_actions as Dictionary).keys():
 				if (raw_actions as Dictionary)[k] == true:
 					return true
-		elif raw_actions is Array:
-			return not (raw_actions as Array).is_empty()
 	return false
 
 
@@ -487,116 +559,38 @@ func _count_self_actions(st: Object) -> int:
 		for k in (raw_actions as Dictionary).keys():
 			if (raw_actions as Dictionary)[k] == true:
 				cnt += 1
-	elif raw_actions is Array:
-		cnt = (raw_actions as Array).size()
 	return cnt
 
 
-# ---------------------------------------------------------------------------
-# Diegetic Micro-Tutorial (auto-fading non-blocking pill)
-# ---------------------------------------------------------------------------
-func _setup_diegetic_hint_ui() -> void:
-	_diegetic_layer = CanvasLayer.new()
-	_diegetic_layer.name = "DiegeticTutorialLayer"
-	_diegetic_layer.layer = 18
-	add_child(_diegetic_layer)
-
-	var anchor := Control.new()
-	anchor.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	anchor.offset_top = -62.0
-	anchor.offset_bottom = -18.0
-	anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_diegetic_layer.add_child(anchor)
-
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	anchor.add_child(center)
-
-	_diegetic_pill = PanelContainer.new()
-	_diegetic_pill.name = "DiegeticHintPill"
-	_diegetic_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.09, 0.14, 0.88)
-	sb.border_width_left = 1
-	sb.border_width_top = 1
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
-	sb.border_color = Color(0.45, 0.78, 1.0, 0.75)
-	sb.corner_radius_top_left = 16
-	sb.corner_radius_top_right = 16
-	sb.corner_radius_bottom_left = 16
-	sb.corner_radius_bottom_right = 16
-	sb.content_margin_left = 18.0
-	sb.content_margin_right = 18.0
-	sb.content_margin_top = 7.0
-	sb.content_margin_bottom = 7.0
-	_diegetic_pill.add_theme_stylebox_override("panel", sb)
-	center.add_child(_diegetic_pill)
-
-	_diegetic_label = Label.new()
-	_diegetic_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_diegetic_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_diegetic_label.add_theme_font_override("font", FONT_THAI_REG)
-	_diegetic_label.add_theme_font_size_override("font_size", 14)
-	_diegetic_label.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0, 1.0))
-	_diegetic_pill.add_child(_diegetic_label)
-	_diegetic_pill.hide()
-	_diegetic_pill.modulate = Color(1, 1, 1, 0)
-
-
-func _refresh_diegetic_tutorial_state() -> void:
-	if not is_instance_valid(_diegetic_pill) or not is_instance_valid(_diegetic_label):
+func _ensure_baseline_telemetry_emitted(st: Object) -> void:
+	if _get_story_flag("flashback_baseline_emitted"):
 		return
-
-	var walk_done: bool = _get_story_flag("tut_walk_done")
-	var interact_done: bool = _get_story_flag("tut_interact_done")
-	var tab_done: bool = _get_story_flag("tut_tab_done")
-
-	var inv := get_node_or_null("/root/InventoryManager")
-	var has_unread_item: bool = inv != null and inv.has_method("has_unread_panel_items") and bool(inv.call("has_unread_panel_items"))
-
-	if walk_done and interact_done and tab_done:
-		_hide_diegetic_pill()
-		return
-
-	var walk_mark: String = "✓" if walk_done else "○"
-	var space_mark: String = "✓" if interact_done else "○"
-	var tab_mark: String = "✓" if tab_done else "○"
-
-	var next_key: String = "%s%s%s%s" % [walk_mark, space_mark, tab_mark, "!" if has_unread_item else ""]
-	var next_text: String = "%s [W A S D] เดินสำรวจ   •   %s [Spacebar] โต้ตอบ/เปิดคอมพ์   •   %s [Tab] แผงอุปกรณ์" % [
-		walk_mark, space_mark, tab_mark
-	]
-	if has_unread_item and not tab_done:
-		next_text = "ได้ไอเทมใหม่! กด [Tab] เพื่อเปิดดูในแท็บ Items   •   %s [W A S D]   •   %s [Spacebar]" % [
-			walk_mark, space_mark
-		]
-
-	if _current_diegetic_key == next_key and _diegetic_pill.visible and _diegetic_pill.modulate.a > 0.5:
-		return
-
-	_current_diegetic_key = next_key
-	_diegetic_label.text = next_text
-	if _diegetic_tween and _diegetic_tween.is_valid():
-		_diegetic_tween.kill()
-	_diegetic_pill.show()
-	_diegetic_tween = create_tween()
-	_diegetic_tween.tween_property(_diegetic_pill, "modulate:a", 1.0, 0.25)
-
-
-func _hide_diegetic_pill() -> void:
-	_current_diegetic_key = ""
-	if not is_instance_valid(_diegetic_pill) or not _diegetic_pill.visible:
-		return
-	if _diegetic_tween and _diegetic_tween.is_valid():
-		_diegetic_tween.kill()
-	_diegetic_tween = create_tween()
-	_diegetic_tween.tween_property(_diegetic_pill, "modulate:a", 0.0, 0.30)
-	_diegetic_tween.tween_callback(func() -> void:
-		if is_instance_valid(_diegetic_pill) and _current_diegetic_key.is_empty():
-			_diegetic_pill.hide()
-	)
+	_set_story_flag("flashback_baseline_emitted", true)
+	var actions: Array[String] = []
+	var baseline: int = 0
+	if st:
+		if st.has_method("get_self_initiated_actions"):
+			var raw_actions: Variant = st.call("get_self_initiated_actions")
+			if raw_actions is Dictionary:
+				for k in (raw_actions as Dictionary).keys():
+					if (raw_actions as Dictionary)[k] == true:
+						actions.append(str(k))
+		if st.has_method("get_baseline_score"):
+			baseline = int(st.call("get_baseline_score"))
+	TelemetryManager.pretest_score = baseline
+	TelemetryManager.track_event("Scene_02", "T02", "self_triage_pc", 0.0, true, 1, false, {"actions": actions, "baseline_score": baseline})
+	TelemetryManager.track_event("Scene_02", "T03", "containment_triage", 0.0, not actions.is_empty(), 1, false, {
+		"wifi_off": actions.has("wifi_off"),
+		"autosync_paused": actions.has("autosync_paused"),
+		"event_checked": actions.has("event_checked"),
+		"drive_checked": actions.has("drive_checked")
+	})
+	TelemetryManager.track_event("Scene_02", "T04", "puzzle_submitted", 0.0, true, 1, false, {
+		"wpm": 0.0,
+		"accuracy": float(baseline * 10),
+		"pretest_score": baseline,
+		"self_initiated_actions": actions
+	})
 
 
 # ---------------------------------------------------------------------------
@@ -613,16 +607,14 @@ func _finish_flashback_to_scene_04() -> void:
 		return
 	_flashback_transitioning = true
 
+	if universal_item_panel and universal_item_panel.visible and universal_item_panel.has_method("close_panel"):
+		universal_item_panel.call("close_panel")
+
 	var st: Object = _get_story_state()
 	if st and "flashback_completed" in st:
 		st.flashback_completed = true
+	_ensure_baseline_telemetry_emitted(st)
 	save_playground_state()
-
-	if phone_panel and phone_panel.visible:
-		if phone_panel.has_method("close_phone"):
-			phone_panel.close_phone()
-		else:
-			phone_panel.hide()
 
 	if player_node:
 		player_node.set_movement_enabled(false)
@@ -646,7 +638,7 @@ func _finish_flashback_to_scene_04() -> void:
 func _show_present_time_card_and_transition() -> void:
 	_transition_layer = CanvasLayer.new()
 	_transition_layer.name = "PresentTransitionLayer"
-	_transition_layer.layer = 45
+	_transition_layer.layer = 80
 	add_child(_transition_layer)
 
 	var bg := ColorRect.new()
@@ -664,7 +656,7 @@ func _show_present_time_card_and_transition() -> void:
 	center.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "ปัจจุบัน — 21:30"
+	title.text = "ปัจจุบัน — 21:30 น."
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_override("font", FONT_THAI_BOLD)
 	title.add_theme_font_size_override("font_size", 32)
@@ -672,16 +664,16 @@ func _show_present_time_card_and_transition() -> void:
 	vbox.add_child(title)
 
 	var sub := Label.new()
-	sub.text = "กลับมาที่ช่วงเวลาปัจจุบัน — เล่าทุกอย่างให้พี่มาร์ชฟัง"
+	sub.text = "สายสนทนากับพี่มาร์ช — เล่าเหตุการณ์ที่เกิดขึ้นจบลงพอดี"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_override("font", FONT_THAI_REG)
-	sub.add_theme_font_size_override("font_size", 18)
+	sub.add_theme_font_size_override("font_size", 17)
 	sub.add_theme_color_override("font_color", Color(0.86, 0.90, 0.96, 1.0))
 	vbox.add_child(sub)
 
 	var tw := create_tween()
 	tw.tween_property(bg, "color:a", 0.96, 0.35)
-	tw.tween_interval(0.75)
+	tw.tween_interval(0.70)
 	var self_ref: WeakRef = weakref(self)
 	tw.tween_callback(func() -> void:
 		var inst := self_ref.get_ref() as Node

@@ -1,0 +1,734 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/puzzles/word_incident_flowchart_puzzle.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="2_font_thai"]
+[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Bold.ttf" id="3_font_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf" id="4_font_mono"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_word_window"]
+bg_color = Color(0.972549, 0.980392, 0.988235, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.796078, 0.835294, 0.882353, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.0588, 0.0902, 0.1647, 0.28)
+shadow_size = 14
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_word_header"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.0941176, 0.352941, 0.741176, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_badge"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+bg_color = Color(0.858824, 0.917647, 0.996078, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_btn"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(1, 1, 1, 0.16)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_hover"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.862745, 0.14902, 0.14902, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ribbon"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.945098, 0.960784, 0.976471, 1)
+border_width_bottom = 1
+border_color = Color(0.796078, 0.835294, 0.882353, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reset_btn"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.580392, 0.639216, 0.721569, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reset_hover"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.945098, 0.960784, 0.976471, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.278431, 0.333333, 0.411765, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_save_btn"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+bg_color = Color(0.0941176, 0.352941, 0.741176, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.0705882, 0.27451, 0.588235, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_save_hover"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+bg_color = Color(0.0745098, 0.286275, 0.619608, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.0941176, 0.352941, 0.741176, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pool_panel"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.972549, 0.980392, 0.988235, 1)
+border_width_right = 1
+border_color = Color(0.796078, 0.835294, 0.882353, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_desk_panel"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.886275, 0.909804, 0.941176, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper_page"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 14.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.796078, 0.835294, 0.882353, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0.0588, 0.0902, 0.1647, 0.1)
+shadow_size = 6
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_node_start"]
+content_margin_left = 10.0
+content_margin_top = 7.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+bg_color = Color(0.996078, 0.94902, 0.94902, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.976471, 0.647059, 0.647059, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_diamond"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 0.984314, 0.921569, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.960784, 0.619608, 0.0431373, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_branch_parallel"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.972549, 0.980392, 0.988235, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.580392, 0.639216, 0.721569, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_merge_bar"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.941176, 0.992157, 0.956863, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.368627, 0.8, 0.686275, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_node_end"]
+content_margin_left = 10.0
+content_margin_top = 7.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+bg_color = Color(0.941176, 0.992157, 0.956863, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.52549, 0.937255, 0.67451, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot_empty"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.968627, 0.980392, 0.996078, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.580392, 0.639216, 0.721569, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_statusbar"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.937255, 0.964706, 1, 1)
+border_width_top = 1
+border_color = Color(0.74902, 0.858824, 0.996078, 1)
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="WordIncidentFlowchartPuzzle" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+scene_id = "Scene_06"
+task_id = &"T14"
+puzzle_id = &"P09"
+idle_highlight_seconds = 0.0
+
+[node name="BackdropDim" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0509804, 0.0784314, 0.141176, 0.45098)
+
+[node name="WordWindowPanel" type="Panel" parent="."]
+unique_name_in_owner = true
+clip_contents = true
+custom_minimum_size = Vector2(880, 476)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -440.0
+offset_top = -238.0
+offset_right = 440.0
+offset_bottom = 238.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_word_window")
+
+[node name="WinVBox" type="VBoxContainer" parent="WordWindowPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="WordHeaderBar" type="PanelContainer" parent="WordWindowPanel/WinVBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_word_header")
+
+[node name="HeaderHBox" type="HBoxContainer" parent="WordWindowPanel/WinVBox/WordHeaderBar"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="WordTitleLabel" type="Label" parent="WordWindowPanel/WinVBox/WordHeaderBar/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "(MS Word) งานกลุ่ม/Report.docx — แผนผังสรุปขั้นตอนรับมือเหตุการณ์ (Incident Flowchart)"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="ProgressBadgeLabel" type="Label" parent="WordWindowPanel/WinVBox/WordHeaderBar/HeaderHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.117647, 0.227451, 0.541176, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_progress_badge")
+text = "เติมผังแล้ว 0 / 6"
+vertical_alignment = 1
+
+[node name="BtnCloseWord" type="Button" parent="WordWindowPanel/WinVBox/WordHeaderBar/HeaderHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(26, 22)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_font_mono")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_close_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_close_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_close_hover")
+text = "✕"
+
+[node name="RibbonToolbar" type="PanelContainer" parent="WordWindowPanel/WinVBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ribbon")
+
+[node name="RibbonHBox" type="HBoxContainer" parent="WordWindowPanel/WinVBox/RibbonToolbar"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RibbonInstructionLabel" type="Label" parent="WordWindowPanel/WinVBox/RibbonToolbar/RibbonHBox"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.117647, 0.160784, 0.231373, 1)
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+text = "คลิกตัวเลือกด้านซ้าย (หรือลากวาง) ใส่ในช่องว่างของ Flowchart ตามลำดับและทางแยก แล้วกด Save"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="BtnResetFlow" type="Button" parent="WordWindowPanel/WinVBox/RibbonToolbar/RibbonHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 26)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.2, 0.254902, 0.333333, 1)
+theme_override_colors/font_hover_color = Color(0.0588235, 0.0901961, 0.164706, 1)
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_reset_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_reset_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_reset_hover")
+text = "ล้างจัดใหม่"
+
+[node name="BtnSaveReport" type="Button" parent="WordWindowPanel/WinVBox/RibbonToolbar/RibbonHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(158, 26)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_save_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_save_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_save_hover")
+text = "💾 Save (บันทึกรายงาน)"
+
+[node name="WorkspaceSplitHBox" type="HBoxContainer" parent="WordWindowPanel/WinVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+
+[node name="ChoicePoolPanel" type="PanelContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox"]
+custom_minimum_size = Vector2(236, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pool_panel")
+
+[node name="PoolVBox" type="VBoxContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/ChoicePoolPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PoolHeaderLabel" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/ChoicePoolPanel/PoolVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0588235, 0.0901961, 0.164706, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "ตัวเลือกขั้นตอน (คลิกหรือลาก)"
+
+[node name="PoolScroll" type="ScrollContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/ChoicePoolPanel/PoolVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ChoicePoolVBox" type="VBoxContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/ChoicePoolPanel/PoolVBox/PoolScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="DocumentDeskPanel" type="PanelContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_desk_panel")
+
+[node name="DocumentScroll" type="ScrollContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="PaperSheet" type="PanelContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_paper_page")
+
+[node name="FlowchartPageVBox" type="VBoxContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="DocHeadingLabel" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0941176, 0.352941, 0.741176, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 13
+text = "แผนผังลำดับการรับมือเหตุการณ์ไซเบอร์ (Incident Response Flowchart)"
+horizontal_alignment = 1
+
+[node name="StartNodeCard" type="PanelContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_node_start")
+
+[node name="StartNodeLabel" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox/StartNodeCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.105882, 0.105882, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 11
+text = "[จุดเริ่มต้นเหตุการณ์: คอมติดมัลแวร์ ไฟล์ถูกล็อก & Auto-Sync กำลังทำงาน]"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Arrow1" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "↓"
+horizontal_alignment = 1
+
+[node name="Slot1Containment" type="Button" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_slot_empty")
+text = "ขั้นที่ 1 (กักกันเบื้องต้น): [คลิกหรือวางการ์ดที่นี่]"
+autowrap_mode = 3
+
+[node name="Arrow2" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "↓"
+horizontal_alignment = 1
+
+[node name="Slot2Triage" type="Button" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_slot_empty")
+text = "ขั้นที่ 2 (ตรวจสอบประวัติเบื้องต้น): [คลิกหรือวางการ์ดที่นี่]"
+autowrap_mode = 3
+
+[node name="Arrow3" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "↓"
+horizontal_alignment = 1
+
+[node name="DecisionDiamondCard" type="PanelContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_diamond")
+
+[node name="DecisionDiamondLabel" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox/DecisionDiamondCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.572549, 0.25098, 0.054902, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 11
+text = "◆ <ทางแยกตัดสินใจ: ต้องการสืบสวนหาต้นตอ & กลไกฝังตัวเชิงลึกหรือไม่?>"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ForkArrowsLabel" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.117647, 0.25098, 0.686275, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 11
+text = "↙  แยกกิ่งสืบสวนเชิงลึก          แนวทางขนานบนคอมหลัก  ↘"
+horizontal_alignment = 1
+
+[node name="ForkBranchesHBox" type="HBoxContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LeftInvestigateBranch" type="VBoxContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox/ForkBranchesHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="LeftBranchTitle" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox/ForkBranchesHBox/LeftInvestigateBranch"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.113725, 0.305882, 0.847059, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 11
+text = "[ถ้าสืบสวนเชิงลึก]"
+horizontal_alignment = 1
+
+[node name="Slot3AForensicImage" type="Button" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox/ForkBranchesHBox/LeftInvestigateBranch"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_slot_empty")
+text = "ขั้นที่ 3A (เตรียมหลักฐาน): [คลิกหรือวางการ์ดที่นี่]"
+autowrap_mode = 3
+
+[node name="ArrowForkLeft" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox/ForkBranchesHBox/LeftInvestigateBranch"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "↓"
+horizontal_alignment = 1
+
+[node name="Slot3BIsolatedLab" type="Button" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox/ForkBranchesHBox/LeftInvestigateBranch"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_slot_empty")
+text = "ขั้นที่ 3B (ตรวจในสภาพแวดล้อมปิด): [คลิกหรือวางการ์ดที่นี่]"
+autowrap_mode = 3
+
+[node name="RightMainPCBranch" type="VBoxContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox/ForkBranchesHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="RightBranchTitle" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox/ForkBranchesHBox/RightMainPCBranch"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 11
+text = "[แนวปฏิบัติบนเครื่องหลักระหว่างสืบสวน]"
+horizontal_alignment = 1
+
+[node name="ParallelPracticeCard" type="PanelContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox/ForkBranchesHBox/RightMainPCBranch"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_branch_parallel")
+
+[node name="ParallelPracticeLabel" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox/ForkBranchesHBox/RightMainPCBranch/ParallelPracticeCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.254902, 0.333333, 1)
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+text = "[งดรันหรือลบไฟล์สุ่มสี่สุ่มห้าบนคอมหลัก เพื่อไม่ให้หลักฐานเสียหายและรอผลวิเคราะห์เพย์โหลด]"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="MergeBarCard" type="PanelContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_merge_bar")
+
+[node name="MergeBarLabel" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox/MergeBarCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0588235, 0.462745, 0.431373, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 11
+text = "↘          ↙ (รวมฟอร์ค Merge: ทราบตัวการ Office_Update_Helper [FILE_WIPE] & เวลาติดเชื้อ 19:02)"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Arrow4" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "↓"
+horizontal_alignment = 1
+
+[node name="Slot4SafeModeCleanup" type="Button" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_slot_empty")
+text = "ขั้นที่ 4 (ถอนรากถอนโคนบนคอมหลัก): [คลิกหรือวางการ์ดที่นี่]"
+autowrap_mode = 3
+
+[node name="Arrow5" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "↓"
+horizontal_alignment = 1
+
+[node name="Slot5Restore321" type="Button" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_slot_empty")
+text = "ขั้นที่ 5 (กู้คืนข้อมูลปลอดภัย): [คลิกหรือวางการ์ดที่นี่]"
+autowrap_mode = 3
+
+[node name="Arrow6" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 12
+text = "↓"
+horizontal_alignment = 1
+
+[node name="EndNodeCard" type="PanelContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_node_end")
+
+[node name="EndNodeLabel" type="Label" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox/EndNodeCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0823529, 0.501961, 0.239216, 1)
+theme_override_fonts/font = ExtResource("3_font_bold")
+theme_override_font_sizes/font_size = 11
+text = "[เสร็จสิ้น: ระบบสะอาด & พร้อมส่งรายงานพรีเซนต์]"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="WordStatusBar" type="PanelContainer" parent="WordWindowPanel/WinVBox"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_statusbar")
+
+[node name="FeedbackLabel" type="Label" parent="WordWindowPanel/WinVBox/WordStatusBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.117647, 0.227451, 0.541176, 1)
+theme_override_fonts/font = ExtResource("2_font_thai")
+theme_override_font_sizes/font_size = 11
+text = "เลือกขั้นตอนจากแถบด้านซ้ายแล้วคลิกวาง (หรือลากวาง) ให้ครบทั้ง 6 ช่อง จากนั้นกด Save"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bd5hpm3281ib7" path="res://scenes/scene_01_intro/cutscene_01_intro.gd" id="1_cutscene_script"]
 [ext_resource type="PackedScene" uid="uid://bfsifnqbykj0p" path="res://scenes/initial/room.tscn" id="2_room_scene"]
 [ext_resource type="Texture2D" uid="uid://hk2xdj1oek23" path="res://assets/sprite/may_bed_lying.png" id="3_may_lying"]
+[ext_resource type="PackedScene" path="res://ui/overlays/cold_open_intro.tscn" id="4_cold_open"]
 
 [node name="Scene_01_Intro" type="Node2D" unique_id=1461647612]
 script = ExtResource("1_cutscene_script")
@@ -19,6 +20,13 @@ texture_filter = 1
 texture = ExtResource("3_may_lying")
 hframes = 5
 
+[node name="MayWalkSprite" type="AnimatedSprite2D" parent="." unique_id=1948102211]
+visible = false
+z_index = 6
+texture_filter = 1
+position = Vector2(98, 280)
+scale = Vector2(2.4, 2.4)
+
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1287935402]
 
 [node name="Incoming_Call_UI" type="PanelContainer" parent="CanvasLayer" unique_id=1733540173]
@@ -34,4 +42,8 @@ offset_left = 14.0
 offset_top = 190.0
 offset_right = 466.0
 offset_bottom = 262.0
+
+[node name="ColdOpenIntro" parent="CanvasLayer" unique_id=1992004411 instance=ExtResource("4_cold_open")]
+unique_name_in_owner = true
+visible = false
 

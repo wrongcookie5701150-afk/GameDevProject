@@ -1,0 +1,170 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/overlays/tutorial_prompt_overlay.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="2_font_reg"]
+[ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="3_font_semi"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_default"]
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+bg_color = Color(0.07, 0.1, 0.16, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.65, 0.92, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_key_badge"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.14, 0.2, 0.3, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.45, 0.72, 0.96, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="TutorialPromptOverlay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="PromptAnchor" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -230.0
+offset_top = -68.0
+offset_right = 230.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="CardsHBox" type="HBoxContainer" parent="PromptAnchor"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -230.0
+offset_top = -18.0
+offset_right = 230.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="StepWalkNode" type="PanelContainer" parent="PromptAnchor/CardsHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_default")
+
+[node name="WalkHBox" type="HBoxContainer" parent="PromptAnchor/CardsHBox/StepWalkNode"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="WalkKeyBadge" type="Label" parent="PromptAnchor/CardsHBox/StepWalkNode/WalkHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.88, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_semi")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_key_badge")
+text = "[W A S D]"
+
+[node name="WalkLabel" type="Label" parent="PromptAnchor/CardsHBox/StepWalkNode/WalkHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_fonts/font = ExtResource("2_font_reg")
+theme_override_font_sizes/font_size = 10
+text = "เดินสำรวจห้อง"
+
+[node name="StepInteractNode" type="PanelContainer" parent="PromptAnchor/CardsHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_default")
+
+[node name="InteractHBox" type="HBoxContainer" parent="PromptAnchor/CardsHBox/StepInteractNode"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="InteractKeyBadge" type="Label" parent="PromptAnchor/CardsHBox/StepInteractNode/InteractHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.75, 0.85, 0.96, 1)
+theme_override_fonts/font = ExtResource("3_font_semi")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_key_badge")
+text = "[Spacebar]"
+
+[node name="InteractLabel" type="Label" parent="PromptAnchor/CardsHBox/StepInteractNode/InteractHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.88, 0.94, 1)
+theme_override_fonts/font = ExtResource("2_font_reg")
+theme_override_font_sizes/font_size = 10
+text = "สำรวจสิ่งของ / ใช้คอมพิวเตอร์"
+
+[node name="StepTabItemNode" type="PanelContainer" parent="PromptAnchor/CardsHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_default")
+
+[node name="TabHBox" type="HBoxContainer" parent="PromptAnchor/CardsHBox/StepTabItemNode"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="TabKeyBadge" type="Label" parent="PromptAnchor/CardsHBox/StepTabItemNode/TabHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.75, 0.85, 0.96, 1)
+theme_override_fonts/font = ExtResource("3_font_semi")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_key_badge")
+text = "[Tab]"
+
+[node name="TabLabel" type="Label" parent="PromptAnchor/CardsHBox/StepTabItemNode/TabHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.88, 0.94, 1)
+theme_override_fonts/font = ExtResource("2_font_reg")
+theme_override_font_sizes/font_size = 10
+text = "เปิดกระเป๋าไอเทม & เอกสาร"

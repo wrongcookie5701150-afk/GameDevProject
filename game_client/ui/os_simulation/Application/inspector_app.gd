@@ -326,6 +326,9 @@ func _process(_delta: float) -> void:
 func _sync_ranges_if_needed(internal: VScrollBar, custom: VScrollBar) -> void:
 	if not is_instance_valid(internal) or not is_instance_valid(custom):
 		return
+	var needs_scroll: bool = internal.max_value > (internal.page + 1.0) and internal.page > 0.0
+	if custom.visible != needs_scroll and (custom != content_scroll_bar or (file_content and file_content.visible)):
+		custom.visible = needs_scroll
 	if not is_equal_approx(custom.max_value, internal.max_value) or not is_equal_approx(custom.page, internal.page):
 		custom.min_value = internal.min_value
 		custom.max_value = internal.max_value
@@ -661,16 +664,21 @@ func _sync_tree_scrollbar_ranges() -> void:
 func _ensure_scrollbar_styling(scrollbar: VScrollBar) -> void:
 	if not scrollbar:
 		return
-		
-	scrollbar.z_index = 2
+
+	scrollbar.z_as_relative = true
+	scrollbar.z_index = 0
 	scrollbar.mouse_filter = Control.MOUSE_FILTER_STOP
-	scrollbar.visible = true
-	
+
 	scrollbar.anchor_left = 1.0
 	scrollbar.anchor_right = 1.0
-	scrollbar.offset_left = -3.0
-	scrollbar.offset_right = 0.0
-	scrollbar.custom_minimum_size = Vector2(3, 0)
+	scrollbar.anchor_top = 0.0
+	scrollbar.anchor_bottom = 1.0
+	scrollbar.offset_left = -6.0
+	scrollbar.offset_right = -1.0
+	scrollbar.offset_top = 2.0
+	scrollbar.offset_bottom = -2.0
+	scrollbar.scale = Vector2.ONE
+	scrollbar.custom_minimum_size = Vector2(5, 0)
 	
 	if not scrollbar.has_theme_stylebox_override("grabber"):
 		var grabber_box: StyleBoxFlat = StyleBoxFlat.new()

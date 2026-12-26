@@ -6,7 +6,7 @@ extends RefCounted
 ## - Clicking a window's trigger again while it is already open & on top toggles it hidden (minimized).
 
 const BASE_Z: int = 1
-const Z_STEP: int = 1
+const Z_STEP: int = 5
 
 var _stack: Array[Control] = []
 var _states: Dictionary = {} # instance_id -> { "window": Control, "is_open": bool, "is_top": bool, "z": int }

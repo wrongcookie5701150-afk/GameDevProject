@@ -2,21 +2,43 @@
 
 [ext_resource type="Script" uid="uid://bn6mqmgu3qxrj" path="res://scenes/world_scenes/scene_02_tutorial/scene_02_tutorial.gd" id="1_tutorial_script"]
 [ext_resource type="PackedScene" uid="uid://cahpqs4fo3l42" path="res://scenes/initial/playground.tscn" id="2_sk0ib"]
-[ext_resource type="PackedScene" uid="uid://difynsjqa3i4t" path="res://ui/os_simulation/phone_panel.tscn" id="3_1s2k8"]
+[ext_resource type="PackedScene" path="res://ui/overlays/tutorial_prompt_overlay.tscn" id="3_tut_overlay"]
+[ext_resource type="PackedScene" path="res://ui/overlays/item_pickup_showcase.tscn" id="4_item_showcase"]
+[ext_resource type="PackedScene" path="res://ui/overlays/universal_item_panel.tscn" id="5_universal_items"]
+[ext_resource type="PackedScene" path="res://ui/overlays/may_thought_bubble.tscn" id="6_may_thought"]
+[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="7_font_thai"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxTexture_1s2k8"]
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-bg_color = Color(0, 0, 0, 0.52)
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+bg_color = Color(0.04, 0.07, 0.14, 0.84)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.36, 0.68, 0.96, 0.65)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fmxv5"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 8.0
-content_margin_bottom = 4.0
-bg_color = Color(0, 0, 0, 0.45)
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.06, 0.10, 0.18, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.38, 0.72, 0.98, 0.7)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [node name="Scene_02_Tutorial" type="Node2D" unique_id=234259875]
 script = ExtResource("1_tutorial_script")
@@ -25,57 +47,87 @@ script = ExtResource("1_tutorial_script")
 position = Vector2(0, -2)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=26857388]
+layer = 16
 
 [node name="TaskObjective" type="Label" parent="CanvasLayer" unique_id=2104842558]
+unique_name_in_owner = true
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -380.0
-offset_bottom = 58.0
+offset_left = -384.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = 62.0
 grow_horizontal = 0
+theme_override_colors/font_color = Color(0.93, 0.97, 1, 1)
+theme_override_fonts/font = ExtResource("7_font_thai")
+theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxTexture_1s2k8")
-text = "  ภารกิจ: กด [C] แชท / [T] ภารกิจ (เช็คแชทเมษา)
-      - จากนั้นไปที่คอมพิวเตอร์ [Spacebar]"
+text = "19:08 น. (ย้อนเหตุการณ์) — มัลแวร์เพิ่งล็อกไฟล์!
+สำรวจห้อง หาวิธีรับมือที่คอมพ์ หรือเก็บข้อมูลในห้อง [Tab เปิดกระเป๋า]"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="PhoneToggleButton" type="Button" parent="CanvasLayer" unique_id=288007815]
+[node name="ItemBagButton" type="Button" parent="CanvasLayer" unique_id=288007815]
+unique_name_in_owner = true
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -197.0
-offset_top = -207.0
-offset_right = -1.0
-offset_bottom = -180.0
+offset_left = -194.0
+offset_top = -124.0
+offset_right = -12.0
+offset_bottom = -94.0
 grow_horizontal = 0
 grow_vertical = 0
 focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.93, 0.97, 1, 1)
+theme_override_fonts/font = ExtResource("7_font_thai")
+theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_fmxv5")
-text = "- กด [C] แชท / [T] ภารกิจ"
+theme_override_styles/hover = SubResource("StyleBoxFlat_fmxv5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_fmxv5")
+text = "กระเป๋าไอเทม [Tab]"
 
 [node name="InspectHint" type="Button" parent="CanvasLayer" unique_id=1999719714]
+unique_name_in_owner = true
+visible = false
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -197.0
-offset_top = -175.0
-offset_right = -1.0
-offset_bottom = -148.0
+offset_left = -194.0
+offset_top = -90.0
+offset_right = -12.0
+offset_bottom = -60.0
 grow_horizontal = 0
 grow_vertical = 0
 focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.72, 1)
+theme_override_fonts/font = ExtResource("7_font_thai")
+theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_fmxv5")
-text = "- กด [Spacebar] ตรวจสอบ"
+theme_override_styles/hover = SubResource("StyleBoxFlat_fmxv5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_fmxv5")
+text = "สำรวจ [Spacebar]"
 
-[node name="PhonePanel" parent="CanvasLayer" unique_id=1501917543 instance=ExtResource("3_1s2k8")]
+[node name="TutorialPromptOverlay" parent="CanvasLayer" instance=ExtResource("3_tut_overlay")]
+unique_name_in_owner = true
+
+[node name="MayThoughtBubble" parent="CanvasLayer" instance=ExtResource("6_may_thought")]
+unique_name_in_owner = true
+z_index = 20
+
+[node name="UniversalItemPanel" parent="CanvasLayer" instance=ExtResource("5_universal_items")]
+unique_name_in_owner = true
 visible = false
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -178.0
-offset_right = -12.0
-grow_horizontal = 0
+z_index = 40
+
+[node name="ItemPickupShowcase" parent="CanvasLayer" instance=ExtResource("4_item_showcase")]
+unique_name_in_owner = true
+visible = false
+z_index = 60

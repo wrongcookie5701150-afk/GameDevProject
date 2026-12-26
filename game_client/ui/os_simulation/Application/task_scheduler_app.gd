@@ -158,25 +158,25 @@ func _set_status_banner(msg: String, tone: String) -> void:
 	sb.corner_radius_bottom_right = 5
 	match tone:
 		"error":
-			sb.bg_color = Color(0.32, 0.08, 0.10, 0.96)
-			sb.border_color = Color(1.0, 0.36, 0.36, 1.0)
+			sb.bg_color = Color(0.992, 0.925, 0.925, 1.0)
+			sb.border_color = Color(0.863, 0.149, 0.149, 1.0)
 			if task_status_label:
-				task_status_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.86, 1.0))
+				task_status_label.add_theme_color_override("font_color", Color(0.600, 0.106, 0.106, 1.0))
 		"warning":
-			sb.bg_color = Color(0.30, 0.20, 0.06, 0.96)
-			sb.border_color = Color(1.0, 0.76, 0.24, 1.0)
+			sb.bg_color = Color(1.0, 0.969, 0.898, 1.0)
+			sb.border_color = Color(0.89, 0.56, 0.08, 1.0)
 			if task_status_label:
-				task_status_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.78, 1.0))
+				task_status_label.add_theme_color_override("font_color", Color(0.573, 0.251, 0.055, 1.0))
 		"success":
-			sb.bg_color = Color(0.08, 0.26, 0.16, 0.96)
-			sb.border_color = Color(0.34, 0.94, 0.58, 1.0)
+			sb.bg_color = Color(0.918, 0.988, 0.941, 1.0)
+			sb.border_color = Color(0.133, 0.690, 0.345, 1.0)
 			if task_status_label:
-				task_status_label.add_theme_color_override("font_color", Color(0.86, 1.0, 0.90, 1.0))
+				task_status_label.add_theme_color_override("font_color", Color(0.082, 0.451, 0.216, 1.0))
 		_:
-			sb.bg_color = Color(0.12, 0.16, 0.22, 0.95)
-			sb.border_color = Color(0.45, 0.70, 0.95, 0.9)
+			sb.bg_color = Color(0.925, 0.953, 0.992, 1.0)
+			sb.border_color = Color(0.12, 0.45, 0.88, 1.0)
 			if task_status_label:
-				task_status_label.add_theme_color_override("font_color", Color(0.88, 0.93, 0.99, 1.0))
+				task_status_label.add_theme_color_override("font_color", Color(0.118, 0.227, 0.45, 1.0))
 	task_status_panel.add_theme_stylebox_override("panel", sb)
 
 func _on_close_pressed() -> void:

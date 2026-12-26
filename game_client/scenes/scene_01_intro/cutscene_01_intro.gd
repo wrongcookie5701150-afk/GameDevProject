@@ -1,12 +1,16 @@
 class_name Cutscene01Intro extends Node2D
 
-## Act 0 & Act 1A Cutscene (v2.0 V2-05):
-## 1. OPENING_TIME_CARD -> COLD_OPEN (21:30): Slow fade-in with centered time card, then centered spotlight dialogue so the player reads comfortably.
-## 2. TIME_CARD: "3 ชั่วโมงก่อนหน้า — 18:50" banner shifts room mood to dusk magenta-purple with blue city window light.
-## 3. INTRO_CHILL -> INCOMING_CALL -> DIALOGUE: May relaxes on bed, Mesa calls urging group report before deadline.
-## 4. DARK_ROOM_WORK: Cut to May working at PC in a dark room with bright monitor light glowing onto her face.
-## 5. FLASHBACK_WORK: Enter the PC screen (simulated OS monitor frame) showing GG Disk -> MS Word typing -> ReadMe_to_recovery.txt -> files locking one by one.
-## 6. FLASHBACK_STUNNED: Cut back out of the screen to dark room, 3.0s stunned pause -> transitions to Scene_02_Tutorial (Playground tutorial).
+## Act 0 & Act 1A Cutscene (v2.0 Upgrade):
+## 1. COLD_OPEN (21:30 น.): Epic cyber-thriller ColdOpenIntro overlay (system trace, May panic, March triage, 21:30 -> 20:15 -> 18:50 rewind).
+## 2. INTRO_CHILL -> INCOMING_CALL -> DIALOGUE (18:50 น.): May relaxes on bed, Mesa calls urging report before deadline.
+## 3. WALK_TO_DESK (18:54 น.): May gets off bed and walks across bedroom (98, 280) -> right -> up to Desktop PC.
+## 4. FLASHBACK_WORK (18:55 -> 19:03 น.): Real desktop_screen.tscn + ms_word.tscn with VirtualMouseCursor:
+##    - 18:55: GG Disk -> highlight Wi-Fi & Auto-Sync -> Download 'งานกลุ่ม'
+##    - 18:58: DownloadedFolder -> double-click Report_Final.docx (from mesasohot.sukj@universcity.example)
+##    - 19:00: MsWord -> Enable Macro -> auto-type & format report -> Save
+##    - 19:02-19:03: Red glitch -> MsWord locks/closes -> ReadMe_to_recovery.txt pops open -> files flip [LOCKED!] ->
+##      Cloud Sync & Network Danger Banner (12%..38%..64%) + May gasps in shock!
+## 5. FLASHBACK_STUNNED (2.5s): Dark bedroom glowing red/blue monitor on May -> Scene_02_Tutorial.tscn.
 
 signal cutscene_started
 signal incoming_call_started
@@ -19,38 +23,16 @@ signal cutscene_completed
 const SCENE_02_TUTORIAL_PATH: String = "res://scenes/world_scenes/scene_02_tutorial/Scene_02_Tutorial.tscn"
 const INCOMING_CALL_MODAL_SCENE: PackedScene = preload("res://ui/overlays/incoming_call_modal.tscn")
 const CUTSCENE_DIALOGUE_BOX_SCENE: PackedScene = preload("res://ui/overlays/cutscene_dialogue_box.tscn")
+const COLD_OPEN_SCENE: PackedScene = preload("res://ui/overlays/cold_open_intro.tscn")
+const DESKTOP_SCREEN_SCENE: PackedScene = preload("res://ui/os_simulation/desktop_screen.tscn")
+const PLAYER_SCENE: PackedScene = preload("res://scenes/common/player/Player.tscn")
 const EmotionAvatarClass = preload("res://ui/icon_emotion/character_emotion_avatar.gd")
+const ICON_TXT: Texture2D = preload("res://assets/Icon32x32/txt.png")
+const ICON_WARN: Texture2D = preload("res://assets/Icon32x32/warning.png")
 const FONT_THAI: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf")
 const FONT_THAI_REG: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf")
 const FONT_THAI_BOLD: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Bold.ttf")
 const FONT_MONO: FontFile = preload("res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf")
-
-const COLD_OPEN_SEQUENCE: Array[Dictionary] = [
-	{
-		"speaker": "เมย์",
-		"character": "may",
-		"emotion": "shock",
-		"text": "พี่มาร์ชคะ! แย่แล้ว ไฟล์รายงานในคอมเปิดไม่ได้เลย เหมือนโดนมัลแวร์ล็อกหมดแล้ว!"
-	},
-	{
-		"speaker": "พี่มาร์ช (แชท)",
-		"character": "march",
-		"emotion": "normal",
-		"text": "ใจเย็นๆ น้องเมย์ อย่าเพิ่งรีบกดลบไฟล์หรือสั่งซ่อมอะไรมั่วบนเครื่องนะ!"
-	},
-	{
-		"speaker": "พี่มาร์ช (แชท)",
-		"character": "march",
-		"emotion": "confuse",
-		"text": "ตั้งสติแล้วเล่าให้พี่ฟังตั้งแต่ต้น ว่าตั้งแต่ช่วง 6 โมงเย็นเกิดอะไรขึ้น แล้วลองทำอะไรไปแล้วบ้าง"
-	},
-	{
-		"speaker": "เมย์",
-		"character": "may",
-		"emotion": "tire",
-		"text": "เอ่อ... ย้อนกลับไปเมื่อประมาณ 3 ชั่วโมงก่อน ตอนที่เมษาโทรมาตามงาน..."
-	}
-]
 
 const DIALOGUE_SEQUENCE: Array[Dictionary] = [
 	{
@@ -87,40 +69,21 @@ const DIALOGUE_SEQUENCE: Array[Dictionary] = [
 	}
 ]
 
-const WORK_BEATS: Array[Dictionary] = [
-	{
-		"time": "18:55",
-		"title": "GG Disk — ดาวน์โหลดไฟล์งานกลุ่ม",
-		"detail": "เปิดโฟลเดอร์ 'งานกลุ่ม' โหลดไฟล์ Report_Final.docx จาก mesasohot.sukj@universcity.example",
-		"badge": "Cloud Auto-Sync: ON",
-		"accent": Color(0.24, 0.58, 0.96, 1.0),
-		"danger": false
-	},
-	{
-		"time": "19:00",
-		"title": "Microsoft Word — กด Enable Content & บันทึกงาน",
-		"detail": "กด 'Enable Content' เพื่อเปิดแก้เอกสารและเรียบเรียงรายงานจนครบ แล้วกด Save",
-		"badge": "Macro Enabled",
-		"accent": Color(0.92, 0.66, 0.16, 1.0),
-		"danger": false
-	},
-	{
-		"time": "19:02",
-		"title": "[!] พบไฟล์แปลก: ReadMe_to_recovery.txt",
-		"detail": "เปิดอ่านเจอข้อความขู่: '=== SAY GOODBYE TO YOUR FILES ===' หน้าจอเริ่มกระพริบ!",
-		"badge": "ALERT",
-		"accent": Color(0.94, 0.24, 0.24, 1.0),
-		"danger": true
-	},
-	{
-		"time": "19:03",
-		"title": "ไฟล์งานกลุ่มถูกล็อกต่อเนื่อง!",
-		"detail": "Report_Final.docx [Corrupted]  •  Presentation.pptx [Corrupted]  •  Network_Diagram.png [Corrupted]",
-		"badge": "CORRUPTED",
-		"accent": Color(0.86, 0.12, 0.16, 1.0),
-		"danger": true
-	}
-]
+const MAY_GASP_TEXT: String = "แย่แล้ว!! ไม่ใช่แค่ไฟล์ในเครื่องถูกล็อก... แต่เน็ตกับ Auto-Sync กำลังซิงค์ไฟล์พังขึ้นไปทับบน Cloud ด้วย! ต้องรีบทำอะไรสักอย่างเดี๋ยวนี้!"
+
+enum State {
+	COLD_OPEN,
+	INTRO_CHILL,
+	INCOMING_CALL,
+	DIALOGUE,
+	WALK_TO_DESK,
+	FLASHBACK_WORK,
+	FLASHBACK_STUNNED,
+	TRANSITION
+}
+
+var current_state: State = State.COLD_OPEN
+var state_timer: float = 0.0
 
 # Audio Players
 var bgm_player: AudioStreamPlayer
@@ -131,14 +94,16 @@ var typewriter_player: AudioStreamPlayer
 # Scene Characters & Mood Visuals
 var may_node: Node2D
 var may_sprite: Sprite2D
-var may_standing_sprite: Sprite2D
+var may_walk_sprite: AnimatedSprite2D
 var music_notes_container: Node2D
 var music_note_timer: float = 0.0
 var surprise_badge: Label
 var room_modulate: CanvasModulate
+var _desk_face_glow: Polygon2D
 
-# UI Nodes
+# Core UI Nodes
 var canvas_layer: CanvasLayer
+var cold_open_overlay: Control
 var incoming_call_modal: PanelContainer
 var dialogue_box: PanelContainer
 var speaker_avatar_rect: TextureRect
@@ -149,36 +114,47 @@ var fade_overlay: ColorRect
 var time_badge_pill: PanelContainer
 var time_badge_label: Label
 var skip_hint_label: Label
-var time_card_overlay: PanelContainer
-var time_card_title: Label
-var time_card_sub: Label
-var work_montage_panel: PanelContainer
-var work_time_lbl: Label
-var work_badge_lbl: Label
-var work_title_lbl: Label
-var work_detail_lbl: Label
-var work_progress: ProgressBar
+var _red_flash_overlay: ColorRect
 
-enum State { OPENING_TIME_CARD, COLD_OPEN, TIME_CARD, INTRO_CHILL, INCOMING_CALL, DIALOGUE, DARK_ROOM_WORK, FLASHBACK_WORK, FLASHBACK_STUNNED, TRANSITION }
-var current_state: State = State.OPENING_TIME_CARD
-var state_timer: float = 0.0
-
+# Dialogue State
 var _active_sequence: Array[Dictionary] = []
 var current_dialogue_idx: int = -1
 var is_typing: bool = false
 var typewriter_tween: Tween
+
+# Walk State
+var _walk_tween: Tween
+var _walk_step_timer: float = 0.0
+var _walk_step_toggle: bool = false
+var _walk_is_moving: bool = false
+
+# Monitor Flashback (Real Desktop + MS Word + Virtual Mouse)
+var _monitor_overlay: Control
+var _monitor_bezel: PanelContainer
+var _scaled_desktop_root: Control
+var _desktop_instance: DesktopScreenController
+var _virtual_cursor: Control
+var _click_ripple: Panel
+var _gg_autosync_pill: PanelContainer
+var _tray_highlight_box: Panel
+var _word_paper_scroll: ScrollContainer
+var _word_paper_rtl: RichTextLabel
+var _ransom_notepad: PanelContainer
+var _cloud_danger_banner: PanelContainer
+var _cloud_danger_label: Label
+var _cloud_danger_bar: ProgressBar
+var _screen_glitch_rect: ColorRect
+var _word_title_label: Label
+var _word_status_label: Label
+var _word_count_label: Label
+
 var _work_beat_idx: int = -1
-var _red_flash_overlay: ColorRect
-var _center_backdrop: ColorRect
-var _desk_face_glow: Polygon2D
-var _work_screen_clock: Label
-var _work_app_title: Label
-var _work_app_body: RichTextLabel
-var _work_app_status: Label
-var _work_app_bar: ColorRect
-var _work_ransom_popup: PanelContainer
-var _work_file_rows: Array[Label] = []
-var _default_dialogue_offsets: Dictionary = {}
+var _beat_token: int = 0
+var _beat_tween: Tween
+var _type_char_timer: float = 0.0
+var _word_typing_active: bool = false
+var _stunned_pulse_timer: float = 0.0
+var _stunned_red_phase: bool = true
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -189,7 +165,7 @@ func _ready() -> void:
 	_setup_audio_players()
 	_setup_may_visuals()
 	_setup_ui()
-	_start_opening_time_card()
+	_start_cold_open()
 
 func _hide_non_flashback_props() -> void:
 	var io_root := get_node_or_null("Map/InteractObject")
@@ -203,16 +179,14 @@ func _hide_non_flashback_props() -> void:
 func _apply_scene_mood(mood: String) -> void:
 	var tint := Color(0.24, 0.30, 0.48, 1.0)
 	if mood == "evening_warm":
-		# Cool dark night atmosphere throughout
-		tint = Color(0.26, 0.32, 0.50, 1.0)
+		tint = Color(0.28, 0.32, 0.50, 1.0)
 	elif mood == "dark_room_pc":
-		# Dark room where monitor light dominates onto May's face
-		tint = Color(0.16, 0.20, 0.34, 1.0)
+		tint = Color(0.15, 0.20, 0.36, 1.0)
 	elif mood == "incident_red":
-		tint = Color(0.32, 0.16, 0.24, 1.0)
+		tint = Color(0.34, 0.14, 0.22, 1.0)
 	if room_modulate:
 		var tw := create_tween()
-		tw.tween_property(room_modulate, "color", tint, 0.55)
+		tw.tween_property(room_modulate, "color", tint, 0.45)
 
 	var desk_light := get_node_or_null("Map/Lighting/DesktopLight") as PointLight2D
 	var lamp_light := get_node_or_null("Map/Lighting/LampLight") as PointLight2D
@@ -220,37 +194,22 @@ func _apply_scene_mood(mood: String) -> void:
 	if desk_light:
 		if mood == "dark_room_pc":
 			desk_light.color = Color(0.46, 0.84, 1.0, 1.0)
-			desk_light.energy = 1.75
+			desk_light.energy = 1.85
 		elif mood == "incident_red":
-			desk_light.color = Color(1.0, 0.32, 0.36, 1.0)
-			desk_light.energy = 1.45
-		elif mood == "evening_warm":
-			desk_light.color = Color(0.48, 0.80, 1.0, 1.0)
-			desk_light.energy = 0.95
+			desk_light.color = Color(1.0, 0.26, 0.30, 1.0)
+			desk_light.energy = 1.75
 		else:
 			desk_light.color = Color(0.48, 0.80, 1.0, 1.0)
 			desk_light.energy = 0.95
 	if lamp_light:
-		lamp_light.color = Color(0.68, 0.78, 0.96, 1.0)
-		if mood == "dark_room_pc":
-			lamp_light.energy = 0.08
-		elif mood == "evening_warm":
-			lamp_light.energy = 0.35
-		else:
-			lamp_light.energy = 0.30
+		lamp_light.color = Color(0.76, 0.80, 0.96, 1.0)
+		lamp_light.energy = 0.08 if (mood == "dark_room_pc" or mood == "incident_red") else 0.42
 	if win_light:
-		if mood == "evening_warm":
-			win_light.color = Color(0.34, 0.56, 0.98, 1.0)
-			win_light.energy = 0.70
-		elif mood == "dark_room_pc":
-			win_light.color = Color(0.28, 0.48, 0.95, 1.0)
-			win_light.energy = 0.42
-		else:
-			win_light.color = Color(0.34, 0.56, 0.96, 1.0)
-			win_light.energy = 0.38
+		win_light.color = Color(0.34, 0.56, 0.98, 1.0)
+		win_light.energy = 0.40 if (mood == "dark_room_pc" or mood == "incident_red") else 0.72
 	if _desk_face_glow:
 		_desk_face_glow.visible = (mood == "dark_room_pc" or mood == "incident_red")
-		_desk_face_glow.color = Color(1.0, 0.25, 0.30, 0.24) if mood == "incident_red" else Color(0.48, 0.86, 1.0, 0.26)
+		_desk_face_glow.color = Color(1.0, 0.22, 0.28, 0.30) if mood == "incident_red" else Color(0.46, 0.86, 1.0, 0.26)
 
 func _setup_audio_players() -> void:
 	bgm_player = AudioStreamPlayer.new()
@@ -279,7 +238,7 @@ func _setup_audio_players() -> void:
 	typewriter_player = AudioStreamPlayer.new()
 	typewriter_player.name = "TypewriterPlayer"
 	typewriter_player.bus = "SFX"
-	typewriter_player.volume_db = -18.0
+	typewriter_player.volume_db = -17.0
 	typewriter_player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	typewriter_player.stream = _generate_typewriter_click()
 	add_child(typewriter_player)
@@ -333,26 +292,19 @@ func _setup_may_visuals() -> void:
 		music_notes_container.position = Vector2(0, -10)
 		may_node.add_child(music_notes_container)
 
-	# May standing in front of Desktop PC for 21:30 Cold Open & Flashback Work/Stunned beats
-	may_standing_sprite = Sprite2D.new()
-	may_standing_sprite.name = "MayStandingAtDesk"
-	may_standing_sprite.z_index = 6
-	may_standing_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	may_standing_sprite.scale = Vector2(2.0, 2.0)
-	var desk_node := get_node_or_null("Map/InteractObject/Desktop") as Node2D
-	if desk_node:
-		may_standing_sprite.global_position = desk_node.global_position + Vector2(0.0, 56.0)
-	else:
-		may_standing_sprite.position = Vector2(408.0, 260.0)
-	var stand_path := "res://assets/sprite/The Female Adventurer - Free/Idle/Idle_Up.png"
-	if ResourceLoader.exists(stand_path):
-		var atlas := AtlasTexture.new()
-		atlas.atlas = load(stand_path)
-		atlas.region = Rect2(11, 18, 28, 28)
-		may_standing_sprite.texture = atlas
-	add_child(may_standing_sprite)
+	# Animated walk sprite for May walking from bed to computer desk
+	may_walk_sprite = get_node_or_null("MayWalkSprite") as AnimatedSprite2D
+	if not may_walk_sprite:
+		may_walk_sprite = AnimatedSprite2D.new()
+		may_walk_sprite.name = "MayWalkSprite"
+		may_walk_sprite.z_index = 6
+		may_walk_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		may_walk_sprite.scale = Vector2(2.4, 2.4)
+		add_child(may_walk_sprite)
+	may_walk_sprite.visible = false
+	may_walk_sprite.sprite_frames = _load_player_sprite_frames()
 
-	# Subtle additive glow cone from the monitor hitting May's face in dark-room scenes
+	var desk_node := get_node_or_null("Map/InteractObject/Desktop") as Node2D
 	_desk_face_glow = Polygon2D.new()
 	_desk_face_glow.name = "MonitorFaceGlow"
 	_desk_face_glow.z_index = 7
@@ -361,14 +313,30 @@ func _setup_may_visuals() -> void:
 	if desk_node:
 		_desk_face_glow.global_position = desk_node.global_position
 	else:
-		_desk_face_glow.position = Vector2(204.0, 103.0)
+		_desk_face_glow.position = Vector2(408.0, 206.0)
 	_desk_face_glow.polygon = PackedVector2Array([
-		Vector2(-18, 6),
-		Vector2(18, 6),
-		Vector2(38, 68),
-		Vector2(-38, 68)
+		Vector2(-24, 8),
+		Vector2(24, 8),
+		Vector2(48, 78),
+		Vector2(-48, 78)
 	])
 	add_child(_desk_face_glow)
+
+func _load_player_sprite_frames() -> SpriteFrames:
+	var temp_player: Node = PLAYER_SCENE.instantiate()
+	var frames: SpriteFrames = null
+	if temp_player:
+		var anim := temp_player.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+		if anim and anim.sprite_frames:
+			frames = anim.sprite_frames.duplicate() as SpriteFrames
+		temp_player.free()
+	return frames
+
+func _get_desk_stand_position() -> Vector2:
+	var desk_node := get_node_or_null("Map/InteractObject/Desktop") as Node2D
+	if desk_node:
+		return desk_node.global_position + Vector2(0.0, 56.0)
+	return Vector2(408.0, 262.0)
 
 func _setup_ui() -> void:
 	canvas_layer = get_node_or_null("CanvasLayer") as CanvasLayer
@@ -397,6 +365,8 @@ func _setup_ui() -> void:
 				_answer_call()
 		)
 
+	_build_monitor_flashback_overlay()
+
 	var existing_dialogue: Node = canvas_layer.get_node_or_null("Dialogue_Box")
 	if existing_dialogue and existing_dialogue.get_child_count() == 0:
 		canvas_layer.remove_child(existing_dialogue)
@@ -409,6 +379,7 @@ func _setup_ui() -> void:
 		dialogue_box.name = "Dialogue_Box"
 		canvas_layer.add_child(dialogue_box)
 	dialogue_box.visible = false
+	canvas_layer.move_child(dialogue_box, canvas_layer.get_child_count() - 1)
 
 	speaker_avatar_rect = dialogue_box.find_child("AvatarRect", true, false) as TextureRect
 	speaker_name_label = dialogue_box.find_child("SpeakerNameLabel", true, false) as Label
@@ -420,34 +391,33 @@ func _setup_ui() -> void:
 	else:
 		dialogue_box.gui_input.connect(_on_dialogue_box_gui_input)
 
-	_default_dialogue_offsets = {
-		"anchor_left": dialogue_box.anchor_left,
-		"anchor_right": dialogue_box.anchor_right,
-		"anchor_top": dialogue_box.anchor_top,
-		"anchor_bottom": dialogue_box.anchor_bottom,
-		"offset_left": dialogue_box.offset_left,
-		"offset_right": dialogue_box.offset_right,
-		"offset_top": dialogue_box.offset_top,
-		"offset_bottom": dialogue_box.offset_bottom
-	}
-
-	_center_backdrop = ColorRect.new()
-	_center_backdrop.name = "CenterFocusBackdrop"
-	_center_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_center_backdrop.color = Color(0.02, 0.03, 0.08, 0.62)
-	_center_backdrop.visible = false
-	_center_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas_layer.add_child(_center_backdrop)
-	canvas_layer.move_child(_center_backdrop, dialogue_box.get_index())
-
 	_build_time_badge()
-	_build_time_card_overlay()
-	_build_work_montage_panel()
+
+	cold_open_overlay = canvas_layer.get_node_or_null("ColdOpenIntro") as Control
+	if not cold_open_overlay:
+		cold_open_overlay = COLD_OPEN_SCENE.instantiate() as Control
+		cold_open_overlay.name = "ColdOpenIntro"
+		canvas_layer.add_child(cold_open_overlay)
+	else:
+		canvas_layer.move_child(cold_open_overlay, canvas_layer.get_child_count() - 1)
+	cold_open_overlay.visible = false
+	if cold_open_overlay.has_signal("beat_started"):
+		cold_open_overlay.connect("beat_started", func(_idx: int, spk: String, txt: String) -> void:
+			dialogue_line_started.emit(spk, txt)
+		)
+	if cold_open_overlay.has_signal("beat_completed"):
+		cold_open_overlay.connect("beat_completed", func(idx: int) -> void:
+			dialogue_line_completed.emit(idx)
+		)
+	if cold_open_overlay.has_signal("cold_open_finished"):
+		cold_open_overlay.connect("cold_open_finished", _on_cold_open_finished)
+	if cold_open_overlay.has_signal("skip_requested"):
+		cold_open_overlay.connect("skip_requested", _on_skip_pressed)
 
 	_red_flash_overlay = ColorRect.new()
 	_red_flash_overlay.name = "IncidentFlashOverlay"
 	_red_flash_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_red_flash_overlay.color = Color(0.85, 0.08, 0.12, 0.0)
+	_red_flash_overlay.color = Color(0.88, 0.08, 0.12, 0.0)
 	_red_flash_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas_layer.add_child(_red_flash_overlay)
 
@@ -459,7 +429,7 @@ func _setup_ui() -> void:
 	canvas_layer.add_child(fade_overlay)
 
 	var in_tween := create_tween()
-	in_tween.tween_property(fade_overlay, "color:a", 0.0, 1.05).set_trans(Tween.TRANS_SINE)
+	in_tween.tween_property(fade_overlay, "color:a", 0.0, 0.45).set_trans(Tween.TRANS_SINE)
 
 func _build_time_badge() -> void:
 	time_badge_pill = PanelContainer.new()
@@ -467,10 +437,10 @@ func _build_time_badge() -> void:
 	time_badge_pill.anchor_left = 0.0
 	time_badge_pill.anchor_top = 0.0
 	time_badge_pill.offset_left = 18.0
-	time_badge_pill.offset_top = 14.0
+	time_badge_pill.offset_top = 10.0
 	time_badge_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.09, 0.16, 0.88)
+	sb.bg_color = Color(0.06, 0.09, 0.16, 0.90)
 	sb.border_width_left = 1
 	sb.border_width_top = 1
 	sb.border_width_right = 1
@@ -482,8 +452,8 @@ func _build_time_badge() -> void:
 	sb.corner_radius_bottom_right = 6
 	sb.content_margin_left = 12.0
 	sb.content_margin_right = 12.0
-	sb.content_margin_top = 5.0
-	sb.content_margin_bottom = 5.0
+	sb.content_margin_top = 4.0
+	sb.content_margin_bottom = 4.0
 	time_badge_pill.add_theme_stylebox_override("panel", sb)
 	canvas_layer.add_child(time_badge_pill)
 
@@ -499,273 +469,493 @@ func _build_time_badge() -> void:
 	skip_hint_label.anchor_left = 1.0
 	skip_hint_label.anchor_right = 1.0
 	skip_hint_label.anchor_top = 0.0
-	skip_hint_label.offset_left = -260.0
+	skip_hint_label.offset_left = -280.0
 	skip_hint_label.offset_right = -18.0
-	skip_hint_label.offset_top = 16.0
+	skip_hint_label.offset_top = 12.0
 	skip_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	skip_hint_label.text = "[Space] ดำเนินการต่อ  •  [Tab] ข้ามไปห้องนอน"
 	skip_hint_label.add_theme_font_override("font", FONT_THAI_REG)
 	skip_hint_label.add_theme_font_size_override("font_size", 11)
-	skip_hint_label.add_theme_color_override("font_color", Color(0.88, 0.92, 0.98, 0.78))
+	skip_hint_label.add_theme_color_override("font_color", Color(0.88, 0.92, 0.98, 0.85))
 	skip_hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas_layer.add_child(skip_hint_label)
 
-func _build_time_card_overlay() -> void:
-	time_card_overlay = PanelContainer.new()
-	time_card_overlay.name = "FlashbackTimeCard"
-	time_card_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	time_card_overlay.visible = false
-	time_card_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.04, 0.08, 0.94)
-	time_card_overlay.add_theme_stylebox_override("panel", sb)
-	canvas_layer.add_child(time_card_overlay)
+func _build_monitor_flashback_overlay() -> void:
+	_monitor_overlay = Control.new()
+	_monitor_overlay.name = "MonitorFlashbackOverlay"
+	_monitor_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_monitor_overlay.visible = false
+	_monitor_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	canvas_layer.add_child(_monitor_overlay)
 
-	var cc := CenterContainer.new()
-	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	time_card_overlay.add_child(cc)
+	var dim_bg := ColorRect.new()
+	dim_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim_bg.color = Color(0.015, 0.022, 0.048, 0.88)
+	dim_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_monitor_overlay.add_child(dim_bg)
+
+	# 818.4 x 465.6 monitor bezel housing native 960x540 desktop scaled by 0.84
+	_monitor_bezel = PanelContainer.new()
+	_monitor_bezel.name = "MonitorBezel"
+	_monitor_bezel.position = Vector2(71.0, 42.0)
+	_monitor_bezel.size = Vector2(818.0, 466.0)
+	_monitor_bezel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bezel_sb := StyleBoxFlat.new()
+	bezel_sb.bg_color = Color(0.05, 0.07, 0.11, 1.0)
+	bezel_sb.border_width_left = 6
+	bezel_sb.border_width_top = 6
+	bezel_sb.border_width_right = 6
+	bezel_sb.border_width_bottom = 6
+	bezel_sb.border_color = Color(0.15, 0.20, 0.30, 1.0)
+	bezel_sb.corner_radius_top_left = 10
+	bezel_sb.corner_radius_top_right = 10
+	bezel_sb.corner_radius_bottom_left = 10
+	bezel_sb.corner_radius_bottom_right = 10
+	bezel_sb.content_margin_left = 6.0
+	bezel_sb.content_margin_top = 6.0
+	bezel_sb.content_margin_right = 6.0
+	bezel_sb.content_margin_bottom = 6.0
+	bezel_sb.shadow_size = 24
+	bezel_sb.shadow_color = Color(0.16, 0.56, 0.96, 0.34)
+	_monitor_bezel.add_theme_stylebox_override("panel", bezel_sb)
+	_monitor_overlay.add_child(_monitor_bezel)
+
+	var screen_clip := Control.new()
+	screen_clip.name = "ScreenClipHost"
+	screen_clip.clip_contents = true
+	screen_clip.custom_minimum_size = Vector2(806.4, 453.6)
+	screen_clip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	screen_clip.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	screen_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_monitor_bezel.add_child(screen_clip)
+
+	_scaled_desktop_root = Control.new()
+	_scaled_desktop_root.name = "ScaledDesktopRoot"
+	_scaled_desktop_root.position = Vector2.ZERO
+	_scaled_desktop_root.size = Vector2(960.0, 540.0)
+	_scaled_desktop_root.scale = Vector2(0.84, 0.84)
+	_scaled_desktop_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen_clip.add_child(_scaled_desktop_root)
+
+	# Instantiate real desktop_screen.tscn (disable player input during cutscene)
+	_desktop_instance = DESKTOP_SCREEN_SCENE.instantiate() as DesktopScreenController
+	_desktop_instance.name = "CutsceneDesktopScreen"
+	_desktop_instance.visible = false
+	_scaled_desktop_root.add_child(_desktop_instance)
+	_desktop_instance.set_process_input(false)
+	_desktop_instance.set_process_unhandled_input(false)
+
+	# Prevent Scene_02 telemetry & Pre-test quiz during Scene 1 cutscene
+	if _desktop_instance.gg_disk_window:
+		var gg := _desktop_instance.gg_disk_window
+		if gg.has_signal("folder_downloaded") and gg.is_connected("folder_downloaded", Callable(_desktop_instance, "_on_folder_downloaded_from_disk")):
+			gg.disconnect("folder_downloaded", Callable(_desktop_instance, "_on_folder_downloaded_from_disk"))
+		_customize_gg_disk_for_cutscene(gg)
+
+	if _desktop_instance.downloaded_folder_window:
+		var df := _desktop_instance.downloaded_folder_window
+		if df.has_signal("file_opened") and df.is_connected("file_opened", Callable(_desktop_instance, "_on_file_opened_from_folder")):
+			df.disconnect("file_opened", Callable(_desktop_instance, "_on_file_opened_from_folder"))
+		_customize_folder_for_cutscene(df)
+
+	if _desktop_instance.ms_word_window:
+		_customize_ms_word_for_cutscene(_desktop_instance.ms_word_window)
+
+	# Input blocker over desktop_screen so player cannot interact manually
+	var input_shield := Control.new()
+	input_shield.name = "DesktopInputShield"
+	input_shield.set_anchors_preset(Control.PRESET_FULL_RECT)
+	input_shield.z_index = 35
+	input_shield.mouse_filter = Control.MOUSE_FILTER_STOP
+	input_shield.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			_handle_advance_input()
+	)
+	_scaled_desktop_root.add_child(input_shield)
+
+	# Tray highlight box (for Wi-Fi & Auto-Sync callout)
+	_tray_highlight_box = Panel.new()
+	_tray_highlight_box.name = "TrayHighlightBox"
+	_tray_highlight_box.visible = false
+	_tray_highlight_box.z_index = 40
+	_tray_highlight_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var th_sb := StyleBoxFlat.new()
+	th_sb.bg_color = Color(0.18, 0.72, 1.0, 0.14)
+	th_sb.border_width_left = 2
+	th_sb.border_width_top = 2
+	th_sb.border_width_right = 2
+	th_sb.border_width_bottom = 2
+	th_sb.border_color = Color(0.24, 0.86, 1.0, 1.0)
+	th_sb.corner_radius_top_left = 6
+	th_sb.corner_radius_top_right = 6
+	th_sb.corner_radius_bottom_left = 6
+	th_sb.corner_radius_bottom_right = 6
+	_tray_highlight_box.add_theme_stylebox_override("panel", th_sb)
+	_scaled_desktop_root.add_child(_tray_highlight_box)
+
+	_build_ransom_notepad_overlay()
+	_build_cloud_danger_banner()
+
+	_screen_glitch_rect = ColorRect.new()
+	_screen_glitch_rect.name = "ScreenGlitchRect"
+	_screen_glitch_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_screen_glitch_rect.z_index = 48
+	_screen_glitch_rect.visible = false
+	_screen_glitch_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_screen_glitch_rect.color = Color(0.92, 0.10, 0.14, 0.35)
+	_scaled_desktop_root.add_child(_screen_glitch_rect)
+
+	_build_virtual_mouse_cursor()
+
+func _customize_gg_disk_for_cutscene(gg: Control) -> void:
+	var title_lbl := gg.find_child("Label", true, false) as Label
+	if title_lbl:
+		title_lbl.text = "(GG Disk) แชร์กับฉัน / งานกลุ่ม"
+	var rep_card := gg.find_child("PanelContainer", true, false) as Control
+	if rep_card:
+		var fn := rep_card.find_child("FileName", true, false) as Label
+		if fn:
+			fn.text = "Report_Final.docx"
+	var pp_card := gg.find_child("PanelContainer2", true, false) as Control
+	if pp_card:
+		var fn := pp_card.find_child("FileName", true, false) as Label
+		if fn:
+			fn.text = "Presentation.pptx"
+	var png_card := gg.find_child("PanelContainer3", true, false) as Control
+	if png_card:
+		var fn := png_card.find_child("FileName", true, false) as Label
+		if fn:
+			fn.text = "Network_Diagram.png"
+
+	var util_hbox := gg.get_node_or_null("ColorRect/VBoxContainer/Utility/IconBar") as HBoxContainer
+	if util_hbox:
+		_gg_autosync_pill = PanelContainer.new()
+		_gg_autosync_pill.name = "CutsceneAutoSyncPill"
+		var psb := StyleBoxFlat.new()
+		psb.bg_color = Color(0.86, 0.94, 1.0, 1.0)
+		psb.border_width_left = 1
+		psb.border_width_top = 1
+		psb.border_width_right = 1
+		psb.border_width_bottom = 1
+		psb.border_color = Color(0.24, 0.56, 0.92, 0.95)
+		psb.corner_radius_top_left = 4
+		psb.corner_radius_top_right = 4
+		psb.corner_radius_bottom_left = 4
+		psb.corner_radius_bottom_right = 4
+		psb.content_margin_left = 8.0
+		psb.content_margin_right = 8.0
+		psb.content_margin_top = 3.0
+		psb.content_margin_bottom = 3.0
+		_gg_autosync_pill.add_theme_stylebox_override("panel", psb)
+		var lbl := Label.new()
+		lbl.text = "Wi-Fi: เชื่อมต่ออยู่  •  Auto-Sync: ทำงานอัตโนมัติ"
+		lbl.add_theme_font_override("font", FONT_THAI)
+		lbl.add_theme_font_size_override("font_size", 11)
+		lbl.add_theme_color_override("font_color", Color(0.06, 0.34, 0.68, 1.0))
+		_gg_autosync_pill.add_child(lbl)
+		util_hbox.add_child(_gg_autosync_pill)
+		util_hbox.move_child(_gg_autosync_pill, 0)
+
+func _customize_folder_for_cutscene(df: Control) -> void:
+	var title_lbl := df.find_child("Label", true, false) as Label
+	if title_lbl:
+		title_lbl.text = "งานกลุ่ม (C:/Users/May/Downloads/งานกลุ่ม)"
+	var rep_panel := df.find_child("MSWordReport", true, false) as Control
+	if rep_panel:
+		var rep_lbl := rep_panel.find_child("FileName", true, false) as Label
+		if rep_lbl:
+			rep_lbl.text = "Report_Final.docx  (แชร์จาก: mesasohot.sukj@universcity.example)"
+	var pp_panel := df.find_child("PPPresentation", true, false) as Control
+	if pp_panel:
+		var pp_lbl := pp_panel.find_child("FileName", true, false) as Label
+		if pp_lbl:
+			pp_lbl.text = "Presentation.pptx"
+	var png_panel := df.find_child("PNGNetworkDiagram", true, false) as Control
+	if png_panel:
+		var png_lbl := png_panel.find_child("FileName", true, false) as Label
+		if png_lbl:
+			png_lbl.text = "Network_Diagram.png"
+
+func _customize_ms_word_for_cutscene(ms_word: Control) -> void:
+	var enable_btn := ms_word.find_child("EnableButton", true, false) as Button
+	if enable_btn and enable_btn.pressed.is_connected(Callable(ms_word, "_on_enable_content_pressed")):
+		enable_btn.pressed.disconnect(Callable(ms_word, "_on_enable_content_pressed"))
+
+	var typing_puzzle := ms_word.find_child("TypingPuzzle", true, false) as Control
+	if typing_puzzle:
+		typing_puzzle.hide()
+		typing_puzzle.process_mode = Node.PROCESS_MODE_DISABLED
+
+	_word_title_label = ms_word.get_node_or_null("ColorRect/VBoxContainer/AppHeader/MarginContainer/HBoxContainer2/Label") as Label
+	if _word_title_label:
+		_word_title_label.text = "(Ms Word) งานกลุ่ม/Report_Final.docx"
+	_word_status_label = ms_word.find_child("StatusLabel", true, false) as Label
+	_word_count_label = ms_word.find_child("WordCountLabel", true, false) as Label
+
+	var ws_margin := ms_word.get_node_or_null("ColorRect/VBoxContainer/Workspace/MarginContainer") as MarginContainer
+	if ws_margin:
+		_word_paper_scroll = ScrollContainer.new()
+		_word_paper_scroll.name = "CutsceneWordPaperScroll"
+		_word_paper_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_word_paper_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_word_paper_scroll.visible = false
+		ws_margin.add_child(_word_paper_scroll)
+
+		var page_margin := MarginContainer.new()
+		page_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		page_margin.add_theme_constant_override("margin_left", 36)
+		page_margin.add_theme_constant_override("margin_right", 36)
+		page_margin.add_theme_constant_override("margin_top", 10)
+		page_margin.add_theme_constant_override("margin_bottom", 14)
+		_word_paper_scroll.add_child(page_margin)
+
+		var paper := PanelContainer.new()
+		paper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var p_sb := StyleBoxFlat.new()
+		p_sb.bg_color = Color(1.0, 1.0, 1.0, 1.0)
+		p_sb.border_width_left = 1
+		p_sb.border_width_top = 1
+		p_sb.border_width_right = 1
+		p_sb.border_width_bottom = 1
+		p_sb.border_color = Color(0.84, 0.87, 0.92, 1.0)
+		p_sb.content_margin_left = 24.0
+		p_sb.content_margin_right = 24.0
+		p_sb.content_margin_top = 18.0
+		p_sb.content_margin_bottom = 22.0
+		p_sb.shadow_size = 6
+		p_sb.shadow_color = Color(0, 0, 0, 0.08)
+		paper.add_theme_stylebox_override("panel", p_sb)
+		page_margin.add_child(paper)
+
+		_word_paper_rtl = RichTextLabel.new()
+		_word_paper_rtl.bbcode_enabled = true
+		_word_paper_rtl.fit_content = true
+		_word_paper_rtl.scroll_active = false
+		_word_paper_rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_word_paper_rtl.add_theme_font_override("normal_font", FONT_THAI_REG)
+		_word_paper_rtl.add_theme_font_override("bold_font", FONT_THAI_BOLD)
+		_word_paper_rtl.add_theme_font_size_override("normal_font_size", 13)
+		_word_paper_rtl.add_theme_font_size_override("bold_font_size", 15)
+		_word_paper_rtl.add_theme_color_override("default_color", Color(0.10, 0.14, 0.22, 1.0))
+		paper.add_child(_word_paper_rtl)
+
+func _build_ransom_notepad_overlay() -> void:
+	_ransom_notepad = PanelContainer.new()
+	_ransom_notepad.name = "CutsceneRansomNote"
+	_ransom_notepad.visible = false
+	_ransom_notepad.z_index = 44
+	_ransom_notepad.position = Vector2(36.0, 34.0)
+	_ransom_notepad.size = Vector2(370.0, 210.0)
+	_ransom_notepad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var r_sb := StyleBoxFlat.new()
+	r_sb.bg_color = Color(0.99, 0.96, 0.96, 0.98)
+	r_sb.border_width_left = 2
+	r_sb.border_width_top = 2
+	r_sb.border_width_right = 2
+	r_sb.border_width_bottom = 2
+	r_sb.border_color = Color(0.90, 0.14, 0.18, 1.0)
+	r_sb.corner_radius_top_left = 6
+	r_sb.corner_radius_top_right = 6
+	r_sb.corner_radius_bottom_left = 6
+	r_sb.corner_radius_bottom_right = 6
+	r_sb.shadow_size = 14
+	r_sb.shadow_color = Color(0.75, 0.05, 0.08, 0.35)
+	_ransom_notepad.add_theme_stylebox_override("panel", r_sb)
+	_scaled_desktop_root.add_child(_ransom_notepad)
 
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	cc.add_child(vb)
+	vb.add_theme_constant_override("separation", 0)
+	_ransom_notepad.add_child(vb)
 
-	time_card_title = Label.new()
-	time_card_title.text = "3 ชั่วโมงก่อนหน้า — 18:50"
-	time_card_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	time_card_title.add_theme_font_override("font", FONT_THAI_BOLD)
-	time_card_title.add_theme_font_size_override("font_size", 26)
-	time_card_title.add_theme_color_override("font_color", Color(1.0, 0.86, 0.62, 1.0))
-	vb.add_child(time_card_title)
+	var bar := PanelContainer.new()
+	var b_sb := StyleBoxFlat.new()
+	b_sb.bg_color = Color(0.86, 0.14, 0.18, 1.0)
+	b_sb.content_margin_left = 8.0
+	b_sb.content_margin_right = 8.0
+	b_sb.content_margin_top = 4.0
+	b_sb.content_margin_bottom = 4.0
+	bar.add_theme_stylebox_override("panel", b_sb)
+	vb.add_child(bar)
 
-	time_card_sub = Label.new()
-	time_card_sub.text = "ห้องนอนของเมย์ • ก่อนเกิดเหตุไฟล์รายงานถูกล็อก"
-	time_card_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	time_card_sub.add_theme_font_override("font", FONT_THAI_REG)
-	time_card_sub.add_theme_font_size_override("font_size", 14)
-	time_card_sub.add_theme_color_override("font_color", Color(0.84, 0.89, 0.96, 0.88))
-	vb.add_child(time_card_sub)
-
-func _build_work_montage_panel() -> void:
-	# Monitor-framed simulated OS screen so the player feels they stepped inside May's PC
-	work_montage_panel = PanelContainer.new()
-	work_montage_panel.name = "FlashbackWorkMontage"
-	work_montage_panel.visible = false
-	work_montage_panel.anchor_left = 0.06
-	work_montage_panel.anchor_right = 0.94
-	work_montage_panel.anchor_top = 0.08
-	work_montage_panel.anchor_bottom = 0.90
-	work_montage_panel.offset_left = 0.0
-	work_montage_panel.offset_right = 0.0
-	work_montage_panel.offset_top = 0.0
-	work_montage_panel.offset_bottom = 0.0
-	work_montage_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bezel := StyleBoxFlat.new()
-	bezel.bg_color = Color(0.05, 0.07, 0.12, 0.98)
-	bezel.border_width_left = 8
-	bezel.border_width_top = 8
-	bezel.border_width_right = 8
-	bezel.border_width_bottom = 12
-	bezel.border_color = Color(0.14, 0.18, 0.26, 1.0)
-	bezel.corner_radius_top_left = 12
-	bezel.corner_radius_top_right = 12
-	bezel.corner_radius_bottom_left = 12
-	bezel.corner_radius_bottom_right = 12
-	bezel.content_margin_left = 0.0
-	bezel.content_margin_right = 0.0
-	bezel.content_margin_top = 0.0
-	bezel.content_margin_bottom = 0.0
-	bezel.shadow_size = 24
-	bezel.shadow_color = Color(0.12, 0.45, 0.85, 0.35)
-	work_montage_panel.add_theme_stylebox_override("panel", bezel)
-	canvas_layer.add_child(work_montage_panel)
-
-	var screen_root := VBoxContainer.new()
-	screen_root.add_theme_constant_override("separation", 0)
-	screen_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	screen_root.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	work_montage_panel.add_child(screen_root)
-
-	# Desktop area
-	var desktop_bg := ColorRect.new()
-	desktop_bg.color = Color(0.10, 0.18, 0.32, 1.0)
-	desktop_bg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	desktop_bg.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	screen_root.add_child(desktop_bg)
-
-	var desktop_hbox := HBoxContainer.new()
-	desktop_hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-	desktop_hbox.offset_left = 14.0
-	desktop_hbox.offset_right = -14.0
-	desktop_hbox.offset_top = 12.0
-	desktop_hbox.offset_bottom = -12.0
-	desktop_hbox.add_theme_constant_override("separation", 14)
-	desktop_bg.add_child(desktop_hbox)
-
-	# Left desktop icons strip
-	var icons_col := VBoxContainer.new()
-	icons_col.custom_minimum_size = Vector2(78, 0)
-	icons_col.add_theme_constant_override("separation", 10)
-	desktop_hbox.add_child(icons_col)
-	for ic_text: String in ["[D]\nGG Disk", "[W]\nWord", "[F]\nงานกลุ่ม", "[X]\nRecycle"]:
-		var ic := Label.new()
-		ic.text = ic_text
-		ic.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		ic.add_theme_font_override("font", FONT_THAI_REG)
-		ic.add_theme_font_size_override("font_size", 11)
-		ic.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0, 0.9))
-		icons_col.add_child(ic)
-
-	# Active app window inside the simulated desktop
-	var app_win := PanelContainer.new()
-	app_win.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	app_win.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var win_sb := StyleBoxFlat.new()
-	win_sb.bg_color = Color(0.95, 0.96, 0.99, 1.0)
-	win_sb.border_width_left = 1
-	win_sb.border_width_top = 1
-	win_sb.border_width_right = 1
-	win_sb.border_width_bottom = 1
-	win_sb.border_color = Color(0.32, 0.62, 0.96, 0.95)
-	win_sb.corner_radius_top_left = 6
-	win_sb.corner_radius_top_right = 6
-	win_sb.corner_radius_bottom_left = 6
-	win_sb.corner_radius_bottom_right = 6
-	win_sb.shadow_size = 10
-	win_sb.shadow_color = Color(0, 0, 0, 0.32)
-	app_win.add_theme_stylebox_override("panel", win_sb)
-	desktop_hbox.add_child(app_win)
-
-	var win_vb := VBoxContainer.new()
-	win_vb.add_theme_constant_override("separation", 0)
-	app_win.add_child(win_vb)
-
-	# Window title bar
-	var bar_host := PanelContainer.new()
-	_work_app_bar = ColorRect.new()
-	_work_app_bar.color = Color(0.18, 0.44, 0.80, 1.0)
-	_work_app_bar.custom_minimum_size = Vector2(0, 30)
-	bar_host.add_child(_work_app_bar)
 	var bar_hb := HBoxContainer.new()
-	bar_hb.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bar_hb.offset_left = 10.0
-	bar_hb.offset_right = -10.0
-	_work_app_bar.add_child(bar_hb)
+	bar_hb.add_theme_constant_override("separation", 6)
+	bar.add_child(bar_hb)
+	var icon_tr := TextureRect.new()
+	icon_tr.texture = ICON_TXT
+	icon_tr.custom_minimum_size = Vector2(14, 14)
+	icon_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	bar_hb.add_child(icon_tr)
+	var title_lbl := Label.new()
+	title_lbl.text = "ReadMe_to_recovery.txt - Notepad"
+	title_lbl.add_theme_font_override("font", FONT_MONO)
+	title_lbl.add_theme_font_size_override("font_size", 11)
+	title_lbl.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	bar_hb.add_child(title_lbl)
 
-	work_title_lbl = Label.new()
-	work_title_lbl.text = "GG Disk"
-	work_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	work_title_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	work_title_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
-	work_title_lbl.add_theme_font_size_override("font_size", 13)
-	work_title_lbl.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-	bar_hb.add_child(work_title_lbl)
-
-	work_badge_lbl = Label.new()
-	work_badge_lbl.text = "Cloud Auto-Sync: ON"
-	work_badge_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	work_badge_lbl.add_theme_font_override("font", FONT_MONO)
-	work_badge_lbl.add_theme_font_size_override("font_size", 11)
-	work_badge_lbl.add_theme_color_override("font_color", Color(0.92, 0.98, 1.0, 0.95))
-	bar_hb.add_child(work_badge_lbl)
-	win_vb.add_child(bar_host)
-
-	# Window content
-	var body_pad := MarginContainer.new()
-	body_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body_pad.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body_pad.add_theme_constant_override("margin_left", 14)
-	body_pad.add_theme_constant_override("margin_right", 14)
-	body_pad.add_theme_constant_override("margin_top", 12)
-	body_pad.add_theme_constant_override("margin_bottom", 10)
-	win_vb.add_child(body_pad)
+	var body := MarginContainer.new()
+	body.add_theme_constant_override("margin_left", 12)
+	body.add_theme_constant_override("margin_right", 12)
+	body.add_theme_constant_override("margin_top", 10)
+	body.add_theme_constant_override("margin_bottom", 10)
+	vb.add_child(body)
 
 	var body_vb := VBoxContainer.new()
-	body_vb.add_theme_constant_override("separation", 8)
-	body_pad.add_child(body_vb)
+	body_vb.add_theme_constant_override("separation", 6)
+	body.add_child(body_vb)
 
-	work_detail_lbl = Label.new()
-	work_detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	work_detail_lbl.add_theme_font_override("font", FONT_THAI_REG)
-	work_detail_lbl.add_theme_font_size_override("font_size", 13)
-	work_detail_lbl.add_theme_color_override("font_color", Color(0.14, 0.18, 0.25, 1.0))
-	body_vb.add_child(work_detail_lbl)
+	var hdr := Label.new()
+	hdr.text = "=== SAY GOODBYE TO YOUR FILES ==="
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hdr.add_theme_font_override("font", FONT_MONO)
+	hdr.add_theme_font_size_override("font_size", 13)
+	hdr.add_theme_color_override("font_color", Color(0.84, 0.08, 0.12, 1.0))
+	body_vb.add_child(hdr)
 
-	# File list preview inside folder / working beats
-	_work_file_rows.clear()
-	for fname: String in ["Report_Final.docx", "Presentation.pptx", "Network_Diagram.png"]:
-		var row := Label.new()
-		row.text = "  • " + fname
-		row.add_theme_font_override("font", FONT_MONO)
-		row.add_theme_font_size_override("font_size", 12)
-		row.add_theme_color_override("font_color", Color(0.20, 0.30, 0.45, 1.0))
-		body_vb.add_child(row)
-		_work_file_rows.append(row)
+	var msg := Label.new()
+	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	msg.text = "Too late. Everything in this folder has been encrypted and locked.\n\nDo not try to recover them yourself. Clock is ticking..."
+	msg.add_theme_font_override("font", FONT_MONO)
+	msg.add_theme_font_size_override("font_size", 11)
+	msg.add_theme_color_override("font_color", Color(0.14, 0.14, 0.18, 1.0))
+	body_vb.add_child(msg)
 
-	# Ransomware alert popup inside the screen
-	_work_ransom_popup = PanelContainer.new()
-	_work_ransom_popup.visible = false
-	var rsb := StyleBoxFlat.new()
-	rsb.bg_color = Color(0.14, 0.03, 0.05, 0.96)
-	rsb.border_width_left = 2
-	rsb.border_width_top = 2
-	rsb.border_width_right = 2
-	rsb.border_width_bottom = 2
-	rsb.border_color = Color(0.95, 0.20, 0.24, 1.0)
-	rsb.content_margin_left = 10.0
-	rsb.content_margin_right = 10.0
-	rsb.content_margin_top = 8.0
-	rsb.content_margin_bottom = 8.0
-	_work_ransom_popup.add_theme_stylebox_override("panel", rsb)
-	var rlbl := Label.new()
-	rlbl.text = "ReadMe_to_recovery.txt\n=== SAY GOODBYE TO YOUR FILES ===\nไฟล์งานกลุ่มกำลังถูกเข้ารหัสและเสียหาย!"
-	rlbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rlbl.add_theme_font_override("font", FONT_MONO)
-	rlbl.add_theme_font_size_override("font_size", 12)
-	rlbl.add_theme_color_override("font_color", Color(1.0, 0.42, 0.42, 1.0))
-	_work_ransom_popup.add_child(rlbl)
-	body_vb.add_child(_work_ransom_popup)
+func _build_cloud_danger_banner() -> void:
+	_cloud_danger_banner = PanelContainer.new()
+	_cloud_danger_banner.name = "CloudSyncDangerBanner"
+	_cloud_danger_banner.visible = false
+	_cloud_danger_banner.z_index = 46
+	_cloud_danger_banner.position = Vector2(406.0, 392.0)
+	_cloud_danger_banner.size = Vector2(540.0, 102.0)
+	_cloud_danger_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var c_sb := StyleBoxFlat.new()
+	c_sb.bg_color = Color(0.16, 0.03, 0.05, 0.97)
+	c_sb.border_width_left = 3
+	c_sb.border_width_top = 2
+	c_sb.border_width_right = 2
+	c_sb.border_width_bottom = 2
+	c_sb.border_color = Color(1.0, 0.24, 0.24, 1.0)
+	c_sb.corner_radius_top_left = 8
+	c_sb.corner_radius_top_right = 8
+	c_sb.corner_radius_bottom_left = 8
+	c_sb.corner_radius_bottom_right = 8
+	c_sb.content_margin_left = 12.0
+	c_sb.content_margin_right = 12.0
+	c_sb.content_margin_top = 8.0
+	c_sb.content_margin_bottom = 8.0
+	c_sb.shadow_size = 16
+	c_sb.shadow_color = Color(0.95, 0.12, 0.16, 0.45)
+	_cloud_danger_banner.add_theme_stylebox_override("panel", c_sb)
+	_scaled_desktop_root.add_child(_cloud_danger_banner)
 
-	var body_spacer := Control.new()
-	body_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body_vb.add_child(body_spacer)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	_cloud_danger_banner.add_child(vb)
 
-	work_progress = ProgressBar.new()
-	work_progress.min_value = 0.0
-	work_progress.max_value = float(WORK_BEATS.size())
-	work_progress.value = 1.0
-	work_progress.show_percentage = false
-	work_progress.custom_minimum_size = Vector2(0, 8)
-	body_vb.add_child(work_progress)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 8)
+	vb.add_child(hb)
 
-	# Taskbar strip
-	var taskbar := PanelContainer.new()
-	var tb_sb := StyleBoxFlat.new()
-	tb_sb.bg_color = Color(0.08, 0.11, 0.18, 0.98)
-	tb_sb.content_margin_left = 12.0
-	tb_sb.content_margin_right = 12.0
-	tb_sb.content_margin_top = 4.0
-	tb_sb.content_margin_bottom = 4.0
-	taskbar.add_theme_stylebox_override("panel", tb_sb)
-	screen_root.add_child(taskbar)
+	var warn_ic := TextureRect.new()
+	warn_ic.texture = ICON_WARN
+	warn_ic.custom_minimum_size = Vector2(22, 22)
+	warn_ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	warn_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	warn_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hb.add_child(warn_ic)
 
-	var tb_hb := HBoxContainer.new()
-	taskbar.add_child(tb_hb)
-	var start_lbl := Label.new()
-	start_lbl.text = "⊞ Start   •   Wi-Fi: ON"
-	start_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	start_lbl.add_theme_font_override("font", FONT_MONO)
-	start_lbl.add_theme_font_size_override("font_size", 11)
-	start_lbl.add_theme_color_override("font_color", Color(0.82, 0.90, 1.0, 0.95))
-	tb_hb.add_child(start_lbl)
+	_cloud_danger_label = Label.new()
+	_cloud_danger_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cloud_danger_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_cloud_danger_label.add_theme_font_override("font", FONT_THAI_BOLD)
+	_cloud_danger_label.add_theme_font_size_override("font_size", 12)
+	_cloud_danger_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.88, 1.0))
+	_cloud_danger_label.text = "⚠ อันตราย! Wi-Fi ยังเชื่อมต่ออยู่ — GG Disk Auto-Sync กำลังอัปโหลดไฟล์ที่ติดมัลแวร์ขึ้นไปทับสำเนาบน Cloud (12%)!"
+	hb.add_child(_cloud_danger_label)
 
-	work_time_lbl = Label.new()
-	work_time_lbl.text = "18:55 น."
-	work_time_lbl.add_theme_font_override("font", FONT_MONO)
-	work_time_lbl.add_theme_font_size_override("font_size", 12)
-	work_time_lbl.add_theme_color_override("font_color", Color(0.65, 0.88, 1.0, 1.0))
-	tb_hb.add_child(work_time_lbl)
+	_cloud_danger_bar = ProgressBar.new()
+	_cloud_danger_bar.min_value = 0.0
+	_cloud_danger_bar.max_value = 100.0
+	_cloud_danger_bar.value = 12.0
+	_cloud_danger_bar.show_percentage = false
+	_cloud_danger_bar.custom_minimum_size = Vector2(0, 10)
+	var bg_bar := StyleBoxFlat.new()
+	bg_bar.bg_color = Color(0.28, 0.08, 0.10, 1.0)
+	bg_bar.corner_radius_top_left = 4
+	bg_bar.corner_radius_top_right = 4
+	bg_bar.corner_radius_bottom_left = 4
+	bg_bar.corner_radius_bottom_right = 4
+	var fill_bar := StyleBoxFlat.new()
+	fill_bar.bg_color = Color(0.98, 0.24, 0.24, 1.0)
+	fill_bar.corner_radius_top_left = 4
+	fill_bar.corner_radius_top_right = 4
+	fill_bar.corner_radius_bottom_left = 4
+	fill_bar.corner_radius_bottom_right = 4
+	_cloud_danger_bar.add_theme_stylebox_override("background", bg_bar)
+	_cloud_danger_bar.add_theme_stylebox_override("fill", fill_bar)
+	vb.add_child(_cloud_danger_bar)
 
+func _build_virtual_mouse_cursor() -> void:
+	_virtual_cursor = Control.new()
+	_virtual_cursor.name = "VirtualMouseCursor"
+	_virtual_cursor.z_index = 60
+	_virtual_cursor.visible = false
+	_virtual_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scaled_desktop_root.add_child(_virtual_cursor)
+	_virtual_cursor.owner = self
+	_virtual_cursor.unique_name_in_owner = true
+
+	_click_ripple = Panel.new()
+	_click_ripple.name = "ClickRipple"
+	_click_ripple.position = Vector2(-18, -18)
+	_click_ripple.size = Vector2(36, 36)
+	_click_ripple.pivot_offset = Vector2(18, 18)
+	_click_ripple.visible = false
+	_click_ripple.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rip_sb := StyleBoxFlat.new()
+	rip_sb.bg_color = Color(0.24, 0.80, 1.0, 0.25)
+	rip_sb.border_width_left = 2
+	rip_sb.border_width_top = 2
+	rip_sb.border_width_right = 2
+	rip_sb.border_width_bottom = 2
+	rip_sb.border_color = Color(0.24, 0.88, 1.0, 0.95)
+	rip_sb.corner_radius_top_left = 18
+	rip_sb.corner_radius_top_right = 18
+	rip_sb.corner_radius_bottom_left = 18
+	rip_sb.corner_radius_bottom_right = 18
+	_click_ripple.add_theme_stylebox_override("panel", rip_sb)
+	_virtual_cursor.add_child(_click_ripple)
+
+	var shadow := Polygon2D.new()
+	shadow.position = Vector2(-1, -1)
+	shadow.color = Color(0.06, 0.08, 0.14, 0.92)
+	shadow.polygon = PackedVector2Array([
+		Vector2(0, 0),
+		Vector2(0, 22),
+		Vector2(5.5, 17),
+		Vector2(9.5, 25),
+		Vector2(13, 23),
+		Vector2(8.8, 15.2),
+		Vector2(16, 15)
+	])
+	_virtual_cursor.add_child(shadow)
+
+	var arrow := Polygon2D.new()
+	arrow.color = Color(1.0, 1.0, 1.0, 1.0)
+	arrow.polygon = PackedVector2Array([
+		Vector2(1, 2),
+		Vector2(1, 19),
+		Vector2(5.2, 15),
+		Vector2(9.2, 22.8),
+		Vector2(11.6, 21.4),
+		Vector2(7.6, 13.8),
+		Vector2(13.8, 13.8)
+	])
+	_virtual_cursor.add_child(arrow)
+
+# ---------------------------------------------------------------------------
+# Process & Input
+# ---------------------------------------------------------------------------
 func _process(delta: float) -> void:
 	state_timer += delta
 
@@ -775,31 +965,50 @@ func _process(delta: float) -> void:
 			music_note_timer = 0.0
 			_spawn_music_note()
 
+	if current_state == State.WALK_TO_DESK and _walk_is_moving:
+		_walk_step_timer -= delta
+		if _walk_step_timer <= 0.0:
+			_walk_step_timer = 0.28
+			_walk_step_toggle = not _walk_step_toggle
+			var gs = get_node_or_null("/root/GlobalSettings")
+			if gs and gs.has_method("play_sfx"):
+				gs.call("play_sfx", "footstep_1" if _walk_step_toggle else "footstep_2", 0.08, -8.0)
+
+	if current_state == State.FLASHBACK_WORK and _word_typing_active:
+		_type_char_timer -= delta
+		if _type_char_timer <= 0.0:
+			_type_char_timer = 0.055
+			if typewriter_player:
+				typewriter_player.play()
+
+	if current_state == State.FLASHBACK_STUNNED:
+		_stunned_pulse_timer += delta
+		if _stunned_pulse_timer >= 0.45:
+			_stunned_pulse_timer = 0.0
+			_stunned_red_phase = not _stunned_red_phase
+			_apply_scene_mood("incident_red" if _stunned_red_phase else "dark_room_pc")
+
 	if prompt_arrow and prompt_arrow.visible:
 		var pulse: float = (sin(Time.get_ticks_msec() / 150.0) + 1.0) * 0.5
-		prompt_arrow.modulate.a = lerp(0.25, 1.0, pulse)
+		prompt_arrow.modulate.a = lerpf(0.25, 1.0, pulse)
+
+	if _cloud_danger_banner and _cloud_danger_banner.visible:
+		var dp: float = (sin(Time.get_ticks_msec() / 110.0) + 1.0) * 0.5
+		_cloud_danger_banner.modulate = Color(1.0, lerpf(0.76, 1.0, dp), lerpf(0.76, 1.0, dp), 1.0)
+
+	if _tray_highlight_box and _tray_highlight_box.visible:
+		var tp: float = (sin(Time.get_ticks_msec() / 130.0) + 1.0) * 0.5
+		_tray_highlight_box.modulate.a = lerpf(0.45, 1.0, tp)
 
 	match current_state:
-		State.OPENING_TIME_CARD:
-			if state_timer >= 2.2:
-				_start_cold_open()
-		State.TIME_CARD:
-			if state_timer >= 2.0:
-				_start_intro_chill()
 		State.INTRO_CHILL:
 			if state_timer >= 1.8:
 				_start_incoming_call()
 		State.INCOMING_CALL:
 			if state_timer >= 2.1:
 				_answer_call()
-		State.DARK_ROOM_WORK:
-			if state_timer >= 2.4:
-				_start_flashback_work_montage()
-		State.FLASHBACK_WORK:
-			if state_timer >= 2.2:
-				_advance_work_beat()
 		State.FLASHBACK_STUNNED:
-			if state_timer >= 3.0:
+			if state_timer >= 2.5:
 				_finish_scene_to_playable_flashback()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -814,22 +1023,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _handle_advance_input() -> void:
 	match current_state:
-		State.OPENING_TIME_CARD:
-			_start_cold_open()
 		State.COLD_OPEN:
-			_advance_dialogue()
-		State.TIME_CARD:
-			_start_intro_chill()
+			if cold_open_overlay and cold_open_overlay.has_method("advance_or_complete_beat"):
+				cold_open_overlay.call("advance_or_complete_beat")
 		State.INTRO_CHILL:
 			_start_incoming_call()
 		State.INCOMING_CALL:
 			_answer_call()
 		State.DIALOGUE:
 			_advance_dialogue()
-		State.DARK_ROOM_WORK:
-			_start_flashback_work_montage()
+		State.WALK_TO_DESK:
+			_fast_complete_walk_to_desk()
 		State.FLASHBACK_WORK:
-			_advance_work_beat()
+			_skip_or_advance_work_beat()
 		State.FLASHBACK_STUNNED:
 			_finish_scene_to_playable_flashback()
 
@@ -837,117 +1043,57 @@ func _on_dialogue_box_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		_handle_advance_input()
 
-func _set_dialogue_centered(centered: bool) -> void:
-	if not dialogue_box:
-		return
-	if _center_backdrop:
-		_center_backdrop.visible = centered
-	if centered:
-		dialogue_box.anchor_left = 0.5
-		dialogue_box.anchor_right = 0.5
-		dialogue_box.anchor_top = 0.5
-		dialogue_box.anchor_bottom = 0.5
-		dialogue_box.offset_left = -226.0
-		dialogue_box.offset_right = 226.0
-		dialogue_box.offset_top = -52.0
-		dialogue_box.offset_bottom = 52.0
-	elif not _default_dialogue_offsets.is_empty():
-		dialogue_box.anchor_left = float(_default_dialogue_offsets["anchor_left"])
-		dialogue_box.anchor_right = float(_default_dialogue_offsets["anchor_right"])
-		dialogue_box.anchor_top = float(_default_dialogue_offsets["anchor_top"])
-		dialogue_box.anchor_bottom = float(_default_dialogue_offsets["anchor_bottom"])
-		dialogue_box.offset_left = float(_default_dialogue_offsets["offset_left"])
-		dialogue_box.offset_right = float(_default_dialogue_offsets["offset_right"])
-		dialogue_box.offset_top = float(_default_dialogue_offsets["offset_top"])
-		dialogue_box.offset_bottom = float(_default_dialogue_offsets["offset_bottom"])
-
 # ---------------------------------------------------------------------------
-# Act 0: Slow Fade-In Time Card -> Centered Cold Open (21:30)
+# Act 0: Cold Open (21:30 -> Rewind -> 18:50)
 # ---------------------------------------------------------------------------
-func _start_opening_time_card() -> void:
-	current_state = State.OPENING_TIME_CARD
+func _start_cold_open() -> void:
+	current_state = State.COLD_OPEN
 	state_timer = 0.0
 	_apply_scene_mood("night_tense")
 	if may_node:
 		may_node.visible = false
-	if may_standing_sprite:
-		may_standing_sprite.visible = true
+	if may_walk_sprite:
+		may_walk_sprite.visible = false
 	if dialogue_box:
 		dialogue_box.visible = false
 	if time_badge_pill:
 		time_badge_pill.visible = false
-	if time_card_title:
-		time_card_title.text = "ปัจจุบัน — 21:30 น."
-		time_card_title.add_theme_color_override("font_color", Color(0.66, 0.86, 1.0, 1.0))
-	if time_card_sub:
-		time_card_sub.text = "ห้องนอนของเมย์ • คืนก่อนเดดไลน์รายงานกลุ่ม"
-	if time_card_overlay:
-		time_card_overlay.visible = true
-		time_card_overlay.modulate.a = 1.0
+	if skip_hint_label:
+		skip_hint_label.visible = false
 
 	var inv := get_node_or_null("/root/InventoryManager")
 	if inv and "playground_state" in inv and inv.playground_state:
 		inv.playground_state.flashback_started = true
 
+	if cold_open_overlay and cold_open_overlay.has_method("start_cold_open"):
+		cold_open_overlay.call("start_cold_open")
+
 	cutscene_started.emit()
 
-func _start_cold_open() -> void:
-	if current_state == State.COLD_OPEN or current_state == State.TRANSITION:
-		return
-	current_state = State.COLD_OPEN
-	state_timer = 0.0
-	_apply_scene_mood("night_tense")
-	if time_card_overlay:
-		time_card_overlay.visible = false
-	if time_badge_pill:
-		time_badge_pill.visible = true
-	if time_badge_label:
-		time_badge_label.text = "ปัจจุบัน — 21:30 น."
-	if may_node:
-		may_node.visible = false
-	if may_standing_sprite:
-		may_standing_sprite.visible = true
-	if dialogue_box:
-		_set_dialogue_centered(true)
-		dialogue_box.visible = true
-		dialogue_box.modulate.a = 1.0
-
-	_active_sequence = COLD_OPEN_SEQUENCE
-	current_dialogue_idx = -1
-	_advance_dialogue()
-
-func _start_time_card_flashback() -> void:
+func _on_cold_open_finished() -> void:
 	if current_state != State.COLD_OPEN:
 		return
-	current_state = State.TIME_CARD
-	state_timer = 0.0
-	_set_dialogue_centered(false)
-	if dialogue_box:
-		dialogue_box.visible = false
-	if time_card_title:
-		time_card_title.text = "3 ชั่วโมงก่อนหน้า — 18:50 น."
-		time_card_title.add_theme_color_override("font_color", Color(0.66, 0.84, 1.0, 1.0))
-	if time_card_sub:
-		time_card_sub.text = "ค่ำมืด • ห้องนอนของเมย์ก่อนเกิดเหตุไฟล์รายงานถูกล็อก"
-	if time_card_overlay:
-		time_card_overlay.visible = true
-		time_card_overlay.modulate.a = 1.0
-	_apply_scene_mood("evening_warm")
+	_start_intro_chill()
 
 # ---------------------------------------------------------------------------
-# Act 1A: 18:50 Relaxing on Bed -> Mesa Calls -> Work & Virus Montage
+# Act 1A: 18:50 Bedroom Chill -> Mesa Call -> Dialogue
 # ---------------------------------------------------------------------------
 func _start_intro_chill() -> void:
 	if current_state == State.INTRO_CHILL or current_state == State.TRANSITION:
 		return
 	current_state = State.INTRO_CHILL
 	state_timer = 0.0
-	if time_card_overlay:
-		time_card_overlay.visible = false
+	_apply_scene_mood("evening_warm")
+	if cold_open_overlay:
+		cold_open_overlay.visible = false
+	if time_badge_pill:
+		time_badge_pill.visible = true
+	if skip_hint_label:
+		skip_hint_label.visible = true
 	if time_badge_label:
 		time_badge_label.text = "ย้อนอดีต — 18:50 น."
-	if may_standing_sprite:
-		may_standing_sprite.visible = false
+	if may_walk_sprite:
+		may_walk_sprite.visible = false
 	if may_node:
 		may_node.visible = true
 	if may_sprite:
@@ -1036,10 +1182,8 @@ func _advance_dialogue() -> void:
 
 	current_dialogue_idx += 1
 	if current_dialogue_idx >= _active_sequence.size():
-		if current_state == State.COLD_OPEN:
-			_start_time_card_flashback()
-		elif current_state == State.DIALOGUE:
-			_start_dark_room_work()
+		if current_state == State.DIALOGUE:
+			_start_walk_to_desk()
 		return
 
 	_show_dialogue_line(current_dialogue_idx)
@@ -1067,10 +1211,6 @@ func _show_dialogue_line(index: int) -> void:
 		var tex: Texture2D = EmotionAvatarClass.get_emotion_texture(char_id, emo)
 		if tex:
 			speaker_avatar_rect.texture = tex
-		else:
-			var port_path: String = item.get("portrait", "")
-			if ResourceLoader.exists(port_path):
-				speaker_avatar_rect.texture = load(port_path)
 
 	var text_content: String = item.get("text", "")
 	if dialogue_text_label:
@@ -1115,139 +1255,564 @@ func _on_typing_finished() -> void:
 		prompt_arrow.visible = true
 	dialogue_line_completed.emit(current_dialogue_idx)
 
-func _start_dark_room_work() -> void:
+# ---------------------------------------------------------------------------
+# Step A: Animated Bedroom Walk from Bed (98, 280) -> Right -> Up to Desktop
+# ---------------------------------------------------------------------------
+func _start_walk_to_desk() -> void:
 	if current_state != State.DIALOGUE:
 		return
-	current_state = State.DARK_ROOM_WORK
+	current_state = State.WALK_TO_DESK
 	state_timer = 0.0
-	_set_dialogue_centered(false)
-	_apply_scene_mood("dark_room_pc")
-	if time_badge_label:
-		time_badge_label.text = "ย้อนอดีต — 18:54 น."
-	if may_node:
-		may_node.visible = false
-	if may_standing_sprite:
-		may_standing_sprite.visible = true
-	if dialogue_box:
-		dialogue_box.visible = true
-		dialogue_box.modulate.a = 1.0
-	if speaker_name_label:
-		speaker_name_label.text = "เมย์"
-	if speaker_avatar_rect:
-		var tex := EmotionAvatarClass.get_emotion_texture("may", "normal")
-		if tex:
-			speaker_avatar_rect.texture = tex
-	if dialogue_text_label:
-		dialogue_text_label.text = "เมย์นั่งทำงานในห้องมืด โดยมีแสงจากจอคอมพิวเตอร์ส่องกระทบหน้า..."
-		dialogue_text_label.visible_ratio = 1.0
-	if prompt_arrow:
-		prompt_arrow.visible = true
+	_walk_is_moving = true
+	_walk_step_timer = 0.05
 
-func _start_flashback_work_montage() -> void:
-	if current_state != State.DARK_ROOM_WORK and current_state != State.DIALOGUE:
-		return
-	current_state = State.FLASHBACK_WORK
-	state_timer = 0.0
-	_work_beat_idx = -1
-	_play_beep(440.0, 0.1)
 	if dialogue_box:
 		dialogue_box.visible = false
 	if may_node:
 		may_node.visible = false
-	if may_standing_sprite:
-		may_standing_sprite.visible = true
-	if _work_ransom_popup:
-		_work_ransom_popup.visible = false
-	if work_montage_panel:
-		work_montage_panel.visible = true
-		work_montage_panel.scale = Vector2(0.86, 0.86)
-		work_montage_panel.pivot_offset = work_montage_panel.size * 0.5
-		var ztw := create_tween()
-		ztw.tween_property(work_montage_panel, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if time_badge_label:
+		time_badge_label.text = "ย้อนอดีต — 18:54 น."
+
+	var desk_target: Vector2 = _get_desk_stand_position()
+	var start_pos := Vector2(98.0, 280.0)
+	var corner_pos := Vector2(desk_target.x, 280.0)
+
+	if may_walk_sprite:
+		may_walk_sprite.position = start_pos
+		may_walk_sprite.visible = true
+		if may_walk_sprite.sprite_frames and may_walk_sprite.sprite_frames.has_animation(&"Walk_Right"):
+			may_walk_sprite.play(&"Walk_Right")
+
+	if _walk_tween and _walk_tween.is_valid():
+		_walk_tween.kill()
+	_walk_tween = create_tween()
+	if may_walk_sprite:
+		_walk_tween.tween_property(may_walk_sprite, "position", corner_pos, 1.25).set_trans(Tween.TRANS_LINEAR)
+		_walk_tween.tween_callback(func() -> void:
+			if may_walk_sprite and may_walk_sprite.sprite_frames and may_walk_sprite.sprite_frames.has_animation(&"Walk_Up"):
+				may_walk_sprite.play(&"Walk_Up")
+		)
+		_walk_tween.tween_property(may_walk_sprite, "position", desk_target, 0.35).set_trans(Tween.TRANS_LINEAR)
+		_walk_tween.tween_callback(func() -> void:
+			_walk_is_moving = false
+			if may_walk_sprite and may_walk_sprite.sprite_frames and may_walk_sprite.sprite_frames.has_animation(&"Idle_Up"):
+				may_walk_sprite.play(&"Idle_Up")
+			_apply_scene_mood("dark_room_pc")
+			_play_beep(520.0, 0.08)
+		)
+		_walk_tween.tween_interval(0.55)
+		_walk_tween.tween_callback(_start_flashback_work)
+
+func _fast_complete_walk_to_desk() -> void:
+	if _walk_tween and _walk_tween.is_valid():
+		_walk_tween.kill()
+	_walk_is_moving = false
+	if may_walk_sprite:
+		may_walk_sprite.position = _get_desk_stand_position()
+		may_walk_sprite.visible = true
+		if may_walk_sprite.sprite_frames and may_walk_sprite.sprite_frames.has_animation(&"Idle_Up"):
+			may_walk_sprite.play(&"Idle_Up")
+	_apply_scene_mood("dark_room_pc")
+	_start_flashback_work()
+
+# ---------------------------------------------------------------------------
+# Step B: Real Desktop + Virtual Mouse + MS Word + Infection & Cloud Danger
+# ---------------------------------------------------------------------------
+func _start_flashback_work() -> void:
+	if current_state == State.FLASHBACK_WORK or current_state == State.TRANSITION:
+		return
+	current_state = State.FLASHBACK_WORK
+	state_timer = 0.0
+	_work_beat_idx = -1
+	_word_typing_active = false
+	_apply_scene_mood("dark_room_pc")
+
+	if dialogue_box:
+		dialogue_box.visible = false
+	if may_node:
+		may_node.visible = false
+	if may_walk_sprite:
+		may_walk_sprite.visible = true
+
+	if _monitor_overlay:
+		_monitor_overlay.visible = true
+		if _monitor_bezel:
+			_monitor_bezel.scale = Vector2(0.90, 0.90)
+			_monitor_bezel.pivot_offset = _monitor_bezel.size * 0.5
+			var ztw := create_tween()
+			ztw.tween_property(_monitor_bezel, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	if _desktop_instance:
+		_desktop_instance.visible = true
+		_desktop_instance._hide_all_windows()
+		_desktop_instance.is_folder_downloaded = false
+		if _desktop_instance.folder_btn:
+			_desktop_instance.folder_btn.visible = false
+		if _desktop_instance.menu_files:
+			_desktop_instance.menu_files.visible = false
+		if _desktop_instance.gg_disk_window:
+			_desktop_instance.gg_disk_window.set("_is_downloaded", false)
+			if _desktop_instance.gg_disk_window.download_button:
+				_desktop_instance.gg_disk_window.download_button.disabled = false
+	if _virtual_cursor:
+		_virtual_cursor.visible = true
+		_virtual_cursor.position = Vector2(480.0, 270.0)
+	if _ransom_notepad:
+		_ransom_notepad.visible = false
+	if _cloud_danger_banner:
+		_cloud_danger_banner.visible = false
+	if _tray_highlight_box:
+		_tray_highlight_box.visible = false
+	if _screen_glitch_rect:
+		_screen_glitch_rect.visible = false
+
 	_advance_work_beat()
+
+func _skip_or_advance_work_beat() -> void:
+	if current_state != State.FLASHBACK_WORK:
+		return
+	if _work_beat_idx == 3 and is_typing:
+		if typewriter_tween and typewriter_tween.is_valid():
+			typewriter_tween.kill()
+		if dialogue_text_label:
+			dialogue_text_label.visible_ratio = 1.0
+		_on_typing_finished()
+		return
+	if _beat_tween and _beat_tween.is_valid():
+		_beat_tween.kill()
+	_word_typing_active = false
+	_finalize_work_beat_state(_work_beat_idx)
+	_advance_work_beat()
+
+func _finalize_work_beat_state(idx: int) -> void:
+	if not _desktop_instance:
+		return
+	match idx:
+		0:
+			_simulate_cutscene_download()
+			if _tray_highlight_box:
+				_tray_highlight_box.visible = false
+		1:
+			_simulate_cutscene_download()
+			if _desktop_instance.gg_disk_window:
+				_desktop_instance._close_app_window(_desktop_instance.gg_disk_window)
+			if _desktop_instance.downloaded_folder_window:
+				_desktop_instance._open_app_window(_desktop_instance.downloaded_folder_window, "งานกลุ่ม")
+		2:
+			_simulate_cutscene_download()
+			if _desktop_instance.ms_word_window:
+				_desktop_instance._open_app_window(_desktop_instance.ms_word_window, "MS Word")
+				var mb := _desktop_instance.ms_word_window.find_child("MacroBanner", true, false) as Control
+				if mb:
+					mb.hide()
+				if _word_paper_scroll:
+					_word_paper_scroll.visible = true
+				if _word_paper_rtl:
+					_word_paper_rtl.text = _get_full_report_bbcode()
+					_word_paper_rtl.visible_ratio = 1.0
+				if _word_count_label:
+					_word_count_label.text = "184 words"
 
 func _advance_work_beat() -> void:
 	if current_state != State.FLASHBACK_WORK:
 		return
 	_work_beat_idx += 1
+	_beat_token += 1
 	state_timer = 0.0
-	if _work_beat_idx >= WORK_BEATS.size():
+	_word_typing_active = false
+
+	if _beat_tween and _beat_tween.is_valid():
+		_beat_tween.kill()
+
+	if _work_beat_idx >= 4:
 		_start_stunned_pause()
 		return
 
-	var beat: Dictionary = WORK_BEATS[_work_beat_idx]
-	if time_badge_label:
-		time_badge_label.text = "หน้าจอคอมพ์ — %s น." % str(beat["time"])
-	if work_time_lbl:
-		work_time_lbl.text = "%s น." % str(beat["time"])
-	if work_badge_lbl:
-		work_badge_lbl.text = str(beat["badge"])
-		work_badge_lbl.add_theme_color_override("font_color", Color(1.0, 0.55, 0.55, 1.0) if bool(beat["danger"]) else Color(0.86, 0.96, 1.0, 0.98))
-	if work_title_lbl:
-		work_title_lbl.text = str(beat["title"])
-	if work_detail_lbl:
-		work_detail_lbl.text = str(beat["detail"])
-	if work_progress:
-		work_progress.value = float(_work_beat_idx + 1)
-	if _work_app_bar:
-		_work_app_bar.color = beat["accent"]
-	if _work_ransom_popup:
-		_work_ransom_popup.visible = bool(beat["danger"])
+	match _work_beat_idx:
+		0:
+			_play_work_beat_0_ggdisk(_beat_token)
+		1:
+			_play_work_beat_1_folder(_beat_token)
+		2:
+			_play_work_beat_2_msword(_beat_token)
+		3:
+			_play_work_beat_3_infection(_beat_token)
 
-	var file_names: Array[String] = ["Report_Final.docx", "Presentation.pptx", "Network_Diagram.png"]
-	for i in range(_work_file_rows.size()):
-		var row := _work_file_rows[i]
-		if _work_beat_idx == 0:
-			row.text = "  ↓ " + file_names[i] + ("  [กำลังดาวน์โหลด...]" if i == 0 else "  [รอซิงค์]")
-			row.add_theme_color_override("font_color", Color(0.14, 0.42, 0.72, 1.0))
-		elif _work_beat_idx == 1:
-			row.text = "  ✎ " + file_names[i] + ("  [กำลังพิมพ์ & กด Save ✓]" if i == 0 else "  [พร้อมใช้งาน]")
-			row.add_theme_color_override("font_color", Color(0.16, 0.46, 0.24, 1.0))
-		elif _work_beat_idx == 2:
-			row.text = "  ! " + file_names[i] + ("  [ถูกแก้ไขผิดปกติ!]" if i == 0 else "  [กำลังตรวจสอบ...]")
-			row.add_theme_color_override("font_color", Color(0.78, 0.16, 0.16, 1.0))
-		else:
-			row.text = "  ✕ " + file_names[i] + "  [LOCKED / Corrupted]"
-			row.add_theme_color_override("font_color", Color(0.84, 0.08, 0.12, 1.0))
+func _get_ctrl_center_in_desktop(ctrl: Control, fallback: Vector2) -> Vector2:
+	if not ctrl or not _scaled_desktop_root or not ctrl.is_visible_in_tree():
+		return fallback
+	if ctrl.size == Vector2.ZERO:
+		return fallback
+	var glob_center: Vector2 = ctrl.get_global_rect().get_center()
+	return _scaled_desktop_root.get_global_transform().affine_inverse() * glob_center
 
-	if bool(beat["danger"]):
-		_apply_scene_mood("incident_red" if _work_beat_idx == 2 else "dark_room_pc")
-		_play_beep(240.0, 0.16)
-		if _red_flash_overlay:
-			_red_flash_overlay.color.a = 0.35
-			var tw := create_tween()
-			tw.tween_property(_red_flash_overlay, "color:a", 0.0, 0.45)
-
-func _start_stunned_pause() -> void:
-	if current_state == State.FLASHBACK_STUNNED or current_state == State.TRANSITION:
+func _tween_cursor_to(tw: Tween, ctrl: Control, fallback: Vector2, duration: float) -> void:
+	if not _virtual_cursor:
 		return
-	current_state = State.FLASHBACK_STUNNED
-	state_timer = 0.0
-	if work_montage_panel:
-		work_montage_panel.visible = false
-	if _work_ransom_popup:
-		_work_ransom_popup.visible = false
-	if _center_backdrop:
-		_center_backdrop.visible = false
-	_apply_scene_mood("dark_room_pc")
+	tw.tween_method(func(t: float) -> void:
+		if not is_instance_valid(_virtual_cursor):
+			return
+		var target := _get_ctrl_center_in_desktop(ctrl, fallback)
+		var start_pos: Vector2 = _virtual_cursor.get_meta("_drag_start", _virtual_cursor.position)
+		if t <= 0.01:
+			_virtual_cursor.set_meta("_drag_start", _virtual_cursor.position)
+			start_pos = _virtual_cursor.position
+		_virtual_cursor.position = start_pos.lerp(target, Tween.interpolate_value(0.0, 1.0, t, 1.0, Tween.TRANS_SINE, Tween.EASE_IN_OUT))
+		if t >= 0.99:
+			_virtual_cursor.remove_meta("_drag_start")
+	, 0.0, 1.0, duration)
+
+func _trigger_click_ripple(double_click: bool = false) -> void:
+	_play_beep(960.0, 0.04)
+	if not _click_ripple:
+		return
+	_click_ripple.visible = true
+	_click_ripple.scale = Vector2(0.35, 0.35)
+	_click_ripple.modulate.a = 0.95
+	var rtw := create_tween()
+	rtw.tween_property(_click_ripple, "scale", Vector2(1.45, 1.45), 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	rtw.parallel().tween_property(_click_ripple, "modulate:a", 0.0, 0.28)
+	if double_click:
+		rtw.tween_callback(func() -> void:
+			_play_beep(1120.0, 0.04)
+			if is_instance_valid(_click_ripple):
+				_click_ripple.scale = Vector2(0.35, 0.35)
+				_click_ripple.modulate.a = 0.95
+		)
+		rtw.tween_property(_click_ripple, "scale", Vector2(1.55, 1.55), 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		rtw.parallel().tween_property(_click_ripple, "modulate:a", 0.0, 0.26)
+	rtw.tween_callback(func() -> void:
+		if is_instance_valid(_click_ripple):
+			_click_ripple.visible = false
+	)
+
+func _set_desktop_clock(clock_str: String, badge_str: String) -> void:
+	if _desktop_instance:
+		_desktop_instance.story_time_string = clock_str
+		_desktop_instance._update_clock()
 	if time_badge_label:
-		time_badge_label.text = "ย้อนอดีต — 19:03 น. (เกิดเหตุ)"
+		time_badge_label.text = badge_str
 
-	dialogue_finished.emit()
-	TelemetryManager.track_quick_event("Scene_01", "dialogue_completed", {"dialogue_lines": COLD_OPEN_SEQUENCE.size() + DIALOGUE_SEQUENCE.size()})
+func _simulate_cutscene_download() -> void:
+	if not _desktop_instance:
+		return
+	_desktop_instance.is_folder_downloaded = true
+	if _desktop_instance.folder_btn:
+		_desktop_instance.folder_btn.visible = true
+	if _desktop_instance.menu_files:
+		_desktop_instance.menu_files.visible = true
+	if _desktop_instance.gg_disk_window:
+		_desktop_instance.gg_disk_window.set("_is_downloaded", true)
+		if _desktop_instance.gg_disk_window.download_button:
+			_desktop_instance.gg_disk_window.download_button.disabled = true
 
-	# Show May shocked for 3.0s stunned silence before handing control in Scene 02
-	if dialogue_box:
-		dialogue_box.visible = true
-		dialogue_box.modulate.a = 1.0
-	_active_sequence = [{
-		"speaker": "เมย์",
-		"character": "may",
-		"emotion": "shock",
-		"text": "...เดี๋ยวนะ!? ไฟล์งานกลุ่มโดนล็อกเสียหายหมดเลย...!"
-	}]
-	current_dialogue_idx = 0
-	is_typing = false
+# Beat 0 (18:55): GG Disk -> Highlight Wi-Fi & Auto-Sync -> Download 'งานกลุ่ม'
+func _play_work_beat_0_ggdisk(token: int) -> void:
+	_set_desktop_clock("18:55", "หน้าจอคอมพ์ — 18:55 น.")
+	var gg_icon: Control = _desktop_instance.ggdisk_btn if _desktop_instance else null
+	var gg_win: Control = _desktop_instance.gg_disk_window if _desktop_instance else null
+	var dl_btn: Control = gg_win.get("download_button") as Control if gg_win else null
+	var wifi_btn: Control = _desktop_instance.wifi_tray_btn if _desktop_instance else null
+
+	_beat_tween = create_tween()
+	_tween_cursor_to(_beat_tween, gg_icon, Vector2(40.0, 35.0), 0.55)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_trigger_click_ripple(false)
+		if _desktop_instance:
+			_desktop_instance._on_gg_disk_icon_pressed()
+	)
+	_beat_tween.tween_interval(0.45)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		if _tray_highlight_box and wifi_btn and _scaled_desktop_root:
+			var rect_center := _get_ctrl_center_in_desktop(wifi_btn, Vector2(820.0, 522.0))
+			_tray_highlight_box.position = rect_center - Vector2(44.0, 16.0)
+			_tray_highlight_box.size = Vector2(88.0, 32.0)
+			_tray_highlight_box.visible = true
+		if _desktop_instance:
+			_desktop_instance._show_toast("Wi-Fi: เชื่อมต่ออยู่  •  GG Disk Auto-Sync: ทำงานอัตโนมัติ")
+	)
+	_beat_tween.tween_interval(0.75)
+	_tween_cursor_to(_beat_tween, dl_btn, Vector2(692.0, 128.0), 0.55)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_trigger_click_ripple(false)
+		_simulate_cutscene_download()
+		if _desktop_instance:
+			_desktop_instance._show_toast("GG Disk: ดาวน์โหลดโฟลเดอร์ 'งานกลุ่ม' ลง Desktop สำเร็จ!")
+	)
+	_beat_tween.tween_interval(1.25)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token == token:
+			if _tray_highlight_box:
+				_tray_highlight_box.visible = false
+			_advance_work_beat()
+	)
+
+# Beat 1 (18:58): DownloadedFolder opens -> double-click Report_Final.docx
+func _play_work_beat_1_folder(token: int) -> void:
+	_set_desktop_clock("18:58", "หน้าจอคอมพ์ — 18:58 น.")
+	if _desktop_instance and _desktop_instance.gg_disk_window:
+		_desktop_instance._close_app_window(_desktop_instance.gg_disk_window)
+	var folder_icon: Control = _desktop_instance.folder_btn if _desktop_instance else null
+	var folder_win: Control = _desktop_instance.downloaded_folder_window if _desktop_instance else null
+	var rep_card: Control = folder_win.find_child("MSWordReport", true, false) as Control if folder_win else null
+
+	_beat_tween = create_tween()
+	_tween_cursor_to(_beat_tween, folder_icon, Vector2(40.0, 224.0), 0.48)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_trigger_click_ripple(true)
+		if _desktop_instance:
+			_desktop_instance._on_app_activated("files")
+	)
+	_beat_tween.tween_interval(0.55)
+	_tween_cursor_to(_beat_tween, rep_card, Vector2(480.0, 178.0), 0.58)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_trigger_click_ripple(true)
+	)
+	_beat_tween.tween_interval(0.75)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token == token:
+			_advance_work_beat()
+	)
+
+func _get_full_report_bbcode() -> String:
+	return (
+		"[b][color=#185ABD]รายงานกลุ่ม: การวิเคราะห์ภัยคุกคามไซเบอร์และวิธีรับมือ[/color][/b]\n"
+		+ "[color=#4b5563]ผู้จัดทำ: เมย์ และสมาชิกกลุ่มที่ 8  •  รายวิชา Cybersecurity Fundamentals[/color]\n"
+		+ "────────────────────────────────────────────────────────\n\n"
+		+ "[b][color=#0f3d7a]1. กลไกการโจมตีด้วย Phishing และ Macro Malware[/color][/b]\n"
+		+ "    ผู้โจมตีมักปลอมชื่อโดเมนอีเมลให้คล้ายของจริง (Typosquatting) เพื่อส่งไฟล์เอกสารที่ฝังสคริปต์อัตโนมัติ เมื่อผู้ใช้กดปุ่ม Enable Content มาโครจะรันคำสั่งเบื้องหลังทันที\n\n"
+		+ "[b][color=#0f3d7a]2. การป้องกัน Cloud Auto-Sync และกฎการสำรองข้อมูล 3-2-1[/color][/b]\n"
+		+ "    หากตรวจพบไฟล์เสียหายหรือถูกเข้ารหัส ควรตัดการเชื่อมต่อ Wi-Fi และหยุด Cloud Auto-Sync ทันที เพื่อไม่ให้ไฟล์พังอัปโหลดไปเขียนทับสำเนาที่ปลอดภัยบนคลาวด์"
+	)
+
+# Beat 2 (19:00): MsWord opens -> click Enable -> auto-type & format report -> click Save
+func _play_work_beat_2_msword(token: int) -> void:
+	_set_desktop_clock("19:00", "หน้าจอคอมพ์ — 19:00 น.")
+	var ms_word: Control = _desktop_instance.ms_word_window if _desktop_instance else null
+	if _desktop_instance and ms_word:
+		_desktop_instance._open_app_window(ms_word, "MS Word")
+		var mb := ms_word.find_child("MacroBanner", true, false) as Control
+		if mb:
+			mb.show()
+		if _word_paper_scroll:
+			_word_paper_scroll.visible = false
+		if _word_title_label:
+			_word_title_label.text = "(Ms Word) งานกลุ่ม/Report_Final.docx"
+			_word_title_label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+		if _word_count_label:
+			_word_count_label.text = "0 words"
+
+	var enable_btn: Control = ms_word.find_child("EnableButton", true, false) as Control if ms_word else null
+	var save_btn: Control = ms_word.find_child("SaveButton", true, false) as Control if ms_word else null
+
+	_beat_tween = create_tween()
+	_beat_tween.tween_interval(0.25)
+	_tween_cursor_to(_beat_tween, enable_btn, Vector2(675.0, 90.0), 0.50)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_trigger_click_ripple(false)
+		if ms_word:
+			var mb := ms_word.find_child("MacroBanner", true, false) as Control
+			if mb:
+				mb.hide()
+		if _word_status_label:
+			_word_status_label.text = "Macros enabled."
+		if _word_paper_scroll and _word_paper_rtl:
+			_word_paper_scroll.visible = true
+			_word_paper_scroll.scroll_vertical = 0
+			_word_paper_rtl.text = _get_full_report_bbcode()
+			_word_paper_rtl.visible_ratio = 0.0
+		_word_typing_active = true
+	)
+	_beat_tween.tween_method(func(r: float) -> void:
+		if _beat_token != token or not _word_paper_rtl:
+			return
+		_word_paper_rtl.visible_ratio = r
+		if _word_count_label:
+			_word_count_label.text = "%d words" % int(roundf(r * 184.0))
+		if _word_paper_scroll:
+			var vbar := _word_paper_scroll.get_v_scroll_bar()
+			if vbar and vbar.max_value > 0.0 and r > 0.45:
+				var scroll_r: float = clampf((r - 0.45) / 0.55, 0.0, 1.0)
+				_word_paper_scroll.scroll_vertical = int(scroll_r * vbar.max_value)
+	, 0.0, 1.0, 2.55)
+	_beat_tween.tween_callback(func() -> void:
+		_word_typing_active = false
+	)
+	_tween_cursor_to(_beat_tween, save_btn, Vector2(110.0, 92.0), 0.50)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_trigger_click_ripple(false)
+		if _word_count_label:
+			_word_count_label.text = "Saved ✓ | 184 words"
+		if _desktop_instance:
+			_desktop_instance._show_toast("Microsoft Word: บันทึก Report_Final.docx เรียบร้อย")
+	)
+	_beat_tween.tween_interval(0.75)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token == token:
+			_advance_work_beat()
+	)
+
+# Beat 3 (19:02 -> 19:03): #4 Visceral Infection + Cloud Sync Danger Banner + May Gasps
+func _play_work_beat_3_infection(token: int) -> void:
+	_set_desktop_clock("19:02", "หน้าจอคอมพ์ — 19:02 น. (มัลแวร์ทำงาน!)")
+	_apply_scene_mood("incident_red")
+	_play_beep(220.0, 0.18)
+
+	var ms_word: Control = _desktop_instance.ms_word_window if _desktop_instance else null
+	var folder_win: Control = _desktop_instance.downloaded_folder_window if _desktop_instance else null
+	var wifi_btn: Control = _desktop_instance.wifi_tray_btn if _desktop_instance else null
+
+	if _word_title_label:
+		_word_title_label.text = "(Ms Word) [NOT RESPONDING — LOCKED]"
+		_word_title_label.add_theme_color_override("font_color", Color(1.0, 0.42, 0.42, 1.0))
+
+	_trigger_red_glitch_pulse()
+
+	_beat_tween = create_tween()
+	_beat_tween.tween_interval(0.45)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		if _desktop_instance and ms_word:
+			_desktop_instance._close_app_window(ms_word)
+		if _desktop_instance and folder_win:
+			_desktop_instance._open_app_window(folder_win, "งานกลุ่ม (ติดมัลแวร์)")
+			var alert_panel := folder_win.find_child("AlertFile", true, false) as Control
+			if alert_panel:
+				alert_panel.visible = true
+		if _ransom_notepad:
+			_ransom_notepad.visible = true
+			_ransom_notepad.scale = Vector2(0.88, 0.88)
+			_ransom_notepad.pivot_offset = _ransom_notepad.size * 0.5
+			var rtw := create_tween()
+			rtw.tween_property(_ransom_notepad, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK)
+		_play_beep(190.0, 0.14)
+	)
+	_beat_tween.tween_interval(0.42)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_lock_folder_file(folder_win, "MSWordReport", "Report_Final.docx  ->  [LOCKED!]")
+	)
+	_beat_tween.tween_interval(0.42)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_lock_folder_file(folder_win, "PPPresentation", "Presentation.pptx  ->  [LOCKED!]")
+	)
+	_beat_tween.tween_interval(0.42)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_lock_folder_file(folder_win, "PNGNetworkDiagram", "Network_Diagram.png  ->  [LOCKED!]")
+	)
+	_beat_tween.tween_interval(0.35)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_set_desktop_clock("19:03", "หน้าจอคอมพ์ — 19:03 น. (กำลังซิงค์ทับ Cloud!)")
+		_trigger_red_glitch_pulse()
+		_play_beep(320.0, 0.16)
+		if _cloud_danger_banner:
+			_cloud_danger_banner.visible = true
+		_update_cloud_danger_pct(12)
+		if _tray_highlight_box and wifi_btn:
+			var rect_center := _get_ctrl_center_in_desktop(wifi_btn, Vector2(820.0, 522.0))
+			_tray_highlight_box.position = rect_center - Vector2(44.0, 16.0)
+			_tray_highlight_box.size = Vector2(88.0, 32.0)
+			_tray_highlight_box.visible = true
+	)
+	_beat_tween.tween_interval(0.45)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_update_cloud_danger_pct(38)
+		_play_beep(360.0, 0.10)
+		_show_may_gasp_dialogue()
+	)
+	_beat_tween.tween_interval(0.55)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_update_cloud_danger_pct(64)
+		_play_beep(420.0, 0.12)
+	)
+	_beat_tween.tween_interval(3.0)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token == token:
+			_advance_work_beat()
+	)
+
+func _lock_folder_file(folder_win: Control, panel_name: String, locked_text: String) -> void:
+	_play_beep(240.0, 0.12)
+	if not folder_win:
+		return
+	var panel := folder_win.find_child(panel_name, true, false) as PanelContainer
+	if panel:
+		var lbl := panel.find_child("FileName", true, false) as Label
+		if lbl:
+			lbl.text = locked_text
+			lbl.add_theme_color_override("font_color", Color(0.90, 0.10, 0.14, 1.0))
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1.0, 0.91, 0.91, 1.0)
+		sb.border_width_left = 2
+		sb.border_width_top = 1
+		sb.border_width_right = 1
+		sb.border_width_bottom = 1
+		sb.border_color = Color(0.92, 0.18, 0.20, 1.0)
+		sb.corner_radius_top_left = 4
+		sb.corner_radius_top_right = 4
+		sb.corner_radius_bottom_left = 4
+		sb.corner_radius_bottom_right = 4
+		sb.content_margin_left = 4.0
+		sb.content_margin_right = 4.0
+		sb.content_margin_top = 3.0
+		sb.content_margin_bottom = 3.0
+		panel.add_theme_stylebox_override("panel", sb)
+
+func _update_cloud_danger_pct(pct: int) -> void:
+	if _cloud_danger_label:
+		_cloud_danger_label.text = "⚠ อันตราย! Wi-Fi ยังเชื่อมต่ออยู่ — GG Disk Auto-Sync กำลังอัปโหลดไฟล์ที่ติดมัลแวร์ขึ้นไปทับสำเนาบน Cloud (%d%%)!" % pct
+	if _cloud_danger_bar:
+		_cloud_danger_bar.value = float(pct)
+
+func _trigger_red_glitch_pulse() -> void:
+	if _screen_glitch_rect:
+		_screen_glitch_rect.visible = true
+		_screen_glitch_rect.color.a = 0.42
+		var gtw := create_tween()
+		gtw.tween_property(_screen_glitch_rect, "color:a", 0.0, 0.40)
+		gtw.tween_callback(func() -> void:
+			if is_instance_valid(_screen_glitch_rect):
+				_screen_glitch_rect.visible = false
+		)
+	if _red_flash_overlay:
+		_red_flash_overlay.color.a = 0.34
+		var rtw := create_tween()
+		rtw.tween_property(_red_flash_overlay, "color:a", 0.0, 0.42)
+
+func _show_may_gasp_dialogue() -> void:
+	if not dialogue_box:
+		return
+	dialogue_box.visible = true
+	dialogue_box.modulate.a = 1.0
+	is_typing = true
+	if prompt_arrow:
+		prompt_arrow.visible = false
 	if speaker_name_label:
 		speaker_name_label.text = "เมย์"
 	if speaker_avatar_rect:
@@ -1255,23 +1820,74 @@ func _start_stunned_pause() -> void:
 		if tex:
 			speaker_avatar_rect.texture = tex
 	if dialogue_text_label:
-		dialogue_text_label.text = "...เดี๋ยวนะ!? ไฟล์งานกลุ่มโดนล็อกเสียหายหมดเลย...!"
-		dialogue_text_label.visible_ratio = 1.0
-	if prompt_arrow:
-		prompt_arrow.visible = false
+		dialogue_text_label.text = MAY_GASP_TEXT
+		dialogue_text_label.visible_ratio = 0.0
+		if typewriter_tween and typewriter_tween.is_valid():
+			typewriter_tween.kill()
+		var speed_mult: float = 1.0
+		var gs = get_node_or_null("/root/GlobalSettings")
+		if gs:
+			speed_mult = gs.text_speed_multiplier
+		if speed_mult <= 0.0:
+			dialogue_text_label.visible_ratio = 1.0
+			_on_typing_finished()
+		else:
+			var dur: float = clampf(float(MAY_GASP_TEXT.length()) * 0.022 * speed_mult, 0.15, 2.1)
+			typewriter_tween = create_tween()
+			typewriter_tween.tween_property(dialogue_text_label, "visible_ratio", 1.0, dur)
+			typewriter_tween.finished.connect(_on_typing_finished)
+			_play_typewriter_sound_loop(MAY_GASP_TEXT.length(), dur)
+	dialogue_line_started.emit("เมย์", MAY_GASP_TEXT)
+
+# ---------------------------------------------------------------------------
+# Cut back to dark bedroom in front of glowing red/blue monitor (2.5s) -> Scene 2
+# ---------------------------------------------------------------------------
+func _start_stunned_pause() -> void:
+	if current_state == State.FLASHBACK_STUNNED or current_state == State.TRANSITION:
+		return
+	current_state = State.FLASHBACK_STUNNED
+	state_timer = 0.0
+	_word_typing_active = false
+	_stunned_pulse_timer = 0.0
+	_stunned_red_phase = true
+
+	if _beat_tween and _beat_tween.is_valid():
+		_beat_tween.kill()
+	if _monitor_overlay:
+		_monitor_overlay.visible = false
+	if _desktop_instance:
+		_desktop_instance.visible = false
+	if dialogue_box:
+		dialogue_box.visible = false
+	if may_walk_sprite:
+		may_walk_sprite.position = _get_desk_stand_position()
+		may_walk_sprite.visible = true
+		if may_walk_sprite.sprite_frames and may_walk_sprite.sprite_frames.has_animation(&"Idle_Up"):
+			may_walk_sprite.play(&"Idle_Up")
+
+	_apply_scene_mood("incident_red")
+	if time_badge_label:
+		time_badge_label.text = "ย้อนอดีต — 19:03 น. (เกิดเหตุ)"
+
+	dialogue_finished.emit()
+	TelemetryManager.track_quick_event("Scene_01", "dialogue_completed", {"dialogue_lines": 3 + DIALOGUE_SEQUENCE.size() + 1})
 
 func _finish_scene_to_playable_flashback() -> void:
 	if current_state == State.TRANSITION:
 		return
 	current_state = State.TRANSITION
+	if _beat_tween and _beat_tween.is_valid():
+		_beat_tween.kill()
+	if _walk_tween and _walk_tween.is_valid():
+		_walk_tween.kill()
+	if cold_open_overlay and cold_open_overlay.has_method("stop_cold_open"):
+		cold_open_overlay.call("stop_cold_open")
 	if dialogue_box:
 		dialogue_box.visible = false
-	if work_montage_panel:
-		work_montage_panel.visible = false
-	if time_card_overlay:
-		time_card_overlay.visible = false
-	if _center_backdrop:
-		_center_backdrop.visible = false
+	if _monitor_overlay:
+		_monitor_overlay.visible = false
+	if _desktop_instance:
+		_desktop_instance.visible = false
 	if _desk_face_glow:
 		_desk_face_glow.visible = false
 
@@ -1292,6 +1908,14 @@ func _on_skip_pressed() -> void:
 	if current_state == State.TRANSITION:
 		return
 	current_state = State.TRANSITION
+	_word_typing_active = false
+	_walk_is_moving = false
+	if _beat_tween and _beat_tween.is_valid():
+		_beat_tween.kill()
+	if _walk_tween and _walk_tween.is_valid():
+		_walk_tween.kill()
+	if cold_open_overlay and cold_open_overlay.has_method("stop_cold_open"):
+		cold_open_overlay.call("stop_cold_open")
 	if bgm_player:
 		bgm_player.stop()
 	if ringtone_player:
@@ -1300,12 +1924,10 @@ func _on_skip_pressed() -> void:
 		dialogue_box.visible = false
 	if incoming_call_modal:
 		incoming_call_modal.visible = false
-	if work_montage_panel:
-		work_montage_panel.visible = false
-	if time_card_overlay:
-		time_card_overlay.visible = false
-	if _center_backdrop:
-		_center_backdrop.visible = false
+	if _monitor_overlay:
+		_monitor_overlay.visible = false
+	if _desktop_instance:
+		_desktop_instance.visible = false
 	if _desk_face_glow:
 		_desk_face_glow.visible = false
 

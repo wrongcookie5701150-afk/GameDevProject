@@ -1,0 +1,360 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/overlays/cold_open_intro.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://d4beklbo4lpf5" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Bold.ttf" id="2_thai_bold"]
+[ext_resource type="FontFile" uid="uid://dcatixcyiyblp" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf" id="3_thai_semi"]
+[ext_resource type="FontFile" uid="uid://b86qt7up4is2h" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="4_thai_reg"]
+[ext_resource type="FontFile" uid="uid://clkm7j1liksi4" path="res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf" id="5_mono"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_terminal_card"]
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 16.0
+bg_color = Color(0.035, 0.048, 0.088, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.86, 0.22, 0.26, 0.72)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.75, 0.08, 0.14, 0.28)
+shadow_size = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_alert_led"]
+bg_color = Color(1, 0.18, 0.22, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(1, 0.15, 0.2, 0.75)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_trace_ticker"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.018, 0.025, 0.052, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.42, 0.62, 0.5)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialogue_card"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.055, 0.075, 0.135, 0.96)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.22, 0.26, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avatar_frame"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.09, 0.12, 0.21, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.65, 0.88, 0.65)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rewind_panel"]
+content_margin_left = 16.0
+content_margin_top = 20.0
+content_margin_right = 16.0
+content_margin_bottom = 20.0
+bg_color = Color(0.025, 0.04, 0.09, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.74, 0.96, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="ColdOpenIntro" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.014, 0.018, 0.036, 0.96)
+
+[node name="TopCrimsonGlow" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 4.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.92, 0.16, 0.22, 0.55)
+
+[node name="ScanlineBar" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 10.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="RedBeam" type="ColorRect" parent="ScanlineBar"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 3.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.96, 0.18, 0.24, 0.24)
+
+[node name="CyanBeam" type="ColorRect" parent="ScanlineBar"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 4.0
+offset_bottom = 6.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.18, 0.84, 0.98, 0.2)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TerminalCard" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(760, 390)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_terminal_card")
+
+[node name="MainVBox" type="VBoxContainer" parent="CenterContainer/TerminalCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="CenterContainer/TerminalCard/MainVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="AlertLed" type="Panel" parent="CenterContainer/TerminalCard/MainVBox/HeaderRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_alert_led")
+
+[node name="TimestampLabel" type="Label" parent="CenterContainer/TerminalCard/MainVBox/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.28, 0.32, 1)
+theme_override_fonts/font = ExtResource("5_mono")
+theme_override_font_sizes/font_size = 14
+text = "21:30:04 — SYSTEM BREACH DETECTED"
+
+[node name="NodeBadgeLabel" type="Label" parent="CenterContainer/TerminalCard/MainVBox/HeaderRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.42, 0.84, 0.96, 0.88)
+theme_override_fonts/font = ExtResource("5_mono")
+theme_override_font_sizes/font_size = 12
+text = "NODE: MAY-PC // LIVE TRACE"
+
+[node name="Divider" type="ColorRect" parent="CenterContainer/TerminalCard/MainVBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.85, 0.22, 0.26, 0.45)
+
+[node name="MysteryHeadlineLabel" type="Label" parent="CenterContainer/TerminalCard/MainVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.97, 1, 1)
+theme_override_fonts/font = ExtResource("2_thai_bold")
+theme_override_font_sizes/font_size = 20
+text = "ตรวจพบความผิดปกติขั้นวิกฤตบนเครื่องของเมย์ (21:30 น.)"
+autowrap_mode = 3
+
+[node name="TraceTicker" type="PanelContainer" parent="CenterContainer/TerminalCard/MainVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_trace_ticker")
+
+[node name="TraceLogLabel" type="Label" parent="CenterContainer/TerminalCard/MainVBox/TraceTicker"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.54, 0.88, 0.96, 0.92)
+theme_override_fonts/font = ExtResource("5_mono")
+theme_override_font_sizes/font_size = 11
+text = "> PID 4812: Office_Update_Helper.exe [ACTIVE] | CloudSync: UPLOADING..."
+autowrap_mode = 3
+
+[node name="DialogueCard" type="PanelContainer" parent="CenterContainer/TerminalCard/MainVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 152)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialogue_card")
+
+[node name="HBox" type="HBoxContainer" parent="CenterContainer/TerminalCard/MainVBox/DialogueCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="AvatarFrame" type="PanelContainer" parent="CenterContainer/TerminalCard/MainVBox/DialogueCard/HBox"]
+custom_minimum_size = Vector2(76, 76)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_avatar_frame")
+
+[node name="SpeakerAvatar" type="TextureRect" parent="CenterContainer/TerminalCard/MainVBox/DialogueCard/HBox/AvatarFrame"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextVBox" type="VBoxContainer" parent="CenterContainer/TerminalCard/MainVBox/DialogueCard/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="SpeakerLabel" type="Label" parent="CenterContainer/TerminalCard/MainVBox/DialogueCard/HBox/TextVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.48, 0.5, 1)
+theme_override_fonts/font = ExtResource("2_thai_bold")
+theme_override_font_sizes/font_size = 14
+text = "SYSTEM TRACE MONITOR"
+
+[node name="SuspenseTextLabel" type="Label" parent="CenterContainer/TerminalCard/MainVBox/DialogueCard/HBox/TextVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 68)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_constants/line_spacing = 4
+theme_override_fonts/font = ExtResource("3_thai_semi")
+theme_override_font_sizes/font_size = 16
+text = "[ALERT] พบโปรเซสไม่ทราบชื่อกำลังเขียนทับข้อมูล..."
+autowrap_mode = 3
+
+[node name="RewindPanel" type="PanelContainer" parent="CenterContainer/TerminalCard/MainVBox"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 152)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rewind_panel")
+
+[node name="RewindVBox" type="VBoxContainer" parent="CenterContainer/TerminalCard/MainVBox/RewindPanel"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="RewindClockLabel" type="Label" parent="CenterContainer/TerminalCard/MainVBox/RewindPanel/RewindVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.38, 1)
+theme_override_fonts/font = ExtResource("5_mono")
+theme_override_font_sizes/font_size = 36
+text = "21:30 น."
+horizontal_alignment = 1
+
+[node name="RewindStatusLabel" type="Label" parent="CenterContainer/TerminalCard/MainVBox/RewindPanel/RewindVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.92, 1, 0.92)
+theme_override_fonts/font = ExtResource("3_thai_semi")
+theme_override_font_sizes/font_size = 15
+text = "⏪ ย้อนรอยเหตุการณ์: 3 ชั่วโมงก่อนหน้า"
+horizontal_alignment = 1
+
+[node name="FooterRow" type="HBoxContainer" parent="CenterContainer/TerminalCard/MainVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BeatProgressLabel" type="Label" parent="CenterContainer/TerminalCard/MainVBox/FooterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.72, 0.88, 0.85)
+theme_override_fonts/font = ExtResource("5_mono")
+theme_override_font_sizes/font_size = 11
+text = "TRACE 1 / 3"
+
+[node name="Spacer" type="Control" parent="CenterContainer/TerminalCard/MainVBox/FooterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ContinueHintLabel" type="Label" parent="CenterContainer/TerminalCard/MainVBox/FooterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.86, 0.91, 0.98, 0.85)
+theme_override_fonts/font = ExtResource("4_thai_reg")
+theme_override_font_sizes/font_size = 12
+text = "[Space / คลิก] ดำเนินการต่อ  •  [Tab] ข้ามไปห้องนอน ▼"
+horizontal_alignment = 2
