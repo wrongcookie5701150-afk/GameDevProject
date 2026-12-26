@@ -66,6 +66,33 @@ const DIALOGUE_SEQUENCE: Array[Dictionary] = [
 	}
 ]
 
+const COLD_OPEN_DIALOGUE: Array[Dictionary] = [
+	{
+		"speaker": "พี่มาร์ช",
+		"character": "march",
+		"emotion": "normal",
+		"text": "ฮัลโหลครับ"
+	},
+	{
+		"speaker": "เมย์",
+		"character": "may",
+		"emotion": "shout",
+		"text": "พี่มาร์ช!! คอมหนูอยู่ๆ ก็กดเข้าไฟล์ไม่ได้เลยค่ะ"
+	},
+	{
+		"speaker": "พี่มาร์ช",
+		"character": "march",
+		"emotion": "confuse",
+		"text": "ยังไงนะ ขออีกทีนึง"
+	},
+	{
+		"speaker": "เมย์",
+		"character": "may",
+		"emotion": "tire",
+		"text": "คือแบบนี้ค่ะ ตอน 6 โมง ..."
+	}
+]
+
 const MAY_GASP_TEXT: String = "แย่แล้ว!! ไฟล์รายงานโดนล็อกหมดเลย แถม Wi-Fi ก็ยังต่ออยู่ด้วย! ต้องรีบหาทางทำอะไรสักอย่างเดี๋ยวนี้!"
 
 enum State {
@@ -114,6 +141,9 @@ var _active_sequence: Array[Dictionary] = []
 var current_dialogue_idx: int = -1
 var is_typing: bool = false
 var typewriter_tween: Tween
+var _cold_open_phase: int = 0 # 0=ringing, 1=4-line March call, 2=brief 18:50 rewind card
+var _cold_open_line_idx: int = -1
+var _cursor_arc_sign: float = 1.0
 
 # Walk State
 var _walk_tween: Tween
@@ -996,7 +1026,9 @@ func _process(delta: float) -> void:
 
 	match current_state:
 		State.COLD_OPEN:
-			if state_timer >= 1.5:
+			if _cold_open_phase == 0 and state_timer >= 1.25:
+				_begin_cold_open_dialogue()
+			elif _cold_open_phase == 2 and state_timer >= 1.2:
 				_on_cold_open_finished()
 		State.INTRO_CHILL:
 			if state_timer >= 1.8:
@@ -1005,7 +1037,7 @@ func _process(delta: float) -> void:
 			if state_timer >= 2.1:
 				_answer_call()
 		State.FLASHBACK_STUNNED:
-			if state_timer >= 2.5:
+			if state_timer >= 2.0:
 				_finish_scene_to_playable_flashback()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1021,7 +1053,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _handle_advance_input() -> void:
 	match current_state:
 		State.COLD_OPEN:
-			_on_cold_open_finished()
+			_advance_cold_open_input()
 		State.INTRO_CHILL:
 			_start_incoming_call()
 		State.INCOMING_CALL:
@@ -1040,12 +1072,14 @@ func _on_dialogue_box_gui_input(event: InputEvent) -> void:
 		_handle_advance_input()
 
 # ---------------------------------------------------------------------------
-# Act 0: Cold Open (21:30 -> Rewind -> 18:50)
+# Act 0: Cold Open (Phone Call to March -> Rewind -> 18:50)
 # ---------------------------------------------------------------------------
 func _start_cold_open() -> void:
 	current_state = State.COLD_OPEN
 	state_timer = 0.0
-	_apply_scene_mood("evening_warm")
+	_cold_open_phase = 0
+	_cold_open_line_idx = -1
+	_apply_scene_mood("dark_room_pc")
 	if may_node:
 		may_node.visible = false
 	if may_walk_sprite:
@@ -1058,6 +1092,16 @@ func _start_cold_open() -> void:
 		skip_hint_label.visible = true
 	if _rewind_card_layer:
 		_rewind_card_layer.visible = true
+		var title_lbl := _rewind_card_layer.find_child("RewindTitle", true, false) as Label
+		if not title_lbl:
+			for c in _rewind_card_layer.find_children("*", "Label", true, false):
+				var l := c as Label
+				if l and "ย้อนอดีต" in l.text:
+					l.text = "📞 กำลังโทรหาพี่มาร์ช..."
+					break
+
+	if ringtone_player:
+		ringtone_player.play()
 
 	var inv := get_node_or_null("/root/InventoryManager")
 	if inv and "playground_state" in inv and inv.playground_state:
@@ -1065,9 +1109,91 @@ func _start_cold_open() -> void:
 
 	cutscene_started.emit()
 
+func _begin_cold_open_dialogue() -> void:
+	if current_state != State.COLD_OPEN or _cold_open_phase != 0:
+		return
+	_cold_open_phase = 1
+	state_timer = 0.0
+	if ringtone_player:
+		ringtone_player.stop()
+	_play_beep(880.0, 0.08)
+	if _rewind_card_layer:
+		for c in _rewind_card_layer.find_children("*", "Label", true, false):
+			var l := c as Label
+			if l:
+				l.visible = false
+	_show_next_cold_open_line()
+
+func _show_next_cold_open_line() -> void:
+	_cold_open_line_idx += 1
+	if _cold_open_line_idx >= COLD_OPEN_DIALOGUE.size():
+		_show_cold_open_rewind_card()
+		return
+	var line: Dictionary = COLD_OPEN_DIALOGUE[_cold_open_line_idx]
+	if scene_dialogue_layer:
+		Playground.apply_dialogue_box_line(scene_dialogue_layer, line)
+		scene_dialogue_layer.visible = true
+	is_typing = true
+	var full_text: String = str(line.get("text", ""))
+	if dialogue_rtl:
+		dialogue_rtl.visible_ratio = 0.0
+		if typewriter_tween and typewriter_tween.is_valid():
+			typewriter_tween.kill()
+		var speed_mult: float = 1.0
+		var gs := get_node_or_null("/root/GlobalSettings")
+		if gs:
+			speed_mult = gs.text_speed_multiplier
+		if speed_mult <= 0.0:
+			dialogue_rtl.visible_ratio = 1.0
+			_on_typing_finished()
+		else:
+			var dur: float = clampf(float(full_text.length()) * 0.028 * speed_mult, 0.18, 1.6)
+			typewriter_tween = create_tween()
+			typewriter_tween.tween_property(dialogue_rtl, "visible_ratio", 1.0, dur)
+			typewriter_tween.finished.connect(_on_typing_finished)
+			_play_typewriter_sound_loop(full_text.length(), dur)
+	dialogue_line_started.emit(str(line.get("speaker", "")), full_text)
+
+func _show_cold_open_rewind_card() -> void:
+	_cold_open_phase = 2
+	state_timer = 0.0
+	if scene_dialogue_layer:
+		scene_dialogue_layer.visible = false
+	if _rewind_card_layer:
+		_rewind_card_layer.visible = true
+		var lbls := _rewind_card_layer.find_children("*", "Label", true, false)
+		for idx in range(lbls.size()):
+			var l := lbls[idx] as Label
+			if l:
+				l.visible = true
+				if idx == 0:
+					l.text = "⏪ ย้อนอดีต — 18:50 น."
+
+func _advance_cold_open_input() -> void:
+	if current_state != State.COLD_OPEN:
+		return
+	if _cold_open_phase == 0:
+		_begin_cold_open_dialogue()
+		return
+	if _cold_open_phase == 1:
+		if is_typing:
+			if typewriter_tween and typewriter_tween.is_valid():
+				typewriter_tween.kill()
+			if dialogue_rtl:
+				dialogue_rtl.visible_ratio = 1.0
+			_on_typing_finished()
+			return
+		_show_next_cold_open_line()
+		return
+	_on_cold_open_finished()
+
 func _on_cold_open_finished() -> void:
 	if current_state != State.COLD_OPEN:
 		return
+	if ringtone_player:
+		ringtone_player.stop()
+	if scene_dialogue_layer:
+		scene_dialogue_layer.visible = false
 	if _rewind_card_layer:
 		_rewind_card_layer.visible = false
 	_start_intro_chill()
@@ -1432,6 +1558,8 @@ func _get_ctrl_center_in_desktop(ctrl: Control, fallback: Vector2) -> Vector2:
 func _tween_cursor_to(tw: Tween, ctrl: Control, fallback: Vector2, duration: float) -> void:
 	if not _virtual_cursor:
 		return
+	var arc_sign: float = _cursor_arc_sign
+	_cursor_arc_sign = -_cursor_arc_sign
 	tw.tween_method(func(t: float) -> void:
 		if not is_instance_valid(_virtual_cursor):
 			return
@@ -1440,8 +1568,18 @@ func _tween_cursor_to(tw: Tween, ctrl: Control, fallback: Vector2, duration: flo
 		if t <= 0.01:
 			_virtual_cursor.set_meta("_drag_start", _virtual_cursor.position)
 			start_pos = _virtual_cursor.position
-		_virtual_cursor.position = start_pos.lerp(target, Tween.interpolate_value(0.0, 1.0, t, 1.0, Tween.TRANS_SINE, Tween.EASE_IN_OUT))
+		# Human-like variable speed (smoothstep + subtle organic cadence) along a gentle arc
+		var smooth_t: float = t * t * (3.0 - 2.0 * t)
+		var organic_t: float = clampf(smooth_t + 0.032 * sin(t * TAU), 0.0, 1.0)
+		var delta_vec: Vector2 = target - start_pos
+		var dist: float = delta_vec.length()
+		var perp: Vector2 = Vector2(-delta_vec.y, delta_vec.x).normalized() if dist > 1.0 else Vector2.ZERO
+		var arc_offset: float = clampf(dist * 0.16, 10.0, 46.0) * arc_sign
+		var ctrl_pt: Vector2 = start_pos.lerp(target, 0.48) + perp * arc_offset
+		var inv_u: float = 1.0 - organic_t
+		_virtual_cursor.position = (inv_u * inv_u) * start_pos + (2.0 * inv_u * organic_t) * ctrl_pt + (organic_t * organic_t) * target
 		if t >= 0.99:
+			_virtual_cursor.position = target
 			_virtual_cursor.remove_meta("_drag_start")
 	, 0.0, 1.0, duration)
 
@@ -1489,16 +1627,17 @@ func _simulate_cutscene_download() -> void:
 		if _desktop_instance.gg_disk_window.download_button:
 			_desktop_instance.gg_disk_window.download_button.disabled = true
 
-# Beat 0 (18:55): GG Disk -> Highlight Wi-Fi & Auto-Sync -> Download 'งานกลุ่ม'
+# Beat 0 (18:55): GG Disk -> Download 'งานกลุ่ม' with calm, human-paced cursor
 func _play_work_beat_0_ggdisk(token: int) -> void:
 	_set_desktop_clock("18:55", "หน้าจอคอมพ์ — 18:55 น.")
 	var gg_icon: Control = _desktop_instance.ggdisk_btn if _desktop_instance else null
 	var gg_win: Control = _desktop_instance.gg_disk_window if _desktop_instance else null
 	var dl_btn: Control = gg_win.get("download_button") as Control if gg_win else null
-	var wifi_btn: Control = _desktop_instance.wifi_tray_btn if _desktop_instance else null
 
 	_beat_tween = create_tween()
-	_tween_cursor_to(_beat_tween, gg_icon, Vector2(40.0, 35.0), 0.55)
+	_beat_tween.tween_interval(0.35)
+	_tween_cursor_to(_beat_tween, gg_icon, Vector2(40.0, 35.0), 0.85)
+	_beat_tween.tween_interval(0.22)
 	_beat_tween.tween_callback(func() -> void:
 		if _beat_token != token:
 			return
@@ -1506,20 +1645,9 @@ func _play_work_beat_0_ggdisk(token: int) -> void:
 		if _desktop_instance:
 			_desktop_instance._on_gg_disk_icon_pressed()
 	)
-	_beat_tween.tween_interval(0.45)
-	_beat_tween.tween_callback(func() -> void:
-		if _beat_token != token:
-			return
-		if _tray_highlight_box and wifi_btn and _scaled_desktop_root:
-			var rect_center := _get_ctrl_center_in_desktop(wifi_btn, Vector2(820.0, 522.0))
-			_tray_highlight_box.position = rect_center - Vector2(44.0, 16.0)
-			_tray_highlight_box.size = Vector2(88.0, 32.0)
-			_tray_highlight_box.visible = true
-		if _desktop_instance:
-			_desktop_instance._show_toast("Wi-Fi: เชื่อมต่ออยู่ (Online)")
-	)
-	_beat_tween.tween_interval(0.75)
-	_tween_cursor_to(_beat_tween, dl_btn, Vector2(692.0, 128.0), 0.55)
+	_beat_tween.tween_interval(0.65)
+	_tween_cursor_to(_beat_tween, dl_btn, Vector2(692.0, 128.0), 0.90)
+	_beat_tween.tween_interval(0.25)
 	_beat_tween.tween_callback(func() -> void:
 		if _beat_token != token:
 			return
@@ -1528,11 +1656,9 @@ func _play_work_beat_0_ggdisk(token: int) -> void:
 		if _desktop_instance:
 			_desktop_instance._show_toast("GG Disk: ดาวน์โหลดโฟลเดอร์ 'งานกลุ่ม' ลง Desktop สำเร็จ!")
 	)
-	_beat_tween.tween_interval(1.25)
+	_beat_tween.tween_interval(1.15)
 	_beat_tween.tween_callback(func() -> void:
 		if _beat_token == token:
-			if _tray_highlight_box:
-				_tray_highlight_box.visible = false
 			_advance_work_beat()
 	)
 
@@ -1546,7 +1672,9 @@ func _play_work_beat_1_folder(token: int) -> void:
 	var rep_card: Control = folder_win.find_child("MSWordReport", true, false) as Control if folder_win else null
 
 	_beat_tween = create_tween()
-	_tween_cursor_to(_beat_tween, folder_icon, Vector2(40.0, 224.0), 0.48)
+	_beat_tween.tween_interval(0.25)
+	_tween_cursor_to(_beat_tween, folder_icon, Vector2(40.0, 224.0), 0.82)
+	_beat_tween.tween_interval(0.20)
 	_beat_tween.tween_callback(func() -> void:
 		if _beat_token != token:
 			return
@@ -1554,31 +1682,43 @@ func _play_work_beat_1_folder(token: int) -> void:
 		if _desktop_instance:
 			_desktop_instance._on_app_activated("files")
 	)
-	_beat_tween.tween_interval(0.55)
-	_tween_cursor_to(_beat_tween, rep_card, Vector2(480.0, 178.0), 0.58)
+	_beat_tween.tween_interval(0.70)
+	_tween_cursor_to(_beat_tween, rep_card, Vector2(480.0, 178.0), 0.88)
+	_beat_tween.tween_interval(0.22)
 	_beat_tween.tween_callback(func() -> void:
 		if _beat_token != token:
 			return
 		_trigger_click_ripple(true)
 	)
-	_beat_tween.tween_interval(0.75)
+	_beat_tween.tween_interval(0.65)
 	_beat_tween.tween_callback(func() -> void:
 		if _beat_token == token:
 			_advance_work_beat()
 	)
 
-func _get_full_report_bbcode() -> String:
+func _get_existing_report_bbcode() -> String:
 	return (
 		"[b][color=#185ABD]รายงานกลุ่ม: การวิเคราะห์ภัยคุกคามไซเบอร์และวิธีรับมือ[/color][/b]\n"
 		+ "[color=#4b5563]ผู้จัดทำ: เมย์ และสมาชิกกลุ่มที่ 8  •  รายวิชา Cybersecurity Fundamentals[/color]\n"
 		+ "────────────────────────────────────────────────────────\n\n"
+		+ "[b][color=#0f3d7a]บทนำ: ความสำคัญของความมั่นคงปลอดภัยไซเบอร์[/color][/b]\n"
+		+ "    ในยุคที่การทำงานกลุ่มและเอกสารสำคัญส่วนใหญ่ถูกจัดเก็บไว้ทั้งบนเครื่องคอมพิวเตอร์ส่วนตัวและระบบคลาวด์ ความเสี่ยงจากการโจมตีทางไซเบอร์จึงส่งผลกระทบโดยตรงต่อความต่อเนื่องของงาน\n\n"
 		+ "[b][color=#0f3d7a]1. กลไกการโจมตีด้วย Phishing และ Macro Malware[/color][/b]\n"
-		+ "    ผู้โจมตีมักปลอมชื่อโดเมนอีเมลให้คล้ายของจริง (Typosquatting) เพื่อส่งไฟล์เอกสารที่ฝังสคริปต์อัตโนมัติ เมื่อผู้ใช้กดปุ่ม Enable Content มาโครจะรันคำสั่งเบื้องหลังทันที\n\n"
-		+ "[b][color=#0f3d7a]2. การป้องกัน Cloud Auto-Sync และกฎการสำรองข้อมูล 3-2-1[/color][/b]\n"
-		+ "    หากตรวจพบไฟล์เสียหายหรือถูกเข้ารหัส ควรตัดการเชื่อมต่อ Wi-Fi และหยุด Cloud Auto-Sync ทันที เพื่อไม่ให้ไฟล์พังอัปโหลดไปเขียนทับสำเนาที่ปลอดภัยบนคลาวด์"
+		+ "    ผู้โจมตีมักปลอมชื่อโดเมนอีเมลให้คล้ายของจริง (Typosquatting) เพื่อส่งไฟล์เอกสารที่ฝังสคริปต์อัตโนมัติ เมื่อผู้ใช้กดปุ่ม Enable Content มาโครจะรันคำสั่งเบื้องหลังทันทีโดยที่ผู้ใช้ไม่ทันสังเกต\n\n"
 	)
 
-# Beat 2 (19:00): MsWord opens -> click Enable -> auto-type & format report -> click Save
+func _get_added_report_bbcode() -> String:
+	return (
+		"[b][color=#0f3d7a]2. การกักกันเครื่องและกฎการสำรองข้อมูล 3-2-1[/color][/b]\n"
+		+ "    หากตรวจพบไฟล์เสียหายหรือถูกเข้ารหัส ควรตัดการเชื่อมต่อ Wi-Fi ทันทีเพื่อป้องกันการแพร่กระจาย จากนั้นเก็บสำเนาหลักฐานแบบ Read-Only ก่อนตรวจสอบหาต้นตอ และกู้คืนจากสำเนาสำรองที่สะอาดตามหลัก 3-2-1\n\n"
+		+ "[b][color=#0f3d7a]สรุปแนวทางปฏิบัติ[/color][/b]\n"
+		+ "    การตรวจสอบแหล่งที่มาของไฟล์และสำรองงานอย่างสม่ำเสมอช่วยลดความเสียหายได้อย่างมีประสิทธิภาพ"
+	)
+
+func _get_full_report_bbcode() -> String:
+	return _get_existing_report_bbcode() + _get_added_report_bbcode()
+
+# Beat 2 (19:00): MsWord opens with half-written report -> scroll down -> paused time-lapse typing + bottom-right notification -> Save
 func _play_work_beat_2_msword(token: int) -> void:
 	_set_desktop_clock("19:00", "หน้าจอคอมพ์ — 19:00 น.")
 	var ms_word: Control = _desktop_instance.ms_word_window if _desktop_instance else null
@@ -1593,14 +1733,35 @@ func _play_work_beat_2_msword(token: int) -> void:
 			_word_title_label.text = "(Ms Word) งานกลุ่ม/Report_Final.docx"
 			_word_title_label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 		if _word_count_label:
-			_word_count_label.text = "0 words"
+			_word_count_label.text = "94 words"
 
 	var enable_btn: Control = ms_word.find_child("EnableButton", true, false) as Control if ms_word else null
 	var save_btn: Control = ms_word.find_child("SaveButton", true, false) as Control if ms_word else null
 
+	var existing_text: String = _get_existing_report_bbcode()
+	var full_text: String = _get_full_report_bbcode()
+	var existing_plain_len: int = existing_text.length()
+	var full_plain_len: int = maxi(full_text.length(), 1)
+	var base_ratio: float = clampf(float(existing_plain_len) / float(full_plain_len), 0.45, 0.65)
+	var burst1_end: float = lerpf(base_ratio, 1.0, 0.34)
+	var burst2_end: float = lerpf(base_ratio, 1.0, 0.72)
+
+	var apply_typing_ratio := func(r: float) -> void:
+		if _beat_token != token or not _word_paper_rtl:
+			return
+		_word_paper_rtl.visible_ratio = r
+		if _word_count_label:
+			_word_count_label.text = "%d words" % int(roundf(r * 184.0))
+		if _word_paper_scroll:
+			var vbar := _word_paper_scroll.get_v_scroll_bar()
+			if vbar and vbar.max_value > 0.0:
+				var scroll_r: float = clampf((r - base_ratio) / maxf(1.0 - base_ratio, 0.01), 0.0, 1.0)
+				_word_paper_scroll.scroll_vertical = int(lerpf(vbar.max_value * 0.48, vbar.max_value, scroll_r))
+
 	_beat_tween = create_tween()
-	_beat_tween.tween_interval(0.25)
-	_tween_cursor_to(_beat_tween, enable_btn, Vector2(675.0, 90.0), 0.50)
+	_beat_tween.tween_interval(0.35)
+	_tween_cursor_to(_beat_tween, enable_btn, Vector2(675.0, 90.0), 0.80)
+	_beat_tween.tween_interval(0.22)
 	_beat_tween.tween_callback(func() -> void:
 		if _beat_token != token:
 			return
@@ -1614,26 +1775,67 @@ func _play_work_beat_2_msword(token: int) -> void:
 		if _word_paper_scroll and _word_paper_rtl:
 			_word_paper_scroll.visible = true
 			_word_paper_scroll.scroll_vertical = 0
-			_word_paper_rtl.text = _get_full_report_bbcode()
-			_word_paper_rtl.visible_ratio = 0.0
-		_word_typing_active = true
+			_word_paper_rtl.text = full_text
+			_word_paper_rtl.visible_ratio = base_ratio
 	)
-	_beat_tween.tween_method(func(r: float) -> void:
-		if _beat_token != token or not _word_paper_rtl:
+	# Scroll down slowly reading existing half-written report until last line sits near middle
+	_beat_tween.tween_interval(0.55)
+	_tween_cursor_to(_beat_tween, _word_paper_scroll, Vector2(490.0, 260.0), 0.75)
+	_beat_tween.tween_method(func(t: float) -> void:
+		if _beat_token != token or not _word_paper_scroll:
 			return
-		_word_paper_rtl.visible_ratio = r
-		if _word_count_label:
-			_word_count_label.text = "%d words" % int(roundf(r * 184.0))
-		if _word_paper_scroll:
-			var vbar := _word_paper_scroll.get_v_scroll_bar()
-			if vbar and vbar.max_value > 0.0 and r > 0.45:
-				var scroll_r: float = clampf((r - 0.45) / 0.55, 0.0, 1.0)
-				_word_paper_scroll.scroll_vertical = int(scroll_r * vbar.max_value)
-	, 0.0, 1.0, 2.55)
+		var vbar := _word_paper_scroll.get_v_scroll_bar()
+		if vbar and vbar.max_value > 0.0:
+			var smooth_t: float = t * t * (3.0 - 2.0 * t)
+			_word_paper_scroll.scroll_vertical = int(smooth_t * vbar.max_value * 0.48)
+	, 0.0, 1.0, 1.25)
+	_beat_tween.tween_interval(0.35)
+	# Burst 1: typing begins
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token == token:
+			_trigger_click_ripple(false)
+			_word_typing_active = true
+	)
+	_beat_tween.tween_method(apply_typing_ratio, base_ratio, burst1_end, 1.35)
+	# Pause 1: short time-lapse pause (May pauses / thinks briefly)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token == token:
+			_word_typing_active = false
+			_set_desktop_clock("19:01", "หน้าจอคอมพ์ — 19:01 น.")
+	)
+	_beat_tween.tween_interval(0.85)
+	# Burst 2: slower typing + silent bottom-right notification pops up
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token == token:
+			_word_typing_active = true
+	)
+	_beat_tween.tween_method(apply_typing_ratio, burst1_end, lerpf(burst1_end, burst2_end, 0.45), 0.75)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_play_beep(520.0, 0.07)
+		if _desktop_instance:
+			_desktop_instance._show_toast("⚠ ระบบแจ้งเตือน: Office_Update_Helper กำลังทำงานเบื้องหลัง...")
+	)
+	_beat_tween.tween_method(apply_typing_ratio, lerpf(burst1_end, burst2_end, 0.45), burst2_end, 0.95)
+	# Pause 2: second brief pause before finishing
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token == token:
+			_word_typing_active = false
+	)
+	_beat_tween.tween_interval(0.80)
+	# Burst 3: finish typing final paragraph
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token == token:
+			_word_typing_active = true
+	)
+	_beat_tween.tween_method(apply_typing_ratio, burst2_end, 1.0, 1.20)
 	_beat_tween.tween_callback(func() -> void:
 		_word_typing_active = false
 	)
-	_tween_cursor_to(_beat_tween, save_btn, Vector2(110.0, 92.0), 0.50)
+	_beat_tween.tween_interval(0.35)
+	_tween_cursor_to(_beat_tween, save_btn, Vector2(110.0, 92.0), 0.85)
+	_beat_tween.tween_interval(0.20)
 	_beat_tween.tween_callback(func() -> void:
 		if _beat_token != token:
 			return
@@ -1643,101 +1845,64 @@ func _play_work_beat_2_msword(token: int) -> void:
 		if _desktop_instance:
 			_desktop_instance._show_toast("Microsoft Word: บันทึก Report_Final.docx เรียบร้อย")
 	)
-	_beat_tween.tween_interval(0.75)
+	_beat_tween.tween_interval(0.65)
 	_beat_tween.tween_callback(func() -> void:
 		if _beat_token == token:
 			_advance_work_beat()
 	)
 
-# Beat 3 (19:02 -> 19:03): #4 Visceral Infection + Cloud Sync Danger Banner + May Gasps
+# Beat 3 (19:02 -> 19:03): Clean, eerie file locking (no flashy progress bar) -> wait 2s -> cut to Scene 2
 func _play_work_beat_3_infection(token: int) -> void:
-	_set_desktop_clock("19:02", "หน้าจอคอมพ์ — 19:02 น. (มัลแวร์ทำงาน!)")
-	_apply_scene_mood("incident_red")
-	_play_beep(220.0, 0.18)
+	_set_desktop_clock("19:02", "หน้าจอคอมพ์ — 19:02 น.")
+	_apply_scene_mood("dark_room_pc")
 
 	var ms_word: Control = _desktop_instance.ms_word_window if _desktop_instance else null
 	var folder_win: Control = _desktop_instance.downloaded_folder_window if _desktop_instance else null
-	var wifi_btn: Control = _desktop_instance.wifi_tray_btn if _desktop_instance else null
 
-	if _word_title_label:
-		_word_title_label.text = "(Ms Word) [NOT RESPONDING — LOCKED]"
-		_word_title_label.add_theme_color_override("font_color", Color(1.0, 0.42, 0.42, 1.0))
-
-	_trigger_red_glitch_pulse()
+	if _cloud_danger_banner:
+		_cloud_danger_banner.visible = false
+	if _tray_highlight_box:
+		_tray_highlight_box.visible = false
+	if _ransom_notepad:
+		_ransom_notepad.visible = false
 
 	_beat_tween = create_tween()
-	_beat_tween.tween_interval(0.45)
+	_beat_tween.tween_interval(0.35)
 	_beat_tween.tween_callback(func() -> void:
 		if _beat_token != token:
 			return
 		if _desktop_instance and ms_word:
 			_desktop_instance._close_app_window(ms_word)
 		if _desktop_instance and folder_win:
-			_desktop_instance._open_app_window(folder_win, "งานกลุ่ม (ติดมัลแวร์)")
+			_desktop_instance._open_app_window(folder_win, "งานกลุ่ม")
 			var alert_panel := folder_win.find_child("AlertFile", true, false) as Control
 			if alert_panel:
 				alert_panel.visible = true
-		if _ransom_notepad:
-			_ransom_notepad.visible = true
-			_ransom_notepad.scale = Vector2(0.88, 0.88)
-			_ransom_notepad.pivot_offset = _ransom_notepad.size * 0.5
-			var rtw := create_tween()
-			rtw.tween_property(_ransom_notepad, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK)
-		_play_beep(190.0, 0.14)
-	)
-	_beat_tween.tween_interval(0.42)
-	_beat_tween.tween_callback(func() -> void:
-		if _beat_token != token:
-			return
-		_lock_folder_file(folder_win, "MSWordReport", "Report_Final.docx  ->  [LOCKED!]")
-	)
-	_beat_tween.tween_interval(0.42)
-	_beat_tween.tween_callback(func() -> void:
-		if _beat_token != token:
-			return
-		_lock_folder_file(folder_win, "PPPresentation", "Presentation.pptx  ->  [LOCKED!]")
-	)
-	_beat_tween.tween_interval(0.42)
-	_beat_tween.tween_callback(func() -> void:
-		if _beat_token != token:
-			return
-		_lock_folder_file(folder_win, "PNGNetworkDiagram", "Network_Diagram.png  ->  [LOCKED!]")
-	)
-	_beat_tween.tween_interval(0.35)
-	_beat_tween.tween_callback(func() -> void:
-		if _beat_token != token:
-			return
-		_set_desktop_clock("19:03", "หน้าจอคอมพ์ — 19:03 น. (ไฟล์ถูกล็อก • Wi-Fi ยังต่ออยู่!)")
-		_trigger_red_glitch_pulse()
-		_play_beep(320.0, 0.16)
-		if _cloud_danger_banner:
-			_cloud_danger_banner.visible = true
-		_update_cloud_danger_pct(12)
-		if _tray_highlight_box and wifi_btn:
-			var rect_center := _get_ctrl_center_in_desktop(wifi_btn, Vector2(820.0, 522.0))
-			_tray_highlight_box.position = rect_center - Vector2(44.0, 16.0)
-			_tray_highlight_box.size = Vector2(88.0, 32.0)
-			_tray_highlight_box.visible = true
-	)
-	_beat_tween.tween_interval(0.45)
-	_beat_tween.tween_callback(func() -> void:
-		if _beat_token != token:
-			return
-		_update_cloud_danger_pct(38)
-		_play_beep(360.0, 0.10)
-		_show_may_gasp_dialogue()
 	)
 	_beat_tween.tween_interval(0.55)
 	_beat_tween.tween_callback(func() -> void:
 		if _beat_token != token:
 			return
-		_update_cloud_danger_pct(64)
-		_play_beep(420.0, 0.12)
+		_lock_folder_file(folder_win, "MSWordReport", "Report_Final.docx  ->  [LOCKED!]")
 	)
-	_beat_tween.tween_interval(3.0)
+	_beat_tween.tween_interval(0.55)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_lock_folder_file(folder_win, "PPPresentation", "Presentation.pptx  ->  [LOCKED!]")
+	)
+	_beat_tween.tween_interval(0.55)
+	_beat_tween.tween_callback(func() -> void:
+		if _beat_token != token:
+			return
+		_lock_folder_file(folder_win, "PNGNetworkDiagram", "Network_Diagram.png  ->  [LOCKED!]")
+		_set_desktop_clock("19:03", "หน้าจอคอมพ์ — 19:03 น.")
+	)
+	# Hold 2 seconds on the locked folder, then cut straight out to Scene 2 (Idle_down + bubble + tutorial)
+	_beat_tween.tween_interval(2.0)
 	_beat_tween.tween_callback(func() -> void:
 		if _beat_token == token:
-			_advance_work_beat()
+			_finish_scene_to_playable_flashback()
 	)
 
 func _lock_folder_file(folder_win: Control, panel_name: String, locked_text: String) -> void:

@@ -66,7 +66,7 @@ func show_thought(text: String, duration_sec: float = 6.5, emotion: String = "co
 	elif bubble_anchor:
 		bubble_anchor.modulate.a = 1.0
 
-func hide_thought() -> void:
+func hide_thought(immediate: bool = false) -> void:
 	_display_serial += 1
 	var my_serial: int = _display_serial
 	_is_showing = false
@@ -75,7 +75,7 @@ func hide_thought() -> void:
 		_active_tween.kill()
 		_active_tween = null
 
-	if is_inside_tree() and visible and bubble_anchor:
+	if not immediate and is_inside_tree() and visible and bubble_anchor:
 		_active_tween = create_tween()
 		_active_tween.tween_property(bubble_anchor, "modulate:a", 0.0, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		_active_tween.tween_callback(func() -> void:

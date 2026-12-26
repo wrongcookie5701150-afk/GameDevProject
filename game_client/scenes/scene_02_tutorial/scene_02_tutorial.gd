@@ -131,11 +131,18 @@ func _setup_tutorial_ui() -> void:
 	if tutorial_close_btn and not tutorial_close_btn.pressed.is_connected(_close_tutorial_ui):
 		tutorial_close_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		tutorial_close_btn.pressed.connect(_close_tutorial_ui)
-	# Show TutorialUI once on first entry; player closes freely with [x]
+	# First entry: show May's shocked bubble facing Idle_Down, then open TutorialUI
 	if _get_story_flag("scene02_tutorial_dismissed"):
 		tutorial_ui.hide()
 	else:
-		tutorial_ui.show()
+		tutorial_ui.hide()
+		_show_may_thought("ดะ... เดี๋ยวนะ!? ไฟล์งานกลุ่มโดนล็อกหมดเลยเหรอ... ต้องรีบสำรวจรอบห้องหาทางแก้แล้ว!", "shout")
+		var scene_ref: WeakRef = weakref(self)
+		get_tree().create_timer(1.4).timeout.connect(func() -> void:
+			var s := scene_ref.get_ref() as Node
+			if is_instance_valid(s) and s.get("tutorial_ui") and not bool(s.call("_get_story_flag", "scene02_tutorial_dismissed")):
+				(s.get("tutorial_ui") as CanvasLayer).show()
+		)
 
 
 func _close_tutorial_ui() -> void:
@@ -193,8 +200,16 @@ func _place_player_near_desktop() -> void:
 	var desk := _find_interact_object("computer")
 	if desk:
 		player_node.global_position = desk.global_position + Vector2(-29.0, 20.0)
+	if "cardinal_direction" in player_node:
+		player_node.cardinal_direction = Vector2.DOWN
 	if "last_direction" in player_node:
-		player_node.last_direction = "up"
+		player_node.last_direction = "down"
+	var anim := player_node.find_child("AnimatedSprite2D", true, false) as AnimatedSprite2D
+	if anim and anim.sprite_frames:
+		for anim_name in [&"Idle_Down", &"Idle_down", &"idle_down"]:
+			if anim.sprite_frames.has_animation(anim_name):
+				anim.play(anim_name)
+				break
 
 
 func _find_interact_object(target_id: String) -> InteractObject:

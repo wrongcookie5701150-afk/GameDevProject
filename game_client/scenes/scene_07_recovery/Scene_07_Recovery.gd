@@ -9,7 +9,7 @@ extends Control
 ## - [Tab] toggles %UniversalItemPanel anytime; "ลุกจากคอม" lets May return to Scene 4 bedroom freely anytime.
 
 const MAIN_MENU_PATH: String = "res://ui/menus/MainMenu.tscn"
-const SCENE_04_BEDROOM_PATH: String = "res://scenes/world_scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn"
+const SCENE_04_BEDROOM_PATH: String = "res://scenes/scene_04_investigation_intro/Scene_04_Investigation_Intro.tscn"
 
 const IDLE_BUBBLE_SEC: float = 18.0
 
