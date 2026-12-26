@@ -64,14 +64,23 @@ func _bind_buttons() -> void:
 
 
 func _emit_app_requested(app_id: String) -> void:
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_ui_click"):
+		gs.call("play_ui_click")
 	app_requested.emit(app_id)
 
 
 func _on_open_items_pressed() -> void:
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_ui_click"):
+		gs.call("play_ui_click")
 	items_requested.emit()
 
 
 func _on_leave_pc_pressed() -> void:
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_ui_click"):
+		gs.call("play_ui_click")
 	leave_pc_requested.emit()
 
 
@@ -85,11 +94,11 @@ func set_cleanup_status(task_removed: bool, payload_quarantined: bool, backup_do
 		icon_task_scheduler.modulate = Color(0.76, 0.96, 0.84, 1.0) if task_removed else Color(1, 1, 1, 1)
 
 	if icon_app_data:
-		icon_app_data.text = "AppData (สะอาดแล้ว ✓)" if payload_quarantined else "AppData (กักกันไฟล์)"
+		icon_app_data.text = "AppData ✓" if payload_quarantined else "AppData (กักกัน)"
 		icon_app_data.modulate = Color(0.76, 0.96, 0.84, 1.0) if payload_quarantined else Color(1, 1, 1, 1)
 
 	if icon_gg_disk:
-		icon_gg_disk.text = "GG Disk (กู้แล้ว ✓)" if backup_done else "GG Disk (Backup)"
+		icon_gg_disk.text = "GG Disk ✓" if backup_done else "GG Disk (Backup)"
 		icon_gg_disk.modulate = Color(0.76, 0.96, 0.84, 1.0) if backup_done else Color(1, 1, 1, 1)
 
 	if safe_task_status_pill:

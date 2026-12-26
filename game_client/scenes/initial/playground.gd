@@ -143,8 +143,37 @@ func _advance_dialogue_internal() -> void:
 			if _dlg_tween and _dlg_tween.is_valid():
 				_dlg_tween.kill()
 			var dur: float = clampf(float(txt.length()) * 0.022 * speed_mult, 0.12, 2.0)
+			var plain_txt: String = rtl.get_parsed_text()
+			var total_chars: int = plain_txt.length()
+			var track := {"last": 0, "next_t": 0.0}
 			_dlg_tween = create_tween()
-			_dlg_tween.tween_property(rtl, "visible_ratio", 1.0, dur)
+			_dlg_tween.tween_method(func(r: float) -> void:
+				if not is_instance_valid(rtl):
+					return
+				rtl.visible_ratio = r
+				if not _dlg_typing or total_chars <= 0:
+					return
+				var cur_chars: int = clampi(int(floor(r * float(total_chars))), 0, total_chars)
+				if cur_chars <= int(track["last"]):
+					return
+				var seg: String = plain_txt.substr(int(track["last"]), cur_chars - int(track["last"]))
+				track["last"] = cur_chars
+				var has_glyph: bool = false
+				for i in range(seg.length()):
+					var cp: int = seg.unicode_at(i)
+					var is_mark: bool = (cp == 0x0E31 or (cp >= 0x0E34 and cp <= 0x0E3A) or (cp >= 0x0E47 and cp <= 0x0E4E))
+					if cp > 32 and not is_mark:
+						has_glyph = true
+						break
+				if not has_glyph:
+					return
+				var cur_t: float = r * dur
+				if cur_t < float(track["next_t"]):
+					return
+				track["next_t"] = cur_t + 0.076
+				if gs and gs.has_method("play_key_type"):
+					gs.call("play_key_type", -10.5, "char")
+			, 0.0, 1.0, dur)
 			_dlg_tween.finished.connect(func() -> void: _dlg_typing = false)
 
 

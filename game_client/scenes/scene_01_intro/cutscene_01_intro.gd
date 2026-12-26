@@ -144,8 +144,12 @@ var _word_count_label: Label
 var _work_beat_idx: int = -1
 var _beat_token: int = 0
 var _beat_tween: Tween
-var _type_char_timer: float = 0.0
 var _word_typing_active: bool = false
+var _word_plain_text: String = ""
+var _word_last_vis_chars: int = 0
+var _word_next_sfx_t: float = 0.0
+var _dlg_last_vis_chars: int = 0
+var _dlg_next_sfx_t: float = 0.0
 var _stunned_pulse_timer: float = 0.0
 var _stunned_red_phase: bool = true
 
@@ -806,7 +810,7 @@ func _build_ransom_notepad_overlay() -> void:
 	hdr.text = "=== SAY GOODBYE TO YOUR FILES ==="
 	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hdr.add_theme_font_override("font", FONT_MONO)
-	hdr.add_theme_font_size_override("font_size", 13)
+	hdr.add_theme_font_size_override("font_size", 14)
 	hdr.add_theme_color_override("font_color", Color(0.84, 0.08, 0.12, 1.0))
 	body_vb.add_child(hdr)
 
@@ -814,7 +818,7 @@ func _build_ransom_notepad_overlay() -> void:
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg.text = "Too late. Everything in this folder has been encrypted and locked.\n\nDo not try to recover them yourself. Clock is ticking..."
 	msg.add_theme_font_override("font", FONT_MONO)
-	msg.add_theme_font_size_override("font_size", 11)
+	msg.add_theme_font_size_override("font_size", 13)
 	msg.add_theme_color_override("font_color", Color(0.14, 0.14, 0.18, 1.0))
 	body_vb.add_child(msg)
 
@@ -970,14 +974,7 @@ func _process(delta: float) -> void:
 			_walk_step_toggle = not _walk_step_toggle
 			var gs = get_node_or_null("/root/GlobalSettings")
 			if gs and gs.has_method("play_sfx"):
-				gs.call("play_sfx", "footstep_1" if _walk_step_toggle else "footstep_2", 0.08, -8.0)
-
-	if current_state == State.FLASHBACK_WORK and _word_typing_active:
-		_type_char_timer -= delta
-		if _type_char_timer <= 0.0:
-			_type_char_timer = 0.055
-			if typewriter_player:
-				typewriter_player.play()
+				gs.call("play_sfx", "footstep_1" if _walk_step_toggle else "footstep_2", 0.08, 2.5)
 
 	if current_state == State.FLASHBACK_STUNNED:
 		_stunned_pulse_timer += delta
@@ -1046,6 +1043,8 @@ func _start_cold_open() -> void:
 	current_state = State.COLD_OPEN
 	state_timer = 0.0
 	_apply_scene_mood("evening_warm")
+	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_bgm"):
+		GlobalSettings.play_bgm("tense_cyber", -0.5, 0.7)
 	if may_node:
 		may_node.visible = false
 	if may_walk_sprite:
@@ -1092,7 +1091,9 @@ func _start_intro_chill() -> void:
 		may_node.visible = true
 	if may_sprite:
 		may_sprite.frame = 0
-	if bgm_player and not bgm_player.playing:
+	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_bgm"):
+		GlobalSettings.play_bgm("bedroom_chill", 0.0, 0.8)
+	elif bgm_player and not bgm_player.playing:
 		bgm_player.volume_db = -12.0
 		bgm_player.play()
 
@@ -1121,6 +1122,8 @@ func _start_incoming_call() -> void:
 	state_timer = 0.0
 	incoming_call_started.emit()
 
+	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("stop_bgm"):
+		GlobalSettings.stop_bgm(0.45)
 	if bgm_player and bgm_player.playing:
 		var fade_bgm := create_tween()
 		fade_bgm.tween_property(bgm_player, "volume_db", -40.0, 0.45)
@@ -1217,22 +1220,89 @@ func _show_dialogue_line(index: int) -> void:
 		if typewriter_tween and typewriter_tween.is_valid():
 			typewriter_tween.kill()
 
+		_dlg_last_vis_chars = 0
+		_dlg_next_sfx_t = 0.0
+		var plain_dlg: String = dialogue_rtl.get_parsed_text()
+		var total_dlg_chars: int = plain_dlg.length()
 		typewriter_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
-		typewriter_tween.tween_property(dialogue_rtl, "visible_ratio", 1.0, duration)
+		typewriter_tween.tween_method(func(r: float) -> void:
+			if not is_instance_valid(dialogue_rtl):
+				return
+			dialogue_rtl.visible_ratio = r
+			_sync_dialogue_type_sfx(plain_dlg, total_dlg_chars, r, duration)
+		, 0.0, 1.0, duration)
 		typewriter_tween.finished.connect(_on_typing_finished)
-		_play_typewriter_sound_loop(text_content.length(), duration)
 
 	dialogue_line_started.emit(str(item.get("speaker", "")), text_content)
 
-func _play_typewriter_sound_loop(total_chars: int, duration: float) -> void:
-	var step: float = duration / maxf(1.0, float(total_chars))
-	var self_ref: WeakRef = weakref(self)
-	for i in range(mini(total_chars, 24)):
-		get_tree().create_timer(i * step, false).timeout.connect(func() -> void:
-			var inst := self_ref.get_ref() as Cutscene01Intro
-			if inst and inst.is_typing and inst.typewriter_player and not inst.get_tree().paused:
-				inst.typewriter_player.play()
-		)
+func _is_thai_combining_mark(cp: int) -> bool:
+	return cp == 0x0E31 or (cp >= 0x0E34 and cp <= 0x0E3A) or (cp >= 0x0E47 and cp <= 0x0E4E)
+
+func _sync_dialogue_type_sfx(plain_text: String, total_chars: int, ratio: float, duration: float) -> void:
+	if not is_typing or total_chars <= 0:
+		return
+	var cur_chars: int = clampi(int(floor(ratio * float(total_chars))), 0, total_chars)
+	if cur_chars <= _dlg_last_vis_chars:
+		return
+	var seg: String = plain_text.substr(_dlg_last_vis_chars, cur_chars - _dlg_last_vis_chars)
+	_dlg_last_vis_chars = cur_chars
+	var has_spoken_char: bool = false
+	for i in range(seg.length()):
+		var cp: int = seg.unicode_at(i)
+		if cp > 32 and not _is_thai_combining_mark(cp):
+			has_spoken_char = true
+			break
+	if not has_spoken_char:
+		return
+	var cur_t: float = ratio * duration
+	if cur_t < _dlg_next_sfx_t:
+		return
+	_dlg_next_sfx_t = cur_t + 0.072
+	var gs_k = get_node_or_null("/root/GlobalSettings")
+	if gs_k and gs_k.has_method("play_key_type"):
+		gs_k.call("play_key_type", -10.0, "char")
+	elif typewriter_player:
+		typewriter_player.play()
+
+func _sync_word_type_sfx(ratio: float, duration: float) -> void:
+	if not _word_typing_active or _word_plain_text.is_empty():
+		return
+	var total_chars: int = _word_plain_text.length()
+	var cur_chars: int = clampi(int(floor(ratio * float(total_chars))), 0, total_chars)
+	if cur_chars <= _word_last_vis_chars:
+		return
+	var seg: String = _word_plain_text.substr(_word_last_vis_chars, cur_chars - _word_last_vis_chars)
+	_word_last_vis_chars = cur_chars
+	var gs_k = get_node_or_null("/root/GlobalSettings")
+	if not (gs_k and gs_k.has_method("play_key_type")):
+		return
+	var cur_t: float = ratio * duration
+	if seg.contains("\n"):
+		_word_next_sfx_t = cur_t + 0.085
+		gs_k.call("play_key_type", 2.6, "enter")
+		return
+	if cur_t < _word_next_sfx_t:
+		return
+	var has_letter: bool = false
+	var has_space: bool = false
+	var non_divider: bool = false
+	for i in range(seg.length()):
+		var cp: int = seg.unicode_at(i)
+		if cp == 0x2500: # '─' decorative rule line — don't machine-gun rattle
+			continue
+		non_divider = true
+		if cp == 32:
+			has_space = true
+		elif cp > 32 and not _is_thai_combining_mark(cp):
+			has_letter = true
+	if not non_divider:
+		return
+	if has_letter:
+		_word_next_sfx_t = cur_t + randf_range(0.056, 0.080)
+		gs_k.call("play_key_type", 2.4, "char")
+	elif has_space:
+		_word_next_sfx_t = cur_t + 0.072
+		gs_k.call("play_key_type", 1.8, "space")
 
 func _on_typing_finished() -> void:
 	is_typing = false
@@ -1616,12 +1686,16 @@ func _play_work_beat_2_msword(token: int) -> void:
 			_word_paper_scroll.scroll_vertical = 0
 			_word_paper_rtl.text = _get_full_report_bbcode()
 			_word_paper_rtl.visible_ratio = 0.0
+			_word_plain_text = _word_paper_rtl.get_parsed_text()
+			_word_last_vis_chars = 0
+			_word_next_sfx_t = 0.0
 		_word_typing_active = true
 	)
 	_beat_tween.tween_method(func(r: float) -> void:
 		if _beat_token != token or not _word_paper_rtl:
 			return
 		_word_paper_rtl.visible_ratio = r
+		_sync_word_type_sfx(r, 2.55)
 		if _word_count_label:
 			_word_count_label.text = "%d words" % int(roundf(r * 184.0))
 		if _word_paper_scroll:
@@ -1812,10 +1886,18 @@ func _show_may_gasp_dialogue() -> void:
 			_on_typing_finished()
 		else:
 			var dur: float = clampf(float(MAY_GASP_TEXT.length()) * 0.022 * speed_mult, 0.15, 2.1)
+			_dlg_last_vis_chars = 0
+			_dlg_next_sfx_t = 0.0
+			var plain_gasp: String = dialogue_rtl.get_parsed_text()
+			var total_gasp_chars: int = plain_gasp.length()
 			typewriter_tween = create_tween()
-			typewriter_tween.tween_property(dialogue_rtl, "visible_ratio", 1.0, dur)
+			typewriter_tween.tween_method(func(r: float) -> void:
+				if not is_instance_valid(dialogue_rtl):
+					return
+				dialogue_rtl.visible_ratio = r
+				_sync_dialogue_type_sfx(plain_gasp, total_gasp_chars, r, dur)
+			, 0.0, 1.0, dur)
 			typewriter_tween.finished.connect(_on_typing_finished)
-			_play_typewriter_sound_loop(MAY_GASP_TEXT.length(), dur)
 	dialogue_line_started.emit("เมย์", MAY_GASP_TEXT)
 
 # ---------------------------------------------------------------------------

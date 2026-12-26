@@ -660,7 +660,8 @@ func _ensure_scrollbar_styling(scrollbar: VScrollBar) -> void:
 	if not scrollbar:
 		return
 		
-	scrollbar.z_index = 2
+	scrollbar.z_index = 0
+	scrollbar.move_to_front()
 	scrollbar.mouse_filter = Control.MOUSE_FILTER_STOP
 	scrollbar.visible = true
 	
@@ -991,6 +992,7 @@ func _update_shortcuts_for_key(key: String) -> void:
 		file_content.show()
 	if content_scroll_bar:
 		content_scroll_bar.show()
+		content_scroll_bar.move_to_front()
 
 func set_evidence_mounted(mounted: bool) -> void:
 	_evidence_mounted = mounted

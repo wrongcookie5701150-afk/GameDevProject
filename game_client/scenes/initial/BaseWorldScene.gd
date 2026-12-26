@@ -7,7 +7,9 @@ signal room_mood_changed(mood_name: String)
 signal lamp_toggled(is_on: bool)
 signal speaker_bgm_toggled(is_playing: bool)
 
-const BARK_FONT: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf")
+const BARK_FONT: FontFile = preload("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Medium.ttf")
+const NIGHT_CRICKETS_PATH: String = "res://assets/audio/ambient/night_crickets.ogg"
+const DISTANT_CAR_PATH: String = "res://assets/audio/ambient/distant_car_pass.ogg"
 
 const MOOD_PRESETS: Dictionary = {
 	"evening_warm": {
@@ -46,6 +48,9 @@ var _speaker_bgm_enabled: bool = true
 var _mood_tween: Tween = null
 
 var _ambience_player: AudioStreamPlayer = null
+var _ambience_tween: Tween = null
+var _car_ambient_player: AudioStreamPlayer = null
+var _car_ambient_timer: float = 14.0
 var _speaker_bgm_player: AudioStreamPlayer = null
 var _bark_layer: CanvasLayer = null
 var _bark_panel: PanelContainer = null
@@ -60,18 +65,28 @@ var _fallback_bark_idx: Dictionary = {}
 func _ready() -> void:
 	setup_scene()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if is_instance_valid(_bark_panel) and _bark_panel.visible and is_instance_valid(player_node):
 		var od := player_node.get_node_or_null("ObjectDatail") as CanvasItem
 		if od and od.visible:
 			od.hide()
 		_position_bark_panel()
+	if is_instance_valid(_car_ambient_player):
+		_car_ambient_timer -= delta
+		if _car_ambient_timer <= 0.0:
+			_car_ambient_timer = randf_range(12.0, 24.0)
+			if not _car_ambient_player.playing:
+				_car_ambient_player.pitch_scale = randf_range(0.92, 1.08)
+				_car_ambient_player.volume_db = -4.5 if not _speaker_bgm_enabled else -18.0
+				_car_ambient_player.play()
 
 func _exit_tree() -> void:
 	if _mood_tween and _mood_tween.is_valid():
 		_mood_tween.kill()
 	if _bark_tween and _bark_tween.is_valid():
 		_bark_tween.kill()
+	if _ambience_tween and _ambience_tween.is_valid():
+		_ambience_tween.kill()
 
 func setup_scene() -> void:
 	if not player_node:
@@ -177,7 +192,7 @@ func set_lamp_enabled(enabled: bool, show_bark: bool = false) -> void:
 	_apply_lamp_state(enabled, false)
 	var gs = get_node_or_null("/root/GlobalSettings")
 	if gs and gs.has_method("play_sfx"):
-		gs.call("play_sfx", "window_click", 0.05, -4.0)
+		gs.call("play_sfx", "light_switch", 0.05, 3.5)
 	lamp_toggled.emit(enabled)
 	if show_bark:
 		show_floating_bark("เปิดโคมไฟแล้ว แสงอุ่นขึ้นเยอะเลย" if enabled else "ปิดโคมไฟพักสายตาสักแป๊บดีกว่า")
@@ -205,22 +220,30 @@ func set_speaker_bgm_enabled(enabled: bool, show_bark: bool = false) -> void:
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv and "playground_state" in inv and inv.playground_state and "speaker_bgm_enabled" in inv.playground_state:
 		inv.playground_state.speaker_bgm_enabled = enabled
-	if is_instance_valid(_speaker_bgm_player):
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_bgm") and gs.has_method("stop_bgm"):
+		if enabled:
+			gs.call("play_bgm", "bedroom_chill", 0.0, 0.85)
+		else:
+			gs.call("stop_bgm", 0.5)
+	elif is_instance_valid(_speaker_bgm_player):
 		if enabled:
 			if not _speaker_bgm_player.playing:
 				_speaker_bgm_player.play()
 		else:
 			_speaker_bgm_player.stop()
+	_update_night_ambience_level(enabled)
+	if not enabled:
+		_car_ambient_timer = minf(_car_ambient_timer, 1.6)
 	for node in find_children("*", "InteractObject", true, false):
 		var obj := node as InteractObject
 		if obj and obj.object_id.to_lower() == "speaker" and obj.has_method("set_speaker_visual"):
 			obj.set_speaker_visual(enabled)
-	var gs = get_node_or_null("/root/GlobalSettings")
 	if gs and gs.has_method("play_sfx"):
-		gs.call("play_sfx", "window_click", 0.04, -4.0)
+		gs.call("play_sfx", "mouse_click", 0.04, 3.0)
 	speaker_bgm_toggled.emit(enabled)
 	if show_bark:
-		show_floating_bark("เปิดเพลงโลไฟเบาๆ ช่วยให้ตั้งสติได้ดีขึ้น" if enabled else "ปิดเพลงลำโพงแล้ว ฟังเสียงห้องเงียบๆ สักพัก")
+		show_floating_bark("เปิดเพลงโลไฟเบาๆ ช่วยให้ตั้งสติได้ดีขึ้น" if enabled else "ปิดเพลงลำโพงแล้ว ฟังเสียงจิ้งหรีดกับรถด้านนอกสักพัก")
 
 func _ensure_player_drop_shadow() -> void:
 	if not is_instance_valid(player_node):
@@ -246,20 +269,56 @@ func _ensure_player_drop_shadow() -> void:
 	shadow.light_mask = 31
 	player_node.add_child(shadow)
 
+func _update_night_ambience_level(bgm_playing: bool, instant: bool = false) -> void:
+	if not is_instance_valid(_ambience_player):
+		return
+	var target_db: float = -22.0 if bgm_playing else -5.5
+	if _ambience_tween and _ambience_tween.is_valid():
+		_ambience_tween.kill()
+		_ambience_tween = null
+	if instant or not is_inside_tree():
+		_ambience_player.volume_db = target_db
+	else:
+		_ambience_tween = create_tween()
+		_ambience_tween.tween_property(_ambience_player, "volume_db", target_db, 0.65)
+
 func _setup_room_audio() -> void:
 	var bus_idx: int = AudioServer.get_bus_index("BGM")
 	var target_bus: String = "BGM" if bus_idx != -1 else "Master"
+	var sfx_bus: String = "SFX" if AudioServer.get_bus_index("SFX") != -1 else "Master"
 
 	if not _ambience_player:
 		_ambience_player = AudioStreamPlayer.new()
 		_ambience_player.name = "NightAmbiencePlayer"
-		_ambience_player.bus = target_bus
-		_ambience_player.volume_db = -18.0
-		_ambience_player.stream = _generate_night_ambience_stream()
+		_ambience_player.bus = sfx_bus
+		var crick_stream: AudioStream = null
+		if ResourceLoader.exists(NIGHT_CRICKETS_PATH):
+			crick_stream = load(NIGHT_CRICKETS_PATH) as AudioStream
+		if crick_stream is AudioStreamOggVorbis:
+			(crick_stream as AudioStreamOggVorbis).loop = true
+		_ambience_player.stream = crick_stream if crick_stream else _generate_night_ambience_stream()
 		add_child(_ambience_player)
+		_update_night_ambience_level(_speaker_bgm_enabled, true)
 		_ambience_player.play()
 
-	if not _speaker_bgm_player:
+	if not _car_ambient_player and ResourceLoader.exists(DISTANT_CAR_PATH):
+		var car_stream := load(DISTANT_CAR_PATH) as AudioStream
+		if car_stream:
+			_car_ambient_player = AudioStreamPlayer.new()
+			_car_ambient_player.name = "DistantCarAmbientPlayer"
+			_car_ambient_player.bus = sfx_bus
+			_car_ambient_player.stream = car_stream
+			_car_ambient_player.volume_db = -9.5 if not _speaker_bgm_enabled else -20.0
+			add_child(_car_ambient_player)
+			_car_ambient_timer = randf_range(9.0, 16.0)
+
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_method("play_bgm") and gs.has_method("stop_bgm"):
+		if _speaker_bgm_enabled:
+			gs.call("play_bgm", "bedroom_chill", 0.0, 0.85)
+		else:
+			gs.call("stop_bgm", 0.4)
+	elif not _speaker_bgm_player:
 		_speaker_bgm_player = AudioStreamPlayer.new()
 		_speaker_bgm_player.name = "SpeakerBGMPlayer"
 		_speaker_bgm_player.bus = target_bus
@@ -268,10 +327,10 @@ func _setup_room_audio() -> void:
 		add_child(_speaker_bgm_player)
 		if _speaker_bgm_enabled:
 			_speaker_bgm_player.play()
-		for node in find_children("*", "InteractObject", true, false):
-			var obj := node as InteractObject
-			if obj and obj.object_id.to_lower() == "speaker" and obj.has_method("set_speaker_visual"):
-				obj.set_speaker_visual(_speaker_bgm_enabled)
+	for node in find_children("*", "InteractObject", true, false):
+		var obj := node as InteractObject
+		if obj and obj.object_id.to_lower() == "speaker" and obj.has_method("set_speaker_visual"):
+			obj.set_speaker_visual(_speaker_bgm_enabled)
 
 func _generate_night_ambience_stream() -> AudioStreamWAV:
 	var sample_rate: int = 22050
@@ -451,7 +510,7 @@ func show_floating_bark(text: String, duration: float = 2.8) -> void:
 		_bark_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_bark_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_bark_label.add_theme_font_override("font", BARK_FONT)
-		_bark_label.add_theme_font_size_override("font_size", 11)
+		_bark_label.add_theme_font_size_override("font_size", 13)
 		_bark_label.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0, 1.0))
 		_bark_panel.add_child(_bark_label)
 		_bark_layer.add_child(_bark_panel)
@@ -504,15 +563,23 @@ func open_note_board() -> void:
 		var nb_scene = load("res://scenes/initial/note_board.tscn")
 		if nb_scene:
 			note_board_ui = nb_scene.instantiate() as Control
-			var canvas = find_child("CanvasLayer", true, false)
-			if canvas:
-				canvas.add_child(note_board_ui)
-			else:
-				var new_canvas: CanvasLayer = CanvasLayer.new()
-				new_canvas.name = "NoteBoardCanvas"
-				add_child(new_canvas)
-				new_canvas.add_child(note_board_ui)
 	if note_board_ui:
+		var nb_canvas := get_node_or_null("NoteBoardCanvas") as CanvasLayer
+		if not nb_canvas:
+			nb_canvas = CanvasLayer.new()
+			nb_canvas.name = "NoteBoardCanvas"
+			nb_canvas.layer = 26
+			add_child(nb_canvas)
+		if note_board_ui.get_parent() != nb_canvas:
+			if note_board_ui.get_parent():
+				note_board_ui.get_parent().remove_child(note_board_ui)
+			nb_canvas.add_child(note_board_ui)
+		note_board_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+		note_board_ui.offset_left = 0.0
+		note_board_ui.offset_top = 0.0
+		note_board_ui.offset_right = 0.0
+		note_board_ui.offset_bottom = 0.0
+		note_board_ui.z_index = 40
 		if note_board_ui.has_signal("closed") and not note_board_ui.closed.is_connected(_on_note_board_closed):
 			note_board_ui.closed.connect(_on_note_board_closed)
 		var inv = get_node_or_null("/root/InventoryManager")
@@ -524,6 +591,8 @@ func open_note_board() -> void:
 			note_board_ui.show()
 
 func _on_note_board_closed() -> void:
+	if find_child("UniversalItemPanel", true, false) != null:
+		return
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv:
 		inv.show_inventory()

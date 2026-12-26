@@ -49,16 +49,16 @@ const CREDIT_TECH_LINES: Array[String] = [
 
 const CREDIT_MUSIC_LINES: Array[Dictionary] = [
 	{
-		"title": "\"Chill Lofi Inspired\"",
-		"author": "omfgdude — CC0 (OpenGameArt)"
+		"title": "\"Sleepy Cat\" & Sound Effects (Ringtone, Night Ambience, UI/Paper/Switch SFX)",
+		"author": "Mixkit Free Stock Music & Sound Effects"
 	},
 	{
 		"title": "\"Deep Haze\", \"Comfortable Mystery 2\", \"Inspired\"",
 		"author": "Kevin MacLeod — incompetech.com (CC BY 4.0)"
 	},
 	{
-		"title": "Smartphone Ringtone SFX",
-		"author": "Mixkit Free Sound Effects"
+		"title": "\"Chill Lofi Inspired\"",
+		"author": "omfgdude — CC0 (OpenGameArt)"
 	}
 ]
 
@@ -210,7 +210,7 @@ static func build_morning_chat_script(pre_score: int, post_score: int) -> Array[
 			"sender": "May",
 			"time": "09:42",
 			"emotion": "tire",
-			"text": "เกือบไม่รอดเหมือนกันเมษา เมื่อคืนไฟล์โดนมัลแวร์ป่วนจนแทบไม่ได้นอนเลย ฮ่าๆ"
+			"text": "เกือบไม่รอดเหมือนกันเมษา เมื่อคืนไฟล์\nโดนมัลแวร์ป่วนจนแทบไม่ได้นอนเลย ฮ่าๆ"
 		}
 	]
 
