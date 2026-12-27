@@ -32,9 +32,11 @@ FloatMenu="*res://ui/menus/FloatMenu.tscn"
 
 window/size/viewport_width=960
 window/size/viewport_height=540
-window/size/mode=3
-window/size/initial_position_type=4
+window/size/initial_position_type=1
+window/size/window_width_override=1280
+window/size/window_height_override=720
 window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
 window/vsync/vsync_mode=2
 
 [dotnet]

@@ -19,9 +19,9 @@ const GAME_TITLE_TEXT: String = "CyberSecurityGame"
 const GAME_SUBTITLE_TEXT: String = "ปฏิบัติการสืบสวนมัลแวร์และกู้คืนรายงานคืนวิกฤต"
 
 const CREDIT_PURPOSE_LINES: Array[String] = [
-	"| เสริมสร้างความตระหนักรู้เกี่ยวกับภัยคุกคามไซเบอร์ เช่น Phishing, Typosquatting และ Macro Malware",
-	"| ฝึกกระบวนการรับมือเหตุการณ์ (Incident Response) การแยกเครื่องตรวจสอบ (Isolation) และ Digital Forensics",
-	"| ปลูกฝังแนวคิดการตัดวงจรฝังตัว (Persistence) และการสำรอง-กู้คืนข้อมูลตามหลัก 3-2-1 Backup Rule"
+	"• เสริมสร้างความตระหนักรู้เกี่ยวกับภัยคุกคามไซเบอร์ เช่น Phishing, Typosquatting และ Macro Malware",
+	"• ฝึกกระบวนการรับมือเหตุการณ์ (Incident Response) การแยกเครื่องตรวจสอบ (Isolation) และ Digital Forensics",
+	"• ปลูกฝังแนวคิดการตัดวงจรฝังตัว (Persistence) และการสำรอง-กู้คืนข้อมูลตามหลัก 3-2-1 Backup Rule"
 ]
 
 const CREDIT_TEAM_MEMBERS: Array[Dictionary] = [

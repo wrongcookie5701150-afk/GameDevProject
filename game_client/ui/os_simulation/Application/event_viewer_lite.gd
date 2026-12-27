@@ -148,15 +148,15 @@ func _build_ui() -> void:
 	title.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0, 1.0))
 	head_row.add_child(title)
 
-	_hide_btn = _make_win_btn("-", false)
+	_hide_btn = _make_win_btn("─", false)
 	_hide_btn.pressed.connect(_on_hide_pressed)
 	head_row.add_child(_hide_btn)
 
-	_max_btn = _make_win_btn("[ ]", false)
+	_max_btn = _make_win_btn("☐", false)
 	_max_btn.pressed.connect(_toggle_maximize)
 	head_row.add_child(_max_btn)
 
-	_close_btn = _make_win_btn("X", true)
+	_close_btn = _make_win_btn("✕", true)
 	_close_btn.pressed.connect(_on_close_pressed)
 	head_row.add_child(_close_btn)
 
@@ -264,6 +264,7 @@ func _build_ui() -> void:
 
 func _make_win_btn(glyph: String, is_close: bool) -> Button:
 	var b := Button.new()
+	b.theme_type_variation = &"WindowControlButton"
 	b.text = glyph
 	b.custom_minimum_size = Vector2(24, 22)
 	b.focus_mode = Control.FOCUS_NONE
@@ -357,9 +358,9 @@ func _toggle_maximize() -> void:
 		_win.position = Vector2(6, 6)
 		_win.size = Vector2(vp.x - 12.0, vp.y - 44.0)
 		if is_instance_valid(_max_btn):
-			_max_btn.text = "="
+			_max_btn.text = "❐"
 	else:
 		_win.position = _pre_max_pos
 		_win.size = _pre_max_size
 		if is_instance_valid(_max_btn):
-			_max_btn.text = "[ ]"
+			_max_btn.text = "☐"

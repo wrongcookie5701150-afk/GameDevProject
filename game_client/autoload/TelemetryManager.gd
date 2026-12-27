@@ -13,6 +13,12 @@ func get_backend_url() -> String:
 			return (web_url as String).strip_edges()
 	return BACKEND_URL
 
+func get_heartbeat_url() -> String:
+	var base_url: String = get_backend_url()
+	if base_url.ends_with("/event"):
+		return base_url.substr(0, base_url.length() - 6) + "/heartbeat"
+	return base_url.rstrip("/") + "/heartbeat"
+
 const SCENARIO_MAPPING: Dictionary = {
 	"T01": "Scenario_1",
 	"T02": "Scenario_1",
@@ -40,7 +46,9 @@ const SCENARIO_MAPPING: Dictionary = {
 	"Task_16": "Scenario_4"
 }
 
-var player_id: String = "player_test_01"
+const PLAYER_PROFILE_PATH: String = "user://player_profile.cfg"
+
+var player_id: String = ""
 var session_id: String = ""
 var current_player_cluster: String = "Beginner"
 var is_adaptive_hint_enabled: bool = false
@@ -50,15 +58,77 @@ var puzzle_submission_history: Array[Dictionary] = []
 var pretest_score: int = -1
 var posttest_score: int = -1
 var session_task_records: Dictionary = {}
+var active_playtime_seconds: float = 0.0
+var _heartbeat_accum: float = 0.0
+const HEARTBEAT_INTERVAL_SEC: float = 20.0
 
 var _network_adapter: TelemetryNetworkAdapter
 
 func _ready() -> void:
+	player_id = _load_or_create_player_id()
 	session_id = _generate_uuid()
 	_network_adapter = TelemetryNetworkAdapter.new()
 	add_child(_network_adapter)
 	_network_adapter.request_completed.connect(_on_request_completed)
 	_network_adapter.request_failed.connect(_on_request_failed)
+
+func _load_or_create_player_id() -> String:
+	# 1. On Web Export, prefer browser localStorage (unique per browser/device & fresh in Incognito)
+	if OS.has_feature("web"):
+		var stored_web: Variant = JavaScriptBridge.eval("window.localStorage ? (window.localStorage.getItem('cyber_game_player_id') || '') : ''")
+		if stored_web is String:
+			var clean_web: String = (stored_web as String).strip_edges()
+			if not clean_web.is_empty() and clean_web != "player_test_01":
+				return clean_web
+
+	# 2. Check local Godot user:// profile
+	var cfg := ConfigFile.new()
+	if cfg.load(PLAYER_PROFILE_PATH) == OK:
+		var stored_cfg: String = str(cfg.get_value("profile", "player_id", "")).strip_edges()
+		if not stored_cfg.is_empty() and stored_cfg != "player_test_01":
+			if OS.has_feature("web"):
+				JavaScriptBridge.eval("try { window.localStorage.setItem('cyber_game_player_id', '%s'); } catch(e) {}" % stored_cfg)
+			return stored_cfg
+
+	# 3. Generate new unique player_id and persist
+	var new_id: String = "player_" + _generate_uuid().substr(0, 8)
+	cfg.set_value("profile", "player_id", new_id)
+	cfg.save(PLAYER_PROFILE_PATH)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("try { window.localStorage.setItem('cyber_game_player_id', '%s'); } catch(e) {}" % new_id)
+	return new_id
+
+func _process(delta: float) -> void:
+	if get_tree() and get_tree().paused:
+		return
+	var cur_scene: Node = get_tree().current_scene if get_tree() else null
+	if cur_scene == null:
+		return
+	var s_name: String = str(cur_scene.name)
+	if s_name == "MainMenu" or s_name == "SplashScreen":
+		return
+	active_playtime_seconds += delta
+	_heartbeat_accum += delta
+	if _heartbeat_accum >= HEARTBEAT_INTERVAL_SEC:
+		_heartbeat_accum = 0.0
+		send_heartbeat(s_name)
+
+func send_heartbeat(scene_name: String = "") -> void:
+	if not _network_adapter:
+		return
+	var cur_name: String = scene_name
+	if cur_name.is_empty() and get_tree() and get_tree().current_scene:
+		cur_name = str(get_tree().current_scene.name)
+	if cur_name.is_empty():
+		cur_name = "unknown"
+	var hb_payload: Dictionary = {
+		"session_id": session_id,
+		"player_id": player_id,
+		"scene_id": cur_name,
+		"active_playtime_seconds": snappedf(active_playtime_seconds, 0.1),
+		"timestamp": Time.get_datetime_string_from_system(true, true) + "Z"
+	}
+	_network_adapter.send_event(get_heartbeat_url(), hb_payload)
 
 func reset_session() -> void:
 	session_id = _generate_uuid()
@@ -70,6 +140,8 @@ func reset_session() -> void:
 	session_task_records.clear()
 	pretest_score = -1
 	posttest_score = -1
+	active_playtime_seconds = 0.0
+	_heartbeat_accum = 0.0
 
 func start_task_timer(task_id: String) -> void:
 	active_timers[task_id] = Time.get_ticks_msec()
@@ -135,6 +207,8 @@ func track_event(
 
 	_save_local_log(payload)
 	_network_adapter.send_event(get_backend_url(), payload)
+	if task_id == "T15" or task_id == "T01":
+		send_heartbeat(scene_id)
 
 func _save_local_log(payload: Dictionary) -> void:
 	# 1. Append JSON Line to user://scenario_game_logs.json

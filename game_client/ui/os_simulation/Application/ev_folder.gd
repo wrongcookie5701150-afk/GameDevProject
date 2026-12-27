@@ -378,13 +378,14 @@ func _style_window() -> void:
 
 	# 4. ตั้งค่าปุ่ม Minimize
 	if minimize_button:
+		minimize_button.theme_type_variation = &"WindowControlButton"
 		minimize_button.icon = null
-		minimize_button.text = "-"
-		minimize_button.custom_minimum_size = Vector2(18, 18)
-		minimize_button.size = Vector2(18, 18)
+		minimize_button.text = "─"
+		minimize_button.custom_minimum_size = Vector2(22, 18)
+		minimize_button.size = Vector2(22, 18)
 		minimize_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		minimize_button.add_theme_font_override("font", FONT_MONO)
-		minimize_button.add_theme_font_size_override("font_size", 12)
+		minimize_button.remove_theme_font_override("font")
+		minimize_button.add_theme_font_size_override("font_size", 11)
 		minimize_button.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85, 1.0))
 		minimize_button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
 		minimize_button.add_theme_stylebox_override("normal", btn_normal)
@@ -395,13 +396,14 @@ func _style_window() -> void:
 
 	# 5. ตั้งค่าปุ่ม Maximize
 	if maximize_button:
+		maximize_button.theme_type_variation = &"WindowControlButton"
 		maximize_button.icon = null
-		maximize_button.text = "=" if _is_maximized else "[ ]"
-		maximize_button.custom_minimum_size = Vector2(18, 18)
-		maximize_button.size = Vector2(18, 18)
+		maximize_button.text = "❐" if _is_maximized else "☐"
+		maximize_button.custom_minimum_size = Vector2(22, 18)
+		maximize_button.size = Vector2(22, 18)
 		maximize_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		maximize_button.add_theme_font_override("font", FONT_MONO)
-		maximize_button.add_theme_font_size_override("font_size", 12)
+		maximize_button.remove_theme_font_override("font")
+		maximize_button.add_theme_font_size_override("font_size", 11)
 		maximize_button.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85, 1.0))
 		maximize_button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
 		maximize_button.add_theme_stylebox_override("normal", btn_normal)
@@ -412,13 +414,14 @@ func _style_window() -> void:
 
 	# 6. ตั้งค่าปุ่ม Exit
 	if exit_button:
+		exit_button.theme_type_variation = &"WindowControlButton"
 		exit_button.icon = null
-		exit_button.text = "X"
-		exit_button.custom_minimum_size = Vector2(18, 18)
-		exit_button.size = Vector2(18, 18)
+		exit_button.text = "✕"
+		exit_button.custom_minimum_size = Vector2(22, 18)
+		exit_button.size = Vector2(22, 18)
 		exit_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		exit_button.add_theme_font_override("font", FONT_MONO)
-		exit_button.add_theme_font_size_override("font_size", 12)
+		exit_button.remove_theme_font_override("font")
+		exit_button.add_theme_font_size_override("font_size", 11)
 		exit_button.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
 		exit_button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
 		exit_button.add_theme_color_override("font_pressed_color", Color(1.0, 1.0, 1.0, 1.0))
@@ -461,12 +464,12 @@ func _toggle_maximize() -> void:
 		window_box.position = Vector2(2, 2)
 		window_box.size = Vector2(vp.x - 4.0, vp.y - 28.0)
 		if maximize_button:
-			maximize_button.text = "="
+			maximize_button.text = "❐"
 	else:
 		window_box.position = _pre_maximize_pos
 		window_box.size = _pre_maximize_size
 		if maximize_button:
-			maximize_button.text = "[ ]"
+			maximize_button.text = "☐"
 
 func _setup_folder_buttons() -> void:
 	var keys: Array[String] = ["documents", "logs", "artifacts", "notes"]
@@ -557,7 +560,7 @@ func _on_file_selected(file_info: Dictionary) -> void:
 	var f_desc: String = file_info.get("desc", "")
 	
 	if details_label:
-		details_label.text = "%s  |  %s  |  %s\n%s" % [f_name, f_size, f_type, f_desc]
+		details_label.text = "%s  •  %s  •  %s\n%s" % [f_name, f_size, f_type, f_desc]
 	if inspect_btn:
 		inspect_btn.disabled = false
 		inspect_btn.text = "Inspect"

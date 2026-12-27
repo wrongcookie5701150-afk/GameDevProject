@@ -210,7 +210,7 @@ func _build_word_posttest_ui() -> void:
 		window_panel.call(
 			"configure",
 			"Report_Final.docx - Microsoft Word (Post-test: แบบทดสอบประเมินผลการเรียนรู้ 10 คะแนน)",
-			"หน้า 1 จาก 1  |  10 ข้อประเมิน (Post-test)  |  ภาษาไทย (ไทย)  |  ความพร้อมส่ง: 100%"
+			"หน้า 1 จาก 1  •  10 ข้อประเมิน (Post-test)  •  ภาษาไทย (ไทย)  •  ความพร้อมส่ง: 100%"
 		)
 
 	_word_scroll = window_panel.get_node_or_null("%WordScroll") as ScrollContainer
@@ -255,7 +255,7 @@ func _build_doc_header(parent: VBoxContainer) -> void:
 			"กลุ่มที่ 8 | ฉบับสมบูรณ์",
 			"รายงานสรุปผลการปฏิบัติการทางนิติวิทยาศาสตร์ดิจิทัล (INCIDENT & FORENSIC REPORT)",
 			"รายงานสรุปผลการสืบสวนเหตุการณ์ภัยคุกคามทางไซเบอร์และแนวทางการกู้คืนระบบ",
-			"คณะผู้จัดทำ: นางสาวเมย์ และสมาชิกกลุ่มที่ 8  |  อ้างอิงผลตรวจจากเครื่องวิเคราะห์แยกส่วน (TaoDam Lab) และการกู้คืนระบบตามมาตรฐาน 3-2-1"
+			"คณะผู้จัดทำ: นางสาวเมย์ และสมาชิกกลุ่มที่ 8  •  อ้างอิงผลตรวจจากเครื่องวิเคราะห์แยกส่วน (TaoDam Lab) และการกู้คืนระบบตามมาตรฐาน 3-2-1"
 		)
 
 func _build_paragraph_1(parent: VBoxContainer) -> void:

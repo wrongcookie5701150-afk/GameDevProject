@@ -185,7 +185,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.34, 0.42, 1)
 theme_override_fonts/font = ExtResource("2_font_reg")
 theme_override_font_sizes/font_size = 8
-text = "คณะผู้จัดทำ: นางสาวเมย์ และสมาชิกกลุ่มที่ 8  |  เสนอ: อาจารย์ประจำวิชา"
+text = "คณะผู้จัดทำ: นางสาวเมย์ และสมาชิกกลุ่มที่ 8  •  เสนอ: อาจารย์ประจำวิชา"
 horizontal_alignment = 1
 
 [node name="SectionsContainer" type="VBoxContainer" parent="CutscenePaperScroll/DeskBackground/PaperPanel/DocVBox"]

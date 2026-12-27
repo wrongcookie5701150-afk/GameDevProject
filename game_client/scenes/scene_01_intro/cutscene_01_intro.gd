@@ -592,7 +592,7 @@ func _build_time_badge() -> void:
 	skip_hint_label.offset_right = -18.0
 	skip_hint_label.offset_top = 12.0
 	skip_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	skip_hint_label.text = "[Space] ดำเนินการต่อ  |  [Tab] ข้ามไปห้องนอน"
+	skip_hint_label.text = "[Space] ดำเนินการต่อ  •  [Tab] ข้ามไปห้องนอน"
 	skip_hint_label.add_theme_font_override("font", FONT_THAI_REG)
 	skip_hint_label.add_theme_font_size_override("font_size", 11)
 	skip_hint_label.add_theme_color_override("font_color", Color(0.88, 0.92, 0.98, 0.85))
@@ -1811,7 +1811,7 @@ func _play_work_beat_1_folder(token: int) -> void:
 func _get_existing_report_bbcode() -> String:
 	return (
 		"[b][color=#185ABD]รายงานกลุ่ม: การวิเคราะห์ภัยคุกคามไซเบอร์และวิธีรับมือ[/color][/b]\n"
-		+ "[color=#4b5563]ผู้จัดทำ: เมย์ และสมาชิกกลุ่มที่ 8  |  รายวิชา Cybersecurity Fundamentals[/color]\n"
+		+ "[color=#4b5563]ผู้จัดทำ: เมย์ และสมาชิกกลุ่มที่ 8  •  รายวิชา Cybersecurity Fundamentals[/color]\n"
 		+ "--------------------------------------------------------\n\n"
 		+ "[b][color=#0f3d7a]บทนำ: ความสำคัญของความมั่นคงปลอดภัยไซเบอร์[/color][/b]\n"
 		+ "    ในยุคที่การทำงานกลุ่มและเอกสารสำคัญส่วนใหญ่ถูกจัดเก็บไว้ทั้งบนเครื่องคอมพิวเตอร์ส่วนตัวและระบบคลาวด์ ความเสี่ยงจากการโจมตีทางไซเบอร์จึงส่งผลกระทบโดยตรงต่อความต่อเนื่องของงาน\n\n"

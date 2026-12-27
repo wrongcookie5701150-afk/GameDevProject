@@ -232,7 +232,7 @@ text = "-"
 custom_minimum_size = Vector2(26, 22)
 layout_mode = 2
 theme_type_variation = &"WindowControlButton"
-text = "[ ]"
+text = "□"
 
 [node name="BtnClose" type="Button" parent="MainMargin/RootVBox/ColumnsHBox/ColOSControls/VBox/WindowControlsRow"]
 custom_minimum_size = Vector2(26, 22)

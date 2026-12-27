@@ -245,7 +245,7 @@ func _toggle_maximize() -> void:
 		window_panel.offset_right = -2.0
 		window_panel.offset_bottom = -2.0
 		if maximize_button:
-			maximize_button.text = "="
+			maximize_button.text = "❐"
 	else:
 		window_panel.set_anchors_preset(Control.PRESET_CENTER)
 		window_panel.custom_minimum_size = Vector2(440, 194)
@@ -254,7 +254,7 @@ func _toggle_maximize() -> void:
 		window_panel.offset_right = 220.0
 		window_panel.offset_bottom = 97.0
 		if maximize_button:
-			maximize_button.text = "[ ]"
+			maximize_button.text = "☐"
 
 func _on_run_pressed() -> void:
 	if not command_input:

@@ -55,7 +55,7 @@ const POSTITS: Array[Dictionary] = [
 		"panel_title": "1. Forensic Image",
 		"panel_preview": "สำเนาหลักฐาน\n- Read-only ไดรฟ์แยก\n- Chain of Custody\n[คลิกเพื่อ Inspect]",
 		"detail_title": "แผ่นที่ 1: Forensic Image & Chain of Custody",
-		"detail_content": "| Forensic Image คืออะไร?\nการทำสำเนาข้อมูลแบบ Bit-by-Bit จากดิสก์ต้นฉบับ โดยไม่เปิดไฟล์หรือแก้ไขข้อมูลบนเครื่องที่ติดมัลแวร์โดยตรง\n\n| เหตุผลที่ต้องใช้ไดรฟ์แยก (EV-DRIVE):\nป้องกันไม่ให้มัลแวร์เขียนทับข้อมูลหรือแพร่กระจาย และรักษา Chain of Custody (ห่วงโซ่การครอบครองพยานหลักฐานดิจิทัล) ให้มีความสมบูรณ์ถูกต้องตามหลักนิติวิทยาศาสตร์\n\n| ข้อควรระวัง:\nเครื่องที่ถูกโจมตีต้องตัดการเชื่อมต่อเครือข่ายทันที เพื่อไม่ให้ CloudSync ซิงค์ไฟล์ที่เสียหายขึ้นไประบบคลาวด์",
+		"detail_content": "• Forensic Image คืออะไร?\nการทำสำเนาข้อมูลแบบ Bit-by-Bit จากดิสก์ต้นฉบับ โดยไม่เปิดไฟล์หรือแก้ไขข้อมูลบนเครื่องที่ติดมัลแวร์โดยตรง\n\n• เหตุผลที่ต้องใช้ไดรฟ์แยก (EV-DRIVE):\nป้องกันไม่ให้มัลแวร์เขียนทับข้อมูลหรือแพร่กระจาย และรักษา Chain of Custody (ห่วงโซ่การครอบครองพยานหลักฐานดิจิทัล) ให้มีความสมบูรณ์ถูกต้องตามหลักนิติวิทยาศาสตร์\n\n• ข้อควรระวัง:\nเครื่องที่ถูกโจมตีต้องตัดการเชื่อมต่อเครือข่ายทันที เพื่อไม่ให้ CloudSync ซิงค์ไฟล์ที่เสียหายขึ้นไประบบคลาวด์",
 		"bg_color": Color(0.99, 0.93, 0.65) # Pastel Yellow
 	},
 	{
@@ -63,7 +63,7 @@ const POSTITS: Array[Dictionary] = [
 		"panel_title": "2. เต่าดำ (Isolated)",
 		"panel_preview": "ระบบแยกส่วน\n- ไม่ต่อเน็ต / ออฟไลน์\n- ป้องกันมัลแวร์แพร่\n[คลิกเพื่อ Inspect]",
 		"detail_title": "แผ่นที่ 2: Isolated Environment (เต่าดำ)",
-		"detail_content": "| ทำไมต้องใช้ 'เต่าดำ'?\nเป็นเครื่องโน้ตบุ๊กสำรองที่ไม่ต่ออินเทอร์เน็ต (Air-Gapped/Offline), ไม่ผูกบัญชีส่วนตัว และไม่มีไฟล์สำคัญ ทำให้มัลแวร์ไม่สามารถติดต่อ C2 Server หรือขโมยข้อมูลออกไปได้\n\n| หลักการ Sandbox / Isolation:\nการตรวจหลักฐานดิจิทัลต้องทำในระบบปิดที่ควบคุมได้ เพื่อความปลอดภัยสูงสุดของผู้ตรวจพิสูจน์และเครือข่าย",
+		"detail_content": "• ทำไมต้องใช้ 'เต่าดำ'?\nเป็นเครื่องโน้ตบุ๊กสำรองที่ไม่ต่ออินเทอร์เน็ต (Air-Gapped/Offline), ไม่ผูกบัญชีส่วนตัว และไม่มีไฟล์สำคัญ ทำให้มัลแวร์ไม่สามารถติดต่อ C2 Server หรือขโมยข้อมูลออกไปได้\n\n• หลักการ Sandbox / Isolation:\nการตรวจหลักฐานดิจิทัลต้องทำในระบบปิดที่ควบคุมได้ เพื่อความปลอดภัยสูงสุดของผู้ตรวจพิสูจน์และเครือข่าย",
 		"bg_color": Color(0.85, 0.94, 0.99) # Pastel Blue
 	},
 	{
@@ -71,7 +71,7 @@ const POSTITS: Array[Dictionary] = [
 		"panel_title": "3. MD5 Integrity",
 		"panel_preview": "ลายนิ้วมือดิจิทัล\n- เทียบ Evidence Manifest\n- ยืนยันไฟล์แท้ 100%\n[คลิกเพื่อ Inspect]",
 		"detail_title": "แผ่นที่ 3: MD5 Hash Integrity",
-		"detail_content": "| ค่า Hash คืออะไร?\nเสมือน 'ลายนิ้วมือดิจิทัล' ของไฟล์ คำนวณด้วยฟังก์ชันคณิตศาสตร์ (เช่น MD5, SHA-256) ซึ่งหากข้อมูลในไฟล์เปลี่ยนไปแม้แต่บิตเดียว ค่า Hash จะเปลี่ยนไปทันที\n\n| การยืนยันความสมบูรณ์ (Integrity):\nนำค่า MD5 ที่คำนวณได้จากไฟล์บน EV-DRIVE ไปเทียบกับค่าใน Evidence_Manifest.txt หากตรงกัน แสดงว่าหลักฐานไม่ถูกดัดแปลงหรือเสียหายระหว่างนำส่ง",
+		"detail_content": "• ค่า Hash คืออะไร?\nเสมือน 'ลายนิ้วมือดิจิทัล' ของไฟล์ คำนวณด้วยฟังก์ชันคณิตศาสตร์ (เช่น MD5, SHA-256) ซึ่งหากข้อมูลในไฟล์เปลี่ยนไปแม้แต่บิตเดียว ค่า Hash จะเปลี่ยนไปทันที\n\n• การยืนยันความสมบูรณ์ (Integrity):\nนำค่า MD5 ที่คำนวณได้จากไฟล์บน EV-DRIVE ไปเทียบกับค่าใน Evidence_Manifest.txt หากตรงกัน แสดงว่าหลักฐานไม่ถูกดัดแปลงหรือเสียหายระหว่างนำส่ง",
 		"bg_color": Color(0.85, 0.94, 0.99) # Pastel Blue
 	},
 	{
@@ -79,7 +79,7 @@ const POSTITS: Array[Dictionary] = [
 		"panel_title": "4. Event Log & Typo",
 		"panel_preview": "วิเคราะห์ไทม์ไลน์\n- 19:02:10 WINWORD\n- @universcity ปลอม\n[คลิกเพื่อ Inspect]",
 		"detail_title": "แผ่นที่ 4: Event Log & Typosquatting",
-		"detail_content": "| วิเคราะห์ Windows Event Log:\nEvent ID 4688 บันทึกเวลา 19:02:10 ที่ WINWORD.EXE ถูกเปิด และ 19:03:16 ที่ผู้ใช้กดยอมรับ 'Enable Content' จากนั้น 21:21:50 โปรเซสผิดปกติเริ่มทำงาน\n\n| เทคนิค Typosquatting:\nคนร้ายสะกดชื่อโดเมนให้คล้ายของจริงเพื่อหลอกเหยื่อ:\n- ของคนร้าย: @universcity.example (มีตัว 'c' เกินมา)\n- ของจริง: @university.example\nดังนั้นต้องสังเกตและตรวจเช็คการสะกดของอีเมลผู้ส่งทุกครั้ง!",
+		"detail_content": "• วิเคราะห์ Windows Event Log:\nEvent ID 4688 บันทึกเวลา 19:02:10 ที่ WINWORD.EXE ถูกเปิด และ 19:03:16 ที่ผู้ใช้กดยอมรับ 'Enable Content' จากนั้น 21:21:50 โปรเซสผิดปกติเริ่มทำงาน\n\n• เทคนิค Typosquatting:\nคนร้ายสะกดชื่อโดเมนให้คล้ายของจริงเพื่อหลอกเหยื่อ:\n- ของคนร้าย: @universcity.example (มีตัว 'c' เกินมา)\n- ของจริง: @university.example\nดังนั้นต้องสังเกตและตรวจเช็คการสะกดของอีเมลผู้ส่งทุกครั้ง!",
 		"bg_color": Color(0.85, 0.94, 0.99) # Pastel Blue
 	},
 	{
@@ -87,7 +87,7 @@ const POSTITS: Array[Dictionary] = [
 		"panel_title": "5. Word Macro",
 		"panel_preview": "โครงสร้างเอกสาร\n- โฟลเดอร์ word/\n- vbaProject.bin แฝง\n[คลิกเพื่อ Inspect]",
 		"detail_title": "แผ่นที่ 5: Word Macro (vbaProject.bin)",
-		"detail_content": "| ไฟล์ .docx คือ ZIP Archive:\nสามารถแตกไฟล์ออกมาดูโครงสร้างภายในได้\n\n| vbaProject.bin:\nไฟล์ไบนารีในโฟลเดอร์ word/ ซึ่งเป็นที่เก็บโค้ด VBA Macro ที่ทำงานอัตโนมัติเมื่อกด Enable Content\n\n| ข้อควรระวัง:\nห้ามกด 'Enable Content' หรือ 'Enable Editing' ในเอกสารที่ได้รับจากแหล่งที่ไม่น่าเชื่อถือเด็ดขาด!",
+		"detail_content": "• ไฟล์ .docx คือ ZIP Archive:\nสามารถแตกไฟล์ออกมาดูโครงสร้างภายในได้\n\n• vbaProject.bin:\nไฟล์ไบนารีในโฟลเดอร์ word/ ซึ่งเป็นที่เก็บโค้ด VBA Macro ที่ทำงานอัตโนมัติเมื่อกด Enable Content\n\n• ข้อควรระวัง:\nห้ามกด 'Enable Content' หรือ 'Enable Editing' ในเอกสารที่ได้รับจากแหล่งที่ไม่น่าเชื่อถือเด็ดขาด!",
 		"bg_color": Color(0.99, 0.88, 0.88) # Pastel Red/Pink
 	},
 	{
@@ -95,7 +95,7 @@ const POSTITS: Array[Dictionary] = [
 		"panel_title": "6. Obfuscation",
 		"panel_preview": "ถอดรหัสพรางโค้ด\n- Office_Update_Helper\n- โหมด FILE_WIPE\n[คลิกเพื่อ Inspect]",
 		"detail_title": "แผ่นที่ 6: Obfuscation (Base64/Hex) & FILE_WIPE",
-		"detail_content": "| เทคนิค Obfuscation (การพรางโค้ด):\nคนร้ายซ่อนชื่อโปรเซสและคำสั่งด้วยการเข้ารหัส:\n- Base64: T2ZmaWNlX1VwZGF0ZV9IZWxwZXI= ถอดรหัสได้ 'Office_Update_Helper'\n- Hex: 46494C455F57495045 ถอดรหัสได้ 'FILE_WIPE'\n\n| พฤติกรรมของมัลแวร์:\nสคริปต์แฝงจะเขียนทับและทำลายโครงสร้างไฟล์เอกสารในโฟลเดอร์งานจนเปิดไม่ได้ (Wiper / Malicious Macro)",
+		"detail_content": "• เทคนิค Obfuscation (การพรางโค้ด):\nคนร้ายซ่อนชื่อโปรเซสและคำสั่งด้วยการเข้ารหัส:\n- Base64: T2ZmaWNlX1VwZGF0ZV9IZWxwZXI= ถอดรหัสได้ 'Office_Update_Helper'\n- Hex: 46494C455F57495045 ถอดรหัสได้ 'FILE_WIPE'\n\n• พฤติกรรมของมัลแวร์:\nสคริปต์แฝงจะเขียนทับและทำลายโครงสร้างไฟล์เอกสารในโฟลเดอร์งานจนเปิดไม่ได้ (Wiper / Malicious Macro)",
 		"bg_color": Color(0.99, 0.88, 0.88) # Pastel Red/Pink
 	},
 	{
@@ -103,7 +103,7 @@ const POSTITS: Array[Dictionary] = [
 		"panel_title": "7. ตัด Persistence",
 		"panel_preview": "ลำดับ Safe Mode\n- ปิด Task & Registry\n- ลบ Helper.dat 7 ขั้น\n[คลิกเพื่อ Inspect]",
 		"detail_title": "แผ่นที่ 7: 7-Step Persistence Containment",
-		"detail_content": "| ทำไมต้องมีขั้นตอนที่ถูกต้อง?\nหากไม่ตัดวงจรฝังตัวก่อน มัลแวร์จะทำงานซ้ำเมื่อเปิดเครื่องใหม่\n\n| ลำดับ 7 ขั้นตอนมาตรฐาน:\n1. บูตเข้า Safe Mode (ป้องกันเซอร์วิสแปลกปลอมรันอัตโนมัติ)\n2. สั่งหยุด Process มัลแวร์ (Office_Update_Helper)\n3. ปิด Scheduled Task ใน Task Scheduler\n4. ลบ Startup Registry Key (Run / RunOnce)\n5. ปิด Service มัลแวร์ใน msconfig / services.msc\n6. ลบไฟล์ไบนารีมัลแวร์ (Helper.dat)\n7. ตรวจสอบสถานะการเชื่อมต่อ Network และคงการ Isolate ไว้อยู่",
+		"detail_content": "• ทำไมต้องมีขั้นตอนที่ถูกต้อง?\nหากไม่ตัดวงจรฝังตัวก่อน มัลแวร์จะทำงานซ้ำเมื่อเปิดเครื่องใหม่\n\n• ลำดับ 7 ขั้นตอนมาตรฐาน:\n1. บูตเข้า Safe Mode (ป้องกันเซอร์วิสแปลกปลอมรันอัตโนมัติ)\n2. สั่งหยุด Process มัลแวร์ (Office_Update_Helper)\n3. ปิด Scheduled Task ใน Task Scheduler\n4. ลบ Startup Registry Key (Run / RunOnce)\n5. ปิด Service มัลแวร์ใน msconfig / services.msc\n6. ลบไฟล์ไบนารีมัลแวร์ (Helper.dat)\n7. ตรวจสอบสถานะการเชื่อมต่อ Network และคงการ Isolate ไว้อยู่",
 		"bg_color": Color(0.99, 0.92, 0.80) # Pastel Orange
 	},
 	{
@@ -111,7 +111,7 @@ const POSTITS: Array[Dictionary] = [
 		"panel_title": "8. 3-2-1 Safe Backup",
 		"panel_preview": "กฎสำรองข้อมูล\n- จุดกู้คืน 18:55\n- ปิด Cloud Sync ก่อน\n[คลิกเพื่อ Inspect]",
 		"detail_title": "แผ่นที่ 8: 3-2-1 Backup & Safe Recovery",
-		"detail_content": "| กฎสำรองข้อมูล 3-2-1:\n- สำเนาข้อมูลอย่างน้อย 3 ชุด\n- เก็บในสื่อบันทึกข้อมูลต่างชนิดกันอย่างน้อย 2 แบบ (เช่น SSD และ Cloud)\n- เก็บสำเนาไว้นอกสถานที่ (Off-site / Cloud) อย่างน้อย 1 แห่ง\n\n| จุดเวลากู้คืน (Recovery Point):\nต้องเลือกจุดเวลาก่อนที่มัลแวร์จะเริ่มทำงาน (เช่น 18:55 น. ก่อนเปิดไฟล์เวลา 19:02 น.)\n\n| ปิด Cloud Sync ชั่วคราว:\nก่อนกู้คืนต้องปิด Cloud Sync เพื่อไม่ให้ไฟล์ที่เสียหายบนเครื่องไปซิงค์ทับไฟล์ดีบน Cloud!",
+		"detail_content": "• กฎสำรองข้อมูล 3-2-1:\n- สำเนาข้อมูลอย่างน้อย 3 ชุด\n- เก็บในสื่อบันทึกข้อมูลต่างชนิดกันอย่างน้อย 2 แบบ (เช่น SSD และ Cloud)\n- เก็บสำเนาไว้นอกสถานที่ (Off-site / Cloud) อย่างน้อย 1 แห่ง\n\n• จุดเวลากู้คืน (Recovery Point):\nต้องเลือกจุดเวลาก่อนที่มัลแวร์จะเริ่มทำงาน (เช่น 18:55 น. ก่อนเปิดไฟล์เวลา 19:02 น.)\n\n• ปิด Cloud Sync ชั่วคราว:\nก่อนกู้คืนต้องปิด Cloud Sync เพื่อไม่ให้ไฟล์ที่เสียหายบนเครื่องไปซิงค์ทับไฟล์ดีบน Cloud!",
 		"bg_color": Color(0.88, 0.96, 0.88) # Pastel Green
 	}
 ]

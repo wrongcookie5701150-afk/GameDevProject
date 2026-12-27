@@ -202,7 +202,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.118, 0.227, 0.45, 1)
 theme_override_fonts/font = ExtResource("2_font_bold")
 theme_override_font_sizes/font_size = 11
-text = "สถานะ / ชื่อ Task (Name)   |   เงื่อนไขปลุก (Trigger)   |   คำสั่งที่รัน (Action)"
+text = "สถานะ / ชื่อ Task (Name)   •   เงื่อนไขปลุก (Trigger)   •   คำสั่งที่รัน (Action)"
 
 [node name="TaskListContainer" type="VBoxContainer" parent="WindowPanel/OuterVBox/BodyMargin/BodyVBox"]
 unique_name_in_owner = true
@@ -223,7 +223,7 @@ theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_row_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_row_selected")
 theme_override_styles/hover = SubResource("StyleBoxFlat_row_selected")
-text = "[Ready] WindowsDefenderCacheScan   |   Daily 12:00   |   MpCmdRun.exe -Scan"
+text = "[Ready] WindowsDefenderCacheScan   •   Daily 12:00   •   MpCmdRun.exe -Scan"
 alignment = 0
 clip_text = true
 
@@ -242,7 +242,7 @@ theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_row_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_row_selected")
 theme_override_styles/hover = SubResource("StyleBoxFlat_row_selected")
-text = "[Running] Office_Update_Helper   |   OnIdle/AtLogon   |   Office_Update_Helper.dat"
+text = "[Running] Office_Update_Helper   •   OnIdle/AtLogon   •   Office_Update_Helper.dat"
 alignment = 0
 clip_text = true
 
@@ -260,7 +260,7 @@ theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_row_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_row_selected")
 theme_override_styles/hover = SubResource("StyleBoxFlat_row_selected")
-text = "[Ready] OneNoteQuickSync   |   AtLogon   |   OneNoteM.exe /tsr"
+text = "[Ready] OneNoteQuickSync   •   AtLogon   •   OneNoteM.exe /tsr"
 alignment = 0
 clip_text = true
 

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://ui/puzzles/components/word_assessment_window.gd" id="1_script"]
 [ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf" id="2_font_reg"]
 [ext_resource type="FontFile" path="res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Bold.ttf" id="3_font_bold"]
-[ext_resource type="FontFile" uid="uid://clkm7j1liksi4" path="res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf" id="4_font_mono"]
+[ext_resource type="FontFile" uid="uid://brtq0e636y1c1" path="res://assets/fonts/DejaVuSans.ttf" id="4_font_mono"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_win"]
 bg_color = Color(0.95, 0.96, 0.98, 1)
@@ -107,7 +107,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.95, 1, 0.9)
 theme_override_fonts/font = ExtResource("4_font_mono")
 theme_override_font_sizes/font_size = 12
-text = "-  [ ]  X"
+text = "─  ☐  ✕"
 vertical_alignment = 1
 
 [node name="WordScroll" type="ScrollContainer" parent="WinVBox"]
@@ -152,5 +152,5 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.94, 0.97, 1, 1)
 theme_override_fonts/font = ExtResource("2_font_reg")
 theme_override_font_sizes/font_size = 11
-text = "หน้า 1 จาก 1  |  10 ข้อประเมิน (Post-test)  |  ภาษาไทย (ไทย)  |  ความพร้อมส่ง: 100%"
+text = "หน้า 1 จาก 1  •  10 ข้อประเมิน (Post-test)  •  ภาษาไทย (ไทย)  •  ความพร้อมส่ง: 100%"
 vertical_alignment = 1

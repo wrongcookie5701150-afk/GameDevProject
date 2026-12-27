@@ -323,7 +323,7 @@ func _build_accounts_page() -> VBoxContainer:
 	acc_card.add_child(a_vb)
 
 	var info := Label.new()
-	info.text = "บัญชีปัจจุบัน: TaoDam-Lab-User (บัญชีมาตรฐานส่วนกลาง)\n| GG Disk Cloud: ไม่ได้เข้าสู่ระบบ\n| Discord / อีเมลส่วนตัว: ไม่มีการเชื่อมต่อ"
+	info.text = "บัญชีปัจจุบัน: TaoDam-Lab-User (บัญชีมาตรฐานส่วนกลาง)\n• GG Disk Cloud: ไม่ได้เข้าสู่ระบบ\n• Discord / อีเมลส่วนตัว: ไม่มีการเชื่อมต่อ"
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_theme_font_override("font", FONT_THAI_REG)
 	info.add_theme_font_size_override("font_size", 11)
@@ -364,7 +364,7 @@ func _build_storage_page() -> VBoxContainer:
 	stor_card.add_child(s_vb)
 
 	var info := Label.new()
-	info.text = "ไดรฟ์ระบบ C:\\TaoDam-Lab (ว่าง 184 GB / 256 GB)\n| C:\\ForensicTools - Inspector, Decoder, CMD\n| C:\\Users\\TaoDam-Lab\\Documents - (ว่างเปล่า ไม่มีไฟล์งานส่วนตัว)"
+	info.text = "ไดรฟ์ระบบ C:\\TaoDam-Lab (ว่าง 184 GB / 256 GB)\n• C:\\ForensicTools - Inspector, Decoder, CMD\n• C:\\Users\\TaoDam-Lab\\Documents - (ว่างเปล่า ไม่มีไฟล์งานส่วนตัว)"
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_theme_font_override("font", FONT_THAI_REG)
 	info.add_theme_font_size_override("font_size", 11)

@@ -585,7 +585,7 @@ func _refresh_pc_containment_banner() -> void:
 		_pc_status_banner.text = "[[OK]] ตัด Wi-Fi เรียบร้อยแล้ว - กด 'ออก' มุมขวาล่างเพื่อกลับห้องนอนได้เลย"
 		_pc_status_banner.add_theme_color_override("font_color", Color(0.082, 0.502, 0.239, 1.0))
 	else:
-		_pc_status_banner.text = "กักกันคอมหลัก: [ ] กดตัด Wi-Fi ที่ไอคอนมุมขวาล่าง"
+		_pc_status_banner.text = "กักกันคอมหลัก: □ กดตัด Wi-Fi ที่ไอคอนมุมขวาล่าง"
 		_pc_status_banner.add_theme_color_override("font_color", Color(0.11, 0.18, 0.30, 1.0))
 
 

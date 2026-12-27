@@ -92,7 +92,7 @@ const RESOLUTIONS: Array[Dictionary] = [
 @export var popup_panel_style: StyleBox
 @export var popup_hover_style: StyleBox
 
-var current_language_idx: int = 0 # 0: English, 1: Thai
+var current_language_idx: int = 1 # 0: English, 1: Thai
 var _lang_notice_panel: PanelContainer = null
 var _lang_notice_label: Label = null
 var _lang_notice_serial: int = 0
@@ -193,7 +193,7 @@ func _init_settings_values() -> void:
 		language_option.clear()
 		language_option.add_item("English", 0)
 		language_option.add_item("ไทย", 1)
-		language_option.select(0)
+		language_option.select(1)
 
 	if text_speed_option:
 		text_speed_option.clear()
@@ -410,7 +410,7 @@ func load_settings_from_disk() -> void:
 		return
 		
 	# General
-	var lang: int = config.get_value("general", "language", 0)
+	var lang: int = config.get_value("general", "language", 1)
 	_apply_language(lang)
 	language_changed.emit(lang)
 	if text_speed_option:

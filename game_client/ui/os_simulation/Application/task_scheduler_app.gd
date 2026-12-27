@@ -70,23 +70,23 @@ func _refresh_rows_and_detail() -> void:
 	if row_malicious_task:
 		row_malicious_task.button_pressed = (_selected_task_id == "office_helper")
 		if _malicious_removed:
-			row_malicious_task.text = "[OK] [ลบออกแล้ว] Office_Update_Helper   |   Removed from Task Scheduler"
+			row_malicious_task.text = "[OK] [ลบออกแล้ว] Office_Update_Helper   •   Removed from Task Scheduler"
 			row_malicious_task.disabled = true
 		elif _malicious_disabled:
 			row_malicious_task.text = "|| [Disabled] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
 		elif _in_safe_mode:
-			row_malicious_task.text = "[Safe Mode] Office_Update_Helper   |   OnIdle/AtLogon   |   Office_Update_Helper.dat"
+			row_malicious_task.text = "[Safe Mode] Office_Update_Helper   •   OnIdle/AtLogon   •   Office_Update_Helper.dat"
 		else:
-			row_malicious_task.text = "[Running] Office_Update_Helper   |   OnIdle/AtLogon   |   Office_Update_Helper.dat"
+			row_malicious_task.text = "[Running] Office_Update_Helper   •   OnIdle/AtLogon   •   Office_Update_Helper.dat"
 
 	if not selected_task_detail_label:
 		return
 
 	match _selected_task_id:
 		"defender":
-			selected_task_detail_label.text = "Task: WindowsDefenderCacheScan (Microsoft Corporation)\nTrigger: Daily 12:00   |   Action: MpCmdRun.exe -Scan -ScanType 1 (งานสแกนความปลอดภัยปกติของระบบ)"
+			selected_task_detail_label.text = "Task: WindowsDefenderCacheScan (Microsoft Corporation)\nTrigger: Daily 12:00   •   Action: MpCmdRun.exe -Scan -ScanType 1 (งานสแกนความปลอดภัยปกติของระบบ)"
 		"onenote":
-			selected_task_detail_label.text = "Task: OneNoteQuickSync (Microsoft Office)\nTrigger: AtLogon   |   Action: OneNoteM.exe /tsr (บริการซิงค์สมุดโน้ตปกติ)"
+			selected_task_detail_label.text = "Task: OneNoteQuickSync (Microsoft Office)\nTrigger: AtLogon   •   Action: OneNoteM.exe /tsr (บริการซิงค์สมุดโน้ตปกติ)"
 		"office_helper":
 			var state_desc: String = "REMOVED (ถอดจุดฝังตัวสำเร็จแล้ว)"
 			if not _malicious_removed:
@@ -96,7 +96,7 @@ func _refresh_rows_and_detail() -> void:
 					state_desc = "INACTIVE IN SAFE MODE (ไม่ได้รันล็อกอยู่ สามารถปิดและลบออกได้)"
 				else:
 					state_desc = "RUNNING & SELF-PROTECTED (กำลังทำงานเบื้องหลังใน Normal Mode)"
-			selected_task_detail_label.text = "Task: Office_Update_Helper (Unknown Publisher)   |   Status: %s\nTrigger: OnIdle / AtLogon   |   Action: %%APPDATA%%\\Microsoft\\Office_Update_Helper.dat" % state_desc
+			selected_task_detail_label.text = "Task: Office_Update_Helper (Unknown Publisher)   •   Status: %s\nTrigger: OnIdle / AtLogon   •   Action: %%APPDATA%%\\Microsoft\\Office_Update_Helper.dat" % state_desc
 		_:
 			selected_task_detail_label.text = "กรุณาเลือกรายการ Task ด้านบนเพื่อดูรายละเอียด"
 

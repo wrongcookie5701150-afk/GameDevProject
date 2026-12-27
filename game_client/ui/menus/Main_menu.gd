@@ -12,14 +12,14 @@ extends Control
 
 const INTRO_SCENE_PATH: String = "res://scenes/scene_01_intro/Scene_01_Intro.tscn"
 
-var current_language_idx: int = 0
+var current_language_idx: int = 1
 
 func _ready() -> void:
 	_connect_signals()
 	if settings_modal and "current_language_idx" in settings_modal:
 		_apply_language(settings_modal.current_language_idx)
 	else:
-		_apply_language(0)
+		_apply_language(1)
 	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_bgm"):
 		GlobalSettings.play_bgm("main_menu", 0.0, 0.85)
 	if OS.has_feature("web") and exit_button:

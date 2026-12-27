@@ -20,7 +20,7 @@ var is_fullscreen: bool = false
 var is_vsync: bool = true
 var resolution_index: int = 1
 
-var current_language: int = 0
+var current_language: int = 1
 var highest_unlocked_scene: int = 1
 var text_speed_index: int = 0
 var text_speed_multiplier: float = 1.0
@@ -108,9 +108,60 @@ func os_toggle_window(
 		register_taskbar_tab(tabs_container, target, title, icon_tex, on_open, on_hide)
 	return opened
 
+var _kept_fonts: Array[Font] = []
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_configure_global_font_fallbacks()
 	load_settings()
+
+func _configure_global_font_fallbacks() -> void:
+	var thai_reg: Font = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf") as Font
+	var thai_semi: Font = load("res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf") as Font
+	var dejavu: Font = load("res://assets/fonts/DejaVuSans.ttf") as Font if ResourceLoader.exists("res://assets/fonts/DejaVuSans.ttf") else null
+	if thai_reg:
+		_kept_fonts.append(thai_reg)
+	if thai_semi:
+		_kept_fonts.append(thai_semi)
+	if dejavu:
+		_kept_fonts.append(dejavu)
+
+	# 1. Attach Thai + Symbol fallbacks to English-only monospace/pixel fonts (fixes CMD [0E04] tofu on Web!)
+	var mono_paths: Array[String] = [
+		"res://assets/fonts/Share_Tech_Mono/ShareTechMono-Regular.ttf",
+		"res://assets/fonts/Press_Start_2P/PressStart2P-Regular.ttf"
+	]
+	for p: String in mono_paths:
+		if not ResourceLoader.exists(p):
+			continue
+		var f: FontFile = load(p) as FontFile
+		if f:
+			var fbs: Array[Font] = []
+			if thai_reg:
+				fbs.append(thai_reg)
+			if dejavu:
+				fbs.append(dejavu)
+			f.fallbacks = fbs
+			_kept_fonts.append(f)
+
+	# 2. Attach DejaVuSans symbol fallback to all Thai fonts (fixes □, •, ✕, ✓ on Web!)
+	if dejavu:
+		var thai_paths: Array[String] = [
+			"res://assets/fonts/Noto_Sans_Thai/NotoSansThai-VariableFont_wdth,wght.ttf",
+			"res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Regular.ttf",
+			"res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Medium.ttf",
+			"res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-SemiBold.ttf",
+			"res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai-Bold.ttf",
+			"res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai_Condensed-SemiBold.ttf",
+			"res://assets/fonts/Noto_Sans_Thai/static/NotoSansThai_ExtraCondensed-Bold.ttf"
+		]
+		for tp: String in thai_paths:
+			if not ResourceLoader.exists(tp):
+				continue
+			var tf: FontFile = load(tp) as FontFile
+			if tf:
+				tf.fallbacks = [dejavu]
+				_kept_fonts.append(tf)
 
 func _input(event: InputEvent) -> void:
 	if is_mute_all or sfx_volume <= 0.0:
@@ -188,7 +239,7 @@ func load_settings() -> void:
 	resolution_index = config.get_value("video", "resolution_index", 1)
 	
 	# Load General Settings
-	current_language = config.get_value("general", "language", 0)
+	current_language = config.get_value("general", "language", 1)
 	text_speed_index = config.get_value("general", "text_speed", 0)
 	_update_text_speed_multiplier(text_speed_index)
 	
@@ -226,7 +277,8 @@ func unlock_story_scene(scene_idx: int) -> void:
 		save_settings()
 
 func apply_all_settings() -> void:
-	if not OS.has_feature("movie"):
+	# Never call desktop window_set_size/mode/position on HTML5 Web: it desyncs canvas & mouse click coordinates!
+	if not OS.has_feature("movie") and not OS.has_feature("web"):
 		set_fullscreen(is_fullscreen)
 		set_vsync(is_vsync)
 		if not is_fullscreen:
@@ -239,6 +291,11 @@ func apply_all_settings() -> void:
 # --- Video Setting Functions ---
 func set_fullscreen(fullscreen_on: bool) -> void:
 	is_fullscreen = fullscreen_on
+	if OS.has_feature("web"):
+		DisplayServer.window_set_mode(
+			DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen_on else DisplayServer.WINDOW_MODE_WINDOWED
+		)
+		return
 	var win := get_window()
 	if not win:
 		return
@@ -253,6 +310,8 @@ func set_fullscreen(fullscreen_on: bool) -> void:
 
 func set_vsync(vsync_on: bool) -> void:
 	is_vsync = vsync_on
+	if OS.has_feature("web"):
+		return
 	DisplayServer.window_set_vsync_mode(
 		DisplayServer.VSYNC_ENABLED if vsync_on else DisplayServer.VSYNC_DISABLED
 	)
@@ -261,6 +320,8 @@ func set_resolution_by_index(idx: int) -> void:
 	if idx < 0 or idx >= RESOLUTIONS.size():
 		return
 	resolution_index = idx
+	if OS.has_feature("web"):
+		return
 
 	var win := get_window()
 	if not win:

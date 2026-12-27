@@ -84,7 +84,7 @@ func _apply_collapse_state() -> void:
 		return
 
 	if _collapse_button:
-		_collapse_button.text = "[ ]" if _is_collapsed else "-"
+		_collapse_button.text = "□" if _is_collapsed else "-"
 		_collapse_button.tooltip_text = "ขยายเป้าหมายภารกิจ" if _is_collapsed else "ย่อเป้าหมายภารกิจ"
 
 	if _is_custom_mode:
