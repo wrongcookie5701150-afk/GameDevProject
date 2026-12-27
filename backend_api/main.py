@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any, List
 from datetime import datetime
@@ -10,6 +11,16 @@ app = FastAPI(
     title="Cyber Game Telemetry & Analytics API",
     description="API Gateway สำหรับรับ Event Log จาก Godot Engine และบันทึกลง Azure Table Storage",
     version="1.2.0"
+)
+
+_raw_origins = os.getenv("CORS_ALLOW_ORIGINS", "*").strip()
+_cors_origins = [o.strip() for o in _raw_origins.split(",") if o.strip()] or ["*"]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    allow_credentials=(_cors_origins != ["*"]),
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
 )
 
 # ------------------------------------------------------------------------------

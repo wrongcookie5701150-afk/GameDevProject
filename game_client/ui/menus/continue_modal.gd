@@ -39,26 +39,26 @@ const SCENE_ROUTES: Dictionary = {
 	5: {
 		"btn_name": "Scene05Button",
 		"scene": "res://scenes/scene_06_taodam_investigation/Scene_06_TaoDam_Investigation.tscn",
-		"name_th": "05 โน้ตบุ๊กเต่าดำ: ตรวจสอบการตัดเน็ต (T05)",
-		"name_en": "05 TaoDam Notebook: Network Isolation (T05)"
+		"name_th": "05 โน้ตบุ๊กเต่าดำ: สืบสวนหลักฐาน (T06-T12)",
+		"name_en": "05 TaoDam Notebook: Forensic Investigation (T06-T12)"
 	},
 	6: {
 		"btn_name": "Scene06Button",
-		"scene": "res://scenes/scene_06_taodam_investigation/Scene_06_TaoDam_Investigation.tscn",
-		"name_th": "06 โน้ตบุ๊กเต่าดำ: สืบสวนหลักฐาน 6 ขั้นตอน (T06-T12)",
-		"name_en": "06 TaoDam Notebook: 6 Forensic Steps (T06-T12)"
-	},
-	7: {
-		"btn_name": "Scene07Button",
 		"scene": "res://scenes/scene_07_recovery/Scene_07_Recovery.tscn",
-		"name_th": "07 คอมเมย์: กู้คืน 3-2-1 & สรุปผล KSA (T13-T15)",
-		"name_en": "07 May's PC: 3-2-1 Recovery & KSA Report (T13-T15)"
+		"name_th": "06 คอมเมย์: กู้คืน 3-2-1 & สรุปผล KSA (T13-T15)",
+		"name_en": "06 May's PC: 3-2-1 Recovery & KSA Report (T13-T15)"
 	}
 }
+
+var _current_lang_idx: int = 1
 
 func _ready() -> void:
 	_setup_cyber_scrollbar()
 	_connect_buttons()
+	var s7_btn := find_child("Scene07Button", true, false) as Control
+	if s7_btn:
+		s7_btn.hide()
+	_refresh_lock_states()
 
 func _connect_buttons() -> void:
 	if continue_back_button and not continue_back_button.pressed.is_connected(_on_back_pressed):
@@ -87,9 +87,37 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func open() -> void:
+	_refresh_lock_states()
 	show()
-	if scene_01_button:
+	if scene_01_button and not scene_01_button.disabled:
 		scene_01_button.grab_focus()
+	elif continue_back_button:
+		continue_back_button.grab_focus()
+
+
+func _get_highest_unlocked_scene() -> int:
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and "highest_unlocked_scene" in gs:
+		return maxi(1, int(gs.highest_unlocked_scene))
+	return 1
+
+
+func _refresh_lock_states() -> void:
+	var max_unlocked: int = _get_highest_unlocked_scene()
+	for scene_idx: int in SCENE_ROUTES:
+		var route: Dictionary = SCENE_ROUTES[scene_idx]
+		var btn: Button = find_child(route["btn_name"], true, false) as Button
+		if not btn:
+			continue
+		var locked: bool = scene_idx > max_unlocked
+		btn.disabled = locked
+		btn.modulate = Color(0.55, 0.58, 0.65, 0.65) if locked else Color(1, 1, 1, 1)
+		btn.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN if locked else Control.CURSOR_POINTING_HAND
+		var name_lbl: Label = btn.find_child("Name", true, false) as Label
+		if name_lbl:
+			var base_title: String = route["name_en"] if _current_lang_idx == 0 else route["name_th"]
+			name_lbl.text = ("🔒 " + base_title) if locked else base_title
+		btn.tooltip_text = ("ปลดล็อกเมื่อเล่นเนื้อเรื่องไปถึงฉากนี้" if _current_lang_idx != 0 else "Play story to unlock this chapter") if locked else ""
 
 func close() -> void:
 	hide()
@@ -101,6 +129,8 @@ func _on_back_pressed() -> void:
 
 func _on_scene_button_pressed(idx: int) -> void:
 	if not SCENE_ROUTES.has(idx):
+		return
+	if idx > _get_highest_unlocked_scene():
 		return
 	var route: Dictionary = SCENE_ROUTES[idx]
 	var scene_path: String = route["scene"]
@@ -115,6 +145,7 @@ func _on_scene_button_pressed(idx: int) -> void:
 		push_error("ไม่สามารถเปลี่ยนฉากไปยัง %s ได้ (error %d)" % [scene_path, err])
 
 func apply_language(idx: int) -> void:
+	_current_lang_idx = idx
 	if idx == 0:
 		if continue_subtitle: continue_subtitle.text = "Select a chapter or scene to continue"
 		if continue_back_button: continue_back_button.text = "← Back"
@@ -124,10 +155,4 @@ func apply_language(idx: int) -> void:
 		if continue_back_button: continue_back_button.text = "← ย้อนกลับ"
 		if continue_esc_hint: continue_esc_hint.text = "กด Q เพื่อปิด"
 	
-	for scene_idx: int in SCENE_ROUTES:
-		var route: Dictionary = SCENE_ROUTES[scene_idx]
-		var btn: Button = find_child(route["btn_name"], true, false) as Button
-		if btn:
-			var name_lbl: Label = btn.find_child("Name", true, false) as Label
-			if name_lbl:
-				name_lbl.text = route["name_en"] if idx == 0 else route["name_th"]
+	_refresh_lock_states()

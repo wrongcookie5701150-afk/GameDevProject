@@ -142,21 +142,6 @@ theme_override_fonts/font = ExtResource("3_font_semi")
 theme_override_font_sizes/font_size = 14
 text = "กระเป๋าเอกสารและอุปกรณ์ [Tab เพื่อปิด]"
 
-[node name="BtnCallMarch" type="Button" parent="PanelWindow/MainVBox/TopBar" unique_id=960205858]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(150, 26)
-layout_mode = 2
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.95, 1, 0.96, 1)
-theme_override_fonts/font = ExtResource("3_font_semi")
-theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("StyleBoxFlat_call_btn")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_call_btn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_call_btn")
-text = "📞 โทรเล่าให้พี่มาร์ชฟัง"
-
 [node name="BtnClosePanel" type="Button" parent="PanelWindow/MainVBox/TopBar" unique_id=259469485]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(88, 26)
@@ -272,3 +257,18 @@ theme_override_fonts/font = ExtResource("2_font_reg")
 theme_override_font_sizes/font_size = 12
 text = "เนื้อหารายละเอียดของไอเทมหรือเอกสาร"
 autowrap_mode = 3
+
+[node name="BtnCallMarch" type="Button" parent="PanelWindow/MainVBox/SplitBody/RightDetailPanel/DetailVBox" unique_id=960205858]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.95, 1, 0.96, 1)
+theme_override_fonts/font = ExtResource("3_font_semi")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_call_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_call_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_call_btn")
+text = "📞 โทรเล่าให้พี่มาร์ชฟัง"

@@ -6,6 +6,13 @@ signal adaptive_gameplay_updated(cluster_name: String, hint_enabled: bool, diffi
 
 const BACKEND_URL: String = "http://127.0.0.1:8000/api/v1/telemetry/event"
 
+func get_backend_url() -> String:
+	if OS.has_feature("web"):
+		var web_url: Variant = JavaScriptBridge.eval("window.CYBER_GAME_API_URL || ''")
+		if web_url is String and not (web_url as String).strip_edges().is_empty():
+			return (web_url as String).strip_edges()
+	return BACKEND_URL
+
 const SCENARIO_MAPPING: Dictionary = {
 	"T01": "Scenario_1",
 	"T02": "Scenario_1",
@@ -127,7 +134,7 @@ func track_event(
 		posttest_score = int(metrics.get("posttest_score", -1))
 
 	_save_local_log(payload)
-	_network_adapter.send_event(BACKEND_URL, payload)
+	_network_adapter.send_event(get_backend_url(), payload)
 
 func _save_local_log(payload: Dictionary) -> void:
 	# 1. Append JSON Line to user://scenario_game_logs.json

@@ -50,7 +50,7 @@ const PANEL_ITEM_CATALOG: Dictionary = {
 	"taodam_notebook": {
 		"title": "โน้ตบุ๊กชมรม 'เต่าดำ' (Isolated Forensic Lab)",
 		"category": "เครื่องมือสืบสวน",
-		"icon_path": "res://assets/Icon32x32/tools.png",
+		"icon_path": "res://assets/Icon32x32/computer.png",
 		"ability": "ใช้เปิดวิเคราะห์หลักฐานจากแฟลชไดรฟ์ EV-01 ด้วยเครื่องมือ CMD, Inspector และ Decoder ในสภาพแวดล้อมปิด (Isolated) 100%",
 		"body": "โน้ตบุ๊กภาคสนามประจำชมรม Cybersecurity ('เต่าดำ'):\n• ติดตั้งเครื่องมือตรวจพิสูจน์หลักฐานดิจิทัลครบชุด (CMD Hash, Inspector ส่องโครงสร้างไฟล์/Log และ Decoder ถอดรหัส)\n• ทำงานในสภาพแวดล้อม Isolated (ตัดขาดจากอินเทอร์เน็ตและเครือข่ายภายนอกถาวร ไม่ผูกบัญชีส่วนตัว) เพื่อป้องกันไม่ให้มัลแวร์เล็ดลอดออกไปแพร่กระจายหรือติดต่อเซิร์ฟเวอร์คนร้ายได้"
 	},

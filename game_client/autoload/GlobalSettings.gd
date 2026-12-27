@@ -21,6 +21,7 @@ var is_vsync: bool = true
 var resolution_index: int = 1
 
 var current_language: int = 0
+var highest_unlocked_scene: int = 1
 var text_speed_index: int = 0
 var text_speed_multiplier: float = 1.0
 
@@ -196,6 +197,7 @@ func load_settings() -> void:
 	bgm_volume = config.get_value("audio", "bgm_volume", 80.0)
 	sfx_volume = config.get_value("audio", "sfx_volume", 80.0)
 	is_mute_all = config.get_value("audio", "mute_all", false)
+	highest_unlocked_scene = maxi(1, int(config.get_value("progress", "highest_unlocked_scene", 1)))
 	
 	apply_all_settings()
 
@@ -214,8 +216,14 @@ func save_settings() -> void:
 	config.set_value("audio", "bgm_volume", bgm_volume)
 	config.set_value("audio", "sfx_volume", sfx_volume)
 	config.set_value("audio", "mute_all", is_mute_all)
+	config.set_value("progress", "highest_unlocked_scene", highest_unlocked_scene)
 	
 	config.save(SETTINGS_FILE_PATH)
+
+func unlock_story_scene(scene_idx: int) -> void:
+	if scene_idx > highest_unlocked_scene:
+		highest_unlocked_scene = scene_idx
+		save_settings()
 
 func apply_all_settings() -> void:
 	if not OS.has_feature("movie"):
@@ -324,7 +332,7 @@ const SFX_PATHS: Dictionary = {
 	"footstep_1": "res://assets/audio/sfx/footstep_wood_1.ogg",
 	"footstep_2": "res://assets/audio/sfx/footstep_wood_2.ogg",
 	"distant_car": "res://assets/audio/ambient/distant_car_pass.ogg",
-	"phone_ringtone": "res://assets/audio/phone_ringtone.ogg",
+	"phone_ringtone": "res://assets/audio/sfx/phone_incoming_marimba.wav",
 }
 
 const BGM_PATHS: Dictionary = {

@@ -94,6 +94,8 @@ const COLD_OPEN_DIALOGUE: Array[Dictionary] = [
 ]
 
 const SFX_MOUSE_CLICK_PATH: String = "res://assets/audio/sfx/mouse_click.ogg"
+const SFX_PHONE_OUTGOING_PATH: String = "res://assets/audio/sfx/phone_outgoing_ringback.wav"
+const SFX_PHONE_INCOMING_PATH: String = "res://assets/audio/sfx/phone_incoming_marimba.wav"
 const SFX_KEY_SPACE_PATH: String = "res://assets/audio/sfx/key_space.ogg"
 const SFX_KEY_ENTER_PATH: String = "res://assets/audio/sfx/key_enter.ogg"
 const SFX_KEY_TYPE_PATHS: Array[String] = [
@@ -123,6 +125,7 @@ var state_timer: float = 0.0
 
 # Audio Players
 var bgm_player: AudioStreamPlayer
+var outgoing_call_player: AudioStreamPlayer
 var ringtone_player: AudioStreamPlayer
 var sfx_player: AudioStreamPlayer
 var click_sfx_player: AudioStreamPlayer
@@ -207,6 +210,8 @@ var _stunned_red_phase: bool = true
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	if has_node("/root/GlobalSettings"):
+		if GlobalSettings.has_method("unlock_story_scene"):
+			GlobalSettings.unlock_story_scene(1)
 		if GlobalSettings.has_method("stop_bgm"):
 			GlobalSettings.stop_bgm(0.2)
 		GlobalSettings.preload_scene_async(SCENE_02_TUTORIAL_PATH)
@@ -271,6 +276,25 @@ func _apply_scene_mood(mood: String) -> void:
 		_desk_face_glow.visible = (mood == "dark_room_pc" or mood == "incident_red")
 		_desk_face_glow.color = Color(1.0, 0.22, 0.28, 0.30) if mood == "incident_red" else Color(0.46, 0.86, 1.0, 0.26)
 
+func _load_looping_wav(res_path: String) -> AudioStream:
+	var stream: AudioStream = null
+	if ResourceLoader.exists(res_path):
+		stream = load(res_path) as AudioStream
+	if stream == null:
+		var abs_path: String = ProjectSettings.globalize_path(res_path)
+		if FileAccess.file_exists(abs_path):
+			stream = AudioStreamWAV.load_from_file(abs_path)
+	if stream is AudioStreamWAV:
+		var wav := stream as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		if wav.format == AudioStreamWAV.FORMAT_16_BITS:
+			wav.loop_end = int(wav.data.size() / 2)
+		else:
+			wav.loop_end = wav.data.size()
+	return stream
+
+
 func _setup_audio_players() -> void:
 	bgm_player = AudioStreamPlayer.new()
 	bgm_player.name = "BgmPlayer"
@@ -279,20 +303,21 @@ func _setup_audio_players() -> void:
 	bgm_player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(bgm_player)
 
+	outgoing_call_player = AudioStreamPlayer.new()
+	outgoing_call_player.name = "OutgoingCallPlayer"
+	outgoing_call_player.bus = "SFX"
+	outgoing_call_player.volume_db = 4.0
+	outgoing_call_player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	outgoing_call_player.stream = _load_looping_wav(SFX_PHONE_OUTGOING_PATH)
+	add_child(outgoing_call_player)
+
 	ringtone_player = AudioStreamPlayer.new()
 	ringtone_player.name = "RingtonePlayer"
 	ringtone_player.bus = "SFX"
-	ringtone_player.volume_db = 2.0
+	ringtone_player.volume_db = 4.0
 	ringtone_player.process_mode = Node.PROCESS_MODE_PAUSABLE
-	var ring_path: String = "res://assets/audio/phone_ringtone.ogg"
-	var ring_stream: AudioStream = null
-	if ResourceLoader.exists(ring_path):
-		ring_stream = load(ring_path) as AudioStream
-	if ring_stream == null and FileAccess.file_exists(ring_path):
-		ring_stream = AudioStreamOggVorbis.load_from_file(ring_path)
+	var ring_stream: AudioStream = _load_looping_wav(SFX_PHONE_INCOMING_PATH)
 	if ring_stream != null:
-		if ring_stream is AudioStreamOggVorbis:
-			(ring_stream as AudioStreamOggVorbis).loop = true
 		ringtone_player.stream = ring_stream
 	add_child(ringtone_player)
 
@@ -1110,7 +1135,7 @@ func _process(delta: float) -> void:
 		State.COLD_OPEN:
 			if _cold_open_phase == 0 and state_timer >= 3.0:
 				_begin_cold_open_dialogue()
-			elif _cold_open_phase == 2 and state_timer >= 1.2:
+			elif _cold_open_phase == 2 and state_timer >= 3.0:
 				_on_cold_open_finished()
 		State.INTRO_CHILL:
 			if state_timer >= 1.8:
@@ -1181,8 +1206,8 @@ func _start_cold_open() -> void:
 	if _rewind_card:
 		_rewind_card.visible = false
 
-	if ringtone_player:
-		ringtone_player.play()
+	if outgoing_call_player:
+		outgoing_call_player.play()
 
 	var inv := get_node_or_null("/root/InventoryManager")
 	if inv and "playground_state" in inv and inv.playground_state:
@@ -1195,6 +1220,8 @@ func _begin_cold_open_dialogue() -> void:
 		return
 	_cold_open_phase = 1
 	state_timer = 0.0
+	if outgoing_call_player:
+		outgoing_call_player.stop()
 	if ringtone_player:
 		ringtone_player.stop()
 	_play_beep(880.0, 0.08)
@@ -1271,6 +1298,8 @@ func _advance_cold_open_input() -> void:
 func _on_cold_open_finished() -> void:
 	if current_state != State.COLD_OPEN:
 		return
+	if outgoing_call_player:
+		outgoing_call_player.stop()
 	if ringtone_player:
 		ringtone_player.stop()
 	if scene_dialogue_layer:
@@ -2138,6 +2167,8 @@ func _on_skip_pressed() -> void:
 		_cold_open_overlay.visible = false
 	if bgm_player:
 		bgm_player.stop()
+	if outgoing_call_player:
+		outgoing_call_player.stop()
 	if ringtone_player:
 		ringtone_player.stop()
 	if scene_dialogue_layer:

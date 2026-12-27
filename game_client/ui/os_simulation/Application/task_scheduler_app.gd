@@ -75,9 +75,9 @@ func _refresh_rows_and_detail() -> void:
 		elif _malicious_disabled:
 			row_malicious_task.text = "⏸ [Disabled] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
 		elif _in_safe_mode:
-			row_malicious_task.text = "• [Safe Mode] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
+			row_malicious_task.text = "[Safe Mode] Office_Update_Helper   |   OnIdle/AtLogon   |   Office_Update_Helper.dat"
 		else:
-			row_malicious_task.text = "• [Running] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
+			row_malicious_task.text = "[Running] Office_Update_Helper   |   OnIdle/AtLogon   |   Office_Update_Helper.dat"
 
 	if not selected_task_detail_label:
 		return
@@ -96,7 +96,7 @@ func _refresh_rows_and_detail() -> void:
 					state_desc = "INACTIVE IN SAFE MODE (ไม่ได้รันล็อกอยู่ สามารถปิดและลบออกได้)"
 				else:
 					state_desc = "RUNNING & SELF-PROTECTED (กำลังทำงานเบื้องหลังใน Normal Mode)"
-			selected_task_detail_label.text = "Task: Office_Update_Helper (Unknown Publisher)   |   Status: %s\nTrigger: OnIdle / AtLogon   |   Action: %%APPDATA%%\\Microsoft\\Office_Update_Helper.dat --mode=FILE_WIPE" % state_desc
+			selected_task_detail_label.text = "Task: Office_Update_Helper (Unknown Publisher)   |   Status: %s\nTrigger: OnIdle / AtLogon   |   Action: %%APPDATA%%\\Microsoft\\Office_Update_Helper.dat" % state_desc
 		_:
 			selected_task_detail_label.text = "กรุณาเลือกรายการ Task ด้านบนเพื่อดูรายละเอียด"
 

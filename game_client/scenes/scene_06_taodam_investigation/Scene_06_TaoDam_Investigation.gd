@@ -88,9 +88,13 @@ var _focused_question_hint: String = ""
 var _pending_flagged_line: Dictionary = {}
 var _local_hint_tiers: Dictionary = {}
 var _idle_timer: float = 0.0
+var _inspector_opened_once: bool = false
+var _inspector_blink_timer: float = 0.0
 
 
 func _ready() -> void:
+	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("unlock_story_scene"):
+		GlobalSettings.unlock_story_scene(5)
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv:
 		if inv.has_method("hide_inventory"):
@@ -147,9 +151,15 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not _inspector_opened_once and is_instance_valid(inspector_icon):
+		_inspector_blink_timer += delta
+		if _inspector_blink_timer >= 5.0:
+			_inspector_blink_timer = 0.0
+			_pulse_inspector_icon()
+
 	if _case_board_completed_sent:
 		return
-	if (story_dialogue_box and story_dialogue_box.visible) or (universal_item_panel and universal_item_panel.visible) or (deduction_modal and deduction_modal.visible):
+	if (universal_item_panel and universal_item_panel.visible) or (deduction_modal and deduction_modal.visible):
 		_idle_timer = 0.0
 		return
 	_idle_timer += delta
@@ -158,28 +168,30 @@ func _process(delta: float) -> void:
 		_show_gentle_idle_thought()
 
 
+func _pulse_inspector_icon() -> void:
+	if not is_instance_valid(inspector_icon):
+		return
+	inspector_icon.pivot_offset = inspector_icon.size * 0.5
+	var tw := create_tween()
+	tw.tween_property(inspector_icon, "modulate", Color(1.0, 0.88, 0.38, 1.0), 0.16)
+	tw.parallel().tween_property(inspector_icon, "scale", Vector2(1.14, 1.14), 0.16)
+	tw.tween_property(inspector_icon, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.18)
+	tw.parallel().tween_property(inspector_icon, "scale", Vector2.ONE, 0.18)
+	tw.tween_property(inspector_icon, "modulate", Color(1.0, 0.88, 0.38, 1.0), 0.16)
+	tw.parallel().tween_property(inspector_icon, "scale", Vector2(1.10, 1.10), 0.16)
+	tw.tween_property(inspector_icon, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.18)
+	tw.parallel().tween_property(inspector_icon, "scale", Vector2.ONE, 0.18)
+
+
 func _input(event: InputEvent) -> void:
 	if (event is InputEventMouseButton and event.pressed) or (event is InputEventKey and event.pressed):
 		_idle_timer = 0.0
 
 
 func _play_opening_monologue() -> void:
-	if not story_dialogue_box or not story_dialogue_box.has_method("play_sequence"):
-		return
-	story_dialogue_box.call("play_sequence", [
-		{
-			"speaker": "เมย์",
-			"character": "may",
-			"emotion": "normal",
-			"text": "เปิดเครื่อง 'เต่าดำ' ในโหมด Isolated พร้อมแฟลชไดรฟ์ EV-01 แล้ว! บน Case Board ด้านบนมี 3 คำถามหลักที่เราต้องพิสูจน์ให้ครบ"
-		},
-		{
-			"speaker": "เมย์",
-			"character": "may",
-			"emotion": "smile",
-			"text": "จะเริ่มตรวจหัวข้อไหนก่อนก็ได้ ถ้าอยากดูคำสั่งตรวจ Hash หรือวิธีดูโดเมนปลอม กด [Tab] เปิดกระเป๋าดู 'คู่มือภาคสนาม' ได้ตลอดเลย!"
-		}
-	])
+	if story_dialogue_box:
+		story_dialogue_box.hide()
+	_show_may_thought("เปิดเต่าดำพร้อม EV-01 แล้ว! ลองเปิด Inspector เริ่มตรวจไฟล์หลักฐานได้เลย", "normal")
 
 
 func _show_may_thought(text: String, emotion: String = "confuse") -> void:
@@ -188,6 +200,9 @@ func _show_may_thought(text: String, emotion: String = "confuse") -> void:
 
 
 func _show_gentle_idle_thought() -> void:
+	if not _inspector_opened_once:
+		_show_may_thought("ลองกดเปิดแอป Inspector เพื่อเริ่มตรวจไฟล์หลักฐานใน EV-01 ได้เลยนะ!", "confuse")
+		return
 	var topic_id: String = _detect_target_hint_topic()
 	if topic_id.is_empty():
 		return
@@ -285,7 +300,7 @@ func _detect_target_hint_topic() -> String:
 func _on_hint_requested() -> void:
 	var topic_id: String = _detect_target_hint_topic()
 	if topic_id.is_empty():
-		_show_may_thought("เราไขครบทั้ง 3 ประเด็นบน Case Board แล้ว! กดปุ่มกลับห้องนอนไปจัดการเครื่องหลักใน Safe Mode ได้เลย", "smile")
+		_show_may_thought("เราไขครบทั้ง 3 ประเด็นแล้ว! กดปุ่ม Exit ออกจากโน้ตบุ๊กเต่าดำได้เลย", "smile")
 		return
 
 	var prev_tier: int = int(_local_hint_tiers.get(topic_id, 0))
@@ -720,6 +735,10 @@ func _on_cmd_pressed() -> void:
 
 
 func _on_inspector_pressed() -> void:
+	_inspector_opened_once = true
+	if is_instance_valid(inspector_icon):
+		inspector_icon.modulate = Color(1, 1, 1, 1)
+		inspector_icon.scale = Vector2.ONE
 	if not inspector_app:
 		return
 	_open_taodam_window(inspector_app, "Inspector", preload("res://assets/Icon32x32/eye.png"))

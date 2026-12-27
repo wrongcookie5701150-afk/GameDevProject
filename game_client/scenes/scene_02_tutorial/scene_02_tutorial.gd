@@ -91,6 +91,8 @@ func _ready() -> void:
 	_evaluate_call_march_unlock()
 
 	if has_node("/root/GlobalSettings"):
+		if GlobalSettings.has_method("unlock_story_scene"):
+			GlobalSettings.unlock_story_scene(2)
 		GlobalSettings.preload_scene_async(SCENE_03_PATH)
 		GlobalSettings.preload_scene_async(SCENE_04_PATH)
 
@@ -577,7 +579,7 @@ func _show_present_time_card_and_transition() -> void:
 			tw.tween_property(dark_panel, "modulate:a", 1.0, 0.35)
 		if center_box:
 			tw.parallel().tween_property(center_box, "modulate:a", 1.0, 0.45)
-		tw.tween_interval(1.65)
+		tw.tween_interval(3.0)
 		tw.tween_callback(func() -> void:
 			var result: Error = GlobalSettings.change_scene_preloaded(get_tree(), SCENE_04_PATH) if has_node("/root/GlobalSettings") else get_tree().change_scene_to_file(SCENE_04_PATH)
 			if result != OK:

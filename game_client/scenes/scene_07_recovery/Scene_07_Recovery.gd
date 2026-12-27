@@ -53,6 +53,8 @@ var _idle_timer: float = 0.0
 
 
 func _ready() -> void:
+	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("unlock_story_scene"):
+		GlobalSettings.unlock_story_scene(6)
 	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_bgm"):
 		GlobalSettings.play_bgm("investigation", -0.5, 0.85)
 	_phase7a_started_msec = Time.get_ticks_msec()
@@ -160,22 +162,9 @@ func _unhandled_input(event: InputEvent) -> void:
 # #11 One-Time Upfront Safe Mode Plan Dialogue & May's Idle Thought Bubble
 # ---------------------------------------------------------------------------
 func _play_opening_recovery_plan() -> void:
-	if not story_dialogue_box or not story_dialogue_box.has_method("play_sequence"):
-		return
-	story_dialogue_box.call("play_sequence", [
-		{
-			"speaker": "เมย์ (คอมหลัก — SAFE MODE)",
-			"character": "may",
-			"emotion": "normal",
-			"text": "เปิดคอมหลักเข้า Safe Mode มาแล้ว! ตอนนี้ตัวร้าย Office_Update_Helper ไม่ถูกรันอัตโนมัติ เราจัดการถอนรากถอนโคนตามแผนได้เลย"
-		},
-		{
-			"speaker": "เมย์ (แผนกู้คืน 3 ขั้นตอน)",
-			"character": "may",
-			"emotion": "smile",
-			"text": "1) เปิด Task Scheduler ลบตัวตั้งเวลา -> 2) เปิด AppData กักกันและลบไฟล์ .dat -> 3) เปิด GG Disk กู้ไฟล์สะอาดก่อน 19:02 น. แล้วเข้า MS Word สรุปรายงาน!"
-		}
-	])
+	if story_dialogue_box:
+		story_dialogue_box.hide()
+	_show_may_thought("เข้า Safe Mode แล้ว! 1) ลบ Task ใน Task Scheduler → 2) ลบไฟล์ใน AppData → 3) กู้ Backup ใน GG Disk", "normal")
 
 
 func _show_may_thought(text: String, emotion: String = "confuse") -> void:
@@ -467,6 +456,7 @@ func _open_recovered_folder() -> void:
 		else:
 			recovered_folder_win.show()
 			recovered_folder_win.move_to_front()
+	_show_may_thought("ไฟล์เดิมกลับมาครบแล้ว! เปิดแอป MS Word เพื่อทำรายงานใหม่ได้เลย", "smile")
 
 
 # ---------------------------------------------------------------------------

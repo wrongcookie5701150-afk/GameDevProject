@@ -85,6 +85,8 @@ func _ready() -> void:
 		playground.set_inspect_tutorial_visible(false)
 
 	if has_node("/root/GlobalSettings"):
+		if GlobalSettings.has_method("unlock_story_scene"):
+			GlobalSettings.unlock_story_scene(4)
 		GlobalSettings.preload_scene_async(SCENE_06_PATH)
 		GlobalSettings.preload_scene_async(SCENE_07_PATH)
 

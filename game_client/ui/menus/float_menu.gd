@@ -5,7 +5,7 @@ extends CanvasLayer
 @onready var resume_button: Button = (get_node_or_null("%Resume") if get_node_or_null("%Resume") else get_node_or_null("%ResumeButton")) as Button
 @onready var settings_button: Button = (get_node_or_null("%Settings") if get_node_or_null("%Settings") else get_node_or_null("%SettingsButton")) as Button
 @onready var main_menu_button: Button = (get_node_or_null("%MainMenu") if get_node_or_null("%MainMenu") else get_node_or_null("%MainManu")) as Button
-@onready var quit_button: Button = (get_node_or_null("%QuitGame") if get_node_or_null("%QuitGame") else get_node_or_null("%QuitGameButton")) as Button
+@onready var quit_button: Button = (get_node_or_null("%QuitButton") if get_node_or_null("%QuitButton") else (get_node_or_null("%QuitGame") if get_node_or_null("%QuitGame") else get_node_or_null("%QuitGameButton"))) as Button
 @onready var menu_root: Control = $MenuRoot
 @onready var settings_modal: Control = get_node_or_null("SettingsModal")
 
@@ -18,6 +18,30 @@ func _ready() -> void:
 	layer = 100
 	hide_menu()
 	_connect_signals()
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and "current_language" in gs:
+		apply_language(int(gs.current_language))
+	elif settings_modal and "current_language_idx" in settings_modal:
+		apply_language(int(settings_modal.current_language_idx))
+
+
+func apply_language(idx: int) -> void:
+	if idx == 1:
+		if resume_button: resume_button.text = "เล่นต่อ"
+		if settings_button: settings_button.text = "ตั้งค่า"
+		if main_menu_button: main_menu_button.text = "หน้าหลัก"
+		if quit_button: quit_button.text = "บันทึกและออก"
+	else:
+		if resume_button: resume_button.text = "Resume"
+		if settings_button: settings_button.text = "Settings"
+		if main_menu_button: main_menu_button.text = "Main Menu"
+		if quit_button: quit_button.text = "Save & Quit"
+	if settings_modal and settings_modal.has_method("apply_language") and "current_language_idx" in settings_modal and int(settings_modal.current_language_idx) != idx:
+		settings_modal.apply_language(idx)
+
+
+func _on_language_changed(idx: int) -> void:
+	apply_language(idx)
 
 func _connect_signals() -> void:
 	if resume_button and not resume_button.pressed.is_connected(_on_resume_pressed):
@@ -31,6 +55,11 @@ func _connect_signals() -> void:
 
 	if settings_modal and settings_modal.has_signal("closed") and not settings_modal.closed.is_connected(_on_settings_closed):
 		settings_modal.closed.connect(_on_settings_closed)
+	if settings_modal and settings_modal.has_signal("language_changed") and not settings_modal.language_changed.is_connected(_on_language_changed):
+		settings_modal.language_changed.connect(_on_language_changed)
+	var gs = get_node_or_null("/root/GlobalSettings")
+	if gs and gs.has_signal("language_changed") and not gs.language_changed.is_connected(_on_language_changed):
+		gs.language_changed.connect(_on_language_changed)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not can_pause:

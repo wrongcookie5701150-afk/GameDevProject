@@ -54,6 +54,8 @@ func _ready() -> void:
 	_setup_taskbar_navigation_buttons()
 
 	if has_node("/root/GlobalSettings"):
+		if GlobalSettings.has_method("unlock_story_scene"):
+			GlobalSettings.unlock_story_scene(3)
 		GlobalSettings.preload_scene_async(SCENE_02_PATH)
 		GlobalSettings.preload_scene_async(SCENE_04_PATH)
 		if GlobalSettings.has_method("play_bgm"):

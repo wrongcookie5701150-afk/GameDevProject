@@ -93,6 +93,9 @@ const RESOLUTIONS: Array[Dictionary] = [
 @export var popup_hover_style: StyleBox
 
 var current_language_idx: int = 0 # 0: English, 1: Thai
+var _lang_notice_panel: PanelContainer = null
+var _lang_notice_label: Label = null
+var _lang_notice_serial: int = 0
 var _pending_confirm_action: String = ""
 var _saved_snapshot: Dictionary = {}
 
@@ -644,6 +647,64 @@ func _on_language_selected(index: int) -> void:
 	var gs = get_node_or_null("/root/GlobalSettings")
 	if gs and gs.has_method("set_language"):
 		gs.set_language(index)
+	if index == 0:
+		_show_language_notice("เนื้อหาภาษาอังกฤษยังไม่พร้อมให้บริการ")
+	else:
+		_hide_language_notice()
+
+
+func _show_language_notice(message: String) -> void:
+	if not _lang_notice_panel:
+		_lang_notice_panel = PanelContainer.new()
+		_lang_notice_panel.name = "LanguageWarningNotice"
+		_lang_notice_panel.z_index = 50
+		_lang_notice_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_lang_notice_panel.anchor_left = 0.5
+		_lang_notice_panel.anchor_right = 0.5
+		_lang_notice_panel.anchor_top = 1.0
+		_lang_notice_panel.anchor_bottom = 1.0
+		_lang_notice_panel.offset_left = -210.0
+		_lang_notice_panel.offset_right = 210.0
+		_lang_notice_panel.offset_top = -64.0
+		_lang_notice_panel.offset_bottom = -22.0
+		_lang_notice_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_lang_notice_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.18, 0.12, 0.04, 0.96)
+		sb.border_color = Color(0.96, 0.68, 0.22, 0.95)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(8)
+		sb.content_margin_left = 16.0
+		sb.content_margin_right = 16.0
+		sb.content_margin_top = 8.0
+		sb.content_margin_bottom = 8.0
+		_lang_notice_panel.add_theme_stylebox_override("panel", sb)
+
+		_lang_notice_label = Label.new()
+		_lang_notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_lang_notice_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_lang_notice_label.add_theme_font_size_override("font_size", 13)
+		_lang_notice_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.72, 1.0))
+		_lang_notice_panel.add_child(_lang_notice_label)
+		add_child(_lang_notice_panel)
+
+	_lang_notice_label.text = message
+	_lang_notice_panel.show()
+	_lang_notice_panel.move_to_front()
+	_lang_notice_serial += 1
+	var my_serial: int = _lang_notice_serial
+	var self_ref: WeakRef = weakref(self)
+	if is_inside_tree():
+		get_tree().create_timer(3.5).timeout.connect(func() -> void:
+			var inst := self_ref.get_ref() as Node
+			if is_instance_valid(inst) and inst.get("_lang_notice_serial") == my_serial:
+				inst.call("_hide_language_notice")
+		)
+
+
+func _hide_language_notice() -> void:
+	if is_instance_valid(_lang_notice_panel):
+		_lang_notice_panel.hide()
 
 func _on_text_speed_selected(index: int) -> void:
 	var speeds_en: Array[String] = ["Normal", "Slow", "Fast", "Instant"]

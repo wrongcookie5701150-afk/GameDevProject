@@ -875,10 +875,7 @@ func _ensure_interactive_pane() -> void:
 	_interactive_list.add_theme_stylebox_override("selected", sel_sb)
 	_interactive_list.add_theme_stylebox_override("selected_focus", sel_sb)
 	_interactive_list.item_selected.connect(func(_idx: int) -> void:
-		show_forensic_status("เลือกบรรทัดแล้ว — กด 'ปักหมุดเบาะแส (Flag Line)' หรือดับเบิลคลิกเพื่อตรวจสอบ", true)
-	)
-	_interactive_list.item_activated.connect(func(idx: int) -> void:
-		_emit_flag_for_index(idx)
+		show_forensic_status("คลิ๊กเลือกบรรทัดแล้วกดปักหมุดเบาะแส", true)
 	)
 	_interactive_pane.add_child(_interactive_list)
 
@@ -893,12 +890,12 @@ func _ensure_interactive_pane() -> void:
 	_forensic_status_lbl.add_theme_font_override("font", FONT_THAI_REG)
 	_forensic_status_lbl.add_theme_font_size_override("font_size", 10)
 	_forensic_status_lbl.add_theme_color_override("font_color", Color(0.76, 0.84, 0.94, 0.92))
-	_forensic_status_lbl.text = "คลิกเลือกบรรทัดที่ผิดปกติ แล้วดับเบิลคลิก หรือกด 'ปักหมุดเบาะแส'"
+	_forensic_status_lbl.text = "คลิ๊กเลือกบรรทัดแล้วกดปักหมุดเบาะแส"
 	bar.add_child(_forensic_status_lbl)
 
 	_flag_line_btn = Button.new()
 	_flag_line_btn.name = "FlagLineButton"
-	_flag_line_btn.text = "ปักหมุดเบาะแส (Flag Line)"
+	_flag_line_btn.text = "ปักหมุดเบาะแส"
 	_flag_line_btn.custom_minimum_size = Vector2(150, 26)
 	_flag_line_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_flag_line_btn.add_theme_font_override("font", FONT_THAI)
@@ -1021,7 +1018,7 @@ func _update_shortcuts_for_key(key: String) -> void:
 					_interactive_list.set_item_custom_fg_color(idx, Color(0.62, 0.78, 0.96, 0.85))
 				line_idx += 1
 			if _forensic_status_lbl:
-				_forensic_status_lbl.text = "คลิกเลือกบรรทัดที่ผิดปกติ แล้วดับเบิลคลิก หรือกด 'ปักหมุดเบาะแส'"
+				_forensic_status_lbl.text = "คลิ๊กเลือกบรรทัดแล้วกดปักหมุดเบาะแส"
 				_forensic_status_lbl.add_theme_color_override("font_color", Color(0.76, 0.84, 0.94, 0.92))
 			return
 

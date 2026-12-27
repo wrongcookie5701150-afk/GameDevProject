@@ -105,11 +105,14 @@ func start_puzzle() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
+	if event is InputEventKey and event.pressed:
 		if event.keycode in [KEY_SPACE, KEY_ENTER]:
 			if _chat_reveal_running:
 				_chat_advance_requested = true
 				get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if _chat_reveal_running:
+			_chat_advance_requested = true
 
 func _process(delta: float) -> void:
 	if not visible or not _credits_started or _credits_finished or _credit_scroll_paused or not is_instance_valid(_credit_scroll):
@@ -665,39 +668,13 @@ func _build_cinema_end_credit_ui() -> void:
 	hint_lbl.text = "คลิกแชท / [Space] เร่งข้อความ"
 	hint_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hint_lbl.text = "กด [Space] หรือคลิกเพื่อเร่งข้อความ"
 	hint_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint_lbl.add_theme_font_override("font", FONT_THAI_REG)
 	hint_lbl.add_theme_font_size_override("font_size", 10)
 	hint_lbl.add_theme_color_override("font_color", Color(0.86, 0.89, 0.94, 0.72))
 	chat_footer.add_child(hint_lbl)
-
-	_skip_chat_btn = Button.new()
-	_skip_chat_btn.name = "SkipChatButton"
-	_skip_chat_btn.text = "ข้ามแชท ⏭"
-	_skip_chat_btn.custom_minimum_size = Vector2(78, 24)
-	_skip_chat_btn.focus_mode = Control.FOCUS_NONE
-	_skip_chat_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_skip_chat_btn.add_theme_font_override("font", FONT_THAI_REG)
-	_skip_chat_btn.add_theme_font_size_override("font_size", 10)
-	var sk_sb := StyleBoxFlat.new()
-	sk_sb.bg_color = Color(1, 1, 1, 0.14)
-	sk_sb.border_color = Color(1, 1, 1, 0.38)
-	sk_sb.set_border_width_all(1)
-	sk_sb.set_corner_radius_all(4)
-	sk_sb.content_margin_left = 8.0
-	sk_sb.content_margin_right = 8.0
-	var sk_sb_h := sk_sb.duplicate() as StyleBoxFlat
-	sk_sb_h.bg_color = Color(1, 1, 1, 0.28)
-	_skip_chat_btn.add_theme_stylebox_override("normal", sk_sb)
-	_skip_chat_btn.add_theme_stylebox_override("hover", sk_sb_h)
-	_skip_chat_btn.add_theme_stylebox_override("pressed", sk_sb_h)
-	_skip_chat_btn.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 0.95))
-	_skip_chat_btn.pressed.connect(func() -> void:
-		_chat_reveal_skip_all = true
-		_chat_advance_requested = true
-		_skip_chat_btn.hide()
-	)
-	chat_footer.add_child(_skip_chat_btn)
+	_skip_chat_btn = null
 
 func _add_credit_divider(container: VBoxContainer) -> void:
 	var sp_top := Control.new()
@@ -856,15 +833,6 @@ func _populate_credits_content(container: VBoxContainer) -> void:
 	thx_title.add_theme_font_size_override("font_size", 16)
 	thx_title.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
 	container.add_child(thx_title)
-
-	var thx_sub := Label.new()
-	thx_sub.text = "Stay Safe, Verify Domains,\nand Always Keep a 3-2-1 Backup."
-	thx_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	thx_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	thx_sub.add_theme_font_override("font", FONT_MONO)
-	thx_sub.add_theme_font_size_override("font_size", 13)
-	thx_sub.add_theme_color_override("font_color", Color(0.56, 0.86, 1.0, 0.95))
-	container.add_child(thx_sub)
 
 	var bot_pad := Control.new()
 	bot_pad.custom_minimum_size = Vector2(0, 165)
