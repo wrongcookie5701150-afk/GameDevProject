@@ -65,7 +65,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"WindowTitleLabel"
 theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
-text = "💥 [SECURITY ALERT]: ละเมิดขั้นตอนการกักกันระบบ (Isolation Breach)!"
+text = "! [SECURITY ALERT]: ละเมิดขั้นตอนการกักกันระบบ (Isolation Breach)!"
 vertical_alignment = 1
 
 [node name="ExitButton" type="Button" parent="VBox/TitleBar/HBox"]
@@ -80,7 +80,7 @@ theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_styles/normal = SubResource("StyleBoxEmpty_close_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_close_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_close_pressed")
-text = "✕"
+text = "X"
 
 [node name="BodyMargin" type="MarginContainer" parent="VBox"]
 layout_mode = 2
@@ -97,6 +97,6 @@ size_flags_vertical = 3
 bbcode_enabled = true
 text = "[color=#ffcccc]ตรวจพบการพยายามเปิดแฟลชไดรฟ์หลักฐาน EV-01 ทั้งที่เงื่อนไข Isolation ยังไม่ครบทุกข้อ!
 
-• ตรวจพบเงื่อนไขการกักกันระบบยังไม่ครบถ้วน กรุณาดำเนินการตามเป้าหมายใน Checklist ให้ครบ
+| ตรวจพบเงื่อนไขการกักกันระบบยังไม่ครบถ้วน กรุณาดำเนินการตามเป้าหมายใน Checklist ให้ครบ
 
 [color=#ffff66]หลัก Forensic: ต้องตัดการเชื่อมต่อเครือข่ายและตรวจสอบความพร้อมของระบบก่อนเสียบสื่อหลักฐานเสมอ[/color][/color]"

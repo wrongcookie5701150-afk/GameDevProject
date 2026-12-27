@@ -126,7 +126,7 @@ theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
 theme_override_styles/normal = SubResource("StyleBoxEmpty_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-text = "─"
+text = "-"
 
 [node name="MaximizeButton" type="Button" parent="WindowPanel/MainLayout/TitleBar/HBox/ControlButtonsHBox"]
 custom_minimum_size = Vector2(26, 24)
@@ -137,7 +137,7 @@ theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
 theme_override_styles/normal = SubResource("StyleBoxEmpty_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-text = "□"
+text = "[ ]"
 
 [node name="ExitButton" type="Button" parent="WindowPanel/MainLayout/TitleBar/HBox/ControlButtonsHBox"]
 custom_minimum_size = Vector2(28, 24)
@@ -149,7 +149,7 @@ theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_styles/normal = SubResource("StyleBoxEmpty_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_close_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_close_pressed")
-text = "✕"
+text = "X"
 
 [node name="ConsoleContentVBox" type="VBoxContainer" parent="WindowPanel/MainLayout"]
 layout_mode = 2

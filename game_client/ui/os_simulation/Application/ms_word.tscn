@@ -381,7 +381,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.15, 0.15, 0.2, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
 theme_override_font_sizes/font_size = 8
-text = "Calibri ▼"
+text = "Calibri v"
 
 [node name="SizeBox" type="PanelContainer" parent="ColorRect/VBoxContainer/ToolBar/Hbox" unique_id=549877734]
 layout_mode = 2
@@ -392,7 +392,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.15, 0.15, 0.2, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
 theme_override_font_sizes/font_size = 8
-text = "11 ▼"
+text = "11 v"
 
 [node name="Sep2" type="ColorRect" parent="ColorRect/VBoxContainer/ToolBar/Hbox" unique_id=549877736]
 custom_minimum_size = Vector2(1, 10)
@@ -593,7 +593,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 1, 0.78, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
 theme_override_font_sizes/font_size = 11
-text = "✓"
+text = "[OK]"
 vertical_alignment = 1
 
 [node name="Spacer" type="Control" parent="ColorRect/VBoxContainer/DetailsBar/HBox" unique_id=941245964]
@@ -638,7 +638,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("1_vykip")
 theme_override_font_sizes/font_size = 8
-text = "—"
+text = "-"
 vertical_alignment = 1
 
 [node name="ZoomPlus" type="Label" parent="ColorRect/VBoxContainer/DetailsBar/HBox/RightControls" unique_id=941245972]

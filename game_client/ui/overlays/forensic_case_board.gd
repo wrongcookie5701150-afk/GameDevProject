@@ -64,7 +64,7 @@ func set_collapsed(collapsed: bool) -> void:
 	if cards_row:
 		cards_row.visible = not _is_collapsed
 	if btn_toggle_collapse:
-		btn_toggle_collapse.text = "▼ ขยาย" if _is_collapsed else "▲ ย่อ"
+		btn_toggle_collapse.text = "v ขยาย" if _is_collapsed else "^ ย่อ"
 	_snap_top_right()
 	collapse_toggled.emit(_is_collapsed)
 
@@ -161,12 +161,12 @@ func _apply_card_visual(card: PanelContainer, status_lbl: Label, state: int) -> 
 		CardState.SOLVED:
 			sb.bg_color = Color(0.08, 0.24, 0.16, 0.96)
 			sb.border_color = Color(0.35, 0.90, 0.56, 0.95)
-			status_lbl.text = "✓ ไขแล้ว"
+			status_lbl.text = "[OK] ไขแล้ว"
 			status_lbl.add_theme_color_override("font_color", Color(0.45, 0.98, 0.64, 1.0))
 		CardState.IN_PROGRESS:
 			sb.bg_color = Color(0.18, 0.16, 0.08, 0.95)
 			sb.border_color = Color(0.94, 0.76, 0.30, 0.92)
-			status_lbl.text = "◐ กำลังตรวจ..."
+			status_lbl.text = "... กำลังตรวจ..."
 			status_lbl.add_theme_color_override("font_color", Color(0.98, 0.84, 0.42, 1.0))
 		_:
 			sb.bg_color = Color(0.11, 0.14, 0.20, 0.92)

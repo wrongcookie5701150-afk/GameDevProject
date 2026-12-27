@@ -106,7 +106,7 @@ grow_horizontal = 2
 theme_override_colors/font_color = Color(0.24, 0.13, 0.05, 1)
 theme_override_fonts/font = ExtResource("2_thai_font")
 theme_override_font_sizes/font_size = 24
-text = "📌 ตารางงานของเมย์"
+text = "* ตารางงานของเมย์"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -126,7 +126,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_thai_font")
 theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_close_btn")
-text = "✕"
+text = "X"
 
 [node name="TodayDeadline" type="Panel" parent="BoardArea" unique_id=1293059820]
 layout_mode = 0
@@ -157,7 +157,7 @@ offset_bottom = 228.0
 theme_override_fonts/normal_font = ExtResource("2_thai_font")
 theme_override_font_sizes/normal_font_size = 12
 bbcode_enabled = true
-text = "[color=#fbbf24]• Deadline ด่วน![/color]
+text = "[color=#fbbf24]| Deadline ด่วน![/color]
 1. รายงาน Cyber (ส่งพรุ่งนี้!)
 2. พรีเซนต์กลุ่มกับเมษา 09:00
 3. Quiz รายสัปดาห์ (30 ธ.ค.)"

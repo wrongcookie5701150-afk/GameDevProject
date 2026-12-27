@@ -1,6 +1,6 @@
 extends Control
 
-## Scene 7 — Dedicated Safe Mode PC Recovery, Light-Theme 3-2-1 Backup & MS Word Branching Flowchart (v2.1):
+## Scene 7 - Dedicated Safe Mode PC Recovery, Light-Theme 3-2-1 Backup & MS Word Branching Flowchart (v2.1):
 ## - Cuts directly into dedicated Safe Mode Desktop (%SafeModeDesktop) with unmistakable Safe Mode corners & status bar.
 ## - Displays a one-time upfront plan Dialogue Box (%StoryDialogueBox), then closes for quiet hands-on play.
 ## - All PC utility windows (TaskSchedulerApp, MalwareQuarantineApp, Puzzle_321_Backup, RecoveredFolderWindow,
@@ -164,7 +164,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _play_opening_recovery_plan() -> void:
 	if story_dialogue_box:
 		story_dialogue_box.hide()
-	_show_may_thought("เข้า Safe Mode แล้ว! 1) ลบ Task ใน Task Scheduler → 2) ลบไฟล์ใน AppData → 3) กู้ Backup ใน GG Disk", "normal")
+	_show_may_thought("เข้า Safe Mode แล้ว! 1) ลบ Task ใน Task Scheduler -> 2) ลบไฟล์ใน AppData -> 3) กู้ Backup ใน GG Disk", "normal")
 
 
 func _show_may_thought(text: String, emotion: String = "confuse") -> void:
@@ -269,7 +269,7 @@ func _sync_desktop_indicators() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Phase 7A — Hands-on Safe Mode Persistence Cleanup (T12)
+# Phase 7A - Hands-on Safe Mode Persistence Cleanup (T12)
 # ---------------------------------------------------------------------------
 func _open_task_scheduler_app() -> void:
 	if _is_modal_puzzle_blocking():
@@ -328,7 +328,7 @@ func _on_malicious_task_removed() -> void:
 		quarantine_app.call("set_system_state", true, true, _payload_quarantined)
 	_save_recovery_progress()
 	_sync_desktop_indicators()
-	_show_may_thought("✓ ลบตัวตั้งเวลา Office_Update_Helper แล้ว! ต่อไปเปิด 'AppData (กักกันไฟล์)' เพื่อลบไฟล์ .dat ออกได้เลย", "smile")
+	_show_may_thought("[OK] ลบตัวตั้งเวลา Office_Update_Helper แล้ว! ต่อไปเปิด 'AppData (กักกันไฟล์)' เพื่อลบไฟล์ .dat ออกได้เลย", "smile")
 
 
 func _on_malware_quarantined() -> void:
@@ -352,7 +352,7 @@ func _on_malware_quarantined() -> void:
 	_save_recovery_progress()
 	_sync_desktop_indicators()
 	_dispatch_t12_persistence_telemetry()
-	_show_may_thought("✓ เครื่องสะอาดปลอดภัย 100% แล้ว! กดไอคอน 'GG Disk (Backup)' เพื่อกู้คืนไฟล์เวอร์ชันสะอาดก่อน 19:02 น. ได้เลย!", "smile")
+	_show_may_thought("[OK] เครื่องสะอาดปลอดภัย 100% แล้ว! กดไอคอน 'GG Disk (Backup)' เพื่อกู้คืนไฟล์เวอร์ชันสะอาดก่อน 19:02 น. ได้เลย!", "smile")
 
 
 func _dispatch_t12_persistence_telemetry() -> void:
@@ -385,7 +385,7 @@ func _dispatch_t12_persistence_telemetry() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Phase 7B — Light-Theme GG Disk 3-2-1 Backup (T13) & Recovered Folder
+# Phase 7B - Light-Theme GG Disk 3-2-1 Backup (T13) & Recovered Folder
 # ---------------------------------------------------------------------------
 func _on_group_folder_pressed() -> void:
 	if _is_modal_puzzle_blocking():
@@ -460,7 +460,7 @@ func _open_recovered_folder() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Phase 7C — Light-Theme MS Word Branching Flowchart (T14) -> End Credit (T15)
+# Phase 7C - Light-Theme MS Word Branching Flowchart (T14) -> End Credit (T15)
 # ---------------------------------------------------------------------------
 func _on_locked_or_ready_word_pressed() -> void:
 	if _word_completed:

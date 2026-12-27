@@ -343,7 +343,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font_bold")
 theme_override_font_sizes/font_size = 12
-text = "(MS Word) งานกลุ่ม/Report.docx — แผนผังสรุปขั้นตอนรับมือเหตุการณ์ (Incident Flowchart)"
+text = "(MS Word) งานกลุ่ม/Report.docx - แผนผังสรุปขั้นตอนรับมือเหตุการณ์ (Incident Flowchart)"
 vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
@@ -370,7 +370,7 @@ theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_close_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_close_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_close_hover")
-text = "✕"
+text = "X"
 
 [node name="RibbonToolbar" type="PanelContainer" parent="WordWindowPanel/WinVBox"]
 custom_minimum_size = Vector2(0, 38)
@@ -419,7 +419,7 @@ theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_save_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_save_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_save_hover")
-text = "💾 Save (บันทึกรายงาน)"
+text = " Save (บันทึกรายงาน)"
 
 [node name="WorkspaceSplitHBox" type="HBoxContainer" parent="WordWindowPanel/WinVBox"]
 layout_mode = 2
@@ -502,7 +502,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
 theme_override_fonts/font = ExtResource("3_font_bold")
 theme_override_font_sizes/font_size = 12
-text = "↓"
+text = "v"
 horizontal_alignment = 1
 
 [node name="Slot1Containment" type="Button" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
@@ -522,7 +522,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
 theme_override_fonts/font = ExtResource("3_font_bold")
 theme_override_font_sizes/font_size = 12
-text = "↓"
+text = "v"
 horizontal_alignment = 1
 
 [node name="Slot2Triage" type="Button" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
@@ -542,7 +542,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
 theme_override_fonts/font = ExtResource("3_font_bold")
 theme_override_font_sizes/font_size = 12
-text = "↓"
+text = "v"
 horizontal_alignment = 1
 
 [node name="DecisionDiamondCard" type="PanelContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
@@ -554,7 +554,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.572549, 0.25098, 0.054902, 1)
 theme_override_fonts/font = ExtResource("3_font_bold")
 theme_override_font_sizes/font_size = 11
-text = "◆ <ทางแยกตัดสินใจ: ต้องการสืบสวนหาต้นตอ & กลไกฝังตัวเชิงลึกหรือไม่?>"
+text = " <ทางแยกตัดสินใจ: ต้องการสืบสวนหาต้นตอ & กลไกฝังตัวเชิงลึกหรือไม่?>"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -563,7 +563,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.117647, 0.25098, 0.686275, 1)
 theme_override_fonts/font = ExtResource("3_font_bold")
 theme_override_font_sizes/font_size = 11
-text = "↙  แยกกิ่งสืบสวนเชิงลึก          แนวทางขนานบนคอมหลัก  ↘"
+text = "<-  แยกกิ่งสืบสวนเชิงลึก          แนวทางขนานบนคอมหลัก  ->"
 horizontal_alignment = 1
 
 [node name="ForkBranchesHBox" type="HBoxContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
@@ -600,7 +600,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
 theme_override_fonts/font = ExtResource("3_font_bold")
 theme_override_font_sizes/font_size = 12
-text = "↓"
+text = "v"
 horizontal_alignment = 1
 
 [node name="Slot3BIsolatedLab" type="Button" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox/ForkBranchesHBox/LeftInvestigateBranch"]
@@ -652,7 +652,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.0588235, 0.462745, 0.431373, 1)
 theme_override_fonts/font = ExtResource("3_font_bold")
 theme_override_font_sizes/font_size = 11
-text = "↘          ↙ (รวมฟอร์ค Merge: ทราบตัวการ Office_Update_Helper [FILE_WIPE] & เวลาติดเชื้อ 19:02)"
+text = "->          <- (รวมฟอร์ค Merge: ทราบตัวการ Office_Update_Helper [FILE_WIPE] & เวลาติดเชื้อ 19:02)"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -661,7 +661,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
 theme_override_fonts/font = ExtResource("3_font_bold")
 theme_override_font_sizes/font_size = 12
-text = "↓"
+text = "v"
 horizontal_alignment = 1
 
 [node name="Slot4SafeModeCleanup" type="Button" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
@@ -681,7 +681,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
 theme_override_fonts/font = ExtResource("3_font_bold")
 theme_override_font_sizes/font_size = 12
-text = "↓"
+text = "v"
 horizontal_alignment = 1
 
 [node name="Slot5Restore321" type="Button" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]
@@ -701,7 +701,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.278431, 0.333333, 0.411765, 1)
 theme_override_fonts/font = ExtResource("3_font_bold")
 theme_override_font_sizes/font_size = 12
-text = "↓"
+text = "v"
 horizontal_alignment = 1
 
 [node name="EndNodeCard" type="PanelContainer" parent="WordWindowPanel/WinVBox/WorkspaceSplitHBox/DocumentDeskPanel/DocumentScroll/PaperSheet/FlowchartPageVBox"]

@@ -85,7 +85,7 @@ const PART2_TERM_POOL: Array[Dictionary] = [
 ]
 
 # ---------------------------------------------------------------------------
-# ส่วนที่ 3: ความรู้พื้นฐานด้านการสำรองข้อมูล (Backup — 4 คะแนน: 2 Dropdown + 2 CheckBox)
+# ส่วนที่ 3: ความรู้พื้นฐานด้านการสำรองข้อมูล (Backup - 4 คะแนน: 2 Dropdown + 2 CheckBox)
 # ---------------------------------------------------------------------------
 const PART3_DROPDOWN_QUESTIONS: Array[Dictionary] = [
 	{
@@ -315,7 +315,7 @@ func _build_doc_header(parent: VBoxContainer) -> void:
 		header.call(
 			"configure",
 			"แบบวัดความรู้พื้นฐานความมั่นคงปลอดภัยไซเบอร์ (Cybersecurity Baseline Pre-test)",
-			"10 คะแนน • 3 ส่วน",
+			"10 คะแนน | 3 ส่วน",
 			"แบบประเมินความรู้พื้นฐานก่อนเริ่มเรียน (PRE-TEST)",
 			"ความรู้เบื้องต้นเกี่ยวกับมัลแวร์ ภัยคุกคามทางไซเบอร์ และการสำรองข้อมูล",
 			"คำชี้แจง: ทำแบบประเมินครบทั้ง 3 ส่วน (ติ๊กเลือกสัญญาณมัลแวร์, ลากวางจับคู่คำศัพท์ 3 คำ, และพื้นฐานการ Backup) เพื่อวัดระดับความรู้ตั้งต้น"
@@ -514,7 +514,7 @@ func _build_part3_backup_basics(parent: VBoxContainer) -> void:
 	vbox.add_theme_constant_override("separation", 8)
 	frame.add_child(vbox)
 
-	vbox.add_child(_build_section_title("ส่วนที่ 3: พื้นฐานการสำรองข้อมูล (Data Backup — 4 คะแนน)"))
+	vbox.add_child(_build_section_title("ส่วนที่ 3: พื้นฐานการสำรองข้อมูล (Data Backup - 4 คะแนน)"))
 
 	# Dropdowns (3.1 & 3.2 = 2 คะแนน)
 	var dd_box := _create_dropdown_group_panel()
@@ -812,7 +812,7 @@ func _refresh_part2_ui() -> void:
 		var is_used: bool = used_ids.has(tid)
 		pbtn.visible = not is_used
 		pbtn.disabled = is_used
-		pbtn.text = "⠿  " + pbtn.step_text
+		pbtn.text = "::  " + pbtn.step_text
 
 	var all_filled: bool = (filled_count >= _part2_slots.size()) and (_part2_slots.size() > 0)
 	if _part2_pool_title and is_instance_valid(_part2_pool_title):
@@ -946,7 +946,7 @@ func _create_pastel_diagram_box(title_txt: String, body_txt: String, bg_col: Col
 
 func _create_diagram_arrow_label() -> Label:
 	var arr := Label.new()
-	arr.text = "→"
+	arr.text = "->"
 	arr.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	arr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	arr.add_theme_font_override("font", FONT_THAI_BOLD)
@@ -965,7 +965,7 @@ func _create_academic_caption_label(caption_text: String) -> Label:
 	return cap
 
 # ---------------------------------------------------------------------------
-# Cutscene Word Report View (Scene 03 — fictional domain, no .locked)
+# Cutscene Word Report View (Scene 03 - fictional domain, no .locked)
 # ---------------------------------------------------------------------------
 func _build_cutscene_word_ui() -> void:
 	if _cutscene_scroll and is_instance_valid(_cutscene_scroll):
@@ -989,7 +989,7 @@ func _build_cutscene_word_ui() -> void:
 			header.call(
 				"configure",
 				"รายวิชาความมั่นคงปลอดภัยไซเบอร์เบื้องต้น (ภาคการศึกษาต้น)",
-				"กลุ่มที่ 8 • รายงานฉบับสมบูรณ์",
+				"กลุ่มที่ 8 | รายงานฉบับสมบูรณ์",
 				"รายงานการศึกษาค้นคว้ากลุ่ม (ACADEMIC TERM REPORT)",
 				"การวิเคราะห์กลไกการโจมตีด้วย Phishing และเอกสารแฝงสคริปต์\nพร้อมแนวทางการกู้คืนระบบอย่างปลอดภัย",
 				"คณะผู้จัดทำ: นางสาวเมย์ และสมาชิกกลุ่มที่ 8"
@@ -1185,7 +1185,7 @@ func get_submission_metrics() -> Dictionary:
 func on_solve_success() -> void:
 	if _submit_btn:
 		_submit_btn.disabled = true
-		_submit_btn.text = "✓ บันทึกผล Pre-test เรียบร้อย (%d / 10 คะแนน)" % _last_pretest_score
+		_submit_btn.text = "[OK] บันทึกผล Pre-test เรียบร้อย (%d / 10 คะแนน)" % _last_pretest_score
 	if _status_msg_label:
 		_status_msg_label.add_theme_color_override("font_color", Color(0.1, 0.45, 0.22, 1.0))
 		_status_msg_label.text = "บันทึกคำตอบเรียบร้อยแล้ว กำลังเข้าสู่เนื้อเรื่อง..."

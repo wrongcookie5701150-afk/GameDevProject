@@ -18,6 +18,8 @@ func _ready() -> void:
 	layer = 100
 	hide_menu()
 	_connect_signals()
+	if OS.has_feature("web") and quit_button:
+		quit_button.hide()
 	var gs = get_node_or_null("/root/GlobalSettings")
 	if gs and "current_language" in gs:
 		apply_language(int(gs.current_language))
@@ -131,4 +133,7 @@ func _on_main_menu_pressed() -> void:
 		push_error("Main Menu scene not found at path: " + MAIN_MENU_SCENE_PATH)
 
 func _on_quit_pressed() -> void:
+	if OS.has_feature("web"):
+		_on_main_menu_pressed()
+		return
 	get_tree().quit()

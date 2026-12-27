@@ -315,7 +315,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.992, 0.902, 0.541, 1)
 theme_override_fonts/font = ExtResource("2_font_thai")
 theme_override_font_sizes/font_size = 11
-text = "Microsoft Windows — SAFE MODE (โหลดเฉพาะไดรเวอร์พื้นฐาน • มัลแวร์ไม่ถูกรันอัตโนมัติ)"
+text = "Microsoft Windows - SAFE MODE (โหลดเฉพาะไดรเวอร์พื้นฐาน | มัลแวร์ไม่ถูกรันอัตโนมัติ)"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -464,7 +464,7 @@ theme_override_colors/font_color = Color(0.878, 0.949, 0.996, 1)
 theme_override_fonts/font = ExtResource("3_font_bold")
 theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_start_badge")
-text = "⊞ SAFE MODE"
+text = "SAFE MODE"
 horizontal_alignment = 1
 vertical_alignment = 1
 

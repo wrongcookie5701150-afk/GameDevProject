@@ -45,22 +45,22 @@ const VERSION_DATA: Array[Dictionary] = [
 	{
 		"id": "infected_1910",
 		"display": "v4 | 19:10 น. | 48.0 KB | Auto-Sync (May's PC)",
-		"detail": "[b]v4 (19:10 น.) — Report_Final.docx (48.0 KB)[/b]\n[color=#334155]อัปโหลดอัตโนมัติโดยบริการ Cloud Auto-Sync จากเครื่อง PC ของเมย์[/color]"
+		"detail": "[b]v4 (19:10 น.) - Report_Final.docx (48.0 KB)[/b]\n[color=#334155]อัปโหลดอัตโนมัติโดยบริการ Cloud Auto-Sync จากเครื่อง PC ของเมย์[/color]"
 	},
 	{
 		"id": "infected_1905",
 		"display": "v3 | 19:05 น. | 47.1 KB | mesasohot.sukj@universcity.example",
-		"detail": "[b]v3 (19:05 น.) — Report_Final.docx (47.1 KB)[/b]\n[color=#334155]อัปโหลดโดยบัญชี mesasohot.sukj@universcity.example[/color]"
+		"detail": "[b]v3 (19:05 น.) - Report_Final.docx (47.1 KB)[/b]\n[color=#334155]อัปโหลดโดยบัญชี mesasohot.sukj@universcity.example[/color]"
 	},
 	{
 		"id": "before_1902",
 		"display": "v2 | 18:55 น. | 42.5 KB | mesa.sukj@university.example",
-		"detail": "[b]v2 (18:55 น.) — Report_Final.docx (42.5 KB)[/b]\n[color=#334155]อัปโหลดโดยบัญชี mesa.sukj@university.example[/color]"
+		"detail": "[b]v2 (18:55 น.) - Report_Final.docx (42.5 KB)[/b]\n[color=#334155]อัปโหลดโดยบัญชี mesa.sukj@university.example[/color]"
 	},
 	{
 		"id": "draft_outline",
 		"display": "v1 | เมื่อวาน 20:30 | 12.0 KB | mesa.sukj@university.example",
-		"detail": "[b]v1 (เมื่อวาน 20:30 น.) — Report_Draft_Outline.docx (12.0 KB)[/b]\n[color=#334155]ไฟล์โครงร่างเริ่มต้น อัปโหลดโดย mesa.sukj@university.example[/color]"
+		"detail": "[b]v1 (เมื่อวาน 20:30 น.) - Report_Draft_Outline.docx (12.0 KB)[/b]\n[color=#334155]ไฟล์โครงร่างเริ่มต้น อัปโหลดโดย mesa.sukj@university.example[/color]"
 	}
 ]
 
@@ -356,7 +356,7 @@ func _build_or_show_sim_console() -> void:
 		if _sim_panel.has_method("configure"):
 			_sim_panel.call(
 				"configure",
-				"☁ ตรวจสอบเงื่อนไขการกู้คืนข้อมูลปลอดภัย (3-2-1 Cloud Restore Check)",
+				"Cloud ตรวจสอบเงื่อนไขการกู้คืนข้อมูลปลอดภัย (3-2-1 Cloud Restore Check)",
 				"ย้อนกลับไปตั้งค่าใหม่"
 			)
 		_sim_output = _sim_panel.get_node_or_null("%OutputLog") as RichTextLabel
@@ -397,7 +397,7 @@ func _run_recovery_simulation() -> void:
 	var ver: String = _get_selected_version()
 	var dest: String = _get_selected_destination()
 
-	_sim_output.append_text("[color=#0f4fa8]▶ เริ่มต้นตรวจสอบการกู้คืนข้อมูล GG Disk (3-2-1 Backup)...[/color]\n")
+	_sim_output.append_text("[color=#0f4fa8]> เริ่มต้นตรวจสอบการกู้คืนข้อมูล GG Disk (3-2-1 Backup)...[/color]\n")
 	await get_tree().create_timer(0.25).timeout
 
 	# 1. Check Version Snapshot
@@ -416,7 +416,7 @@ func _run_recovery_simulation() -> void:
 		_submit_final_payload()
 		return
 
-	_sim_output.append_text("[color=#15803d]  ✓ ผ่าน: สแนปช็อต v2 (18:55 น.) เป็นจุดเวลาก่อนติดมัลแวร์ (19:02 น.) ไฟล์สะอาดสมบูรณ์[/color]\n")
+	_sim_output.append_text("[color=#15803d]  [OK] ผ่าน: สแนปช็อต v2 (18:55 น.) เป็นจุดเวลาก่อนติดมัลแวร์ (19:02 น.) ไฟล์สะอาดสมบูรณ์[/color]\n")
 	if restore_progress_bar:
 		restore_progress_bar.value = 50
 	await get_tree().create_timer(0.2).timeout
@@ -432,7 +432,7 @@ func _run_recovery_simulation() -> void:
 		_submit_final_payload()
 		return
 
-	_sim_output.append_text("[color=#15803d]  ✓ ผ่าน: บันทึกแยกไดรฟ์สำรอง (D:\\External + C:\\Clean) ป้องกันการปนเปื้อนซ้ำ[/color]\n")
+	_sim_output.append_text("[color=#15803d]  [OK] ผ่าน: บันทึกแยกไดรฟ์สำรอง (D:\\External + C:\\Clean) ป้องกันการปนเปื้อนซ้ำ[/color]\n")
 	if restore_progress_bar:
 		restore_progress_bar.value = 80
 	await get_tree().create_timer(0.2).timeout
@@ -441,12 +441,12 @@ func _run_recovery_simulation() -> void:
 	_sim_output.append_text("[color=#1e3a8a][ขั้นตอนที่ 3/3][/color] ยืนยันหลักการ 3-2-1 Backup Rule...\n")
 	await get_tree().create_timer(0.2).timeout
 
-	_sim_output.append_text("[color=#15803d]  ✓ 3 Copies: Cloud Snapshot + External Drive + Clean Local\n  ✓ 2 Media: Cloud Storage + USB External Drive\n  ✓ 1 Off-site: GG Disk Cloud Server[/color]\n")
+	_sim_output.append_text("[color=#15803d]  [OK] 3 Copies: Cloud Snapshot + External Drive + Clean Local\n  [OK] 2 Media: Cloud Storage + USB External Drive\n  [OK] 1 Off-site: GG Disk Cloud Server[/color]\n")
 	if restore_progress_bar:
 		restore_progress_bar.value = 100
 
 	# Complete
-	_sim_output.append_text("\n[color=#15803d][กู้คืนสำเร็จ 100%]: กู้ไฟล์งานกลุ่มเวอร์ชัน 18:55 น. ลงไดรฟ์แยกเรียบร้อย! (ไฟล์รายงานที่ติดไวรัสถูกลบออก — เปิด MS Word ทำใหม่ได้เลย)[/color]\n")
+	_sim_output.append_text("\n[color=#15803d][กู้คืนสำเร็จ 100%]: กู้ไฟล์งานกลุ่มเวอร์ชัน 18:55 น. ลงไดรฟ์แยกเรียบร้อย! (ไฟล์รายงานที่ติดไวรัสถูกลบออก - เปิด MS Word ทำใหม่ได้เลย)[/color]\n")
 	_sim_btn_continue.show()
 	_is_simulating = false
 

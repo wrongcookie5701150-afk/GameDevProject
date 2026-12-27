@@ -73,7 +73,7 @@ func _apply_style() -> void:
 		# Hollow recessed empty socket so the player unmistakably sees the block was lifted OUT!
 		sb.bg_color = Color(0.04, 0.06, 0.11, 0.58)
 		sb.border_color = Color(0.38, 0.62, 0.85, 0.48)
-		text = "     [ ช่องว่าง — กำลังย้ายกล่องนี้ออกมา ]"
+		text = "     [ ช่องว่าง - กำลังย้ายกล่องนี้ออกมา ]"
 	elif is_drop_hovered:
 		sb.bg_color = Color(0.16, 0.42, 0.68, 0.98)
 		sb.border_color = Color(0.58, 0.94, 1.0, 1.0)

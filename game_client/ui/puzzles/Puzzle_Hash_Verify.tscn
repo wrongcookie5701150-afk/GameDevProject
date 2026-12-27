@@ -90,7 +90,7 @@ mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("3_font_thai")
 theme_override_font_sizes/font_size = 9
 theme_override_styles/normal = SubResource("StyleBoxFlat_cmd_btn")
-text = "💻 เปิด CMD (Command Prompt) เพื่อเช็ค Hash ด้วยคำสั่ง certutil"
+text = " เปิด CMD (Command Prompt) เพื่อเช็ค Hash ด้วยคำสั่ง certutil"
 
 [node name="HashInput" type="LineEdit" parent="Panel/Content"]
 layout_mode = 2

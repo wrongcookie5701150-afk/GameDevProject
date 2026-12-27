@@ -154,7 +154,7 @@ theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_close_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_close_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_close_btn")
-text = "✕ ปิด [Tab]"
+text = "X ปิด [Tab]"
 
 [node name="SplitBody" type="HBoxContainer" parent="PanelWindow/MainVBox" unique_id=452722902]
 layout_mode = 2
@@ -271,4 +271,4 @@ theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_call_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_call_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_call_btn")
-text = "📞 โทรเล่าให้พี่มาร์ชฟัง"
+text = "โทรเล่าให้พี่มาร์ชฟัง"

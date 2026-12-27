@@ -92,7 +92,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.72, 0.88, 1, 1)
 theme_override_fonts/font = ExtResource("3_font_thai")
 theme_override_font_sizes/font_size = 11
-text = "CASE BOARD — ประเด็นสืบสวนหลักฐานเต่าดำ"
+text = "CASE BOARD - ประเด็นสืบสวนหลักฐานเต่าดำ"
 
 [node name="ProgressLabel" type="Label" parent="BoardPanel/BoardVBox/HeaderRow"]
 unique_name_in_owner = true
@@ -114,7 +114,7 @@ theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("StyleBoxFlat_toggle_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_toggle_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_toggle_btn")
-text = "▲ ย่อ"
+text = "^ ย่อ"
 
 [node name="CardsRow" type="HBoxContainer" parent="BoardPanel/BoardVBox"]
 unique_name_in_owner = true

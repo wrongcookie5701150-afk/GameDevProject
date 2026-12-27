@@ -245,7 +245,7 @@ func _toggle_maximize() -> void:
 		window_panel.offset_right = -2.0
 		window_panel.offset_bottom = -2.0
 		if maximize_button:
-			maximize_button.text = "❐"
+			maximize_button.text = "="
 	else:
 		window_panel.set_anchors_preset(Control.PRESET_CENTER)
 		window_panel.custom_minimum_size = Vector2(440, 194)
@@ -254,7 +254,7 @@ func _toggle_maximize() -> void:
 		window_panel.offset_right = 220.0
 		window_panel.offset_bottom = 97.0
 		if maximize_button:
-			maximize_button.text = "□"
+			maximize_button.text = "[ ]"
 
 func _on_run_pressed() -> void:
 	if not command_input:
@@ -292,7 +292,7 @@ func _execute_command(raw_cmd: String) -> void:
 
 	if is_destructive or is_exec_attempt:
 		output_label.append_text(
-			"[color=#ff3333]💥 [SECURITY ALERT - WRITE BLOCKER]: ห้ามสั่งรันหรือลบไฟล์หลักฐานในไดรฟ์ E:\\ โดยตรง!\n"
+			"[color=#ff3333]! [SECURITY ALERT - WRITE BLOCKER]: ห้ามสั่งรันหรือลบไฟล์หลักฐานในไดรฟ์ E:\\ โดยตรง!\n"
 			+ "หากไม่มีระบบกั้นการเขียน มัลแวร์จะทำงานและทำลายหลักฐานทันที!\n"
 			+ "กรุณาใช้เฉพาะคำสั่งอ่านค่า (certutil / type) เท่านั้นเพื่อรักษาความสมบูรณ์ของหลักฐาน![/color]\n\n"
 		)

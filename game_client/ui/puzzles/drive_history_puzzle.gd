@@ -48,10 +48,10 @@ func _on_entry_selected(index: int) -> void:
 	submit_selection(StringName(metadata["file_name"]), metadata)
 
 func on_solve_success() -> void:
-	feedback_label.text = "✅ ถูกต้อง: พบโดเมนปลอมแปลง %s (สะกดผิดจาก university.example)" % SPOOFED_DOMAIN
+	feedback_label.text = "[OK] ถูกต้อง: พบโดเมนปลอมแปลง %s (สะกดผิดจาก university.example)" % SPOOFED_DOMAIN
 	for i: int in range(entries.item_count):
 		entries.set_item_disabled(i, true)
 	entries.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func on_solve_failed() -> void:
-	feedback_label.text = "❌ ไฟล์นี้มาจากโดเมนจริง (@university.example) สังเกตตัวสะกดโดเมนที่ต่างออกไป (กด [H] เพื่อดูคำใบ้)"
+	feedback_label.text = "X ไฟล์นี้มาจากโดเมนจริง (@university.example) สังเกตตัวสะกดโดเมนที่ต่างออกไป (กด [H] เพื่อดูคำใบ้)"

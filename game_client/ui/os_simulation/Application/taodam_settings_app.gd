@@ -89,21 +89,21 @@ func _build_ui() -> void:
 	title_bg.add_child(tb_hbox)
 
 	var title_lbl := Label.new()
-	title_lbl.text = "Settings — TaoDam Lab System"
+	title_lbl.text = "Settings - TaoDam Lab System"
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_lbl.add_theme_font_override("font", FONT_THAI)
 	title_lbl.add_theme_font_size_override("font_size", 12)
 	title_lbl.add_theme_color_override("font_color", Color(0.92, 0.95, 1.0, 1.0))
 	tb_hbox.add_child(title_lbl)
 
-	var min_btn := _make_win_ctrl_btn("─", false)
+	var min_btn := _make_win_ctrl_btn("-", false)
 	min_btn.pressed.connect(func() -> void:
 		hide()
 		minimized.emit()
 	)
 	tb_hbox.add_child(min_btn)
 
-	var close_btn := _make_win_ctrl_btn("✕", true)
+	var close_btn := _make_win_ctrl_btn("X", true)
 	close_btn.pressed.connect(func() -> void:
 		hide()
 		closed.emit()
@@ -323,7 +323,7 @@ func _build_accounts_page() -> VBoxContainer:
 	acc_card.add_child(a_vb)
 
 	var info := Label.new()
-	info.text = "บัญชีปัจจุบัน: TaoDam-Lab-User (บัญชีมาตรฐานส่วนกลาง)\n• GG Disk Cloud: ไม่ได้เข้าสู่ระบบ\n• Discord / อีเมลส่วนตัว: ไม่มีการเชื่อมต่อ"
+	info.text = "บัญชีปัจจุบัน: TaoDam-Lab-User (บัญชีมาตรฐานส่วนกลาง)\n| GG Disk Cloud: ไม่ได้เข้าสู่ระบบ\n| Discord / อีเมลส่วนตัว: ไม่มีการเชื่อมต่อ"
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_theme_font_override("font", FONT_THAI_REG)
 	info.add_theme_font_size_override("font_size", 11)
@@ -351,7 +351,7 @@ func _build_storage_page() -> VBoxContainer:
 	vb.add_theme_constant_override("separation", 10)
 
 	var hdr := Label.new()
-	hdr.text = "Storage — Local Disk (C:)"
+	hdr.text = "Storage - Local Disk (C:)"
 	hdr.add_theme_font_override("font", FONT_THAI)
 	hdr.add_theme_font_size_override("font_size", 15)
 	hdr.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0, 1.0))
@@ -364,7 +364,7 @@ func _build_storage_page() -> VBoxContainer:
 	stor_card.add_child(s_vb)
 
 	var info := Label.new()
-	info.text = "ไดรฟ์ระบบ C:\\TaoDam-Lab (ว่าง 184 GB / 256 GB)\n• C:\\ForensicTools — Inspector, Decoder, CMD\n• C:\\Users\\TaoDam-Lab\\Documents — (ว่างเปล่า ไม่มีไฟล์งานส่วนตัว)"
+	info.text = "ไดรฟ์ระบบ C:\\TaoDam-Lab (ว่าง 184 GB / 256 GB)\n| C:\\ForensicTools - Inspector, Decoder, CMD\n| C:\\Users\\TaoDam-Lab\\Documents - (ว่างเปล่า ไม่มีไฟล์งานส่วนตัว)"
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_theme_font_override("font", FONT_THAI_REG)
 	info.add_theme_font_size_override("font_size", 11)
@@ -448,7 +448,7 @@ func _refresh_all_views() -> void:
 			_device_hdr_lbl.add_theme_color_override("font_color", Color(0.65, 0.72, 0.84, 0.9))
 	if _wifi_state_lbl:
 		if _wifi_connected:
-			_wifi_state_lbl.text = "Wi-Fi Adapter: เชื่อมต่ออยู่ (Connected — Lab-WiFi-5G)"
+			_wifi_state_lbl.text = "Wi-Fi Adapter: เชื่อมต่ออยู่ (Connected - Lab-WiFi-5G)"
 			_wifi_state_lbl.add_theme_color_override("font_color", Color(1.0, 0.45, 0.42, 1.0))
 		else:
 			_wifi_state_lbl.text = "Wi-Fi Adapter: ตัดการเชื่อมต่อแล้ว (Offline / Air-Gapped)"
@@ -490,16 +490,16 @@ func _refresh_all_views() -> void:
 	if _cloud_sync_lbl:
 		_cloud_sync_lbl.text = "Cloud Sync Service: ACTIVE (เสี่ยงซิงค์ไฟล์เสีย!)" if _wifi_connected else "Cloud Sync Service: PAUSED (ออฟไลน์ปลอดภัย)"
 	if _acc_status_lbl:
-		_acc_status_lbl.text = "สถานะ: ยืนยันแล้ว — ไม่พบบัญชีส่วนตัวผูกค้าง" if _accounts_checked else "สถานะ: รอการตรวจสอบยืนยัน"
+		_acc_status_lbl.text = "สถานะ: ยืนยันแล้ว - ไม่พบบัญชีส่วนตัวผูกค้าง" if _accounts_checked else "สถานะ: รอการตรวจสอบยืนยัน"
 		_acc_status_lbl.add_theme_color_override("font_color", Color(0.38, 0.92, 0.56, 1.0) if _accounts_checked else Color(0.98, 0.84, 0.42, 1.0))
 	if _acc_verify_btn:
 		_acc_verify_btn.disabled = _accounts_checked or _locked_mode
 		_acc_verify_btn.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN if _acc_verify_btn.disabled else Control.CURSOR_POINTING_HAND
-		_acc_verify_btn.text = "✓ ล็อกการตั้งค่าแล้ว (ไม่มีบัญชีส่วนตัว)" if _locked_mode else ("✓ ยืนยันบัญชีเรียบร้อยแล้ว" if _accounts_checked else "ยืนยันว่าไม่มีบัญชีส่วนตัวผูกค้างอยู่")
+		_acc_verify_btn.text = "[OK] ล็อกการตั้งค่าแล้ว (ไม่มีบัญชีส่วนตัว)" if _locked_mode else ("[OK] ยืนยันบัญชีเรียบร้อยแล้ว" if _accounts_checked else "ยืนยันว่าไม่มีบัญชีส่วนตัวผูกค้างอยู่")
 	if _stor_status_lbl:
-		_stor_status_lbl.text = "สถานะ: ยืนยันแล้ว — พื้นที่ไดรฟ์ C: ปลอดภัย" if _storage_checked else "สถานะ: รอการตรวจสอบยืนยัน"
+		_stor_status_lbl.text = "สถานะ: ยืนยันแล้ว - พื้นที่ไดรฟ์ C: ปลอดภัย" if _storage_checked else "สถานะ: รอการตรวจสอบยืนยัน"
 		_stor_status_lbl.add_theme_color_override("font_color", Color(0.38, 0.92, 0.56, 1.0) if _storage_checked else Color(0.98, 0.84, 0.42, 1.0))
 	if _stor_verify_btn:
 		_stor_verify_btn.disabled = _storage_checked or _locked_mode
 		_stor_verify_btn.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN if _stor_verify_btn.disabled else Control.CURSOR_POINTING_HAND
-		_stor_verify_btn.text = "✓ ล็อกการตั้งค่าแล้ว (ไดรฟ์ C: ปลอดภัย)" if _locked_mode else ("✓ ยืนยันพื้นที่จัดเก็บเรียบร้อยแล้ว" if _storage_checked else "ยืนยันไม่พบไฟล์สำคัญตกค้างในไดรฟ์ C:")
+		_stor_verify_btn.text = "[OK] ล็อกการตั้งค่าแล้ว (ไดรฟ์ C: ปลอดภัย)" if _locked_mode else ("[OK] ยืนยันพื้นที่จัดเก็บเรียบร้อยแล้ว" if _storage_checked else "ยืนยันไม่พบไฟล์สำคัญตกค้างในไดรฟ์ C:")

@@ -19,9 +19,9 @@ const GAME_TITLE_TEXT: String = "CyberSecurityGame"
 const GAME_SUBTITLE_TEXT: String = "ปฏิบัติการสืบสวนมัลแวร์และกู้คืนรายงานคืนวิกฤต"
 
 const CREDIT_PURPOSE_LINES: Array[String] = [
-	"• เสริมสร้างความตระหนักรู้เกี่ยวกับภัยคุกคามไซเบอร์ เช่น Phishing, Typosquatting และ Macro Malware",
-	"• ฝึกกระบวนการรับมือเหตุการณ์ (Incident Response) การแยกเครื่องตรวจสอบ (Isolation) และ Digital Forensics",
-	"• ปลูกฝังแนวคิดการตัดวงจรฝังตัว (Persistence) และการสำรอง-กู้คืนข้อมูลตามหลัก 3-2-1 Backup Rule"
+	"| เสริมสร้างความตระหนักรู้เกี่ยวกับภัยคุกคามไซเบอร์ เช่น Phishing, Typosquatting และ Macro Malware",
+	"| ฝึกกระบวนการรับมือเหตุการณ์ (Incident Response) การแยกเครื่องตรวจสอบ (Isolation) และ Digital Forensics",
+	"| ปลูกฝังแนวคิดการตัดวงจรฝังตัว (Persistence) และการสำรอง-กู้คืนข้อมูลตามหลัก 3-2-1 Backup Rule"
 ]
 
 const CREDIT_TEAM_MEMBERS: Array[Dictionary] = [
@@ -54,11 +54,11 @@ const CREDIT_MUSIC_LINES: Array[Dictionary] = [
 	},
 	{
 		"title": "\"Deep Haze\", \"Comfortable Mystery 2\", \"Inspired\"",
-		"author": "Kevin MacLeod — incompetech.com (CC BY 4.0)"
+		"author": "Kevin MacLeod - incompetech.com (CC BY 4.0)"
 	},
 	{
 		"title": "\"Chill Lofi Inspired\"",
-		"author": "omfgdude — CC0 (OpenGameArt)"
+		"author": "omfgdude - CC0 (OpenGameArt)"
 	}
 ]
 
@@ -622,7 +622,7 @@ func _build_cinema_end_credit_ui() -> void:
 	top_bar.add_child(chat_tab)
 
 	var time_badge := Label.new()
-	time_badge.text = "เช้าวันรุ่งขึ้น • หลังพรีเซนต์"
+	time_badge.text = "เช้าวันรุ่งขึ้น | หลังพรีเซนต์"
 	time_badge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	time_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	time_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

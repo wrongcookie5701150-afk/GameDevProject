@@ -75,11 +75,11 @@ func on_solve_success() -> void:
 		puzzle_id = &"P06"
 		start_puzzle()
 		_refresh_stage()
-		feedback_label.text = "✅ ถอดรหัสขั้นที่ 1 (Office_Update_Helper) สำเร็จ! ขั้นที่ 2: ถอดรหัสโหมดการทำงาน (Hex -> Base64)"
+		feedback_label.text = "[OK] ถอดรหัสขั้นที่ 1 (Office_Update_Helper) สำเร็จ! ขั้นที่ 2: ถอดรหัสโหมดการทำงาน (Hex -> Base64)"
 		return
 
 	_decoded_mode = "FILE_WIPE"
-	feedback_label.text = "✅ ยืนยันโหมดมัลแวร์: %s (ทำลายไฟล์ในโฟลเดอร์โปรเจกต์)" % _decoded_mode
+	feedback_label.text = "[OK] ยืนยันโหมดมัลแวร์: %s (ทำลายไฟล์ในโฟลเดอร์โปรเจกต์)" % _decoded_mode
 	answer_input.editable = false
 	submit_button.hide()
 	hint_button.hide()
@@ -87,9 +87,9 @@ func on_solve_success() -> void:
 
 func on_solve_failed() -> void:
 	if decode_stage == 0:
-		feedback_label.text = "❌ ค่าที่ถอดรหัสยังไม่ตรง (สามารถกดปุ่ม คำใบ้ / เติมค่า ด้านบนเพื่อดูผลจาก Decoder ได้)"
+		feedback_label.text = "X ค่าที่ถอดรหัสยังไม่ตรง (สามารถกดปุ่ม คำใบ้ / เติมค่า ด้านบนเพื่อดูผลจาก Decoder ได้)"
 	else:
-		feedback_label.text = "❌ โหมดการทำงานยังไม่ตรง (ต้องแปลง Hex เป็น Base64 แล้วแปลงซ้ำเป็นข้อความ หรือกดปุ่ม คำใบ้)"
+		feedback_label.text = "X โหมดการทำงานยังไม่ตรง (ต้องแปลง Hex เป็น Base64 แล้วแปลงซ้ำเป็นข้อความ หรือกดปุ่ม คำใบ้)"
 
 func _on_submit_pressed() -> void:
 	mark_decision_started()
@@ -109,7 +109,7 @@ func _on_hint_pressed() -> void:
 			answer_input.text = "Office_Update_Helper"
 		else:
 			answer_input.text = "FILE_WIPE"
-	feedback_label.text = "💡 คำใบ้ [ระดับ %d]: %s" % [current_hint_tier, hint_msg]
+	feedback_label.text = "คำใบ้ [ระดับ %d]: %s" % [current_hint_tier, hint_msg]
 
 func _refresh_stage() -> void:
 	answer_input.clear()

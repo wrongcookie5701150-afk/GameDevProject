@@ -1160,7 +1160,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
 theme_override_styles/focus = SubResource("StyleBoxFlat_focus")
-text = "← Back"
+text = "<- Back"
 
 [node name="Spacer" type="Control" parent="Center/ModalPanel/VBox/Footer" unique_id=1839159552]
 layout_mode = 2
@@ -1222,7 +1222,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.266667, 0.266667, 1)
 theme_override_fonts/font = ExtResource("4_press_start_2p")
 theme_override_font_sizes/font_size = 9
-text = "⚠ CONFIRMATION"
+text = "[!] CONFIRMATION"
 
 [node name="ConfirmMessage" type="Label" parent="ConfirmModal/Center/Panel/VBox" unique_id=261157672]
 unique_name_in_owner = true

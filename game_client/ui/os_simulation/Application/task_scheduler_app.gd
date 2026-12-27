@@ -70,10 +70,10 @@ func _refresh_rows_and_detail() -> void:
 	if row_malicious_task:
 		row_malicious_task.button_pressed = (_selected_task_id == "office_helper")
 		if _malicious_removed:
-			row_malicious_task.text = "✓ [ลบออกแล้ว] Office_Update_Helper   |   Removed from Task Scheduler"
+			row_malicious_task.text = "[OK] [ลบออกแล้ว] Office_Update_Helper   |   Removed from Task Scheduler"
 			row_malicious_task.disabled = true
 		elif _malicious_disabled:
-			row_malicious_task.text = "⏸ [Disabled] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
+			row_malicious_task.text = "|| [Disabled] Office_Update_Helper | OnIdle/AtLogon | Office_Update_Helper.dat"
 		elif _in_safe_mode:
 			row_malicious_task.text = "[Safe Mode] Office_Update_Helper   |   OnIdle/AtLogon   |   Office_Update_Helper.dat"
 		else:
@@ -91,7 +91,7 @@ func _refresh_rows_and_detail() -> void:
 			var state_desc: String = "REMOVED (ถอดจุดฝังตัวสำเร็จแล้ว)"
 			if not _malicious_removed:
 				if _malicious_disabled:
-					state_desc = "DISABLED (ปิดชั่วคราวแล้ว — กด Delete เพื่อลบรายการออกถาวร)"
+					state_desc = "DISABLED (ปิดชั่วคราวแล้ว - กด Delete เพื่อลบรายการออกถาวร)"
 				elif _in_safe_mode:
 					state_desc = "INACTIVE IN SAFE MODE (ไม่ได้รันล็อกอยู่ สามารถปิดและลบออกได้)"
 				else:
@@ -116,7 +116,7 @@ func _on_disable_task_pressed() -> void:
 		return
 
 	if not _in_safe_mode:
-		_set_status_banner("Access Denied — โปรเซส Office_Update_Helper กำลังทำงานปกป้อง Task อยู่ใน Normal Mode! ต้องรีบูตเข้า Safe Mode ก่อน", "error")
+		_set_status_banner("Access Denied - โปรเซส Office_Update_Helper กำลังทำงานปกป้อง Task อยู่ใน Normal Mode! ต้องรีบูตเข้า Safe Mode ก่อน", "error")
 		wrong_action_attempted.emit("normal_mode_task_locked")
 		return
 
@@ -134,7 +134,7 @@ func _on_delete_task_pressed() -> void:
 		return
 
 	if not _in_safe_mode:
-		_set_status_banner("Access Denied — โปรเซส Office_Update_Helper กำลังทำงานล็อก Task อยู่ใน Normal Mode! ต้องรีบูตเข้า Safe Mode ก่อน", "error")
+		_set_status_banner("Access Denied - โปรเซส Office_Update_Helper กำลังทำงานล็อก Task อยู่ใน Normal Mode! ต้องรีบูตเข้า Safe Mode ก่อน", "error")
 		wrong_action_attempted.emit("normal_mode_task_locked")
 		return
 

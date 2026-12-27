@@ -61,7 +61,7 @@ theme_override_colors/font_color = Color(1, 0.266667, 0.266667, 1)
 theme_override_colors/font_shadow_color = Color(0.4, 0.05, 0.05, 0.7)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
-text = "⚠ SYSTEM STATUS : UNKNOWN"
+text = "[!] SYSTEM STATUS : UNKNOWN"
 
 [node name="HeaderRight" type="MarginContainer" parent="." unique_id=1771484184]
 layout_mode = 1
@@ -216,7 +216,7 @@ theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.55, 0.68, 0.8, 0.85)
 theme_override_fonts/font = ExtResource("3_share_tech_mono")
 theme_override_font_sizes/font_size = 12
-text = "— A CYBERSECURITY MYSTERY —"
+text = "- A CYBERSECURITY MYSTERY -"
 horizontal_alignment = 1
 
 [node name="ContinueModal" parent="." unique_id=535292603 instance=ExtResource("6_continue_modal")]

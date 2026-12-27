@@ -169,7 +169,7 @@ ARTIFACT BINARY DUMP: Malware Dropper Configuration
 Location : %APPDATA%\\Microsoft\\<helper>.dat
 File Type: Obfuscated configuration payload
 
-[RAW ENCODED STRINGS — USE DECODER APP TO INSPECT]
+[RAW ENCODED STRINGS - USE DECODER APP TO INSPECT]
 Target Helper (Base64)       : T2ZmaWNlX1VwZGF0ZV9IZWxwZXI=
 Operational Mode (Hex->B64)  : 526B6c4D5256395853564246
 
@@ -453,7 +453,7 @@ func _style_window() -> void:
 	# 4. ตั้งค่าปุ่ม Minimize
 	if minimize_button:
 		minimize_button.icon = null
-		minimize_button.text = "─"
+		minimize_button.text = "-"
 		minimize_button.custom_minimum_size = Vector2(18, 18)
 		minimize_button.size = Vector2(18, 18)
 		minimize_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -470,7 +470,7 @@ func _style_window() -> void:
 	# 5. ตั้งค่าปุ่ม Maximize
 	if maximize_button:
 		maximize_button.icon = null
-		maximize_button.text = "❐" if _is_maximized else "□"
+		maximize_button.text = "=" if _is_maximized else "[ ]"
 		maximize_button.custom_minimum_size = Vector2(18, 18)
 		maximize_button.size = Vector2(18, 18)
 		maximize_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -487,7 +487,7 @@ func _style_window() -> void:
 	# 6. ตั้งค่าปุ่ม Exit
 	if exit_button:
 		exit_button.icon = null
-		exit_button.text = "✕"
+		exit_button.text = "X"
 		exit_button.custom_minimum_size = Vector2(18, 18)
 		exit_button.size = Vector2(18, 18)
 		exit_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -531,12 +531,12 @@ func _toggle_maximize() -> void:
 		window_box.position = Vector2(2, 2)
 		window_box.size = Vector2(vp.x - 4.0, vp.y - 28.0)
 		if maximize_button:
-			maximize_button.text = "❐"
+			maximize_button.text = "="
 	else:
 		window_box.position = _pre_maximize_pos
 		window_box.size = _pre_maximize_size
 		if maximize_button:
-			maximize_button.text = "□"
+			maximize_button.text = "[ ]"
 
 func _apply_custom_tree_styling() -> void:
 	# Enforce small collapse/expand arrow icons for 270p viewport
@@ -1044,7 +1044,7 @@ func set_evidence_mounted(mounted: bool) -> void:
 		var empty_item := file_tree.create_item(root_item)
 		empty_item.set_text(0, "(No Forensic USB Mounted)")
 	if is_instance_valid(file_content):
-		file_content.text = "============================================================\nTAODAM FORENSIC INSPECTOR — STANDBY\n============================================================\nStatus : No external evidence drive (EV-01) mounted.\n\nกรุณาเตรียมเครื่องเต่าดำ (Isolation) ให้ครบทั้ง 3 ขั้นตอนใน Settings\nก่อนเสียบแฟลชไดรฟ์หลักฐาน EV-01 เข้าสู่เครื่องนี้"
+		file_content.text = "============================================================\nTAODAM FORENSIC INSPECTOR - STANDBY\n============================================================\nStatus : No external evidence drive (EV-01) mounted.\n\nกรุณาเตรียมเครื่องเต่าดำ (Isolation) ให้ครบทั้ง 3 ขั้นตอนใน Settings\nก่อนเสียบแฟลชไดรฟ์หลักฐาน EV-01 เข้าสู่เครื่องนี้"
 
 func _add_shortcut_btn(bar: HBoxContainer, text: String, task_key: String) -> void:
 	var btn := Button.new()

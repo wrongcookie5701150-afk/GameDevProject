@@ -1,6 +1,6 @@
 extends BaseWorldScene
 
-## Act 2 & Act 3A Present Bedroom Hub (21:30 น. — v2.2 Flow Update):
+## Act 2 & Act 3A Present Bedroom Hub (21:30 น. - v2.2 Flow Update):
 ## - Uses Playground/Dialogue_Box for phone conversations when player is not at PC.
 ## - Controls Playground/InspectTutotial strictly when player is near an InteractObject.
 ## - Simplifies containment to Wi-Fi OFF only (removed confusing Auto-Sync toggle).
@@ -493,7 +493,7 @@ func _on_interactable_requested(interact_object: InteractObject) -> void:
 
 
 # ---------------------------------------------------------------------------
-# May's PC Overlay (Wi-Fi Containment Only — Light Theme)
+# May's PC Overlay (Wi-Fi Containment Only - Light Theme)
 # ---------------------------------------------------------------------------
 func _open_pc_containment_overlay() -> void:
 	if player:
@@ -582,7 +582,7 @@ func _refresh_pc_containment_banner() -> void:
 	if not _pc_status_banner:
 		return
 	if _pc_wifi_cut:
-		_pc_status_banner.text = "[✓] ตัด Wi-Fi เรียบร้อยแล้ว — กด 'ออก' มุมขวาล่างเพื่อกลับห้องนอนได้เลย"
+		_pc_status_banner.text = "[[OK]] ตัด Wi-Fi เรียบร้อยแล้ว - กด 'ออก' มุมขวาล่างเพื่อกลับห้องนอนได้เลย"
 		_pc_status_banner.add_theme_color_override("font_color", Color(0.082, 0.502, 0.239, 1.0))
 	else:
 		_pc_status_banner.text = "กักกันคอมหลัก: [ ] กดตัด Wi-Fi ที่ไอคอนมุมขวาล่าง"
@@ -645,7 +645,7 @@ func _inspect_bookshelf_and_pickup_taodam() -> void:
 			"taodam_notebook",
 			str(taodam_entry.get("title", "โน้ตบุ๊กชมรม 'เต่าดำ' & แฟลชไดรฟ์ EV-01")),
 			str(taodam_entry.get("category", "เครื่องมือสืบสวน")),
-			str(taodam_entry.get("body", "")) + "\n\n(ได้แฟลชไดรฟ์หลักฐาน EV-01 มาพร้อมกันแล้ว — นำไปทำสำเนา Read-Only ที่คอมหลักได้เลย)",
+			str(taodam_entry.get("body", "")) + "\n\n(ได้แฟลชไดรฟ์หลักฐาน EV-01 มาพร้อมกันแล้ว - นำไปทำสำเนา Read-Only ที่คอมหลักได้เลย)",
 			str(taodam_entry.get("ability", "")),
 			str(taodam_entry.get("icon_path", "res://assets/Icon32x32/tools.png"))
 		)

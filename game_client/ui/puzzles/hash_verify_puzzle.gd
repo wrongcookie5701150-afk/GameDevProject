@@ -70,7 +70,7 @@ func get_submission_metrics() -> Dictionary:
 	}
 
 func on_solve_success() -> void:
-	feedback_label.text = "✅ ยืนยันความสมบูรณ์สำเร็จ: ค่า MD5 ของ %s ตรงกับ Manifest หลักฐานไม่ถูกดัดแปลง!" % _selected_file
+	feedback_label.text = "[OK] ยืนยันความสมบูรณ์สำเร็จ: ค่า MD5 ของ %s ตรงกับ Manifest หลักฐานไม่ถูกดัดแปลง!" % _selected_file
 	verify_button.disabled = true
 	hash_input.editable = false
 	if open_terminal_btn:
@@ -80,7 +80,7 @@ func on_solve_success() -> void:
 	evidence_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func on_solve_failed() -> void:
-	feedback_label.text = "❌ ค่า MD5 ไม่ตรงกับ Manifest! เปิด CMD แล้วรันคำสั่ง 'certutil -hashfile %s MD5' เพื่อตรวจสอบค่าที่ถูกต้อง" % _selected_file
+	feedback_label.text = "X ค่า MD5 ไม่ตรงกับ Manifest! เปิด CMD แล้วรันคำสั่ง 'certutil -hashfile %s MD5' เพื่อตรวจสอบค่าที่ถูกต้อง" % _selected_file
 
 func _on_evidence_selected(index: int) -> void:
 	mark_decision_started()
@@ -124,7 +124,7 @@ func _on_open_terminal_pressed() -> void:
 func _on_hash_from_cmd(file_name: String, md5_hash: String) -> void:
 	if _selected_file.is_empty() or file_name.to_lower() == _selected_file.to_lower():
 		hash_input.text = md5_hash
-		feedback_label.text = "📋 รับค่า MD5 จาก CMD (%s): %s พร้อมกด Verify MD5 แล้ว" % [file_name, md5_hash]
+		feedback_label.text = " รับค่า MD5 จาก CMD (%s): %s พร้อมกด Verify MD5 แล้ว" % [file_name, md5_hash]
 
 func _calculate_md5(content: String) -> String:
 	var context: HashingContext = HashingContext.new()

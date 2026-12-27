@@ -278,7 +278,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.301961, 0.65098, 1, 1)
 theme_override_fonts/font = ExtResource("2_share_tech_mono")
 theme_override_font_sizes/font_size = 9
-text = "● UNLOCKED"
+text = "* UNLOCKED"
 
 [node name="Scene02Button" type="Button" parent="Center/ModalPanel/VBox/ScrollContainer/PuzzleList" unique_id=683492996]
 unique_name_in_owner = true
@@ -314,7 +314,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.301961, 0.65098, 1, 1)
 theme_override_fonts/font = ExtResource("2_share_tech_mono")
 theme_override_font_sizes/font_size = 9
-text = "● UNLOCKED"
+text = "* UNLOCKED"
 
 [node name="Scene03Button" type="Button" parent="Center/ModalPanel/VBox/ScrollContainer/PuzzleList" unique_id=1460030836]
 unique_name_in_owner = true
@@ -350,7 +350,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.301961, 0.65098, 1, 1)
 theme_override_fonts/font = ExtResource("2_share_tech_mono")
 theme_override_font_sizes/font_size = 9
-text = "● UNLOCKED"
+text = "* UNLOCKED"
 
 [node name="Scene04Button" type="Button" parent="Center/ModalPanel/VBox/ScrollContainer/PuzzleList" unique_id=1309031826]
 unique_name_in_owner = true
@@ -386,7 +386,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.301961, 0.65098, 1, 1)
 theme_override_fonts/font = ExtResource("2_share_tech_mono")
 theme_override_font_sizes/font_size = 9
-text = "● UNLOCKED"
+text = "* UNLOCKED"
 
 [node name="Scene05Button" type="Button" parent="Center/ModalPanel/VBox/ScrollContainer/PuzzleList" unique_id=2066318260]
 unique_name_in_owner = true
@@ -422,7 +422,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.301961, 0.65098, 1, 1)
 theme_override_fonts/font = ExtResource("2_share_tech_mono")
 theme_override_font_sizes/font_size = 9
-text = "● UNLOCKED"
+text = "* UNLOCKED"
 
 [node name="Scene06Button" type="Button" parent="Center/ModalPanel/VBox/ScrollContainer/PuzzleList" unique_id=389340402]
 unique_name_in_owner = true
@@ -458,7 +458,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.301961, 0.65098, 1, 1)
 theme_override_fonts/font = ExtResource("2_share_tech_mono")
 theme_override_font_sizes/font_size = 9
-text = "● UNLOCKED"
+text = "* UNLOCKED"
 
 [node name="Scene07Button" type="Button" parent="Center/ModalPanel/VBox/ScrollContainer/PuzzleList" unique_id=86126297]
 unique_name_in_owner = true
@@ -494,7 +494,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.301961, 0.65098, 1, 1)
 theme_override_fonts/font = ExtResource("2_share_tech_mono")
 theme_override_font_sizes/font_size = 9
-text = "● UNLOCKED"
+text = "* UNLOCKED"
 
 [node name="Footer" type="HBoxContainer" parent="Center/ModalPanel/VBox" unique_id=1018759668]
 layout_mode = 2
@@ -512,7 +512,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
 theme_override_styles/focus = SubResource("StyleBoxFlat_focus")
-text = "← Back"
+text = "<- Back"
 
 [node name="Spacer" type="Control" parent="Center/ModalPanel/VBox/Footer" unique_id=867775287]
 layout_mode = 2

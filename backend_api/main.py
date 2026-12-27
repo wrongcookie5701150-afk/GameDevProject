@@ -77,6 +77,8 @@ if AZURE_STORAGE_CONNECTION_STRING:
     try:
         from azure.data.tables import TableServiceClient
         service = TableServiceClient.from_connection_string(conn_str=AZURE_STORAGE_CONNECTION_STRING)
+        service.create_table_if_not_exists("telemetryevents")
+        service.create_table_if_not_exists("gameplaytimes")
         table_client_events = service.get_table_client("telemetryevents")
         table_client_playtimes = service.get_table_client("gameplaytimes")
     except Exception as e:
@@ -141,6 +143,33 @@ async def root():
         "azure_storage_connected": table_client_events is not None,
         "status": "running"
     }
+
+@app.get("/api/v1/telemetry/events")
+async def list_telemetry_events(player_id: Optional[str] = None, limit: int = 200):
+    if table_client_events:
+        try:
+            entities = (
+                table_client_events.query_entities(f"PartitionKey eq '{player_id}'")
+                if player_id
+                else table_client_events.list_entities()
+            )
+            rows: List[Dict[str, Any]] = []
+            for ent in entities:
+                row = dict(ent)
+                if "metrics_json" in row:
+                    try:
+                        row["metrics"] = json.loads(row["metrics_json"])
+                    except Exception:
+                        pass
+                rows.append(row)
+                if len(rows) >= limit:
+                    break
+            return {"source": "azure_table", "count": len(rows), "events": rows}
+        except Exception as err:
+            raise HTTPException(status_code=500, detail=f"Azure Table read error: {err}")
+
+    filtered = [e for e in EVENT_LOGS_DB if (not player_id or e.get("player_id") == player_id)]
+    return {"source": "in_memory", "count": len(filtered[:limit]), "events": filtered[:limit]}
 
 @app.post("/api/telemetry", response_model=DynamicGameplayResponse, status_code=status.HTTP_200_OK)
 @app.post("/api/v1/telemetry/event", response_model=DynamicGameplayResponse, status_code=status.HTTP_200_OK)

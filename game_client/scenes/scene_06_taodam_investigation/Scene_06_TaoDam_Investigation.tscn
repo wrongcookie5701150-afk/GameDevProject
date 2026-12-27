@@ -114,9 +114,9 @@ horizontal_alignment = 1
 layout_mode = 2
 size_flags_vertical = 3
 text = "สรุปเบาะแสคดีบนเต่าดำครบทั้ง 3 ประเด็นแล้ว!
-• Q1 ความสมบูรณ์หลักฐาน: MD5 Hash ตรงต้นฉบับ 100% (Chain of Custody สมบูรณ์)
-• Q2 เวลา & ต้นตอ: โดเมนปลอม @universcity.example แชร์ไฟล์มา เปิดรันตอน 19:02:10 น.
-• Q3 พาหะ & คำสั่งร้าย: word/vbaProject.bin ฝัง Task ชื่อ Office_Update_Helper โหมด FILE_WIPE"
+| Q1 ความสมบูรณ์หลักฐาน: MD5 Hash ตรงต้นฉบับ 100% (Chain of Custody สมบูรณ์)
+| Q2 เวลา & ต้นตอ: โดเมนปลอม @universcity.example แชร์ไฟล์มา เปิดรันตอน 19:02:10 น.
+| Q3 พาหะ & คำสั่งร้าย: word/vbaProject.bin ฝัง Task ชื่อ Office_Update_Helper โหมด FILE_WIPE"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -128,7 +128,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
 theme_type_variation = &"PrimaryActionButton"
-text = "กลับห้องนอนไปเข้า Safe Mode กู้เครื่อง PC ของเมย์ ➔"
+text = "กลับห้องนอนไปเข้า Safe Mode กู้เครื่อง PC ของเมย์ >"
 
 [node name="StoryDialogueBox" parent="CanvasLayer" instance=ExtResource("17_dialogue_box")]
 unique_name_in_owner = true

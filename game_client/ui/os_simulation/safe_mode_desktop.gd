@@ -1,6 +1,6 @@
 extends Control
 
-## Dedicated Windows Safe Mode Desktop (Scene 7 Phase 7A–7C).
+## Dedicated Windows Safe Mode Desktop (Scene 7 Phase 7A-7C).
 ## Intentionally omits global class_name to avoid parallel class-cache conflicts.
 
 signal app_requested(app_id: String)
@@ -90,15 +90,15 @@ func set_cleanup_status(task_removed: bool, payload_quarantined: bool, backup_do
 	_backup_done = backup_done
 
 	if icon_task_scheduler:
-		icon_task_scheduler.text = "Task Scheduler ✓" if task_removed else "Task Scheduler"
+		icon_task_scheduler.text = "Task Scheduler [OK]" if task_removed else "Task Scheduler"
 		icon_task_scheduler.modulate = Color(0.76, 0.96, 0.84, 1.0) if task_removed else Color(1, 1, 1, 1)
 
 	if icon_app_data:
-		icon_app_data.text = "AppData ✓" if payload_quarantined else "AppData (กักกัน)"
+		icon_app_data.text = "AppData [OK]" if payload_quarantined else "AppData (กักกัน)"
 		icon_app_data.modulate = Color(0.76, 0.96, 0.84, 1.0) if payload_quarantined else Color(1, 1, 1, 1)
 
 	if icon_gg_disk:
-		icon_gg_disk.text = "GG Disk ✓" if backup_done else "GG Disk (Backup)"
+		icon_gg_disk.text = "GG Disk [OK]" if backup_done else "GG Disk (Backup)"
 		icon_gg_disk.modulate = Color(0.76, 0.96, 0.84, 1.0) if backup_done else Color(1, 1, 1, 1)
 
 	if safe_task_status_pill:
@@ -106,16 +106,16 @@ func set_cleanup_status(task_removed: bool, payload_quarantined: bool, backup_do
 			safe_task_status_pill.text = "สถานะระบบ: รอถอด Scheduled Task & กักกันไฟล์"
 			safe_task_status_pill.add_theme_color_override("font_color", Color(0.984, 0.749, 0.141, 1.0))
 		elif not task_removed:
-			safe_task_status_pill.text = "สถานะระบบ: กักกันไฟล์แล้ว • รอถอด Scheduled Task"
+			safe_task_status_pill.text = "สถานะระบบ: กักกันไฟล์แล้ว | รอถอด Scheduled Task"
 			safe_task_status_pill.add_theme_color_override("font_color", Color(0.984, 0.749, 0.141, 1.0))
 		elif not payload_quarantined:
-			safe_task_status_pill.text = "สถานะระบบ: ถอด Task แล้ว • รอกักกันไฟล์ร้ายใน AppData"
+			safe_task_status_pill.text = "สถานะระบบ: ถอด Task แล้ว | รอกักกันไฟล์ร้ายใน AppData"
 			safe_task_status_pill.add_theme_color_override("font_color", Color(0.22, 0.741, 0.973, 1.0))
 		elif not backup_done:
-			safe_task_status_pill.text = "สถานะระบบ: เครื่องสะอาดแล้ว • เปิด GG Disk กู้คืนเวอร์ชันสะอาด"
+			safe_task_status_pill.text = "สถานะระบบ: เครื่องสะอาดแล้ว | เปิด GG Disk กู้คืนเวอร์ชันสะอาด"
 			safe_task_status_pill.add_theme_color_override("font_color", Color(0.29, 0.871, 0.502, 1.0))
 		else:
-			safe_task_status_pill.text = "สถานะระบบ: กู้ไฟล์ 3-2-1 สำเร็จ • เปิด MS Word สรุปเหตุการณ์"
+			safe_task_status_pill.text = "สถานะระบบ: กู้ไฟล์ 3-2-1 สำเร็จ | เปิด MS Word สรุปเหตุการณ์"
 			safe_task_status_pill.add_theme_color_override("font_color", Color(0.525, 0.937, 0.675, 1.0))
 
 

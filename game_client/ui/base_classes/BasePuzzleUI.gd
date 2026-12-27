@@ -90,7 +90,7 @@ func _setup_draggable_window() -> void:
 
 func _setup_standalone_back_button() -> void:
 	var back_btn := Button.new()
-	back_btn.text = "← Main Menu [Q]"
+	back_btn.text = "<- Main Menu [Q]"
 	back_btn.name = "StandaloneBackButton"
 	back_btn.position = Vector2(6, 6)
 	back_btn.z_index = 50
@@ -232,11 +232,11 @@ func request_scaffolding_hint() -> String:
 	if hint_text.is_empty():
 		hint_text = "สังเกตความผิดปกติของหลักฐานและเปรียบเทียบข้อมูลที่เกี่ยวข้อง"
 
-	var full_msg: String = "💡 [คำใบ้ Tier %d/3]: %s" % [current_hint_tier, hint_text]
+	var full_msg: String = "[คำใบ้ Tier %d/3]: %s" % [current_hint_tier, hint_text]
 	_display_scaffolding_hint(full_msg)
 	
 	if _hint_button_node:
-		_hint_button_node.text = "💡 Hint (%d/3)" % current_hint_tier
+		_hint_button_node.text = "Hint (%d/3)" % current_hint_tier
 
 	return full_msg
 

@@ -280,18 +280,17 @@ func _load_looping_wav(res_path: String) -> AudioStream:
 	var stream: AudioStream = null
 	if ResourceLoader.exists(res_path):
 		stream = load(res_path) as AudioStream
-	if stream == null:
+	if stream == null and not OS.has_feature("web"):
 		var abs_path: String = ProjectSettings.globalize_path(res_path)
 		if FileAccess.file_exists(abs_path):
 			stream = AudioStreamWAV.load_from_file(abs_path)
+	# Only set manual loop bounds on uncompressed PCM WAVs; compressed (QOA/IMA-ADPCM) loops via finished signal
 	if stream is AudioStreamWAV:
 		var wav := stream as AudioStreamWAV
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		wav.loop_begin = 0
-		if wav.format == AudioStreamWAV.FORMAT_16_BITS:
+		if wav.format == AudioStreamWAV.FORMAT_16_BITS and wav.data.size() > 0:
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			wav.loop_begin = 0
 			wav.loop_end = int(wav.data.size() / 2)
-		else:
-			wav.loop_end = wav.data.size()
 	return stream
 
 
@@ -309,6 +308,10 @@ func _setup_audio_players() -> void:
 	outgoing_call_player.volume_db = 4.0
 	outgoing_call_player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	outgoing_call_player.stream = _load_looping_wav(SFX_PHONE_OUTGOING_PATH)
+	outgoing_call_player.finished.connect(func() -> void:
+		if current_state == State.COLD_OPEN and _cold_open_phase == 0 and is_instance_valid(outgoing_call_player):
+			outgoing_call_player.play()
+	)
 	add_child(outgoing_call_player)
 
 	ringtone_player = AudioStreamPlayer.new()
@@ -319,6 +322,10 @@ func _setup_audio_players() -> void:
 	var ring_stream: AudioStream = _load_looping_wav(SFX_PHONE_INCOMING_PATH)
 	if ring_stream != null:
 		ringtone_player.stream = ring_stream
+	ringtone_player.finished.connect(func() -> void:
+		if current_state == State.INCOMING_CALL and is_instance_valid(ringtone_player):
+			ringtone_player.play()
+	)
 	add_child(ringtone_player)
 
 	sfx_player = AudioStreamPlayer.new()
@@ -570,7 +577,7 @@ func _build_time_badge() -> void:
 	canvas_layer.add_child(time_badge_pill)
 
 	time_badge_label = Label.new()
-	time_badge_label.text = "ปัจจุบัน — 21:30 น."
+	time_badge_label.text = "ปัจจุบัน - 21:30 น."
 	time_badge_label.add_theme_font_override("font", FONT_THAI_BOLD)
 	time_badge_label.add_theme_font_size_override("font_size", 12)
 	time_badge_label.add_theme_color_override("font_color", Color(0.94, 0.97, 1.0, 1.0))
@@ -585,7 +592,7 @@ func _build_time_badge() -> void:
 	skip_hint_label.offset_right = -18.0
 	skip_hint_label.offset_top = 12.0
 	skip_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	skip_hint_label.text = "[Space] ดำเนินการต่อ  •  [Tab] ข้ามไปห้องนอน"
+	skip_hint_label.text = "[Space] ดำเนินการต่อ  |  [Tab] ข้ามไปห้องนอน"
 	skip_hint_label.add_theme_font_override("font", FONT_THAI_REG)
 	skip_hint_label.add_theme_font_size_override("font_size", 11)
 	skip_hint_label.add_theme_color_override("font_color", Color(0.88, 0.92, 0.98, 0.85))
@@ -982,7 +989,7 @@ func _build_cloud_danger_banner() -> void:
 	_cloud_danger_label.add_theme_font_override("font", FONT_THAI_BOLD)
 	_cloud_danger_label.add_theme_font_size_override("font_size", 12)
 	_cloud_danger_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.88, 1.0))
-	_cloud_danger_label.text = "⚠ อันตราย! Wi-Fi ยังเชื่อมต่ออยู่ — มัลแวร์กำลังล็อกไฟล์และเชื่อมต่อเครือข่าย (12%)!"
+	_cloud_danger_label.text = "[!] อันตราย! Wi-Fi ยังเชื่อมต่ออยู่ - มัลแวร์กำลังล็อกไฟล์และเชื่อมต่อเครือข่าย (12%)!"
 	hb.add_child(_cloud_danger_label)
 
 	_cloud_danger_bar = ProgressBar.new()
@@ -1321,7 +1328,7 @@ func _start_intro_chill() -> void:
 	if skip_hint_label:
 		skip_hint_label.visible = true
 	if time_badge_label:
-		time_badge_label.text = "ย้อนอดีต — 18:50 น."
+		time_badge_label.text = "ย้อนอดีต - 18:50 น."
 	if may_walk_sprite:
 		may_walk_sprite.visible = false
 	if may_node:
@@ -1333,7 +1340,7 @@ func _spawn_music_note() -> void:
 	if not music_notes_container or not may_node or not may_node.visible:
 		return
 	var note_lbl := Label.new()
-	var symbols: Array[String] = ["♪", "♫", "♬"]
+	var symbols: Array[String] = ["~", "~", "~"]
 	note_lbl.text = symbols[randi() % symbols.size()]
 	note_lbl.add_theme_font_size_override("font_size", 13)
 	note_lbl.add_theme_color_override("font_color", Color(0.65, 0.85, 1.0, 0.9))
@@ -1373,7 +1380,7 @@ func _start_incoming_call() -> void:
 			"speaker": "สายเข้า: เมษา",
 			"character": "mesa",
 			"emotion": "nomal",
-			"text": "📞 โทรศัพท์กำลังดัง... เมษาโทรเข้ามา!"
+			"text": "โทรศัพท์กำลังดัง... เมษาโทรเข้ามา!"
 		})
 		if dialogue_rtl:
 			dialogue_rtl.visible_ratio = 1.0
@@ -1485,7 +1492,7 @@ func _start_walk_to_desk() -> void:
 	if may_node:
 		may_node.visible = false
 	if time_badge_label:
-		time_badge_label.text = "ย้อนอดีต — 18:54 น."
+		time_badge_label.text = "ย้อนอดีต - 18:54 น."
 
 	var desk_target: Vector2 = _get_desk_stand_position()
 	var start_pos := Vector2(98.0, 280.0)
@@ -1734,7 +1741,7 @@ func _simulate_cutscene_download() -> void:
 
 # Beat 0 (18:55): GG Disk -> Download 'งานกลุ่ม' with calm, human-paced cursor
 func _play_work_beat_0_ggdisk(token: int) -> void:
-	_set_desktop_clock("18:55", "หน้าจอคอมพ์ — 18:55 น.")
+	_set_desktop_clock("18:55", "หน้าจอคอมพ์ - 18:55 น.")
 	var gg_icon: Control = _desktop_instance.ggdisk_btn if _desktop_instance else null
 	var gg_win: Control = _desktop_instance.gg_disk_window if _desktop_instance else null
 	var dl_btn: Control = gg_win.get("download_button") as Control if gg_win else null
@@ -1769,7 +1776,7 @@ func _play_work_beat_0_ggdisk(token: int) -> void:
 
 # Beat 1 (18:58): DownloadedFolder opens -> double-click Report_Final.docx
 func _play_work_beat_1_folder(token: int) -> void:
-	_set_desktop_clock("18:58", "หน้าจอคอมพ์ — 18:58 น.")
+	_set_desktop_clock("18:58", "หน้าจอคอมพ์ - 18:58 น.")
 	if _desktop_instance and _desktop_instance.gg_disk_window:
 		_desktop_instance._close_app_window(_desktop_instance.gg_disk_window)
 	var folder_icon: Control = _desktop_instance.folder_btn if _desktop_instance else null
@@ -1804,8 +1811,8 @@ func _play_work_beat_1_folder(token: int) -> void:
 func _get_existing_report_bbcode() -> String:
 	return (
 		"[b][color=#185ABD]รายงานกลุ่ม: การวิเคราะห์ภัยคุกคามไซเบอร์และวิธีรับมือ[/color][/b]\n"
-		+ "[color=#4b5563]ผู้จัดทำ: เมย์ และสมาชิกกลุ่มที่ 8  •  รายวิชา Cybersecurity Fundamentals[/color]\n"
-		+ "────────────────────────────────────────────────────────\n\n"
+		+ "[color=#4b5563]ผู้จัดทำ: เมย์ และสมาชิกกลุ่มที่ 8  |  รายวิชา Cybersecurity Fundamentals[/color]\n"
+		+ "--------------------------------------------------------\n\n"
 		+ "[b][color=#0f3d7a]บทนำ: ความสำคัญของความมั่นคงปลอดภัยไซเบอร์[/color][/b]\n"
 		+ "    ในยุคที่การทำงานกลุ่มและเอกสารสำคัญส่วนใหญ่ถูกจัดเก็บไว้ทั้งบนเครื่องคอมพิวเตอร์ส่วนตัวและระบบคลาวด์ ความเสี่ยงจากการโจมตีทางไซเบอร์จึงส่งผลกระทบโดยตรงต่อความต่อเนื่องของงาน\n\n"
 		+ "[b][color=#0f3d7a]1. กลไกการโจมตีด้วย Phishing และ Macro Malware[/color][/b]\n"
@@ -1825,7 +1832,7 @@ func _get_full_report_bbcode() -> String:
 
 # Beat 2 (19:00): MsWord opens with half-written report -> scroll down -> paused time-lapse typing + bottom-right notification -> Save
 func _play_work_beat_2_msword(token: int) -> void:
-	_set_desktop_clock("19:00", "หน้าจอคอมพ์ — 19:00 น.")
+	_set_desktop_clock("19:00", "หน้าจอคอมพ์ - 19:00 น.")
 	var ms_word: Control = _desktop_instance.ms_word_window if _desktop_instance else null
 	if _desktop_instance and ms_word:
 		_desktop_instance._open_app_window(ms_word, "MS Word")
@@ -1906,7 +1913,7 @@ func _play_work_beat_2_msword(token: int) -> void:
 	_beat_tween.tween_callback(func() -> void:
 		if _beat_token == token:
 			_word_typing_active = false
-			_set_desktop_clock("19:01", "หน้าจอคอมพ์ — 19:01 น.")
+			_set_desktop_clock("19:01", "หน้าจอคอมพ์ - 19:01 น.")
 	)
 	_beat_tween.tween_interval(0.85)
 	# Burst 2: slower typing + silent bottom-right notification pops up
@@ -1920,7 +1927,7 @@ func _play_work_beat_2_msword(token: int) -> void:
 			return
 		_play_beep(520.0, 0.07)
 		if _desktop_instance:
-			_desktop_instance._show_toast("⚠ ระบบแจ้งเตือน: Office_Update_Helper กำลังทำงานเบื้องหลัง...")
+			_desktop_instance._show_toast("[!] ระบบแจ้งเตือน: Office_Update_Helper กำลังทำงานเบื้องหลัง...")
 	)
 	_beat_tween.tween_method(apply_typing_ratio, lerpf(burst1_end, burst2_end, 0.45), burst2_end, 0.95)
 	# Pause 2: second brief pause before finishing
@@ -1946,7 +1953,7 @@ func _play_work_beat_2_msword(token: int) -> void:
 			return
 		_trigger_click_ripple(false)
 		if _word_count_label:
-			_word_count_label.text = "Saved ✓ | 184 words"
+			_word_count_label.text = "Saved [OK] | 184 words"
 		if _desktop_instance:
 			_desktop_instance._show_toast("Microsoft Word: บันทึก Report_Final.docx เรียบร้อย")
 	)
@@ -1958,7 +1965,7 @@ func _play_work_beat_2_msword(token: int) -> void:
 
 # Beat 3 (19:02 -> 19:03): Clean, eerie file locking (no flashy progress bar) -> wait 2s -> cut to Scene 2
 func _play_work_beat_3_infection(token: int) -> void:
-	_set_desktop_clock("19:02", "หน้าจอคอมพ์ — 19:02 น.")
+	_set_desktop_clock("19:02", "หน้าจอคอมพ์ - 19:02 น.")
 	_apply_scene_mood("dark_room_pc")
 
 	var ms_word: Control = _desktop_instance.ms_word_window if _desktop_instance else null
@@ -2001,7 +2008,7 @@ func _play_work_beat_3_infection(token: int) -> void:
 		if _beat_token != token:
 			return
 		_lock_folder_file(folder_win, "PNGNetworkDiagram", "Network_Diagram.png  ->  [LOCKED!]")
-		_set_desktop_clock("19:03", "หน้าจอคอมพ์ — 19:03 น.")
+		_set_desktop_clock("19:03", "หน้าจอคอมพ์ - 19:03 น.")
 	)
 	# Hold 2 seconds on the locked folder, then cut straight out to Scene 2 (Idle_down + bubble + tutorial)
 	_beat_tween.tween_interval(2.0)
@@ -2039,7 +2046,7 @@ func _lock_folder_file(folder_win: Control, panel_name: String, locked_text: Str
 
 func _update_cloud_danger_pct(pct: int) -> void:
 	if _cloud_danger_label:
-		_cloud_danger_label.text = "⚠ อันตราย! Wi-Fi ยังเชื่อมต่ออยู่ — มัลแวร์กำลังล็อกไฟล์และเชื่อมต่อเครือข่าย (%d%%)!" % pct
+		_cloud_danger_label.text = "[!] อันตราย! Wi-Fi ยังเชื่อมต่ออยู่ - มัลแวร์กำลังล็อกไฟล์และเชื่อมต่อเครือข่าย (%d%%)!" % pct
 	if _cloud_danger_bar:
 		_cloud_danger_bar.value = float(pct)
 
@@ -2116,7 +2123,7 @@ func _start_stunned_pause() -> void:
 
 	_apply_scene_mood("incident_red")
 	if time_badge_label:
-		time_badge_label.text = "ย้อนอดีต — 19:03 น. (เกิดเหตุ)"
+		time_badge_label.text = "ย้อนอดีต - 19:03 น. (เกิดเหตุ)"
 
 	dialogue_finished.emit()
 	TelemetryManager.track_quick_event("Scene_01", "dialogue_completed", {"dialogue_lines": 3 + DIALOGUE_SEQUENCE.size() + 1})

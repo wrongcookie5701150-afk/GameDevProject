@@ -194,7 +194,7 @@ func _build_drag_swap_ui() -> void:
 
 		var close_btn := Button.new()
 		close_btn.name = "CloseWindowBtn"
-		close_btn.text = "✕"
+		close_btn.text = "X"
 		close_btn.flat = true
 		close_btn.custom_minimum_size = Vector2(26, 24)
 		close_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -333,7 +333,7 @@ func _on_card_clicked(idx: int) -> void:
 			GlobalSettings.play_sfx("window_click", 0.04, -6.0)
 		_rebuild_cards()
 		if feedback_label:
-			feedback_label.text = "เลือกข้อ [%d] ไว้แล้ว — คลิกอีก 1 ข้อเพื่อสลับตำแหน่ง (หรือลากวางได้ทันที)" % (idx + 1)
+			feedback_label.text = "เลือกข้อ [%d] ไว้แล้ว - คลิกอีก 1 ข้อเพื่อสลับตำแหน่ง (หรือลากวางได้ทันที)" % (idx + 1)
 	elif _selected_swap_index == idx:
 		_selected_swap_index = -1
 		_rebuild_cards()

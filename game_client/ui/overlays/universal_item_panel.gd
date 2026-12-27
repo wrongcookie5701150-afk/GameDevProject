@@ -119,7 +119,7 @@ func refresh_items(override_items: Variant = null) -> void:
 
 	_update_progress_label()
 
-func set_call_march_visible(can_call: bool, label_text: String = "📞 โทรปรึกษาพี่มาร์ช") -> void:
+func set_call_march_visible(can_call: bool, label_text: String = "โทรปรึกษาพี่มาร์ช") -> void:
 	if not btn_call_march:
 		return
 	btn_call_march.visible = can_call
@@ -256,9 +256,9 @@ func _style_list_button(btn: Button, entry: Dictionary, is_selected: bool) -> vo
 	var title_txt: String = str(entry.get("title", item_id))
 
 	if is_unread:
-		btn.text = "● [ใหม่] " + title_txt
+		btn.text = "* [ใหม่] " + title_txt
 	elif is_viewed:
-		btn.text = "✓ " + title_txt
+		btn.text = "[OK] " + title_txt
 	else:
 		btn.text = title_txt
 

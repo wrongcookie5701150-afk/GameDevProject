@@ -37,7 +37,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
 theme_override_fonts/font = ExtResource("2_font_bold")
 theme_override_font_sizes/font_size = 32
-text = "กลับมาปัจจุบัน — 21:00 น."
+text = "กลับมาปัจจุบัน - 21:00 น."
 horizontal_alignment = 1
 
 [node name="TimeSubLabel" type="Label" parent="CenterBox/VBox"]

@@ -16,7 +16,7 @@ func _ready() -> void:
 		continue_button.pressed.connect(_on_continue_button_pressed)
 
 
-func configure(title_text: String, retry_text: String, continue_text: String = "✓ ดำเนินการต่อ (Complete)") -> void:
+func configure(title_text: String, retry_text: String, continue_text: String = "[OK] ดำเนินการต่อ (Complete)") -> void:
 	var lbl: Label = title_label if title_label else get_node_or_null("%TitleLabel") as Label
 	if lbl:
 		lbl.text = title_text

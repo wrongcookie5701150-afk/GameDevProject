@@ -185,7 +185,7 @@ func _style_window() -> void:
 	# 4. ตั้งค่าปุ่ม Minimize
 	if minimize_button:
 		minimize_button.icon = null
-		minimize_button.text = "─"
+		minimize_button.text = "-"
 		minimize_button.custom_minimum_size = Vector2(18, 18)
 		minimize_button.size = Vector2(18, 18)
 		minimize_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -202,7 +202,7 @@ func _style_window() -> void:
 	# 5. ตั้งค่าปุ่ม Maximize
 	if maximize_button:
 		maximize_button.icon = null
-		maximize_button.text = "❐" if _is_maximized else "□"
+		maximize_button.text = "=" if _is_maximized else "[ ]"
 		maximize_button.custom_minimum_size = Vector2(18, 18)
 		maximize_button.size = Vector2(18, 18)
 		maximize_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -219,7 +219,7 @@ func _style_window() -> void:
 	# 6. ตั้งค่าปุ่ม Exit
 	if exit_button:
 		exit_button.icon = null
-		exit_button.text = "✕"
+		exit_button.text = "X"
 		exit_button.custom_minimum_size = Vector2(18, 18)
 		exit_button.size = Vector2(18, 18)
 		exit_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -271,12 +271,12 @@ func _toggle_maximize() -> void:
 		window_box.position = Vector2(2, 2)
 		window_box.size = Vector2(vp.x - 4.0, vp.y - 28.0)
 		if maximize_button:
-			maximize_button.text = "❐"
+			maximize_button.text = "="
 	else:
 		window_box.position = _pre_maximize_pos
 		window_box.size = _pre_maximize_size
 		if maximize_button:
-			maximize_button.text = "□"
+			maximize_button.text = "[ ]"
 
 func _setup_mode_controls() -> void:
 	_register_mode_button(btn_hex, "HexCode", _decode_hex)
@@ -296,7 +296,7 @@ func _setup_mode_controls() -> void:
 	if btn_hex:
 		_select_mode(btn_hex, "HexCode", _decode_hex)
 		if status_label:
-			status_label.text = "Status: 1. Select Mode -> 2. Enter Code -> 3. Click ▶ Decode"
+			status_label.text = "Status: 1. Select Mode -> 2. Enter Code -> 3. Click > Decode"
 	
 	if btn_decode and not btn_decode.pressed.is_connected(_on_decode_pressed):
 		btn_decode.pressed.connect(_on_decode_pressed)
@@ -305,13 +305,13 @@ func _setup_mode_controls() -> void:
 	if btn_copy and not btn_copy.pressed.is_connected(_on_copy_pressed):
 		btn_copy.pressed.connect(_on_copy_pressed)
 
-	# Add a 1-click "↑ Use Output" chain button right next to Copy/Clear for multi-layer decoding (Hex -> Base64)
+	# Add a 1-click "^ Use Output" chain button right next to Copy/Clear for multi-layer decoding (Hex -> Base64)
 	if btn_decode and btn_decode.get_parent() is HBoxContainer:
 		var action_bar := btn_decode.get_parent() as HBoxContainer
 		if not action_bar.has_node("BtnChainOutput"):
 			var chain_btn := Button.new()
 			chain_btn.name = "BtnChainOutput"
-			chain_btn.text = "↑ Use Output"
+			chain_btn.text = "^ Use Output"
 			chain_btn.tooltip_text = "นำผลลัพธ์ด้านล่างส่งขึ้นไปเป็น Input ด้านบนเพื่อถอดรหัสชั้นถัดไป (เช่น Hex -> Base64)"
 			chain_btn.custom_minimum_size = Vector2(78, 22)
 			chain_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -356,7 +356,7 @@ func _setup_mode_controls() -> void:
 				slbl.add_theme_font_override("font", thai_font)
 			slbl.add_theme_font_size_override("font_size", 10)
 			slbl.add_theme_color_override("font_color", Color(0.76, 0.88, 1.0, 0.95))
-			slbl.text = "เลือกโหมดด้านซ้าย -> วางโค้ดด้านบน -> กด ▶ Decode"
+			slbl.text = "เลือกโหมดด้านซ้าย -> วางโค้ดด้านบน -> กด > Decode"
 			status_bar.add_child(slbl)
 			right_vbox.add_child(status_bar)
 			status_label = slbl
@@ -684,7 +684,7 @@ func _select_mode(btn: Button, mode_name: String, decode_func: Callable) -> void
 	for b in _mode_buttons:
 		b.button_pressed = (b == btn)
 	if status_label:
-		status_label.text = "Selected: %s | Enter code & click ▶ Decode" % mode_name
+		status_label.text = "Selected: %s | Enter code & click > Decode" % mode_name
 
 func _on_decode_pressed() -> void:
 	if not input_edit or not output_edit:
@@ -735,7 +735,7 @@ func _on_use_output_as_input_pressed() -> void:
 	input_edit.text = out_txt
 	output_edit.text = ""
 	if status_label:
-		status_label.text = "Moved Output -> Input! Select next mode & click ▶ Decode"
+		status_label.text = "Moved Output -> Input! Select next mode & click > Decode"
 
 func _strip_surrounding_quotes(raw: String) -> String:
 	var s: String = raw.strip_edges()
@@ -787,7 +787,7 @@ func _decode_hex(raw: String) -> String:
 		if not decoded.is_empty():
 			if status_label:
 				if decoded == "RklMRV9XSVBF":
-					status_label.text = "HexCode Decoded (%d bytes) — ลองกด '↑ Use Output' แล้วถอดด้วย Base64 ต่อ!" % bytes.size()
+					status_label.text = "HexCode Decoded (%d bytes) - ลองกด '^ Use Output' แล้วถอดด้วย Base64 ต่อ!" % bytes.size()
 				else:
 					status_label.text = "HexCode Decoded (%d bytes)" % bytes.size()
 			return decoded

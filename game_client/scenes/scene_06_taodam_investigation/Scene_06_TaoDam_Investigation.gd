@@ -1,11 +1,11 @@
 extends Control
 
-## Scene 6 — TaoDam Dark-Theme Forensic Case Board (v2.1 Quiet Investigation Overhaul):
+## Scene 6 - TaoDam Dark-Theme Forensic Case Board (v2.1 Quiet Investigation Overhaul):
 ## - Preserves notebook_screen.tscn strictly intact per AGENTS.md guardrail #1.
 ## - Separates Talking Phases (%StoryDialogueBox opening & 3/3 summary phone call) from Quiet Investigation
 ##   (legacy right-side PhonePanel stays hidden so there is zero chat clutter while analyzing evidence).
 ## - [Tab] opens/closes %UniversalItemPanel (Forensic Field Manual & collected items) anytime!
-## - Hints come from May's own reasoning via %MayThoughtBubble (either after ~24s quiet idle or via taskbar "💡 นึกเบาะแส").
+## - Hints come from May's own reasoning via %MayThoughtBubble (either after ~24s quiet idle or via taskbar "นึกเบาะแส").
 ## - Free "Exit" on taskbar lets the player step back to Scene 4 bedroom and return anytime with state preserved.
 
 const SCENE_07_RECOVERY_PATH: String = "res://scenes/scene_07_recovery/Scene_07_Recovery.tscn"
@@ -39,7 +39,7 @@ const HINT_TIERS: Dictionary = {
 	"Q3B": [
 		"สคริปต์มาโครมักพรางชื่อเพย์โหลดและโหมดทำลายด้วยรหัส Base64 หรือ Hex ซ้อนกัน...",
 		"ลองดูค่า rawTarget กับ rawMode ใน Documents/vba_extracted_macro.vba แล้วนำมาใส่ในแอป Decoder ดูนะ",
-		"ในแอป Decoder ถอด T2ZmaWNlX1VwZGF0ZV9IZWxwZXI= ด้วย Base64 และถอด 526B6c4D5256395853564246 ด้วย Hex -> ↑ Use Output -> Base64!"
+		"ในแอป Decoder ถอด T2ZmaWNlX1VwZGF0ZV9IZWxwZXI= ด้วย Base64 และถอด 526B6c4D5256395853564246 ด้วย Hex -> ^ Use Output -> Base64!"
 	]
 }
 
@@ -318,7 +318,7 @@ func _on_hint_requested() -> void:
 	var tiers: Array = HINT_TIERS.get(topic_id, [])
 	if not tiers.is_empty():
 		var msg: String = str(tiers[clampi(next_tier - 1, 0, tiers.size() - 1)])
-		_show_may_thought("💡 %s" % msg, "confuse")
+		_show_may_thought("%s" % msg, "confuse")
 
 
 func _apply_hint_tier_to_puzzle(topic_id: String, tier: int) -> void:
@@ -373,7 +373,7 @@ func _on_inspector_line_flagged(file_key: String, line_index: int, line_text: St
 				return
 			if "19:02:10" in line_text or "WINWORD.EXE" in line_text:
 				_pending_flagged_line["Q2A"] = {"file_key": file_key, "line_index": line_index, "line_text": line_text}
-				inspector_app.call("show_forensic_status", "พบเบาะแสเวลา 19:02:10 — ยืนยันเหตุผลในหน้าต่างข้อสันนิษฐาน", true)
+				inspector_app.call("show_forensic_status", "พบเบาะแสเวลา 19:02:10 - ยืนยันเหตุผลในหน้าต่างข้อสันนิษฐาน", true)
 				_open_deduction_or_confirm("Q2A", line_text)
 			else:
 				inspector_app.call("show_forensic_status", "บรรทัดนี้ยังไม่ใช่จุดเริ่มต้นที่ผู้ใช้เปิดไฟล์เอกสารต้องสงสัย ลองสังเกตเวลาเริ่มรันโปรแกรมเอกสาร", false)
@@ -384,7 +384,7 @@ func _on_inspector_line_flagged(file_key: String, line_index: int, line_text: St
 				return
 			if "universcity.example" in line_text or "mesasohot" in line_text:
 				_pending_flagged_line["Q2B"] = {"file_key": file_key, "line_index": line_index, "line_text": line_text}
-				inspector_app.call("show_forensic_status", "พบบัญชีต้องสงสัย — ยืนยันเหตุผลในหน้าต่างข้อสันนิษฐาน", true)
+				inspector_app.call("show_forensic_status", "พบบัญชีต้องสงสัย - ยืนยันเหตุผลในหน้าต่างข้อสันนิษฐาน", true)
 				_open_deduction_or_confirm("Q2B", line_text)
 			else:
 				inspector_app.call("show_forensic_status", "บรรทัดนี้เป็นบัญชีปกติหรือการซิงค์ในเครื่อง ลองเทียบตัวสะกดอีเมลผู้ส่งแต่ละบรรทัด", false)
@@ -395,7 +395,7 @@ func _on_inspector_line_flagged(file_key: String, line_index: int, line_text: St
 				return
 			if "vbaProject.bin" in line_text:
 				_pending_flagged_line["Q3A"] = {"file_key": file_key, "line_index": line_index, "line_text": line_text}
-				inspector_app.call("show_forensic_status", "พบไฟล์แฝงในโครงสร้างเอกสาร — ยืนยันเหตุผลในหน้าต่างข้อสันนิษฐาน", true)
+				inspector_app.call("show_forensic_status", "พบไฟล์แฝงในโครงสร้างเอกสาร - ยืนยันเหตุผลในหน้าต่างข้อสันนิษฐาน", true)
 				_open_deduction_or_confirm("Q3A", line_text)
 			else:
 				inspector_app.call("show_forensic_status", "ไฟล์ส่วนนี้เป็น XML โครงสร้างเอกสารมาตรฐาน ลองหาไฟล์ไบนารีที่ฝังสคริปต์ทำงานอัตโนมัติ", false)
@@ -421,7 +421,7 @@ func _on_deduction_confirmed(topic_id: String, wrong_attempts: int) -> void:
 	match topic_id:
 		"Q2A":
 			if inspector_app:
-				inspector_app.call("show_forensic_status", "✓ ยืนยันเวลาเริ่มเกิดเหตุ (19:02:10) สำเร็จ!", true)
+				inspector_app.call("show_forensic_status", "[OK] ยืนยันเวลาเริ่มเกิดเหตุ (19:02:10) สำเร็จ!", true)
 			if h_tier > 0:
 				_apply_hint_tier_to_puzzle("Q2A", h_tier)
 			if event_log_puzzle and not event_log_puzzle.is_resolved:
@@ -437,7 +437,7 @@ func _on_deduction_confirmed(topic_id: String, wrong_attempts: int) -> void:
 
 		"Q2B":
 			if inspector_app:
-				inspector_app.call("show_forensic_status", "✓ ยืนยันโดเมนปลอม (@universcity.example) สำเร็จ!", true)
+				inspector_app.call("show_forensic_status", "[OK] ยืนยันโดเมนปลอม (@universcity.example) สำเร็จ!", true)
 			if h_tier > 0:
 				_apply_hint_tier_to_puzzle("Q2B", h_tier)
 			if drive_history_puzzle and not drive_history_puzzle.is_resolved:
@@ -455,7 +455,7 @@ func _on_deduction_confirmed(topic_id: String, wrong_attempts: int) -> void:
 
 		"Q3A":
 			if inspector_app:
-				inspector_app.call("show_forensic_status", "✓ ยืนยันพาหะ Macro (word/vbaProject.bin) สำเร็จ!", true)
+				inspector_app.call("show_forensic_status", "[OK] ยืนยันพาหะ Macro (word/vbaProject.bin) สำเร็จ!", true)
 			if h_tier > 0:
 				_apply_hint_tier_to_puzzle("Q3A", h_tier)
 			if macro_puzzle and not macro_puzzle.is_resolved:
@@ -491,19 +491,19 @@ func _on_decoder_app_executed(_mode_name: String, _input_text: String, output_te
 			decoder_puzzle.start_puzzle()
 			decoder_puzzle.submit_puzzle("Office_Update_Helper")
 		if not _mode_decoded and decoder_app and decoder_app.has_method("show_forensic_status"):
-			decoder_app.call("show_forensic_status", "✓ ถอดรหัสชื่อ Office_Update_Helper สำเร็จ! (เหลือถอด rawMode ด้วย Hex -> ↑ Use Output -> Base64)", true)
+			decoder_app.call("show_forensic_status", "[OK] ถอดรหัสชื่อ Office_Update_Helper สำเร็จ! (เหลือถอด rawMode ด้วย Hex -> ^ Use Output -> Base64)", true)
 
 	if is_mode and not _mode_decoded:
 		_mode_decoded = true
 		if not _helper_decoded and decoder_app and decoder_app.has_method("show_forensic_status"):
-			decoder_app.call("show_forensic_status", "✓ ถอดรหัสโหมด FILE_WIPE สำเร็จ! (เหลือถอด rawTarget ด้วย Base64 เพื่อหาชื่อตัวแฝง)", true)
+			decoder_app.call("show_forensic_status", "[OK] ถอดรหัสโหมด FILE_WIPE สำเร็จ! (เหลือถอด rawTarget ด้วย Base64 เพื่อหาชื่อตัวแฝง)", true)
 
 	_save_investigation_state()
 	_refresh_case_board()
 
 	if _helper_decoded and _mode_decoded and not _decoding_complete:
 		if decoder_app and decoder_app.has_method("show_forensic_status"):
-			decoder_app.call("show_forensic_status", "✓ ถอดรหัสครบทั้ง Office_Update_Helper และโหมด FILE_WIPE แล้ว!", true)
+			decoder_app.call("show_forensic_status", "[OK] ถอดรหัสครบทั้ง Office_Update_Helper และโหมด FILE_WIPE แล้ว!", true)
 		_finish_direct_decoding()
 
 
@@ -527,7 +527,7 @@ func _on_hash_puzzle_resolved() -> void:
 		return
 	_hash_verified = true
 	_hide_puzzles()
-	_show_may_thought("✓ Q1 ผ่าน! ค่า MD5 ตรงกับ Manifest เป๊ะ หลักฐานในแฟลชไดรฟ์ไม่ถูกดัดแปลงแน่นอน", "smile")
+	_show_may_thought("[OK] Q1 ผ่าน! ค่า MD5 ตรงกับ Manifest เป๊ะ หลักฐานในแฟลชไดรฟ์ไม่ถูกดัดแปลงแน่นอน", "smile")
 	_evaluate_case_progress()
 
 
@@ -580,11 +580,11 @@ func _evaluate_case_progress() -> void:
 
 	if q2_done and not _q2_reported:
 		_q2_reported = true
-		_show_may_thought("✓ Q2 ครบแล้ว! อีเมลปลอม @universcity.example แชร์ไฟล์มา แล้วเราเปิดรันตอน 19:02:10 น.", "smile")
+		_show_may_thought("[OK] Q2 ครบแล้ว! อีเมลปลอม @universcity.example แชร์ไฟล์มา แล้วเราเปิดรันตอน 19:02:10 น.", "smile")
 
 	if q3_done and not _q3_reported:
 		_q3_reported = true
-		_show_may_thought("✓ Q3 ครบแล้ว! มาโคร word/vbaProject.bin ฝัง Task ชื่อ Office_Update_Helper โหมด FILE_WIPE!", "smile")
+		_show_may_thought("[OK] Q3 ครบแล้ว! มาโคร word/vbaProject.bin ฝัง Task ชื่อ Office_Update_Helper โหมด FILE_WIPE!", "smile")
 
 	var inv = get_node_or_null("/root/InventoryManager")
 	if q3_done and inv and inv.has_method("add_panel_item") and not inv.has_panel_item("note_malware_payload"):
@@ -592,7 +592,7 @@ func _evaluate_case_progress() -> void:
 
 	if q2_done and q3_done and not q1_done and not _chain_of_custody_reminded:
 		_chain_of_custody_reminded = true
-		_show_may_thought("เจอทั้งต้นตอกับเพย์โหลดแล้ว! แต่เหลือ Q1 — ต้องเปิด CMD ตรวจค่า MD5 Hash ยืนยันความสมบูรณ์ของหลักฐานก่อนสรุปคดีนะ", "confuse")
+		_show_may_thought("เจอทั้งต้นตอกับเพย์โหลดแล้ว! แต่เหลือ Q1 - ต้องเปิด CMD ตรวจค่า MD5 Hash ยืนยันความสมบูรณ์ของหลักฐานก่อนสรุปคดีนะ", "confuse")
 		return
 
 	if q1_done and q2_done and q3_done:
@@ -603,7 +603,7 @@ func _evaluate_case_progress() -> void:
 		_save_investigation_state()
 		if not _case_board_completed_sent:
 			_case_board_completed_sent = true
-			_show_may_thought("✓ เก็บหลักฐานครบทั้ง 3 ประเด็นแล้ว! กดปุ่ม Exit ออกจากโน้ตบุ๊กเต่าดำไปคุยกับพี่มาร์ชได้เลย", "smile")
+			_show_may_thought("[OK] เก็บหลักฐานครบทั้ง 3 ประเด็นแล้ว! กดปุ่ม Exit ออกจากโน้ตบุ๊กเต่าดำไปคุยกับพี่มาร์ชได้เลย", "smile")
 
 
 func _play_case_complete_dialogue_then_show_modal() -> void:
@@ -628,7 +628,7 @@ func _play_case_complete_dialogue_then_show_modal() -> void:
 
 func _show_completion_modal() -> void:
 	if recovery_button:
-		recovery_button.text = "กลับห้องนอนไปเข้า Safe Mode กู้เครื่อง PC ของเมย์ ➔"
+		recovery_button.text = "กลับห้องนอนไปเข้า Safe Mode กู้เครื่อง PC ของเมย์ >"
 	if completion_panel:
 		completion_panel.show()
 		completion_panel.move_to_front()
@@ -1029,7 +1029,7 @@ func _setup_taskbar_utility_buttons() -> void:
 	if not taskbar_hbox.has_node("ThinkHintBtn"):
 		var hint_btn := Button.new()
 		hint_btn.name = "ThinkHintBtn"
-		hint_btn.text = "💡 นึกเบาะแส"
+		hint_btn.text = "นึกเบาะแส"
 		hint_btn.tooltip_text = "ให้เมย์ช่วยทบทวนแนวคิดของประเด็นที่กำลังสืบอยู่ (3 ระดับ)"
 		hint_btn.custom_minimum_size = Vector2(88, 24)
 		hint_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

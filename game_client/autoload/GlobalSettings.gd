@@ -497,9 +497,9 @@ func play_sfx(sfx_key: String, pitch_variance: float = 0.0, volume_db_offset: fl
 
 func play_notification_sfx_for_message(message: String) -> void:
 	var low := message.to_lower()
-	if "⚠️" in message or "💥" in message or "🚨" in message or ".locked" in low or "corrupted" in low or "เสียหาย" in message or "ransomware" in low or "breach" in low or "alert" in low or "ไม่สามารถ" in message:
+	if "[!]" in message or "!" in message or "" in message or ".locked" in low or "corrupted" in low or "เสียหาย" in message or "ransomware" in low or "breach" in low or "alert" in low or "ไม่สามารถ" in message:
 		play_sfx("notify_alert")
-	elif "💬" in message or "discord" in low or "แชท" in message or "roblox" in low:
+	elif "" in message or "discord" in low or "แชท" in message or "roblox" in low:
 		play_sfx("notify_chat")
 	else:
 		play_sfx("notify_info")

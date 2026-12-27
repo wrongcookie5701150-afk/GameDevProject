@@ -1,6 +1,6 @@
 extends BasePuzzleUI
 
-## Light-theme MS Word Branching/Merging Incident Response Flowchart (Scene 7 Phase 7C — T14 / P09).
+## Light-theme MS Word Branching/Merging Incident Response Flowchart (Scene 7 Phase 7C - T14 / P09).
 ## Intentionally omits global class_name to avoid parallel class-cache conflicts.
 
 signal flowchart_completed(posttest_score: int, metrics: Dictionary)
@@ -234,7 +234,7 @@ func _build_choice_pool() -> void:
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		btn.text = "⠿ " + card_text
+		btn.text = ":: " + card_text
 		btn.add_theme_font_override("font", FONT_THAI_REG)
 		btn.add_theme_font_size_override("font_size", 11)
 		btn.add_theme_color_override("font_color", Color(0.059, 0.090, 0.165, 1.0))
@@ -304,10 +304,10 @@ func _on_pool_chip_pressed(card_id: String) -> void:
 	mark_decision_started()
 	if _selected_card_id == card_id:
 		_selected_card_id = ""
-		_set_feedback("ยกเลิกการเลือกการ์ดแล้ว — คลิกตัวเลือกด้านซ้ายหรือลากไปวางใน Flowchart", "info")
+		_set_feedback("ยกเลิกการเลือกการ์ดแล้ว - คลิกตัวเลือกด้านซ้ายหรือลากไปวางใน Flowchart", "info")
 	else:
 		_selected_card_id = card_id
-		_set_feedback("เลือกอยู่: \"%s\" — คลิกช่องว่างใน Flowchart เพื่อวาง" % str(_card_texts.get(card_id, card_id)), "info")
+		_set_feedback("เลือกอยู่: \"%s\" - คลิกช่องว่างใน Flowchart เพื่อวาง" % str(_card_texts.get(card_id, card_id)), "info")
 	_refresh_ui()
 
 
@@ -339,7 +339,7 @@ func _on_reset_pressed() -> void:
 	_error_slots.clear()
 	_selected_card_id = ""
 	_refresh_ui()
-	_set_feedback("ล้างแผนผังทั้งหมดแล้ว — เริ่มจัดเรียงขั้นตอนใหม่ได้เลย", "info")
+	_set_feedback("ล้างแผนผังทั้งหมดแล้ว - เริ่มจัดเรียงขั้นตอนใหม่ได้เลย", "info")
 
 
 func _on_save_report_pressed() -> void:
@@ -450,7 +450,7 @@ func _spawn_drag_preview(source_btn: Control, at_position: Vector2, label_text: 
 
 	var lbl := Label.new()
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lbl.text = "⠿ " + label_text
+	lbl.text = ":: " + label_text
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.add_theme_font_override("font", FONT_THAI_REG)
@@ -500,14 +500,14 @@ func _evaluate_and_submit() -> bool:
 		if not empty_indices.is_empty():
 			var first_empty: int = empty_indices[0]
 			_set_feedback(
-				"ยังเติมผังไม่ครบ (%d/6 ช่อง) — โปรดใส่ขั้นตอนใน%sให้ครบก่อนกด Save"
+				"ยังเติมผังไม่ครบ (%d/6 ช่อง) - โปรดใส่ขั้นตอนใน%sให้ครบก่อนกด Save"
 				% [6 - empty_indices.size(), SLOT_SHORT_NAMES[first_empty]],
 				"error"
 			)
 		else:
 			var first_wrong: int = wrong_indices[0]
 			_set_feedback(
-				"พบ %d จุดที่ยังไม่ตรงลำดับหรือสาขา (เช่น %s) — คลิกการ์ดกรอบแดงเพื่อนำออกหรือสลับแล้ว Save ใหม่"
+				"พบ %d จุดที่ยังไม่ตรงลำดับหรือสาขา (เช่น %s) - คลิกการ์ดกรอบแดงเพื่อนำออกหรือสลับแล้ว Save ใหม่"
 				% [wrong_indices.size(), SLOT_SHORT_NAMES[first_wrong]],
 				"error"
 			)
@@ -572,7 +572,7 @@ func _finalize_t14_success() -> void:
 	_set_feedback("บันทึกรายงาน Report.docx สำเร็จ! คะแนนสรุปผังเหตุการณ์: %d / 10" % posttest_score, "ok")
 	if btn_save_report:
 		btn_save_report.disabled = true
-		btn_save_report.text = "✓ บันทึกสำเร็จแล้ว"
+		btn_save_report.text = "[OK] บันทึกสำเร็จแล้ว"
 	if btn_reset_flow:
 		btn_reset_flow.disabled = true
 
@@ -642,7 +642,7 @@ func _refresh_ui() -> void:
 			filled_count += 1
 			var prefix: String = SLOT_SHORT_NAMES[i]
 			var card_text: String = str(_card_texts.get(card_id, card_id))
-			slot_btn.text = "%s:\n%s  (คลิกเพื่อนำออก)" % [prefix, card_text] if not is_resolved else "%s:\n✓ %s" % [prefix, card_text]
+			slot_btn.text = "%s:\n%s  (คลิกเพื่อนำออก)" % [prefix, card_text] if not is_resolved else "%s:\n[OK] %s" % [prefix, card_text]
 
 			if is_resolved:
 				slot_btn.add_theme_color_override("font_color", Color(0.059, 0.349, 0.173, 1.0))

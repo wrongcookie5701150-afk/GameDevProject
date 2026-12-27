@@ -34,7 +34,7 @@ const TRIAGE_ENTRIES: Array[Dictionary] = [
 		"level": "ERROR",
 		"source": "ProcessMon",
 		"summary": "WINWORD.EXE เรียกใช้งานสคริปต์เบื้องหลังที่ไม่รู้จัก (Background Host)",
-		"detail": "น่าสงสัยมาก: โปรแกรม Word ไม่ควรสั่งรันสคริปต์ระบบในพื้นหลังเอง — อาจเป็นจุดเริ่มต้นของการติดมัลแวร์",
+		"detail": "น่าสงสัยมาก: โปรแกรม Word ไม่ควรสั่งรันสคริปต์ระบบในพื้นหลังเอง - อาจเป็นจุดเริ่มต้นของการติดมัลแวร์",
 		"severity": "error"
 	},
 	{
@@ -141,22 +141,22 @@ func _build_ui() -> void:
 	head_row.add_child(icon_rect)
 
 	var title := Label.new()
-	title.text = "Event Viewer (Local Triage) — System & App Symptoms"
+	title.text = "Event Viewer (Local Triage) - System & App Symptoms"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_override("font", FONT_THAI_BOLD)
 	title.add_theme_font_size_override("font_size", 12)
 	title.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0, 1.0))
 	head_row.add_child(title)
 
-	_hide_btn = _make_win_btn("─", false)
+	_hide_btn = _make_win_btn("-", false)
 	_hide_btn.pressed.connect(_on_hide_pressed)
 	head_row.add_child(_hide_btn)
 
-	_max_btn = _make_win_btn("□", false)
+	_max_btn = _make_win_btn("[ ]", false)
 	_max_btn.pressed.connect(_toggle_maximize)
 	head_row.add_child(_max_btn)
 
-	_close_btn = _make_win_btn("✕", true)
+	_close_btn = _make_win_btn("X", true)
 	_close_btn.pressed.connect(_on_close_pressed)
 	head_row.add_child(_close_btn)
 
@@ -205,7 +205,7 @@ func _build_ui() -> void:
 		row_btn.focus_mode = Control.FOCUS_NONE
 		row_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		row_btn.custom_minimum_size = Vector2(0, 32)
-		row_btn.text = "%s  [%s]  %s — %s" % [
+		row_btn.text = "%s  [%s]  %s - %s" % [
 			str(entry.get("time", "")),
 			str(entry.get("level", "")),
 			str(entry.get("source", "")),
@@ -357,9 +357,9 @@ func _toggle_maximize() -> void:
 		_win.position = Vector2(6, 6)
 		_win.size = Vector2(vp.x - 12.0, vp.y - 44.0)
 		if is_instance_valid(_max_btn):
-			_max_btn.text = "❐"
+			_max_btn.text = "="
 	else:
 		_win.position = _pre_max_pos
 		_win.size = _pre_max_size
 		if is_instance_valid(_max_btn):
-			_max_btn.text = "□"
+			_max_btn.text = "[ ]"

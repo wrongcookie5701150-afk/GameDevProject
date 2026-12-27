@@ -30,7 +30,7 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.95, 0.75, 1)
-text = "✏️ จดบันทึกองค์ความรู้ใหม่ลงกระเป๋าแล้ว!
+text = " จดบันทึกองค์ความรู้ใหม่ลงกระเป๋าแล้ว!
 (นำไปแปะที่ NoteBoard เพื่ออ่านสรุป)"
 horizontal_alignment = 1
 vertical_alignment = 1

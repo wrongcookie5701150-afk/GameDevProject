@@ -335,7 +335,7 @@ func _update_cloud_sync_tray_label() -> void:
 	if not wifi_cloud_sync_label:
 		return
 	if not is_wifi_connected:
-		wifi_cloud_sync_label.text = "เครือข่าย: ตัด Wi-Fi แล้ว (Offline — ปลอดภัย)"
+		wifi_cloud_sync_label.text = "เครือข่าย: ตัด Wi-Fi แล้ว (Offline - ปลอดภัย)"
 		wifi_cloud_sync_label.add_theme_color_override("font_color", Color(0.20, 0.78, 0.45, 1.0))
 	else:
 		wifi_cloud_sync_label.text = "เครือข่าย: เชื่อมต่อ Wi-Fi อยู่ (Online)"

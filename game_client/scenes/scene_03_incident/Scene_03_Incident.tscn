@@ -200,7 +200,7 @@ theme_override_fonts/font = ExtResource("3_qar8n")
 theme_override_font_sizes/font_size = 11
 text = "Too late. Everything in this folder belongs to us now.
 
-Try opening your precious report and slides — you won't get a single page back unless you follow our next message.
+Try opening your precious report and slides - you won't get a single page back unless you follow our next message.
 
 Don't bother trying to fix it yourself. Clock's ticking."
 vertical_alignment = 1

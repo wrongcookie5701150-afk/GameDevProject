@@ -30,10 +30,10 @@ func _on_entry_selected(index: int) -> void:
 	submit_selection(StringName(metadata["selected_timestamp"]), metadata)
 
 func on_solve_success() -> void:
-	feedback_label.text = "✅ ถูกต้อง: WINWORD.EXE เปิดไฟล์ Report_Final.docx เวลา 19:02:10"
+	feedback_label.text = "[OK] ถูกต้อง: WINWORD.EXE เปิดไฟล์ Report_Final.docx เวลา 19:02:10"
 	for i: int in range(entries.item_count):
 		entries.set_item_disabled(i, true)
 	entries.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func on_solve_failed() -> void:
-	feedback_label.text = "❌ ยังไม่ใช่เหตุการณ์เปิดไฟล์ครั้งแรก: สังเกตเวลาที่ WINWORD.EXE เริ่มทำงาน (กด [H] เพื่อดูคำใบ้)"
+	feedback_label.text = "X ยังไม่ใช่เหตุการณ์เปิดไฟล์ครั้งแรก: สังเกตเวลาที่ WINWORD.EXE เริ่มทำงาน (กด [H] เพื่อดูคำใบ้)"

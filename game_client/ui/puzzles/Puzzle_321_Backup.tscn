@@ -316,7 +316,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_font_bold")
 theme_override_font_sizes/font_size = 13
-text = "☁ GG Disk — กู้คืนเวอร์ชันย้อนหลัง (Cloud Version History & 3-2-1 Backup)"
+text = "Cloud GG Disk - กู้คืนเวอร์ชันย้อนหลัง (Cloud Version History & 3-2-1 Backup)"
 vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
@@ -355,7 +355,7 @@ theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_close_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_close_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_close_hover")
-text = "✕"
+text = "X"
 
 [node name="BodyMargin" type="MarginContainer" parent="Panel/Content"]
 layout_mode = 2
@@ -548,4 +548,4 @@ theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_primary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_primary_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_pressed")
-text = "กู้คืนไฟล์เวอร์ชันสะอาด ➔"
+text = "กู้คืนไฟล์เวอร์ชันสะอาด >"

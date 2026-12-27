@@ -128,4 +128,4 @@ size_flags_horizontal = 8
 size_flags_vertical = 8
 theme_type_variation = &"MonoLabel"
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-text = "▼"
+text = "v"

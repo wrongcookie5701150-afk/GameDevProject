@@ -252,7 +252,7 @@ func _build_doc_header(parent: VBoxContainer) -> void:
 		header.call(
 			"configure",
 			"รายงานสรุปผลการตรวจพิสูจน์หลักฐานดิจิทัลและการกู้คืนระบบ (Post-test 10 คะแนน)",
-			"กลุ่มที่ 8 • ฉบับสมบูรณ์",
+			"กลุ่มที่ 8 | ฉบับสมบูรณ์",
 			"รายงานสรุปผลการปฏิบัติการทางนิติวิทยาศาสตร์ดิจิทัล (INCIDENT & FORENSIC REPORT)",
 			"รายงานสรุปผลการสืบสวนเหตุการณ์ภัยคุกคามทางไซเบอร์และแนวทางการกู้คืนระบบ",
 			"คณะผู้จัดทำ: นางสาวเมย์ และสมาชิกกลุ่มที่ 8  |  อ้างอิงผลตรวจจากเครื่องวิเคราะห์แยกส่วน (TaoDam Lab) และการกู้คืนระบบตามมาตรฐาน 3-2-1"
@@ -303,7 +303,7 @@ func _build_figure_1_checkbox_visual(parent: VBoxContainer) -> void:
 
 	var box_a1 := _create_pastel_diagram_box(
 		"(ก) โครงสร้างภายในไฟล์ Report_Final.docx (ZIP Tree)",
-		"├── [Content_Types].xml & _rels/.rels\n├── word/document.xml & word/styles.xml\n└── [!] word/vbaProject.bin [พบโมดูลมาโครแฝง!]",
+		"|-- [Content_Types].xml & _rels/.rels\n|-- word/document.xml & word/styles.xml\n`-- [!] word/vbaProject.bin [พบโมดูลมาโครแฝง!]",
 		Color(1.0, 0.95, 0.95, 1.0),
 		Color(0.94, 0.6, 0.6, 1.0),
 		Color(0.6, 0.12, 0.12, 1.0),
@@ -316,7 +316,7 @@ func _build_figure_1_checkbox_visual(parent: VBoxContainer) -> void:
 
 	var box_a2 := _create_pastel_diagram_box(
 		"(ข) ชุดคำสั่งอำพรางภายในโมดูล vbaProject.bin",
-		"1. สตริง Base64: \"T2ZmaWNlX1VwZGF0ZV9IZWxwZXIuZXhl\"\n2. สตริงเลขฐานสิบหก (Hex): \"46 49 4C 45 5F 57 49 50 45\"\n   ➔ ถอดรหัสได้คำสั่งทำลายไฟล์ (FILE_WIPE)",
+		"1. สตริง Base64: \"T2ZmaWNlX1VwZGF0ZV9IZWxwZXIuZXhl\"\n2. สตริงเลขฐานสิบหก (Hex): \"46 49 4C 45 5F 57 49 50 45\"\n   > ถอดรหัสได้คำสั่งทำลายไฟล์ (FILE_WIPE)",
 		Color(0.96, 0.95, 1.0, 1.0),
 		Color(0.75, 0.66, 0.96, 1.0),
 		Color(0.28, 0.16, 0.55, 1.0),
@@ -475,7 +475,7 @@ func _build_figure_2_dragdrop_visual(parent: VBoxContainer) -> void:
 
 	var fig_header := Label.new()
 	fig_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	fig_header.text = "[กิจกรรมประกอบภาพที่ 2.1] ลากบล็อกขั้นตอนด้านล่างมาวางเรียงลำดับ ขั้นที่ 1 ➔ 4 (หรือคลิกที่บล็อกเพื่อเติม):"
+	fig_header.text = "[กิจกรรมประกอบภาพที่ 2.1] ลากบล็อกขั้นตอนด้านล่างมาวางเรียงลำดับ ขั้นที่ 1 > 4 (หรือคลิกที่บล็อกเพื่อเติม):"
 	fig_header.add_theme_font_override("font", FONT_THAI_BOLD)
 	fig_header.add_theme_font_size_override("font_size", 12)
 	fig_header.add_theme_color_override("font_color", Color(0.12, 0.16, 0.24, 1.0))
@@ -503,7 +503,7 @@ func _build_figure_2_dragdrop_visual(parent: VBoxContainer) -> void:
 
 		var badge := Label.new()
 		badge.custom_minimum_size = Vector2(64, 28)
-		badge.text = "ขั้นที่ %d ➔" % (i + 1)
+		badge.text = "ขั้นที่ %d >" % (i + 1)
 		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		badge.add_theme_font_override("font", FONT_THAI_BOLD)
 		badge.add_theme_font_size_override("font_size", 12)
@@ -534,7 +534,7 @@ func _build_figure_2_dragdrop_visual(parent: VBoxContainer) -> void:
 		_fig2_slots.append(slot_btn)
 
 	var pool_title := Label.new()
-	pool_title.text = "📦 คลังบล็อกขั้นตอน (ลากไปวางในช่อง ขั้นที่ 1-4 ด้านบน หรือคลิกที่บล็อกเพื่อเติมลงช่องว่าง):"
+	pool_title.text = " คลังบล็อกขั้นตอน (ลากไปวางในช่อง ขั้นที่ 1-4 ด้านบน หรือคลิกที่บล็อกเพื่อเติมลงช่องว่าง):"
 	pool_title.add_theme_font_override("font", FONT_THAI_BOLD)
 	pool_title.add_theme_font_size_override("font_size", 12)
 	pool_title.add_theme_color_override("font_color", Color(0.25, 0.28, 0.38, 1.0))
@@ -581,7 +581,7 @@ func _build_figure_2_dragdrop_visual(parent: VBoxContainer) -> void:
 		pbtn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		pbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		pbtn.clip_text = true
-		pbtn.text = "⠿  " + stext
+		pbtn.text = "::  " + stext
 		pbtn.add_theme_font_override("font", FONT_THAI_REG)
 		pbtn.add_theme_font_size_override("font_size", 12)
 
@@ -623,7 +623,7 @@ func _build_figure_2_dragdrop_visual(parent: VBoxContainer) -> void:
 		pbtn.custom_minimum_size = Vector2(0, 28)
 		pbtn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		pbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		pbtn.text = "⠿  " + stext
+		pbtn.text = "::  " + stext
 		pbtn.add_theme_font_override("font", FONT_THAI_REG)
 		pbtn.add_theme_font_size_override("font_size", 12)
 		pool_vbox.add_child(pbtn)
@@ -798,7 +798,7 @@ func _create_pastel_diagram_box(title_txt: String, body_txt: String, bg_col: Col
 		title_hbox.add_child(icon_rect)
 
 	var bullet_lbl := Label.new()
-	bullet_lbl.text = "•"
+	bullet_lbl.text = "|"
 	bullet_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bullet_lbl.add_theme_font_override("font", FONT_THAI_BOLD)
 	bullet_lbl.add_theme_font_size_override("font_size", 12)
@@ -825,7 +825,7 @@ func _create_pastel_diagram_box(title_txt: String, body_txt: String, bg_col: Col
 
 func _create_diagram_arrow_label() -> Label:
 	var arr := Label.new()
-	arr.text = "➔"
+	arr.text = ">"
 	arr.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	arr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	arr.add_theme_font_override("font", FONT_THAI_BOLD)
@@ -1052,10 +1052,10 @@ func _refresh_fig2_ui() -> void:
 		pbtn.visible = not is_used
 		pbtn.disabled = is_used
 		if is_used:
-			pbtn.text = "✓ (วางในแผนผังแล้ว) " + pbtn.step_text
+			pbtn.text = "[OK] (วางในแผนผังแล้ว) " + pbtn.step_text
 			pbtn.modulate = Color(1, 1, 1, 0.45)
 		else:
-			pbtn.text = "⠿  " + pbtn.step_text
+			pbtn.text = "::  " + pbtn.step_text
 			pbtn.modulate = Color(1, 1, 1, 1.0)
 
 	var all_slots_filled: bool = (filled_count >= _fig2_slots.size()) and (_fig2_slots.size() > 0)
@@ -1153,7 +1153,7 @@ func _on_submit_posttest_pressed() -> void:
 		return
 	if not _is_all_answered():
 		if _status_msg_label:
-			_status_msg_label.text = "⚠️ กรุณาเลือก Dropdown ให้ครบทั้ง 6 ช่อง, ติ๊ก Figure 1 ภาคละ 2 ข้อ, และวางบล็อก Figure 2 ให้ครบ 4 ขั้นตอนก่อนส่งรายงาน"
+			_status_msg_label.text = "[!] กรุณาเลือก Dropdown ให้ครบทั้ง 6 ช่อง, ติ๊ก Figure 1 ภาคละ 2 ข้อ, และวางบล็อก Figure 2 ให้ครบ 4 ขั้นตอนก่อนส่งรายงาน"
 		return
 
 	_calculate_posttest_scores()
@@ -1208,11 +1208,11 @@ func _build_telemetry_param(
 func on_solve_success() -> void:
 	if _submit_btn:
 		_submit_btn.disabled = true
-		_submit_btn.text = "✓ บันทึกผล Post-test เรียบร้อย (%d / 10 คะแนน)" % _last_posttest_score
+		_submit_btn.text = "[OK] บันทึกผล Post-test เรียบร้อย (%d / 10 คะแนน)" % _last_posttest_score
 	if _status_msg_label:
 		_status_msg_label.add_theme_color_override("font_color", Color(0.1, 0.45, 0.22, 1.0))
 		_status_msg_label.text = "บันทึกรายงานส่งอาจารย์เรียบร้อย (%d/10 คะแนน) กำลังไปยังหน้าประเมินสมรรถนะ KSA..."
 
 func on_solve_failed() -> void:
 	if _status_msg_label:
-		_status_msg_label.text = "⚠️ กรุณาตอบคำถามในรายงานให้ครบทุกส่วนก่อนยืนยัน"
+		_status_msg_label.text = "[!] กรุณาตอบคำถามในรายงานให้ครบทุกส่วนก่อนยืนยัน"

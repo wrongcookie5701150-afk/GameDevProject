@@ -479,7 +479,7 @@ func _evaluate_call_march_unlock() -> void:
 		can_call = false
 
 	if _universal_item_panel and _universal_item_panel.has_method("set_call_march_visible"):
-		_universal_item_panel.call("set_call_march_visible", can_call, "📞 โทรปรึกษาพี่มาร์ช (เล่าเหตุการณ์)")
+		_universal_item_panel.call("set_call_march_visible", can_call, "โทรปรึกษาพี่มาร์ช (เล่าเหตุการณ์)")
 
 
 func _count_self_actions(st: Object) -> int:

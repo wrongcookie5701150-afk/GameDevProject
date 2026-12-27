@@ -222,7 +222,7 @@ func set_recovery_mode(enabled: bool) -> void:
 	if not enabled:
 		return
 	if title_label:
-		title_label.text = "(GG Disk) Project/CyberSecurity — Cloud Drive"
+		title_label.text = "(GG Disk) Project/CyberSecurity - Cloud Drive"
 	if download_button:
 		download_button.show()
 		download_button.disabled = false
@@ -245,7 +245,7 @@ func set_flashback_triage_mode(enabled: bool, initial_autosync_paused: bool = fa
 		return
 	_is_downloaded = true
 	if title_label:
-		title_label.text = "(GG Disk) งานกลุ่ม — Drive Activity & Sync"
+		title_label.text = "(GG Disk) งานกลุ่ม - Drive Activity & Sync"
 	if download_button:
 		download_button.disabled = true
 		download_button.tooltip_text = "ดาวน์โหลดโฟลเดอร์งานกลุ่มแล้วเมื่อ 18:55 น."
@@ -350,7 +350,7 @@ func _ensure_flashback_triage_controls() -> void:
 		draw_lbl.add_theme_font_override("font", FONT_THAI)
 		draw_lbl.add_theme_font_size_override("font_size", 10)
 		draw_lbl.add_theme_color_override("font_color", Color(0.24, 0.16, 0.04, 1.0))
-		draw_lbl.text = "Drive Activity Log:\n• 18:58 น. รับไฟล์ 'Report_Final.docx' จากผู้ส่ง: mesasohot.sukj@universcity.example\n• 19:03 น. Cloud Auto-Sync เตรียมอัปโหลดเวอร์ชันล่าสุดในเครื่องทับไฟล์บนคลาวด์!"
+		draw_lbl.text = "Drive Activity Log:\n| 18:58 น. รับไฟล์ 'Report_Final.docx' จากผู้ส่ง: mesasohot.sukj@universcity.example\n| 19:03 น. Cloud Auto-Sync เตรียมอัปโหลดเวอร์ชันล่าสุดในเครื่องทับไฟล์บนคลาวด์!"
 		_triage_activity_drawer.add_child(draw_lbl)
 
 		vbox.add_child(_triage_activity_drawer)
@@ -500,7 +500,7 @@ func _setup_window_buttons() -> void:
 	if hide_button:
 		hide_button.theme_type_variation = &"WindowControlButton"
 		hide_button.icon = null
-		hide_button.text = "─"
+		hide_button.text = "-"
 		hide_button.custom_minimum_size = Vector2(24, 22)
 		hide_button.size = Vector2(24, 22)
 		hide_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -515,7 +515,7 @@ func _setup_window_buttons() -> void:
 	if maximize_button:
 		maximize_button.theme_type_variation = &"WindowControlButton"
 		maximize_button.icon = null
-		maximize_button.text = "❐" if _is_maximized else "□"
+		maximize_button.text = "=" if _is_maximized else "[ ]"
 		maximize_button.custom_minimum_size = Vector2(24, 22)
 		maximize_button.size = Vector2(24, 22)
 		maximize_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -530,7 +530,7 @@ func _setup_window_buttons() -> void:
 	if exit_button:
 		exit_button.theme_type_variation = &"WindowControlButton"
 		exit_button.icon = null
-		exit_button.text = "✕"
+		exit_button.text = "X"
 		exit_button.custom_minimum_size = Vector2(26, 22)
 		exit_button.size = Vector2(26, 22)
 		exit_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -566,10 +566,10 @@ func _toggle_maximize() -> void:
 		win.position = Vector2(2, 2)
 		win.size = Vector2(vp.x - 4.0, vp.y - 28.0)
 		if maximize_button:
-			maximize_button.text = "❐"
+			maximize_button.text = "="
 	else:
 		win.position = _pre_maximize_pos
 		win.size = _pre_maximize_size
 		win.custom_minimum_size = _pre_maximize_size
 		if maximize_button:
-			maximize_button.text = "□"
+			maximize_button.text = "[ ]"

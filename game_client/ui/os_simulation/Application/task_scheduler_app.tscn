@@ -170,7 +170,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
 theme_override_fonts/font = ExtResource("2_font_bold")
 theme_override_font_sizes/font_size = 12
-text = "Task Scheduler — รายการงานตั้งเวลาอัตโนมัติ (Task Scheduler Library)"
+text = "Task Scheduler - รายการงานตั้งเวลาอัตโนมัติ (Task Scheduler Library)"
 
 [node name="BtnClose" type="Button" parent="WindowPanel/OuterVBox/HeaderBar/HeaderHBox"]
 unique_name_in_owner = true
@@ -178,7 +178,7 @@ custom_minimum_size = Vector2(26, 22)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-text = "✕"
+text = "X"
 flat = true
 
 [node name="BodyMargin" type="MarginContainer" parent="WindowPanel/OuterVBox"]

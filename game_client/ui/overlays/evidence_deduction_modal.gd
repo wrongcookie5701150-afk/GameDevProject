@@ -8,7 +8,7 @@ signal modal_cancelled(topic_id: String)
 
 const DEDUCTION_TOPICS: Dictionary = {
 	"Q2A": {
-		"title": "ยืนยันข้อสันนิษฐาน — เวลาเริ่มเกิดเหตุ (Q2A)",
+		"title": "ยืนยันข้อสันนิษฐาน - เวลาเริ่มเกิดเหตุ (Q2A)",
 		"default_quote": "19:02:10 | 1 | WINWORD.EXE | Process start: WINWORD.EXE \"Report_Final.docx\"",
 		"question": "ทำไมเวลา 19:02:10 น. จึงเป็นจุดเริ่มต้นของเหตุการณ์ติดมัลแวร์บนเครื่องเมย์?",
 		"correct_index": 1,
@@ -18,27 +18,27 @@ const DEDUCTION_TOPICS: Dictionary = {
 			"C. เป็นเวลาที่ไฟล์ทั้งหมดในโฟลเดอร์งานถูกเขียนทับพร้อมกันตอน 21:21 น."
 		],
 		"wrong_feedback": {
-			0: "ยังไม่ตรงกับหลักฐาน — ไฟล์ถูกสร้างใน Downloads ตอน 18:58:07 ซึ่งยังไม่ได้ถูกเปิดรันโค้ด",
-			2: "ยังไม่ตรงกับหลักฐาน — ตอน 21:21:55 คือผลลัพธ์ปลายทางตอนมัลแวร์ลงมือทำลายไฟล์ ไม่ใช่จุดเริ่มติดเชื้อ"
+			0: "ยังไม่ตรงกับหลักฐาน - ไฟล์ถูกสร้างใน Downloads ตอน 18:58:07 ซึ่งยังไม่ได้ถูกเปิดรันโค้ด",
+			2: "ยังไม่ตรงกับหลักฐาน - ตอน 21:21:55 คือผลลัพธ์ปลายทางตอนมัลแวร์ลงมือทำลายไฟล์ ไม่ใช่จุดเริ่มติดเชื้อ"
 		}
 	},
 	"Q2B": {
-		"title": "ยืนยันข้อสันนิษฐาน — ต้นตอผู้ส่งไฟล์ปลอม (Q2B)",
+		"title": "ยืนยันข้อสันนิษฐาน - ต้นตอผู้ส่งไฟล์ปลอม (Q2B)",
 		"default_quote": "18:58 | Report_Final.docx | mesasohot.sukj@universcity.example",
 		"question": "จุดใดในบันทึกนี้ที่ยืนยันว่าผู้ส่งไฟล์ไม่ใช่บัญชีของเมษาตัวจริง?",
 		"correct_index": 0,
 		"choices": [
-			"A. โดเมนสะกดเลียนแบบเป็น @universcity.example (มีตัว c เกินมา — Typosquatting)",
+			"A. โดเมนสะกดเลียนแบบเป็น @universcity.example (มีตัว c เกินมา - Typosquatting)",
 			"B. เพราะเป็นการแชร์ไฟล์นามสกุล .docx ผ่านระบบ Cloud Drive ในช่วงเย็น",
 			"C. เพราะระบบ Auto-Sync ซิงค์ไฟล์ต่ออัตโนมัติในเวลา 19:10 น."
 		],
 		"wrong_feedback": {
-			1: "ยังไม่ตรงกับหลักฐาน — การแชร์ไฟล์เอกสารบน Cloud เป็นเรื่องปกติ ลองสังเกตตัวสะกดโดเมนหลัง @",
-			2: "ยังไม่ตรงกับหลักฐาน — Auto-Sync เป็นกลไกซิงค์ของเครื่องเมย์เอง ไม่ใช่ตัวบ่งชี้ผู้ส่งปลอม"
+			1: "ยังไม่ตรงกับหลักฐาน - การแชร์ไฟล์เอกสารบน Cloud เป็นเรื่องปกติ ลองสังเกตตัวสะกดโดเมนหลัง @",
+			2: "ยังไม่ตรงกับหลักฐาน - Auto-Sync เป็นกลไกซิงค์ของเครื่องเมย์เอง ไม่ใช่ตัวบ่งชี้ผู้ส่งปลอม"
 		}
 	},
 	"Q3A": {
-		"title": "ยืนยันข้อสันนิษฐาน — พาหะแฝงในโครงสร้างเอกสาร (Q3A)",
+		"title": "ยืนยันข้อสันนิษฐาน - พาหะแฝงในโครงสร้างเอกสาร (Q3A)",
 		"default_quote": "[PACKAGE CONTENTS] -> word/vbaProject.bin",
 		"question": "ทำไมการพบ word/vbaProject.bin ซ่อนอยู่ในไฟล์ Report_Final.docx จึงเป็นสัญญาณอันตราย?",
 		"correct_index": 2,
@@ -48,8 +48,8 @@ const DEDUCTION_TOPICS: Dictionary = {
 			"C. เอกสาร .docx ปกติไม่ควรมีไบนารี VBA Macro แฝง ซึ่งสั่งรันโค้ดอัตโนมัติ (AutoOpen) เมื่อกด Enable Content"
 		],
 		"wrong_feedback": {
-			0: "ยังไม่ตรงกับหลักฐาน — ข้อมูลฟอนต์และสไตล์เก็บใน fontTable.xml และ styles.xml ไม่ใช่ไฟล์ .bin",
-			1: "ยังไม่ตรงกับหลักฐาน — เอกสาร .docx มาตรฐานจะไม่มีไบนารีโปรเจกต์ VBA ฝังอยู่ในโครงสร้างไฟล์"
+			0: "ยังไม่ตรงกับหลักฐาน - ข้อมูลฟอนต์และสไตล์เก็บใน fontTable.xml และ styles.xml ไม่ใช่ไฟล์ .bin",
+			1: "ยังไม่ตรงกับหลักฐาน - เอกสาร .docx มาตรฐานจะไม่มีไบนารีโปรเจกต์ VBA ฝังอยู่ในโครงสร้างไฟล์"
 		}
 	}
 }
@@ -137,7 +137,7 @@ func _evaluate_choice(choice_index: int) -> bool:
 		var topic_done: String = _current_topic_id
 		var attempts_taken: int = _wrong_attempts
 		if feedback_label:
-			feedback_label.text = "✓ ข้อสันนิษฐานสอดคล้องกับหลักฐาน!"
+			feedback_label.text = "[OK] ข้อสันนิษฐานสอดคล้องกับหลักฐาน!"
 			feedback_label.add_theme_color_override("font_color", Color(0.45, 0.96, 0.60, 1.0))
 		hide()
 		_current_topic_id = ""

@@ -54,7 +54,7 @@ func _build_telemetry_param(
 	return param
 
 func on_solve_success() -> void:
-	feedback_label.text = "✅ พบโค้ด Macro ฝังอยู่ใน word/vbaProject.bin!"
+	feedback_label.text = "[OK] พบโค้ด Macro ฝังอยู่ใน word/vbaProject.bin!"
 	if hint_button:
 		hint_button.disabled = true
 	for i: int in range(components.item_count):
@@ -62,8 +62,8 @@ func on_solve_success() -> void:
 	components.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func on_solve_failed() -> void:
-	feedback_label.text = "❌ ส่วนประกอบนี้เป็นโครงสร้างเอกสารปกติ ให้คลิกเลือก word/vbaProject.bin ที่เป็นโค้ด Macro"
+	feedback_label.text = "X ส่วนประกอบนี้เป็นโครงสร้างเอกสารปกติ ให้คลิกเลือก word/vbaProject.bin ที่เป็นโค้ด Macro"
 
 func _on_hint_pressed() -> void:
 	var hint_msg: String = request_scaffolding_hint()
-	feedback_label.text = "💡 คำใบ้ [ระดับ %d]: %s" % [current_hint_tier, hint_msg]
+	feedback_label.text = "คำใบ้ [ระดับ %d]: %s" % [current_hint_tier, hint_msg]

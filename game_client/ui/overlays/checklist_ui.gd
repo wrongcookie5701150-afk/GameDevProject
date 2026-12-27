@@ -40,7 +40,7 @@ func _setup_collapse_button(task_obj: Control) -> void:
 	_collapse_button = Button.new()
 	_collapse_button.name = "CollapseButton"
 	_collapse_button.theme_type_variation = &"WindowControlButton"
-	_collapse_button.text = "─"
+	_collapse_button.text = "-"
 	_collapse_button.tooltip_text = "ย่อ/ขยายเป้าหมายภารกิจ"
 	_collapse_button.custom_minimum_size = Vector2(22, 20)
 	_collapse_button.size = Vector2(22, 20)
@@ -84,7 +84,7 @@ func _apply_collapse_state() -> void:
 		return
 
 	if _collapse_button:
-		_collapse_button.text = "□" if _is_collapsed else "─"
+		_collapse_button.text = "[ ]" if _is_collapsed else "-"
 		_collapse_button.tooltip_text = "ขยายเป้าหมายภารกิจ" if _is_collapsed else "ย่อเป้าหมายภารกิจ"
 
 	if _is_custom_mode:
@@ -351,7 +351,7 @@ func _build_telemetry_param(
 
 func on_solve_success() -> void:
 	if feedback_label:
-		feedback_label.text = "[✓] กักกันระบบเต่าดำเรียบร้อยแล้ว พร้อมสำหรับการตรวจวิเคราะห์หลักฐาน"
+		feedback_label.text = "[[OK]] กักกันระบบเต่าดำเรียบร้อยแล้ว พร้อมสำหรับการตรวจวิเคราะห์หลักฐาน"
 		feedback_label.add_theme_color_override("font_color", Color(0.4, 0.95, 0.55, 1.0))
 	_set_checklist_enabled(false)
 	if submit_button:

@@ -222,7 +222,7 @@ theme_override_constants/separation = 2
 layout_mode = 2
 theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.4, 0.85, 1, 1)
-text = "── Decoders ──"
+text = "-- Decoders --"
 horizontal_alignment = 1
 
 [node name="BtnHex" type="Button" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=1998191668]
@@ -328,7 +328,7 @@ layout_mode = 2
 layout_mode = 2
 theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
-text = "── Hash / Check ──"
+text = "-- Hash / Check --"
 horizontal_alignment = 1
 
 [node name="BtnMD5" type="Button" parent="ColorRect/HBoxContainer/DecoderMode/ScrollContainer/VBoxContainer" unique_id=1702835856]
@@ -419,7 +419,7 @@ theme_override_styles/focus = SubResource("StyleBoxEmpty_jl27j")
 placeholder_text = "Input: 
 1. Select mode on left
 2. Enter or paste code here 
-3. Click ▶ Decode..."
+3. Click > Decode..."
 wrap_mode = 1
 
 [node name="ActionToolbar" type="PanelContainer" parent="ColorRect/HBoxContainer/VBoxContainer" unique_id=630209901]
@@ -442,7 +442,7 @@ theme_override_fonts/font = ExtResource("3_font_mono")
 theme_override_styles/normal = SubResource("StyleBoxFlat_decode_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_decode_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_decode_hover")
-text = "▶ Decode"
+text = "> Decode"
 
 [node name="BtnCopy" type="Button" parent="ColorRect/HBoxContainer/VBoxContainer/ActionToolbar/HBox" unique_id=630209905]
 custom_minimum_size = Vector2(0, 22)

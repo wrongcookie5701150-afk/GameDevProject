@@ -106,6 +106,11 @@ func _ready() -> void:
 	_init_settings_values()
 	load_settings_from_disk()
 	_select_tab("general")
+	if OS.has_feature("web"):
+		if resolution_label: resolution_label.hide()
+		if resolution_option: resolution_option.hide()
+		if vsync_label: vsync_label.hide()
+		if vsync_check_box: vsync_check_box.hide()
 
 func _init_option_popups() -> void:
 	for opt in [language_option, text_speed_option, resolution_option]:
@@ -286,6 +291,11 @@ func open() -> void:
 	_take_settings_snapshot()
 	show()
 	_select_tab("general")
+	if OS.has_feature("web"):
+		if resolution_label: resolution_label.hide()
+		if resolution_option: resolution_option.hide()
+		if vsync_label: vsync_label.hide()
+		if vsync_check_box: vsync_check_box.hide()
 	if tab_general:
 		tab_general.grab_focus()
 
@@ -554,7 +564,7 @@ func _apply_language(idx: int) -> void:
 	if idx == 0:
 		# --- English (Default) ---
 		if settings_subtitle: settings_subtitle.text = "Adjust game settings"
-		if settings_back_button: settings_back_button.text = "← Back"
+		if settings_back_button: settings_back_button.text = "<- Back"
 		if settings_save_button: settings_save_button.text = "Save & Close"
 
 		# Tab Buttons
@@ -598,7 +608,7 @@ func _apply_language(idx: int) -> void:
 	else:
 		# --- ไทย (Thai) ---
 		if settings_subtitle: settings_subtitle.text = "ปรับแต่งการตั้งค่าของเกม"
-		if settings_back_button: settings_back_button.text = "← ย้อนกลับ"
+		if settings_back_button: settings_back_button.text = "<- ย้อนกลับ"
 		if settings_save_button: settings_save_button.text = "บันทึกและปิด"
 
 		# Tab Buttons

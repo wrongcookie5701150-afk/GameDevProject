@@ -219,7 +219,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.86, 1, 1)
 theme_override_fonts/font = ExtResource("7_thai_bold")
 theme_override_font_sizes/font_size = 28
-text = "ย้อนอดีต — 18:50 น."
+text = "ย้อนอดีต - 18:50 น."
 horizontal_alignment = 1
 
 [node name="RewindSub" type="Label" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox/RewindCard" unique_id=232946339]
@@ -227,7 +227,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.9, 0.96, 0.92)
 theme_override_fonts/font = ExtResource("6_thai_reg")
 theme_override_font_sizes/font_size = 16
-text = "ห้องนอนของเมย์ • ก่อนคอมพิวเตอร์จะติดมัลแวร์"
+text = "ห้องนอนของเมย์ | ก่อนคอมพิวเตอร์จะติดมัลแวร์"
 horizontal_alignment = 1
 
 [node name="CallingDotsRow" type="HBoxContainer" parent="ColdOpenOverlay/PhoneCallCenter/PhoneVBox" unique_id=475098683]

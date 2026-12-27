@@ -116,7 +116,7 @@ func _refresh_lock_states() -> void:
 		var name_lbl: Label = btn.find_child("Name", true, false) as Label
 		if name_lbl:
 			var base_title: String = route["name_en"] if _current_lang_idx == 0 else route["name_th"]
-			name_lbl.text = ("🔒 " + base_title) if locked else base_title
+			name_lbl.text = ("[LOCK] " + base_title) if locked else base_title
 		btn.tooltip_text = ("ปลดล็อกเมื่อเล่นเนื้อเรื่องไปถึงฉากนี้" if _current_lang_idx != 0 else "Play story to unlock this chapter") if locked else ""
 
 func close() -> void:
@@ -148,11 +148,11 @@ func apply_language(idx: int) -> void:
 	_current_lang_idx = idx
 	if idx == 0:
 		if continue_subtitle: continue_subtitle.text = "Select a chapter or scene to continue"
-		if continue_back_button: continue_back_button.text = "← Back"
+		if continue_back_button: continue_back_button.text = "<- Back"
 		if continue_esc_hint: continue_esc_hint.text = "Press Q to close"
 	else:
 		if continue_subtitle: continue_subtitle.text = "เลือกฉากที่ต้องการเล่นต่อ"
-		if continue_back_button: continue_back_button.text = "← ย้อนกลับ"
+		if continue_back_button: continue_back_button.text = "<- ย้อนกลับ"
 		if continue_esc_hint: continue_esc_hint.text = "กด Q เพื่อปิด"
 	
 	_refresh_lock_states()

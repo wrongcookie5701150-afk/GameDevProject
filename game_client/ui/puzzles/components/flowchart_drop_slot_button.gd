@@ -114,7 +114,7 @@ func _spawn_floating_preview(at_position: Vector2) -> void:
 
 	var lbl := Label.new()
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lbl.text = "⠿  " + current_step_text
+	lbl.text = "::  " + current_step_text
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.clip_text = true
 	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

@@ -297,7 +297,7 @@ func _setup_window_control_buttons() -> void:
 	if hide_button:
 		hide_button.theme_type_variation = &"WindowControlButton"
 		hide_button.icon = null
-		hide_button.text = "─"
+		hide_button.text = "-"
 		hide_button.custom_minimum_size = Vector2(24, 22)
 		hide_button.size = Vector2(24, 22)
 		hide_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -310,7 +310,7 @@ func _setup_window_control_buttons() -> void:
 	if maximize_button:
 		maximize_button.theme_type_variation = &"WindowControlButton"
 		maximize_button.icon = null
-		maximize_button.text = "❐" if _is_maximized else "□"
+		maximize_button.text = "=" if _is_maximized else "[ ]"
 		maximize_button.custom_minimum_size = Vector2(24, 22)
 		maximize_button.size = Vector2(24, 22)
 		maximize_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -325,7 +325,7 @@ func _setup_window_control_buttons() -> void:
 	if exit_button:
 		exit_button.theme_type_variation = &"WindowControlButton"
 		exit_button.icon = null
-		exit_button.text = "✕"
+		exit_button.text = "X"
 		exit_button.custom_minimum_size = Vector2(26, 22)
 		exit_button.size = Vector2(26, 22)
 		exit_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -363,7 +363,7 @@ func _toggle_maximize() -> void:
 		if workspace_margin:
 			workspace_margin.custom_minimum_size.y = 185.0
 		if maximize_button:
-			maximize_button.text = "❐"
+			maximize_button.text = "="
 	else:
 		position = _pre_maximize_pos
 		size = _pre_maximize_size
@@ -375,7 +375,7 @@ func _toggle_maximize() -> void:
 		if workspace_margin:
 			workspace_margin.custom_minimum_size.y = 175.0
 		if maximize_button:
-			maximize_button.text = "□"
+			maximize_button.text = "[ ]"
 	_update_scrollbar_range()
 
 func _setup_scrollbar() -> void:

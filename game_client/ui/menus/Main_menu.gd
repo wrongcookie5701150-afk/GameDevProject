@@ -22,6 +22,8 @@ func _ready() -> void:
 		_apply_language(0)
 	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("play_bgm"):
 		GlobalSettings.play_bgm("main_menu", 0.0, 0.85)
+	if OS.has_feature("web") and exit_button:
+		exit_button.hide()
 	if start_button:
 		start_button.call_deferred("grab_focus")
 
@@ -78,6 +80,8 @@ func _on_settings_button_pressed() -> void:
 			settings_modal.show()
 
 func _on_exit_button_pressed() -> void:
+	if OS.has_feature("web"):
+		return
 	# Quit desktop app
 	get_tree().quit()
 

@@ -59,13 +59,13 @@ theme_override_constants/separation = 2
 layout_mode = 2
 theme_type_variation = &"DisplayTitle"
 theme_override_colors/font_color = Color(0.95, 0.32, 0.35, 1)
-text = "LOCKED 19:02 — Central Theme Preview (DisplayTitle 24px)"
+text = "LOCKED 19:02 - Central Theme Preview (DisplayTitle 24px)"
 
 [node name="SubCaption" type="Label" parent="MainMargin/RootVBox/HeaderVBox"]
 layout_mode = 2
 theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.65, 0.78, 0.92, 1)
-text = "Viewport 960×540 | Theme: res://assets/Themes/DefaultProjectTheme.tres — แก้ไขค่าใน Theme แล้วทุกหน้าจอจะอัปเดตตรงกันทั้งใน Editor และตอนเล่น"
+text = "Viewport 960x540 | Theme: res://assets/Themes/DefaultProjectTheme.tres - แก้ไขค่าใน Theme แล้วทุกหน้าจอจะอัปเดตตรงกันทั้งใน Editor และตอนเล่น"
 
 [node name="ColumnsHBox" type="HBoxContainer" parent="MainMargin/RootVBox"]
 layout_mode = 2
@@ -90,7 +90,7 @@ text = "1. Typography (HeadingLabel 14px)"
 [node name="WindowTitleSample" type="Label" parent="MainMargin/RootVBox/ColumnsHBox/ColTypography/VBox"]
 layout_mode = 2
 theme_type_variation = &"WindowTitleLabel"
-text = "WindowTitleLabel (13px Bold) — ชื่อหน้าต่างแอป"
+text = "WindowTitleLabel (13px Bold) - ชื่อหน้าต่างแอป"
 
 [node name="BodyLabelSample" type="Label" parent="MainMargin/RootVBox/ColumnsHBox/ColTypography/VBox"]
 layout_mode = 2
@@ -226,19 +226,19 @@ text = "WindowControlButton (14px):"
 custom_minimum_size = Vector2(26, 22)
 layout_mode = 2
 theme_type_variation = &"WindowControlButton"
-text = "─"
+text = "-"
 
 [node name="BtnMax" type="Button" parent="MainMargin/RootVBox/ColumnsHBox/ColOSControls/VBox/WindowControlsRow"]
 custom_minimum_size = Vector2(26, 22)
 layout_mode = 2
 theme_type_variation = &"WindowControlButton"
-text = "□"
+text = "[ ]"
 
 [node name="BtnClose" type="Button" parent="MainMargin/RootVBox/ColumnsHBox/ColOSControls/VBox/WindowControlsRow"]
 custom_minimum_size = Vector2(26, 22)
 layout_mode = 2
 theme_type_variation = &"WindowControlButton"
-text = "✕"
+text = "X"
 
 [node name="OptionButtonSample" type="OptionButton" parent="MainMargin/RootVBox/ColumnsHBox/ColOSControls/VBox"]
 layout_mode = 2
@@ -298,9 +298,9 @@ size_flags_vertical = 3
 theme_override_colors/default_color = Color(0.15, 0.18, 0.24, 1)
 bbcode_enabled = true
 text = "[b]RichTextLabel (12px Bold & Regular):[/b]
-• ตรวจสอบ [b]MD5 Hash[/b] เทียบกับไฟล์ Manifest
-• ห้ามเปิดใช้งาน [b]Macro[/b] จากแหล่งที่ไม่น่าเชื่อถือ
-• กู้คืนข้อมูลตามหลัก [b]3-2-1 Backup[/b]"
+| ตรวจสอบ [b]MD5 Hash[/b] เทียบกับไฟล์ Manifest
+| ห้ามเปิดใช้งาน [b]Macro[/b] จากแหล่งที่ไม่น่าเชื่อถือ
+| กู้คืนข้อมูลตามหลัก [b]3-2-1 Backup[/b]"
 
 [node name="LightButtonsRow" type="HBoxContainer" parent="MainMargin/RootVBox/ColumnsHBox/ColLightCard/VBox"]
 layout_mode = 2
