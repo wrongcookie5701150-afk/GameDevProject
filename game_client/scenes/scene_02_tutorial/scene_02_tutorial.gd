@@ -96,6 +96,9 @@ func _ready() -> void:
 		GlobalSettings.preload_scene_async(SCENE_03_PATH)
 		GlobalSettings.preload_scene_async(SCENE_04_PATH)
 
+	if not TelemetryManager.active_timers.has("T01"):
+		TelemetryManager.start_task_timer("T01")
+
 
 func _exit_tree() -> void:
 	super._exit_tree()
@@ -549,11 +552,12 @@ func _finish_flashback_to_scene_04() -> void:
 	if player_node:
 		player_node.set_movement_enabled(false)
 
+	var exploration_sec: float = TelemetryManager.stop_task_timer("T01") if TelemetryManager.active_timers.has("T01") else 0.0
 	TelemetryManager.track_event(
 		"Scene_02",
 		"T01",
 		"flashback_completed",
-		0.0,
+		exploration_sec,
 		true,
 		1,
 		false,

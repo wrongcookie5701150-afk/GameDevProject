@@ -157,13 +157,11 @@ func is_triage_log_checked(log_key: String) -> bool:
 func get_baseline_score() -> int:
 	var score: int = 0
 	if has_self_initiated_action("wifi_off"):
-		score += 3
-	if has_self_initiated_action("autosync_paused"):
-		score += 3
+		score += 4
 	if has_self_initiated_action("event_checked") or is_triage_log_checked("event_viewer_lite"):
-		score += 2
+		score += 3
 	if has_self_initiated_action("drive_checked") or is_triage_log_checked("drive_activity"):
-		score += 2
+		score += 3
 	pretest_score = clampi(score, 0, 10)
 	return pretest_score
 

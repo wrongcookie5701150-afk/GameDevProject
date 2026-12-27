@@ -179,7 +179,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func start_puzzle() -> void:
 	if _task_started or is_resolved:
 		return
-	if not String(task_id).is_empty():
+	if not String(task_id).is_empty() and not TelemetryManager.active_timers.has(String(task_id)):
 		TelemetryManager.start_task_timer(String(task_id))
 		_task_started = true
 	_analysis_start_msec = Time.get_ticks_msec()

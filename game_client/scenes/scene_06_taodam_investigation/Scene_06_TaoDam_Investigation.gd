@@ -95,6 +95,9 @@ var _inspector_blink_timer: float = 0.0
 func _ready() -> void:
 	if has_node("/root/GlobalSettings") and GlobalSettings.has_method("unlock_story_scene"):
 		GlobalSettings.unlock_story_scene(5)
+	for tid: String in ["T06", "T07", "T08", "T09", "T10", "T11"]:
+		if not TelemetryManager.active_timers.has(tid):
+			TelemetryManager.start_task_timer(tid)
 	var inv = get_node_or_null("/root/InventoryManager")
 	if inv:
 		if inv.has_method("hide_inventory"):
